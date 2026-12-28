@@ -25,16 +25,16 @@ Ghid complet pentru instalarea și configurarea OmniRoute pe o mașină virtual�
 
 ---
 
-## 1. Configurați mașina virtuală
+## 1. Configurați VM
 
 ### 1.1 Creați instanța
 
-La furnizorul VPS preferat:
+Pe furnizorul VPS preferat:
 
 - Alegeți Ubuntu 24.04 LTS
 - Selectați planul minim (1 vCPU / 1 GB RAM)
-- Setați o parolă puternică pentru root sau configurați o cheie SSH
-- Notați **adresa IP publică** (de exemplu, `203.0.113.10`)
+- Setați o parolă de root puternică sau configurați cheia SSH
+- Rețineți că** public IP** (de exemplu, `203.0.113.10`)
 
 ### 1.2 Conectați-vă prin SSH
 
@@ -51,10 +51,10 @@ apt update && apt upgrade -y
 ### 1.4 Instalați Docker
 
 ```bash
-# Instalați dependențele
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# Adăugați depozitul oficial Docker
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -69,18 +69,18 @@ apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 apt install -y nginx
 ```
 
-### 1.6 Configurați firewallul (UFW)
+### 1.6 Configurați firewall (UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (redirecționare)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **Sfat**: Pentru securitate maximă, restricționați porturile 80 și 443 numai la adresele IP Cloudflare. Consultați secțiunea [Securitate avansată](#advanced-security).
+> **Sfat** : Pentru securitate maximă, restricționați porturile 80 și 443 doar la Cloudflare IPs. Secțiunea [Advanced Security](#6-advanced-security) configurează adrese proxy de încredere în nginx, dar nu restricționează accesul la aceste porturi. Aplicați acea restricție de firewall separat.
 
 ---
 

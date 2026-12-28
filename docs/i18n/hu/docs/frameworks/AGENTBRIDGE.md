@@ -4,11 +4,9 @@
 
 ---
 
-Az AgentBridge az OmniRoute MITM (Man-in-the-Middle, közbeékelődéses) proxyja, amely elfogja az IDE-k AI-ügynökeinek HTTPS-forgalmát, és átirányítja azt az OmniRoute egységes útválasztási motorján keresztül. **10 IDE-ügynököt** támogat — Antigravity, Kiro, GitHub Copilot, GHE Copilot, OpenAI Codex, Cursor, Zed, Claude Code, Open Code és Trae (vizsgálat alatt) —, így az OmniRoute AgentBridge kínálja a piacon a legszélesebb lefedettségű MITM proxyt az AI-alapú programozási asszisztensekhez.
+AgentBridge a OmniRouteMITM (Man-in-the-Middle) proxyja. Elfogja HTTPS forgalmat IDE AI ügynököktől, rögzíti a Traffic Inspectorban, és elküldi a modellleképezéssel rendelkező kéréseket OmniRoute útválasztó motorján keresztül. A modellleképezés működik Antigravity, GitHub Copilot, GHE Copilot, OpenAI Codex, Claude Code és Open Code esetén. Kiro esetén AgentBridge csak `api.anthropic.com` fogja el, Kiro által közzétett gazdagépeket nem. Cursor és Zed csak rögzítés, és Trae továbbra is vizsgálat alatt áll. A 4. § tartalmazza az egyes ügynökök adatait.
 
-**Irányítópult helye:** `/dashboard/tools/agent-bridge`
-**Oldalsáv csoportja:** Eszközök (a Cloud Agents után)
-**Lásd még:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — az összes elfogott forgalom valós idejű figyelése; `docs/security/MITM-TPROXY-DECRYPT.md` (git; nincs beépítve a `/docs` dokumentációba) — a Linux TPROXY transzparens visszafejtési és rögzítési módja, amelyet a `/api/tools/agent-bridge/tproxy` útvonal vezérel.
+**A műszerfal helye:** `/dashboard/tools/agent-bridge`** Oldalsáv csoport:** Eszközök (a Cloud Agents után)** Lásd még:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — az összes elfogott forgalmat valós időben figyeli; `docs/security/MITM-TPROXY-DECRYPT.md` (git; nincs `/docs`-be fordítva) — a Linux TPROXY átlátszó-dekódolási rögzítési mód, amelyet a `/api/tools/agent-bridge/tproxy` útvonal vezérel.
 
 ---
 
@@ -16,14 +14,14 @@ Az AgentBridge az OmniRoute MITM (Man-in-the-Middle, közbeékelődéses) proxyj
 
 ### Mi AgentBridge?
 
-Amikor egy IDE ügynök (pl. GitHub Copilot, Cursor, Claude Code) API hívást kezdeményez, közvetlenül csatlakozik az upstream AI szolgáltatóhoz (OpenAI, Anthropic stb.). AgentBridge transzparensen elfogja ezt a kapcsolatot a TLS szinten — anélkül, hogy — ügynökkonfigurációt kellene módosítania, és átírja a kérést OmniRoute keresztül.
+Amikor egy IDE ügynök (pl. GitHub Copilot, Cursor, Claude Code) API hívást kezdeményez, közvetlenül csatlakozik az upstream AI szolgáltatóhoz (OpenAI, Anthropic stb.). AgentBridge transzparensen elfogja ezt a kapcsolatot a TLS szinten — anélkül, hogy az ügynök konfigurációját módosítani kellene. Az a kérés, amelynek modellje elmentett leképezéssel rendelkezik, OmniRoute be kerül; minden egyéb kérés változatlanul az eredeti szolgáltatóhoz érkezik.
 
 Ez azt jelenti, hogy:
 
-- **Bármely ügynök átirányítása bármely szolgáltatóhoz** : Copilot beszél OpenAI-vel? Irányítsa át Anthropic Claude, Gemini, vagy OmniRoute 541 szolgáltatójának bármelyikére.
-- **Alkalmazzon modellleképezéseket** : `gemini-3-flash` → `claude-sonnet-4.7` transzparensen a kezelő szintjén.
+- **Egy ügynök átirányítása másik szolgáltatóhoz** (a leképezést támogató ügynökökről lásd §4): Copilot kér egy OpenAI modellt? Küldje el Anthropic Claude, Gemini vagy OmniRoute 541 szolgáltatójának bármelyikére.
+- **Alkalmazzon modellleképezéseket** : `gemini-3-flash` → `claude-sonnet-4.7`, az ügynök megváltoztatása nélkül.
 - **Figyelje meg az összes ügynökforgalmat** : minden elfogott kérést közzétesznek a [Közlekedési Felügyelőnek](./TRAFFIC_INSPECTOR.md).
-- **Alkalmazza OmniRoute rugalmasságot** : kombinált útválasztás, megszakítók, tartalékok és költségkövetési munka IDE ügynökforgalom számára is.
+- **Alkalmazza OmniRoute rugalmasságot** : kombinált útválasztás, megszakítók, tartalékok és költségkövetési munka a leképezett kérésekhez is.
 
 ### Pozicionálás kontra piac
 
@@ -31,10 +29,10 @@ Ez azt jelenti, hogy:
 | ----------------------- | :-----: | :------: | :--------: | :-----------------------: |
 | Antigravity             |    ✓    |    ✓     |     —      |             ✓             |
 | GitHub Copilot          |    ✓    |    ✓     |     —      |             ✓             |
-| Kiro (AWS)              |    ✓    |    ✓     |     —      |             ✓             |
+| Kiro (AWS)              |    ✓    |    ✓     |     —      |  Korlátozott (lásd 4. §)  |
 | OpenAI Codex            |    —    |    ✓     |     —      |             ✓             |
-| Cursor IDE              |    ✓    |    ✓     |     —      |             ✓             |
-| Zed Industries          |    —    |    ✓     |     —      |             ✓             |
+| Cursor IDE              |    ✓    |    ✓     |     —      |       Csak rögzítés       |
+| Zed Industries          |    —    |    ✓     |     —      |       Csak rögzítés       |
 | Claude kód              |    —    |    —     |     ✓      |             ✓             |
 | Nyissa meg a kódot      |    —    |    —     |     ✓      |             ✓             |
 | Trae                    |    —    |    —     |     —      |        🔍 Nyomozás        |
@@ -47,61 +45,47 @@ Ez azt jelenti, hogy:
 
 ---
 
-## §2 Architektúra
+## §2 Építészet
 
-### 2.1 Az összetevők áttekintése
+### 2.1 Összetevők áttekintése
 
 ```
-IDE-ügynök (VS Code / Cursor / stb.)
-    │  HTTPS (443-as port)
+IDE Agent (VS Code / Cursor / etc.)
+    │  HTTPS (port 443)
     ▼
-/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← DNS-átirányítás
+/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← DNS redirect
     │
     ▼
-src/mitm/server.cjs  (443-as port, CJS-gyermekfolyamat)
-    │  a célpont feloldása a Host fejléc SNI-értéke alapján
-    │  SNI-nként TLS-tanúsítványt generál, amelyet az AgentBridge CA ír alá
-    ├── Egyezés a megkerülési listával? → TCP-továbbítás (nincs visszafejtés)
-    ├── Egyezés célponttal? → fetch → OmniRoute-útválasztó (20128-as port)
+src/mitm/server.cjs  (port 443, CJS child process)
+    │  resolves target by Host header SNI
+    │  generates per-SNI TLS cert signed by AgentBridge CA
+    ├── Bypass list match? → TCP passthrough (no decrypt)
+    ├── Target match, no saved mapping? → original provider, unchanged
+    ├── Target match and saved mapping? → fetch → OmniRoute router (port 20128)
     │       └── handler.intercept() — TypeScript
-    │               ├── maskSecrets() a kérés törzsén/fejlécein
-    │               ├── TrafficBuffer.push() — közzététel a Traffic Inspector számára
+    │               ├── maskSecrets() on request body/headers
+    │               ├── TrafficBuffer.push() — publishes to Traffic Inspector
     │               └── fetchRouter() → /v1/chat/completions
-    └── Nincs egyezés? → TCP-továbbítás (nincs visszafejtés)
+    └── No match? → TCP passthrough (no decrypt)
 ```
 
-### 2.2 MITM-kiszolgáló (`src/mitm/server.cjs`)
+### 2.2 MITM szerver (`src/mitm/server.cjs`)
 
-A központi MITM-kiszolgáló Node.js CJS-gyermekfolyamatként fut (a meglévő CJS-kódbázis újraírásának elkerülése érdekében). A következőket végzi:
+A központi MITM szerver Node.js CJS gyermekfolyamatként fut (a meglévő CJS kódbázis átírásának elkerülése érdekében). Azt:
 
-- A 443-as porton figyel (jogosultságot vagy `authbind`/`setcap` használatát igényli)
-- CONNECT-alagutakat fogad az operációs rendszertől (az `/etc/hosts` DNS-átirányításán keresztül)
-- SNI-nként TLS-tanúsítványokat generál, amelyeket az AgentBridge CA (`DATA_DIR/mitm/ca.crt`) ír alá
-- A Host fejléc alapján feloldja a célügynököt a `targets/index.ts` nyilvántartásán keresztül
-- HTTP-n keresztül továbbít a TypeScript-kezelőréteghez a `http://127.0.0.1:20128` címen
+- A 443-as porton hallgat (jogosultság vagy `authbind`/`setcap` szükséges)
+- CONNECT alagutak fogadása a OS től ( `/etc/hosts` DNS átirányításon keresztül)
+- SNI-nkénti TLS tanúsítványokat hoz létre, amelyeket a AgentBridge CA (`DATA_DIR/mitm/ca.crt`) ír alá.
+- Feloldja a célügynököt Host fejléc szerint `targets/index.ts` beállításjegyzéken keresztül
+- Elküldések a TypeScript kezelő rétegbe HTTP keresztül `http://127.0.0.1:20128`
 
-A `TARGET_HOSTS` a `DATA_DIR/mitm/targets.json` fájlból töltődik be (amelyet a `targets/index.ts` ír ki rendszerindításkor), így a dinamikus frissítések a CJS-kiszolgáló újraindítása nélkül is lehetségesek.
+`TARGET_HOSTS` `DATA_DIR/mitm/targets.json` ből töltődik be ( `targets/index.ts` írja rendszerindításkor), lehetővé téve a dinamikus frissítéseket a CJS szerver újraindítása nélkül.
 
-> **Gyökér-CA-modell (#6684).** A fent ismertetett, CA által aláírt, SNI-nkénti tanúsítványokat használó
-> megoldás a #6684-ben hozzáadott, tartósan tárolt gyökér-CA-modell (`src/mitm/cert/rootCa.ts` +
-> `src/mitm/_internal/rootCaShim.cjs`, amely újra felhasználja a TPROXY esetében már
-> bevált CA-/végtanúsítvány-kriptográfiát a `src/mitm/tproxy/dynamicCert.ts` fájlból) — ez váltja fel
-> a régebbi egyetlen statikus, önaláírt végtanúsítványt (`src/mitm/cert/generate.ts`, amelynek
-> hatóköre továbbra is csak az antigravity gazdagépekre terjed ki), amelynek használatát egy puszta
-> `server.crt`/`server.key` fájlpár jelzi a lemezen. **Migrációs viselkedés**: egy friss telepítés
-> (korábbi `server.crt` nélkül) automatikusan a gyökér-CA-modellt kapja; az a telepítés, amely már
-> megbízhatónak jelölte a régi statikus végtanúsítványt, továbbra is azt használja, amíg az üzemeltető
-> be nem állítja a `MITM_ROOT_CA_ENABLED=true` értéket, majd újra nem indítja a hidat
-> (a `src/mitm/cert/migration.ts` a tiszta döntési függvény — egy olyan megbízható MITM CA, amely
-> **bármely** gazdagéphez aláírhat végtanúsítványt, lényegesen nagyobb jogosultsággal rendelkezik,
-> mint a régi, rögzített SAN-értékű végtanúsítvány, ezért a váltás egy már megbízhatónak jelölt
-> telepítésnél soha nem történik észrevétlenül). A CA-tanúsítvány ugyanabba az `omniroute-mitm.crt`
-> bizalmi tárhelybe kerül, amelyet a régi végtanúsítvány használt
-> (`cert/install.ts::installCaCert`) — nincs szükség kettős bizalmi beállítás takarítására.
+> **Root-CA modell (#6684).** A fenti, a CA által aláírt SNI-tanúsítványonkénti leírás a #6684 -ben hozzáadott, megmaradt gyökér-CA modell (`src/mitm/cert/rootCa.ts` + `src/mitm/_internal/rootCaShim.cjs`, a CA/leaf kriptográfia újrafelhasználása, amely már bevált TPROXY ben `src/mitm/tproxy/dynamicCert.ts`) — lecseréli a régebbi egyetlen statikus önaláírt levelet, még mindig csak a `src/mitm/cert/generate.ts`. A lemezen lévő `server.crt`/`server.key` pár jelzi.** Migrációs viselkedés** : egy friss telepítés (nincs előzetes `server.crt`) automatikusan megkapja a root-CA modellt; egy telepítés, amely már megbízott a régi statikus levélben, addig használja, amíg az operátor be nem állítja `MITM_ROOT_CA_ENABLED=true` és újraindítja a hidat (`src/mitm/cert/migration.ts` a tiszta döntési függvény — megbízható MITM CA amely aláírhat egy levelet** bármilyen** A gazdagép lényegesen erősebb, mint a régi fix-SAN levél, így a kapcsoló soha nem csendes egy már megbízható telepítés esetén). A CA tanúsítvány ugyanabba a `omniroute-mitm.crt` megbízhatósági tárolóhelyre telepíti a régi lapot, amelyet használt (`cert/install.ts::installCaCert`) — nincs szükség kettős megbízhatósági tisztításra.
 
-### 2.3 Kezelő-alaposztály (`src/mitm/handlers/base.ts`)
+### 2.3 Kezelő alap (`src/mitm/handlers/base.ts`)
 
-Minden ügynökkezelő a `MitmHandlerBase` osztályt bővíti:
+Minden ügynökkezelő kiterjeszti `MitmHandlerBase`:
 
 ```ts
 export abstract class MitmHandlerBase {
@@ -114,15 +98,15 @@ export abstract class MitmHandlerBase {
     mappedModel: string
   ): Promise<void>;
 
-  // Védett segédmetódusok: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
+  // Protected helpers: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
 }
 ```
 
-Minden kezelő meghívja a `hookBufferStart()` függvényt a proxyn keresztüli továbbítás előtt, befejezéskor pedig a `hookBufferUpdate()` függvényt. Ezek `InterceptedRequest` bejegyzéseket helyeznek el a `globalTrafficBuffer` pufferben (lásd: [Traffic Inspector](./TRAFFIC_INSPECTOR.md) §4).
+Mindegyik kezelő meghívja `hookBufferStart()` a proxyzás előtt, és `hookBufferUpdate()` amikor befejeződött. Ezek a `InterceptedRequest` bejegyzéseket `globalTrafficBuffer` tolják (lásd [Traffic Inspector](./TRAFFIC_INSPECTOR.md) §4).
 
-### 2.4 Célpont-nyilvántartás (`src/mitm/targets/`)
+### 2.4 Célok nyilvántartása (`src/mitm/targets/`)
 
-Minden ügynökhöz tartozik egy deklaratív célpontfájl:
+Minden ügynöknek van egy deklaratív célfájlja:
 
 ```ts
 // src/mitm/targets/copilot.ts
@@ -138,49 +122,46 @@ export const COPILOT_TARGET: MitmTarget = {
 };
 ```
 
-A nyilvántartás (`targets/index.ts`) exportálja az `ALL_TARGETS` értéket, és rendszerindításkor létrehozza a `DATA_DIR/mitm/targets.json` fájlt.
+A rendszerleíró adatbázis (`targets/index.ts`) exportálja `ALL_TARGETS`, és rendszerindításkor `DATA_DIR/mitm/targets.json` bocsát ki.
 
-### 2.5 Továbbítás és megkerülési lista (`src/mitm/passthrough.ts`)
+### 2.5 Áthaladási és megkerülési lista (`src/mitm/passthrough.ts`)
 
-**Megkerülési lista** (ezt ellenőrzi először, és elsőbbséget élvez a célponttal való egyezéssel szemben):
+**Kikerülési lista** (először bejelölve, elsőbbséggel a célegyezéssel szemben):
 
-- Alapértelmezett minták: banki gazdagépek, `.gov.`, OAuth-/SSO-szolgáltatók (Okta, Auth0) stb.
-- Felhasználói minták: az `agent_bridge_bypass` adatbázistáblában tárolva
-- A megkerült gazdagépek átlátszó TCP-alagutat kapnak — a TLS visszafejtése **soha nem történik meg**
+- Alapértelmezett minták: banki gazdagépek, `.gov.`, OAuth/SSO szolgáltatók (Okta, Auth0) stb.
+- Felhasználói minták: DB `agent_bridge_bypass` táblában tárolva
+- A megkerült gazdagépek átlátszó TCP alagutat kapnak — TLS is** soha nem dekódolva**
 
-**Alapértelmezett továbbítás** (nincs egyező célpont, és nem szerepel a megkerülési listán):
+**Átmenő alapértelmezett** (nincs célegyezés és nincs bypassban):
 
-- Szintén TCP-alagutat kap — a kapcsolatok soha nem szakadnak meg
-- Megakadályozza, hogy az AgentBridge megzavarja a rendszer általános HTTPS-forgalmát
+- Is kap egy TCP alagút — kapcsolatok soha nem törik
+- Megakadályozza, hogy a AgentBridge megzavarja a rendszer általános HTTPS forgalmát
 
-Útválasztási sorrend:
+Útválasztás elsőbbsége:
 
 ```
-megkerülési lista → célponttal való egyezés → továbbítás
+bypass list → target match → passthrough
 ```
 
-### 2.6 Felfelé irányuló kapcsolat CA-tanúsítványa (`src/mitm/upstreamTrust.ts`)
+### 2.6 Upstream CA tanúsítvány (`src/mitm/upstreamTrust.ts`)
 
-Egyéni CA-t használó vállalati hálózati környezetekhez:
+Vállalati hálózati környezetekhez egyéni CA val:
 
 ```bash
 AGENTBRIDGE_UPSTREAM_CA_CERT=/path/to/corporate-ca.pem
 ```
 
-Beállítása esetén az `undici` globális diszpécsere a további CA-tanúsítvánnyal konfigurálódik, így az AgentBridge vállalati TLS-lezáró proxykon keresztül is elérheti a külső szolgáltatókat.
+Ha be van állítva, konfigurálja `undici` globális diszpécserét az extra CA tanúsítvánnyal, lehetővé téve AgentBridge, hogy vállalati TLS lezáró proxykon keresztül érje el az upstream szolgáltatókat.
 
-### 2.7 Titkok maszkolása (`src/mitm/maskSecrets.ts`)
+### 2.7 Titkos maszkolás (`src/mitm/maskSecrets.ts`)
 
-A független, tisztatéri szkennert a kérések törzsére és hitelesítési fejléceire alkalmazza a rendszer,
-**mielőtt** azok bekerülnének a Traffic Inspector pufferébe vagy bármely naplóba. A szkenner egyetlen lineáris menetet hajt végre:
+A független tisztatéri szkenner a kéréstörzsekre és a hitelesítő adatok fejlécére vonatkozik** előtt** belépnek a Traffic Inspector pufferébe vagy bármely naplóba. Egyetlen lineáris lépést hajt végre:
 
-- `sk-` / `ak-` / `pk-` előtagú tokenek (OpenAI-/Anthropic-stílus)
-- RFC 6750 szerinti `Authorization: Bearer <token>` hitelesítő adatok, a teljes token elsőbbségével
-- Általános hosszú, átlátszatlan tokenek (≥40 karakter), beleértve a pontozott és kitöltött formákat
+- `sk-` / `ak-` / `pk-` előtaggal ellátott tokenek (OpenAI/Anthropic-style)
+- RFC 6750 `Authorization: Bearer <token>` hitelesítő adatok, teljes jogkivonat elsőbbséggel
+- Általános hosszú átlátszatlan tokenek (≥ 40 karakter), beleértve a pontozott és párnázott formákat
 
-A `sanitizeHeaders()` kisbetűssé alakítja a megtartott neveket, determinisztikusan összefűzi a tömbértékeket, eldobja a
-közös, ugrásonkénti/keretezési tiltólistán szereplő fejléceket (beleértve a proxyhitelesítést), teljesen kitakarja a `cookie` és
-`set-cookie` értékeket, a hitelesítő adatok értékeit pedig átadja a szkennernek.
+`sanitizeHeaders()` kisbetűs megtartott neveket ír, determinisztikusan egyesíti a tömbértékeket, eldobja a megosztott hop-by-hop/framing tiltólistát (beleértve a proxy-hitelesítést is), teljesen szerkeszti `cookie` és `set-cookie`, és átadja a hitelesítő adatok értékét a szkennernek.
 
 ---
 
@@ -226,7 +207,7 @@ Vagy használja a „Trust Cert” gombot az irányítópulton (futtatja a megfe
 
 #### Az elektronalapú IDEs figyelmen kívül hagyja a OS bizalmi tárolót (`NODE_EXTRA_CA_CERTS`)
 
-Néhány IDEs — különösen**Antigravity IDE** és más Electron / VS kódból Node.js alkalmazások —** nem konzultál a OS bizalmi üzlettel** kimenő `fetch`/HTTPS. Ha megbízunk a CA ben OS/NSS szinten, elég a IDE natívjának** backend** (pl. egy Go nyelvi kiszolgáló, amely a OS CA csomagot használja. A Antigravity 2.25.0-s macOS -ben lévő szervere a jelentések szerint elutasítja az operációs rendszer által megbízható CA, lásd: Ismert korlátozások az 5. §-ban), de a**Electron frontend** továbbra is meghiúsul TLS — akkor is megjelenik, amikor az alkalmazás _kijelentkezett_ vagy _"kapcsolati hibát"_ mutat, annak ellenére, hogy a MITM napló a háttérrendszer `200` visszaadó bootstrap hívásait mutatja. Két lépésre van szükség, és mindkettő számít:
+Néhány IDEs — különösen**Antigravity IDE** és más Electron / VS kódból Node.js alkalmazások —** nem konzultál a OS bizalmi üzlettel** kimenő `fetch` /HTTPS. Ha megbízunk a CA ben OS/NSS szinten, elég a IDE natívjának** backend** (pl. egy Go nyelvi kiszolgáló, amely a OS CA csomagot használja. A Antigravity 2.25.0-s macOS ben lévő szervere a jelentések szerint elutasítja az operációs rendszer által megbízható CA, lásd: Ismert korlátozások az 5. §-ban), de a**Electron frontend** továbbra is meghiúsul TLS — akkor is megjelenik, amikor az alkalmazás _kijelentkezett_ vagy _"kapcsolati hibát"_ mutat, annak ellenére, hogy a MITM napló a háttérrendszer `200` visszaadó bootstrap hívásait mutatja. Két lépésre van szükség, és mindkettő számít:
 
 1. A futásidőt kifejezetten a CA ra irányítsa:
    ```bash
@@ -258,6 +239,10 @@ Használja az egyes ügynökkártyák Modell-leképezési táblázatát a forrá
 
 A `*` helyettesítő karakter minden fel nem ismert modellt leképez a megadott célpontra. `agent_bridge_mappings` táblázatban megmaradt.
 
+A proxy csak a `src/mitm/_internal/standaloneRouting.cjs` ban (`AGENT_ROUTE_CONFIG`) felsorolt útvonalakra alkalmazza a leképezéseket, összehasonlítva teljes útvonalakkal. Antigravity a kivétel: bármely elérési út, amely `:generateContent` vagy `:streamGenerateContent` egyezik. Minden egyéb kérés változatlanul az ügynök saját szolgáltatójához érkezik. Megjelölt ügynökök** Csak rögzítés** A 4. §-ban nincs ilyen elérési út: kéréseik megjelennek a Közlekedési Felügyelőben, de a leképezés nincs rájuk hatással.
+
+Antigravity esetében az ide mentett leképezés elsőbbséget élvez azzal szemben, amelyet a CLI kódlap vagy a modellszinkronizálás tárol ugyanahhoz a modellhez, és az ide mentett `*` a sajátjukkal szemben. A CLI kód oldalon beállított okfejtés továbbra is érvényben marad, amíg a Antigravity kártya leképezéseit újra el nem menti.
+
 > **Tipp — fedezze fel az ügynök valódi modelljét IDs.** A IDE olyan modellneveket küldhet, amelyek eltérnek UI címkéitől, és a fő verziók között változnak. Például**Antigravity 2** `gemini-3.1-pro-low`, `gemini-pro-agent` és `gemini-3.1-flash-lite` a — vezetéken keresztül küldi, nem a régebbi dokumentumokban látható `gemini-2.5-pro`. Egy csevegés küldése megfelelő leképezés nélkül: a MITM naplózza a pontos bejövő `model:`, és továbbítja a kérést. Térképezze fel ezt a literális értéket, majd a következő kérést elfogja és a célponthoz irányítja.
 
 ### 3.5 Kockázati figyelmeztetés
@@ -280,13 +265,13 @@ Minden ügynökkártyának megvan a sajátja** Alapértelmezés visszaállítás
 
 **Diagnosztikai ellenőrzések** (`summarizeDiagnostics()` a `src/mitm/inspector/diagnostics.ts`). Az útvonal mindegyik esetében lefuttatja a hatékony szondát, és betáplálja a logikai értékeket a tiszta összegzőbe; egyetlen `healthy` ítélet, valamint egy kudarcra vonatkozó tipp ad vissza:
 
-| Ellenőrizze a nevet | Mit igazol                                                   | Tipp a kudarcra                                                                                                                                             |
-| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `server-running`    | A MITM szerver folyamat aktív                                | "A MITM szerver nem fut. Indítsa el a AgentBridge lapról."                                                                                                  |
-| `server-reachable`  | A MITM szerver fogadja a kapcsolatokat a portján (TCP probe) | "A MITM szerver nem fogad kapcsolatokat a portján. Ellenőrizze, hogy a port szabad-e, és van-e jogosultsága hozzárendelni."                                 |
-| `cert-exists`       | A MITM tanúsítványt lemezen generáltuk                       | "Még nem jött létre MITM tanúsítvány. Generáljon egyet a AgentBridge lapról."                                                                               |
-| `cert-trusted`      | A MITM gyökér CA a OS bizalmi tárolóban található            | "A MITM gyökér CA nem bízza meg a OS tároló, ezért TLS elfogás meghiúsul. Bízzon a AgentBridge lap tanúsítványában."                                        |
-| `dns-configured`    | A célgépnevek `/etc/hosts` hamisak                           | "A célgépnevek nincsenek hamisítva az /etc/hosts fájlban, így a forgalom soha nem éri el a proxyt. Engedélyezze DNS a rögzíteni kívánt ügynök(ek) számára." |
+| Ellenőrizze a nevet | Mit igazol                                                   | Tipp a kudarcra                                                                                                                                |
+| ------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `server-running`    | A MITM szerver folyamat aktív                                | "A MITM szerver nem fut. Indítsa el a AgentBridge lapról."                                                                                     |
+| `server-reachable`  | A MITM szerver fogadja a kapcsolatokat a portján (TCP probe) | "A MITM szerver nem fogad kapcsolatokat a portján. Ellenőrizze, hogy a port szabad-e, és van-e jogosultsága hozzárendelni."                    |
+| `cert-exists`       | A MITM tanúsítványt lemezen generáltuk                       | "Még nem jött létre MITM tanúsítvány. Generáljon egyet a AgentBridge lapról."                                                                  |
+| `cert-trusted`      | A MITM gyökér CA a OS bizalmi tárolóban található            | "A MITM gyökér CA nem bízza meg a OS tároló, ezért TLS elfogás meghiúsul. Bízzon a AgentBridge lap tanúsítványában."                           |
+| `dns-configured`    | A célgépnevek `/etc/hosts` hamisak                           | "A célgépnevek nincsenek hamisítva /etc/hosts, így a forgalom soha nem éri el a proxyt. Engedélyezze DNS rögzíteni kívánt ügynök(ek) számára." |
 
 **Árva állam szalaghirdetése:** amikor az oldal összeomlás miatti állapotot észlel (DNS spoof / CA / rendszerproxy), a kártya borostyánsárga szalagot mutat — _"Egy előző munkamenet rendszerállapotot hagyott hátra (DNS spoof, CA vagy rendszerproxy). A javításhoz futtassa a javítást."_ — és kiemeli a** Javítás** gomb. `Repair` a ProxyBridge `--cleanup` jelzőjének alkalmazási rétegbeli analógja (ez delegálja a `repairMitm()` t a `src/mitm/manager.ts`-ban).
 
@@ -314,7 +299,7 @@ Az export pontosan három darabot tartalmaz (a beépített alapértelmezett ért
 }
 ```
 
-**Importálási viselkedés** (`POST /api/tools/agent-bridge/config`): bypass minták és ügynökönkénti leképezések** cserélje ki a nagykereskedelmet** ; egyéni gazdagépek kerülnek hozzáadásra** idempotensen** (`INSERT OR IGNORE`). A válasz azt jelenti, hogy mindegyikből hányat alkalmaztak:
+**Importálási viselkedés** (`POST /api/tools/agent-bridge/config`): bypass minták és ügynökönkénti leképezések** cserélje ki a nagykereskedelmet** ; egyéni gazdagépek kerülnek hozzáadásra** idempotensen** (`INSERT OR IGNORE`). Az ugyanazt a modellt egynél többször egy ügynökhöz leképező fájlt `400` visszautasítja, és semmi sem kerül tárolásra. A válasz azt jelenti, hogy mindegyikből hányat alkalmaztak:
 
 ```jsonc
 { "ok": true, "bypassPatterns": 1, "customHosts": 1, "agents": 1 }
@@ -324,38 +309,47 @@ Mi az**NOT** a konfigurációban: kiszolgáló futó állapota, tanúsítvány e
 
 ---
 
-## §4 Ügynökönkénti referencia
+## §4 Ügynökönkénti hivatkozás
 
-| #   | Ügynök             | Állapot            | Elfogott gazdagépek                                                | Hitelesítés típusa |
-| --- | ------------------ | ------------------ | ------------------------------------------------------------------ | ------------------ |
-| 1   | **Antigravity**    | ✅ Támogatott      | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | Firebase OAuth     |
-| 2   | **Kiro (AWS)**     | ✅ Támogatott      | `prod.kiro.aws`, `dev.kiro.aws`                                    | AWS SigV4          |
-| 3   | **GitHub Copilot** | ✅ Támogatott      | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | GitHub OAuth       |
-| 4   | **OpenAI Codex**   | ✅ Támogatott      | `api.openai.com` (Codex-útvonalak), `chatgpt.com`                  | OpenAI-kulcs       |
-| 5   | **Cursor IDE**     | ✅ Támogatott      | `api2.cursor.sh`, `api.cursor.sh`                                  | Cursor OAuth       |
-| 6   | **Zed Industries** | ✅ Támogatott      | `api.zed.dev`, `llm.zed.dev`                                       | Zed OAuth          |
-| 7   | **Claude Code**    | ✅ Támogatott      | `api.anthropic.com` (külön engedélyezendő)                         | Anthropic-kulcs    |
-| 8   | **Open Code**      | ✅ Támogatott      | `openrouter.ai`, `api.openai.com` (zen-útvonalak)                  | API-kulcs          |
-| 9   | **Trae**           | 🔍 Vizsgálat alatt | Meghatározandó — lásd §8                                           | Meghatározandó     |
+| #   | Ügynök                 | Állapot           | A házigazdák elfogták                                              | A modellleképezés vonatkozik                                                   | Auth type       |
+| --- | ---------------------- | ----------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------- |
+| 1   | **Antigravity**        | ✅ Támogatott     | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | `:generateContent`, `:streamGenerateContent`                                   | Firebase OAuth  |
+| 2   | **Kiro (AWS)**         | Korlátozott (1)   | `api.anthropic.com`                                                | `/v1/messages`                                                                 | AWS SigV4       |
+| 3   | **GitHub Copilot**     | ✅ Támogatott     | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | `/chat/completions`, `/responses`, `/v1/messages`                              | GitHub OAuth    |
+| 4   | **OpenAI Codex**       | ✅ támogatott (2) | `chatgpt.com`                                                      | `/backend-api/codex/responses`, `/backend-api/codex/chat/completions`          | OpenAI kulcs    |
+| 5   | **Cursor IDE**         | Csak rögzítés (3) | `api2.cursor.sh`                                                   | —                                                                              | Cursor OAuth    |
+| 6   | **Zed Industries**     | Csak rögzítés (4) | `api.zed.dev`                                                      | —                                                                              | Zed OAuth       |
+| 7   | **Claude kód**         | ✅ támogatott (1) | `api.anthropic.com` (feliratkozás)                                 | `/v1/messages`                                                                 | Anthropic kulcs |
+| 8   | **Nyissa meg a kódot** | ✅ Támogatott     | `opencode.ai`                                                      | `/chat/completions`, `/responses`, `/messages` `/zen/v1` és `/zen/go/v1` alatt | API kulcs       |
+| 9   | **Trae**               | 🔍 Nyomozás       | TBD — lásd a 8. §-t                                                | —                                                                              | TBD             |
+| 10  | **GHE Copilot**        | ✅ támogatott (5) | GHE Copilot kapcsolat gazdagépei                                   | ugyanazok az utak, mint GitHub Copilot                                         | GitHub OAuth    |
 
-### A beállítási varázsló lépései (ügynökönként)
+A leképezési oszlop ellenőrzése úgy történt, hogy minden elérési utat a proxyn keresztül hamis szerverekkel küldtek el, nem pedig az ügynökök saját alkalmazásaival.
 
-Minden ügynökkártyához egy 3 lépéses beállítási varázsló tartozik:
+1. Kiro és Claude Kódmegosztás `api.anthropic.com`. Az a kérés, amelynek `User-Agent` `claude-cli/` vel vagy `claude-code/` vel kezdődik, Claude kódhoz tartozik; az adott gazdagéphez intézett bármely más kérés Kiro hoz tartozik. Míg a Claude Code kártyán nincs leképezés a céllal, Claude Code a Kiro kártya leképezéseit használja, így Claude kód leállításához mindkét kártya törlését igényli. Kiro saját [tűzfaldokumentációjában](https://kiro.dev/docs/privacy-and-security/firewalls/) nem szerepel `api.anthropic.com`; felsorolja `runtime.<region>.kiro.dev` és `q.<region>.amazonaws.com`, amelyeket AgentBridge nem vág el.
+2. HTTP kérések csak. Codex először egy WebSocket próbálkozik; a proxy visszautasítja `426` paranccsal, majd Codex HTTP használja a munkamenethez (lásd a Codex 0.180.0 forrásában). A 16 MiB nál nagyobbra bővülő zstd törzs nincs leképezve.
+3. A Cursor IDE `api2.cursor.sh` -vel beszél a Connect/gRPC protobuf-on keresztül, amit a proxy nem olvas be.
+4. OmniRoute saját Zed szolgáltatója `cloud.zed.dev` hívja, amit AgentBridge nem fog le.
+5. **Indítsa el DNS** nem adja hozzá ezeket a gazdagépeket `/etc/hosts`-hez, mert az ügynöknek nincs rögzített gazdagépe. Adja hozzá a bejegyzéseket saját maga.
 
-1. **Előfeltételek ellenőrzése** — Fut a kiszolgáló? Megbízható a tanúsítvány? Telepítve van az IDE (automatikusan észlelve)?
-2. **DNS engedélyezése** — Bejegyzéseket ad az `/etc/hosts` fájlhoz (sudo szükséges). Pontosan megjeleníti, hogy mely sorok lesznek hozzáadva.
-3. **Modellek leképezése** — Opcionális modellleképezési táblázat. Helyettesítő karakterek használhatók.
+### A telepítővarázsló lépései (ügynökönként)
 
-### Ügynökészlelés
+Minden ügynökkártya rendelkezik egy 3 lépésből álló beállítási varázslóval:
 
-Az 1–8. ügynökök esetében az AgentBridge megkísérli automatikusan észlelni az IDE telepítését:
+1. **Ellenőrizze az előfeltételeket** — szerver fut? Megbízható? IDE telepítve (automatikusan észlelve)?
+2. **DNS engedélyezése** — `/etc/hosts` bejegyzéseket ad hozzá (sudo szükséges). Pontosan megmutatja, mely sorok kerülnek hozzáadásra.
+3. **Térképmodellek** — Opcionális modellleképezési táblázat. Helyettesítő karakterek elfogadva.
+
+### Ügynök észlelése
+
+Az 1–8. ügynökök esetében AgentBridge megpróbálja automatikusan észlelni IDE telepítését:
 
 ```ts
 export async function detectAgent(agentId: AgentId): Promise<DetectionResult>;
-// Visszatérési érték: { installed: boolean, version?: string, path?: string }
+// Returns: { installed: boolean, version?: string, path?: string }
 ```
 
-Az észlelés operációsrendszer-specifikus elérési utakat és binárisellenőrzéseket használ (például `code --list-extensions | grep github.copilot` a Copilot, illetve `~/.config/antigravity/` az Antigravity esetében).
+Az észlelés operációs rendszer-specifikus útvonalakat és bináris ellenőrzéseket használ (pl. `code --list-extensions | grep github.copilot` Copilot esetén, `~/.config/antigravity/` Antigravity esetén).
 
 ---
 
@@ -385,7 +379,7 @@ A felhasználó által hozzáadott bypass mintákat `agent_bridge_bypass` tábl�
 
 `src/mitm/maskSecrets.ts` ből származó `maskSecrets()` kerül alkalmazásra:
 
-- Minden kérésre szerv előtt `TrafficBuffer.push()`
+- Minden kérésre szerv `TrafficBuffer.push()` előtt
 - Minden fejlécben naplózás vagy sugárzás előtt
 
 Minták: `sk-`/`ak-`/`pk-` előtag tokenek, `Bearer` tokenek és általános tokenek ≥ 40 karakter.
@@ -401,6 +395,7 @@ Ha `AGENTBRIDGE_UPSTREAM_CA_CERT` be van állítva, a fájl beolvasásra kerül 
 - **Hardcoded OAuth tokenek** : Egyes ügynökök (Kiro, Antigravity) helyben tárolják OAuth frissítési tokeneket. Ezek átlátszóak AgentBridge — számára, amely minden kérésben látja a Bearer tokent, amelyet a naplózás előtt maszkol.
 - **Electron frontendekhez `NODE_EXTRA_CA_CERTS` kell** : IDEs, amelynek frontendje egy kötegelt Node/Electron futtatókörnyezeten fut, figyelmen kívül hagyja a OS/NSS bizalmi tárolót, és `NODE_EXTRA_CA_CERTS` készlettel rendelkező shellből kell elindítani (lásd §3.2). Hiányzási jelenség: a IDE háttérprogram hitelesít (MITM `200` s-t mutatja), de a UI kijelentkezve marad.
 - **Antigravity 2.25.0 a macOS: a nyelvi szerver nem fogadja el a CA hidat** : Antigravity 2.25.0 (#18016) jelentésében a Go `language_server` meghibásodik `x509: certificate signed by unknown authority` -vel, míg `security verify-cert` és `curl` elfogadja a hídtanúsítványt ugyanazon a gépen. A bináris fájl beágyazott Google gyökérlistát tartalmaz, és nincs jelzője az egyéni gyökerekhez. A karakterláncai egy `ca_cert_path` mezőt neveznek el, de nem találtunk semmit, ami beállítaná. Nem ismert, hogy ez a build elfogadja a híd CA, így AgentBridge nem tudja elfogni azt. A többi Antigravity verziót és más platformokat nem ellenőrizték.
+- **A leképezés nem célozhat meg olyan szolgáltatót, amelyet OmniRoute az ügynök saját gazdagépén ér el** : például Codex leképezve egy `codex/` modellre (`chatgpt.com`), amikor OmniRoute azon a gépen fut, amelynek DNS át van irányítva. OmniRoute saját kérése ezután visszajön a proxyhoz. Nem sikerül a tanúsítványon. Ha OmniRoute úgy indult, hogy `NODE_EXTRA_CA_CERTS` a CA hídra mutat, a kérés átmegy, vagy vég nélkül megismétlődik, amikor a OmniRoute által kért modell is le van képezve. Leképezés egy másik gazdagép szolgáltatójához.
 - **Ugyanazon IDE többszöri telepítése független** : a rendszertelepítés (pl. `/usr/share/antigravity/antigravity`) és a felhasználói helyi "Teljes" telepítés (pl. `~/AntigravityIDE_Full/antigravity-ide`) külön folyamatok, saját futásidejű — mindegyiket újra kell indítani a CA beillesztése mellett. Az újraindítás előtt azonosítsa, melyik fut a bináris útvonala alapján.
 - **Az identitást az ügynök rendszerpromptja állítja be, nem az irányított modell** : amikor egy ügynök modelljét egy másik szolgáltatóra leképezi, a válasz továbbra is követeli az ügynök natív identitását (pl. Antigravity azt válaszolja, hogy " Gemini táplálja"), mert a IDE ezt beszúrja a rendszer promptjába. Erősítse meg a valódi háttérprogramot `call_logs` / `proxy_logs` (`provider`, `model`, `target_format`) fájlban, ne pedig a modell megkérdezésével, hogy ki az.
 
@@ -473,42 +468,42 @@ Ha AgentBridge elfog, de minden kérés sikertelen:
 
 ---
 
-## §7 API-referencia
+## §7 API hivatkozás
 
-Minden útvonal `LOCAL_ONLY` (csak loopbackról érhető el, és ezt a hitelesítés előtt ellenőrzi a rendszer), valamint `SPAWN_CAPABLE`. Lásd: `src/server/authz/routeGuard.ts`.
+Minden útvonal `LOCAL_ONLY` (csak hurok, hitelesítés előtt kényszerítve) és `SPAWN_CAPABLE`. Lásd: `src/server/authz/routeGuard.ts`.
 
 Alapútvonal: `/api/tools/agent-bridge/`
 
-| Metódus             | Útvonal                                        | Leírás                                                                                                                                                         |
-| ------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET                 | `/api/tools/agent-bridge/state`                | Globális szerverállapot + agentenkénti észlelés/állapot                                                                                                        |
-| GET                 | `/api/tools/agent-bridge/agents`               | Regisztrált agentek listázása (azonosító, név, hosztok, működőképesség, állapot)                                                                               |
-| GET                 | `/api/tools/agent-bridge/agents/{id}`          | Egy agent állapota (célkonfiguráció + észlelés + tárolt állapot)                                                                                               |
-| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | Az agent `setup_completed` értékének frissítése                                                                                                                |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | Észlelési vizsgálat futtatása az agenthez (`installed`, `version?`, `path?`)                                                                                   |
-| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | DNS engedélyezése/letiltása az agenthez (`{enabled: boolean}`)                                                                                                 |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Modell-hozzárendelések az agenthez                                                                                                                             |
-| PUT                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Modell-hozzárendelések lecserélése                                                                                                                             |
-| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | Alapértelmezett állapot visszaállítása: az agent DNS-hamisításának visszavonása, hozzárendeléseinek törlése és állapotának alaphelyzetbe állítása (lásd: §3.6) |
-| POST                | `/api/tools/agent-bridge/server`               | Szerver indítása/leállítása/újraindítása (`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                                               |
-| GET                 | `/api/tools/agent-bridge/cert`                 | Tanúsítvány állapota (`exists`, `trusted`, `path`)                                                                                                             |
-| POST                | `/api/tools/agent-bridge/cert`                 | A MITM gyökér-CA megbízhatóvá tétele (telepítése)                                                                                                              |
-| DELETE              | `/api/tools/agent-bridge/cert`                 | A MITM gyökér-CA megbízhatóságának visszavonása (eltávolítása) — idempotens (lásd: §3.6)                                                                       |
-| POST                | `/api/tools/agent-bridge/cert/regenerate`      | Az aktív tanúsítvány újragenerálása a tanúsítványmodell módosítása nélkül (örökölt végponti tanúsítvány vagy gyökér-CA-rotáció — lásd: §3.1)                   |
-| GET                 | `/api/tools/agent-bridge/cert/download`        | Az aktív PEM-tanúsítvány streamelése letöltéshez (`ca.crt` a gyökér-CA-modellben, `server.crt` örökölt végponti tanúsítvány telepítésekor)                     |
-| GET                 | `/api/tools/agent-bridge/bypass`               | Megkerülési minták listázása (`default` + `user`)                                                                                                              |
-| POST                | `/api/tools/agent-bridge/bypass`               | Felhasználó által definiált megkerülési minták teljes körű lecserélése                                                                                         |
-| DELETE              | `/api/tools/agent-bridge/bypass?pattern=...`   | Egyetlen, felhasználó által definiált megkerülési minta eltávolítása                                                                                           |
-| GET                 | `/api/tools/agent-bridge/diagnose`             | A rögzítési folyamat önellenőrzése (lásd: §3.6)                                                                                                                |
-| POST                | `/api/tools/agent-bridge/repair`               | Gazdátlan MITM-rendszerállapot visszavonása (lásd: §3.6)                                                                                                       |
-| GET                 | `/api/tools/agent-bridge/config`               | Hordozható konfiguráció exportálása JSON formátumban (lásd: §3.7)                                                                                              |
-| POST                | `/api/tools/agent-bridge/config`               | Hordozható konfiguráció importálása JSON formátumban (lásd: §3.7)                                                                                              |
-| GET                 | `/api/tools/agent-bridge/upstream-ca`          | A konfigurált upstream CA útvonalának lekérése                                                                                                                 |
-| POST                | `/api/tools/agent-bridge/upstream-ca`          | Upstream CA-útvonal ellenőrzése és mentése                                                                                                                     |
-| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | Upstream CA-útvonal csak ellenőrzése (próbafuttatás) — nem menti                                                                                               |
-| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | TPROXY transzparens visszafejtési rögzítési mód — lásd: `docs/security/MITM-TPROXY-DECRYPT.md` (git; nincs beépítve a `/docs` dokumentációba)                  |
+| Módszer             | Útvonal                                        | Leírás                                                                                                                                   |
+| ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| GET                 | `/api/tools/agent-bridge/state`                | Globális szerverállapot + ügynökönként detection/status                                                                                  |
+| GET                 | `/api/tools/agent-bridge/agents`               | A regisztrált ügynökök listája (azonosító, név, gazdagépek, életképesség, állapot)                                                       |
+| GET                 | `/api/tools/agent-bridge/agents/{id}`          | Egy ügynök állapota (cél konfig + észlelés + tárolt állapot)                                                                             |
+| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | Frissítse `setup_completed` az ügynökhöz                                                                                                 |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | Érzékelő szonda futtatása ügynökhöz (`installed`, `version?`, `path?`)                                                                   |
+| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | Enable/disable DNS ügynöknek (`{enabled: boolean}`)                                                                                      |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Modelleképezések ügynökhöz                                                                                                               |
+| PUT                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Cserélje le a modellleképezéseket                                                                                                        |
+| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | Alapértelmezés visszaállítása: távolítsa el az ügynök DNS hamisítását, törölje leképezéseit, állítsa vissza az állapotát (lásd: 3.6.)    |
+| POST                | `/api/tools/agent-bridge/server`               | Start/stop/restart szerver (`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                                       |
+| GET                 | `/api/tools/agent-bridge/cert`                 | Tanúsítvány állapota (`exists`, `trusted`, `path`)                                                                                       |
+| POST                | `/api/tools/agent-bridge/cert`                 | Bízzon (telepítse) a MITM root CA                                                                                                        |
+| DELETE              | `/api/tools/agent-bridge/cert`                 | Nem bízik meg (eltávolítja) a MITM gyökér CA — idempotenst (lásd 3.6.)                                                                   |
+| POST                | `/api/tools/agent-bridge/cert/regenerate`      | Az aktív tanúsítvány újragenerálása a tanúsítványmodell megváltoztatása nélkül (örökölt levél vagy gyökér-CA elforgatás, lásd a 3.1. — ) |
+| GET                 | `/api/tools/agent-bridge/cert/download`        | Az aktív PEM tanúsítvány streamelése letöltéshez (`ca.crt` a gyökér-CA-modell alatt, `server.crt` a legacy-leaf-es telepítésnél)         |
+| GET                 | `/api/tools/agent-bridge/bypass`               | Kikerülési minták listázása (`default` + `user`)                                                                                         |
+| PUT / POST          | `/api/tools/agent-bridge/bypass`               | Cserélje ki a felhasználó által meghatározott bypass mintákat nagykereskedelemben; a szerver beolvassa őket, amikor elindul              |
+| DELETE              | `/api/tools/agent-bridge/bypass?pattern=...`   | Távolítson el egyetlen, felhasználó által meghatározott megkerülési mintát                                                               |
+| GET                 | `/api/tools/agent-bridge/diagnose`             | Capture-pipeline önteszt (lásd: 3.6.)                                                                                                    |
+| POST                | `/api/tools/agent-bridge/repair`               | Árva MITM rendszerállapot visszavonása (lásd: 3.6.)                                                                                      |
+| GET                 | `/api/tools/agent-bridge/config`               | JSON hordozható konfiguráció exportálása (lásd: 3.7.)                                                                                    |
+| POST                | `/api/tools/agent-bridge/config`               | Hordozható JSON konfiguráció importálása (lásd: 3.7.)                                                                                    |
+| GET                 | `/api/tools/agent-bridge/upstream-ca`          | Állítsa be az upstream CA útvonalat                                                                                                      |
+| POST                | `/api/tools/agent-bridge/upstream-ca`          | Érvényesítse + persist upstream CA útvonalat                                                                                             |
+| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | Csak érvényesítés (száraz futás) egy upstream CA útvonal — nem marad fenn                                                                |
+| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | TPROXY transzparens-dekódolás rögzítési mód — lásd `docs/security/MITM-TPROXY-DECRYPT.md` (git; nincs `/docs`-be fordítva)               |
 
-Teljes OpenAPI-sémák: `docs/openapi.yaml` → `AgentBridge` címke.
+Teljes OpenAPI -sémák: `docs/openapi.yaml` → tag `AgentBridge`.
 
 ---
 

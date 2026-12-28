@@ -218,7 +218,7 @@ n'ebumnuche.
 
 ## ToS anya table
 
-> **ọkọlọtọ ToS bụ ndụmọdụ, ọ bụghị ọnụ ụzọ ụzọ.** Ndị na-eweta akara `tos` ka na-etinye na ntụgharị na combo/fallback na ndabara; Ọkọlọtọ na-adị naanị na `/dashboard/free-tiers` na `/api/free-tier/summary`. Oke ajụjụ `excludeTosAvoid` na-emetụta naanị nchikota nlegharị anya, ọ bụghị ụzọ njem zuru ụwa ọnụ. Mkpebi a na-ebi na `open-sse/config/freeTierCatalog.ts` (ozi, ọ bụghị igwe na-ebugharị).
+> **`avoid` na-emekwa ka onye na-eweta ya ghara ịzọ ụzọ `auto`.** Site na ndabara (`excludeTosAvoid`), akpaka routing na-amafe ndị na-eweta akara `avoid`, ọbụlagodi na ejikọrọ akaụntụ; ịrịọ ihe nlereanya ka na-arụ ọrụ ozugbo. Iji tinye ha, gbanye "Gụnye ndị na-eweta akara ToS: zere na akpaaka" na ibe Combos. Mkpebi ndị ọzọ bụ ndụmọdụ na naanị elu na `/dashboard/free-tiers` na `/api/free-tier/summary`. Oke ajụjụ `excludeTosAvoid` nke njedebe njedebe ahụ na-enyocha naanị nchịkọta, ọ bụghị ntụgharị. Mkpebi a bi na `open-sse/config/freeTierCatalog.ts`.
 
 > Agụ ngwa ngwa na usoro ndị na-eweta onye ọ bụla maka onye na-akwado onwe ya, onye naanị otu onye ọrụ proxy. `caution` = nkebi okwu nkeonwe ma ọ bụ proxy kwesịrị ịlele; `ambiguous` = edoghị anya; `ok` = anabatara nke ọma. Ozi, ọ bụghị ndụmọdụ gbasara iwu — ị kpebiri.
 

@@ -147,30 +147,30 @@ Consulte [A2A-SERVER.md](./A2A-SERVER.md) para obtener información sobre el pro
 
 ### Habilidades API (23)
 
-| ID                     | Área                                 | Punto de entrada                               |
-| :--------------------- | :----------------------------------- | :--------------------------------------------- |
-| `omni-auth`            | autenticación                        | Gestión de sesiones de autenticación +         |
-| `omni-providers`       | proveedores                          | Gestión de conexión de proveedores             |
-| `omni-models`          | modelos                              | Catálogo de modelos y capacidades.             |
-| `omni-combos-routing`  | enrutamiento de combos               | Estrategias de enrutamiento combinadas         |
-| `omni-api-keys`        | claves api                           | gestión de claves API                          |
-| `omni-usage-logs`      | registros de uso                     | Registros de uso y costos                      |
-| `omni-budget`          | presupuesto                          | Guardias de presupuesto                        |
-| `omni-settings`        | ajustes                              | Configuraciones globales                       |
-| `omni-proxies`         | apoderados                           | Gestión del grupo de proxy                     |
-| `omni-cache`           | cache                                | Caché de aviso semántico +                     |
-| `omni-compression`     | compresión                           | Motores de compresión de contexto              |
-| `omni-context-rtk`     | contexto-rtk                         | compresión RTK                                 |
-| `omni-resilience`      | resiliencia                          | Disyuntores + tiempos de reutilización         |
-| `omni-cli-tools`       | herramientas cli                     | herramientas CLI proxy REST                    |
-| `omni-tunnels`         | túneles                              | Gestión de túneles                             |
-| `omni-sync-cloud`      | nube de sincronización               | Sincronización en la nube                      |
-| `omni-db-backups`      | copias de seguridad de base de datos | Copias de seguridad de bases de datos          |
-| `omni-webhooks`        | ganchos web                          | Despachador de eventos de webhook              |
-| `omni-mcp`             | mcp                                  | Servidor MCP (110 herramientas, 3 transportes) |
-| `omni-agents-a2a`      | agents-a2a                           | protocolo del agente A2A                       |
-| `omni-version-manager` | administrador de versiones           | Gestión de versiones y actualizaciones.        |
-| `omni-inference`       | inferencia                           | Inferencia directa / completaciones            |
+| ID                     | Área                                 | Punto de entrada                        |
+| :--------------------- | :----------------------------------- | :-------------------------------------- |
+| `omni-auth`            | autenticación                        | Gestión de sesiones de autenticación +  |
+| `omni-providers`       | proveedores                          | Gestión de conexión de proveedores      |
+| `omni-models`          | modelos                              | Catálogo de modelos y capacidades.      |
+| `omni-combos-routing`  | enrutamiento de combos               | Estrategias de enrutamiento combinadas  |
+| `omni-api-keys`        | claves api                           | gestión de claves API                   |
+| `omni-usage-logs`      | registros de uso                     | Registros de uso y costos               |
+| `omni-budget`          | presupuesto                          | Guardias de presupuesto                 |
+| `omni-settings`        | ajustes                              | Configuraciones globales                |
+| `omni-proxies`         | apoderados                           | Gestión del grupo de proxy              |
+| `omni-cache`           | cache                                | Caché de aviso semántico +              |
+| `omni-compression`     | compresión                           | Motores de compresión de contexto       |
+| `omni-context-rtk`     | contexto-rtk                         | compresión RTK                          |
+| `omni-resilience`      | resiliencia                          | Disyuntores + tiempos de reutilización  |
+| `omni-cli-tools`       | herramientas cli                     | herramientas CLI proxy REST             |
+| `omni-tunnels`         | túneles                              | Gestión de túneles                      |
+| `omni-sync-cloud`      | nube de sincronización               | Sincronización en la nube               |
+| `omni-db-backups`      | copias de seguridad de base de datos | Copias de seguridad de bases de datos   |
+| `omni-webhooks`        | ganchos web                          | Despachador de eventos de webhook       |
+| `omni-mcp`             | mcp                                  | servidor MCP (stdio, SSE, HTTP stream)  |
+| `omni-agents-a2a`      | agents-a2a                           | protocolo del agente A2A                |
+| `omni-version-manager` | administrador de versiones           | Gestión de versiones y actualizaciones. |
+| `omni-inference`       | inferencia                           | Inferencia directa / completaciones     |
 
 ### Habilidades CLI (21)
 

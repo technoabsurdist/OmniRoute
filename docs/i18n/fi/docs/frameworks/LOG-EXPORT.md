@@ -50,7 +50,7 @@ Lapsi perii vain ratkaistun `DATA_DIR`, `NODE_ENV`, eksplisiittisen `TZ` (vanha 
 
 Kohdemoduulien on oltava tuottavissa ilman Next.js/server-only riippuvuuksia. Nykyinen BigQuery toteutus täyttää jo tämän sopimuksen. Pääsytunnusvälimuistit kestävät vain lapsijuoksua varten, eivät juoksujen yli. Node on tuettu suoritusaika (`package.json` -moottorit). Parhaimmillaan tuettu Bun yhteensopivuuspolku on olemassa (`bun:sqlite` in `src/lib/db/core.ts` / adapters ja `Dockerfile.bun`), joten vienti ei saa katketa sen alle. Alle Bun, vienti säilyttää edellisen prosessin aikana ja lähettää kertaluonteisen varoituksen: lapsi heap/timeout eristys ei ole käytettävissä. Käytä Nodea tapahtumasilmukan ja OOM eristykseen.
 
-Kun `includeBodies` on käytössä, valitse minuuttitason poljinnopeus, kuten `OMNIROUTE_LOG_EXPORT_CRON="*/5 * * * *"` sen sijaan, että keräät tuntikohtaista hyötykuormaa. Erä- ja rivirajoitukset rajoittavat edelleen jokaista ajoa. Prosessin käynnistämisestä maksetaan kohdetta ja ajoa kohti; Tämä vaihtaa pienen käynnistyskustannuk- sen palvelimen tapahtumasilmukan eristämiseen, ei vähennettyä CPU kokonaiskäyttöä.
+Kun `includeBodies` on käytössä, valitse minuuttitason poljinnopeus, kuten `OMNIROUTE_LOG_EXPORT_CRON="*/5 * * * *"` sen sijaan, että keräät tuntikohtaista hyötykuormaa. Erä- ja rivirajoitukset rajoittavat edelleen jokaista ajoa. Prosessin käynnistämisestä maksetaan kohdetta ja ajoa kohti; Tämä korvaa pienen käynnistyskustannuk- sen palvelimen tapahtumasilmukan eristämisestä, ei vähennä CPU kokonaiskäyttöä.
 
 ### Hyötykuormat (kehotteet ja täydennykset)
 
@@ -68,9 +68,13 @@ Vienti sisältää oletusarvoisesti vain yhteenvetokentät Lokit** lista** näyt
 | `pipeline_error`                 | Putkilinjatason virhetiedot epäonnistuneesta puhelusta                    |
 | `bodies_truncated`               | Totta, kun mikä tahansa yllä oleva kenttä osuu `maxBodyBytes`             |
 
-Tämä on nopeaa sisältöä, niin se on** oletuksena pois päältä** ja tarkoituksella määräpaikkakohtainen valinta. Kojelauta näyttää mitä toimitetaan, koska vienti ja `getCallLogById` jakavat yksityiskohtien erottelukyvyn: hyötykuormat on jo PII-puhdistettu ja salattu, kun niitä kirjoitetaan, ja `noLog` API -avaimella tehty puhelu ei tallenna mitään hyötykuormaa, joten ei ole mitään vietävää.
+Tämä on nopeaa sisältöä, niin se on** oletuksena pois päältä** ja tarkoituksella määräpaikkakohtainen valinta. Kojelauta näyttää mitä toimitetaan, koska vienti ja `getCallLogById` jakavat yksityiskohtien tarkkuuden. Muokkaus tapahtuu, kun puhelu kirjataan lokiin, ei silloin, kun se viedään:
 
-Hyötykuormat luetaan riviä kohden tiedostojärjestelmän artefaktista, joten hydratointi suoritetaan vain kohteissa, jotka sitä pyysivät. Puuttuva tai vioittunut artefakti vie yhteenvedon nollahyötykuormilla sen sijaan, että erä epäonnistuisi ja kohdistin jää päälle.
+- **Tunnistetiedot:** kentät, kuten `api_key`, `authorization` ja `password` tallennetaan nimellä `[REDACTED]`. Kehotteeseen liitetty avain on tekstiä, ei kenttää, joten se tallennetaan kirjoitettuna.
+- **Henkilötiedot:** tallennettu oletusarvoisesti vastaanotettuna. Kun `PII_RESPONSE_SANITIZATION` on päällä, `redact` (oletustila) tai `block` -tilassa, valikossa valitut tyypit** Dashboard → Settings → Security → PII masking** naamioituvat pyyntöihin ja vastauksiin. Pelkkä `PII_REDACTION_ENABLED` ei riitä: se peittää palveluntarjoajalle lähetetyn pyynnön, kun taas pyyntö sellaisena kuin asiakas sen lähetti ja vastaukset tallennetaan vastaanotettuina. Lipun laittaminen päälle ei muuta jo kirjattuja puheluita.
+- **Ei-log-avaimet:** `noLog` API -avaimella tehty puhelu ei tallenna lainkaan hyötykuormaa, joten ei ole mitään vietävää.
+
+Hyötykuormat luetaan riviä kohden tiedostojärjestelmän artefaktista, joten hydratointi suoritetaan vain kohteissa, jotka pyysivät sitä. Puuttuva tai vioittunut artefakti vie yhteenvetonsa nollahyötykuormilla sen sijaan, että erä epäonnistuisi ja kohdistin jää päälle.
 
 `maxBodyBytes` (oletus 262144) on isot kirjaimet jokaiseen kenttään. Pidemmät hyötykuormat ovat** mieluummin katkaistu kuin pudonnut** — leikattu kehote vastaa edelleen "mitä kysyttiin" — ja rivi merkitään `bodies_truncated`. Suoratoistettuja kappaleittain deltaja ei viedä; koottu vastaus on jo `pipeline_provider_response` ssä ja `pipeline_client_response` ssä.
 

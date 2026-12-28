@@ -322,11 +322,11 @@ Hifadhidata ya Singleton SQLite (`getDbInstance()` katika `core.ts`, uandishi wa
 
 Moduli za kikoa (kila moja inamiliki jedwali moja au zaidi): `apiKeys.ts`, `backup.ts`, `batches.ts` `evals.ts` `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts` `readCache.ts` `quotaSnapshots.ts` `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts` `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`, `webhooks.ts`.
 
-`migrations/` inashikilia faili 281 za `.sql` (zisizo na uwezo, shughuli) na inatekelezwa na `migrationRunner.ts` kwenye buti.
+`migrations/` inashikilia faili 281 za `.sql` (zisizo na uwezo, za kufanya shughuli) na inatekelezwa na `migrationRunner.ts` kwenye buti.
 
-Majedwali yaliyoundwa kote katika uhamaji (jumla ya 123):
+Baadhi ya jedwali ambazo uhamiaji huunda:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `request_detail_logs` `reasoning_cache` `registered_keys` `routing_decisions` `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager` `memories` pamoja na meza `webhooks` za utafutaji za FTS5 za kumbukumbu).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `routing_decisions` `registered_keys` `request_detail_logs` `semantic_cache` `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`( `proxy_assignments` na `webhooks` pepe za FTS5 za utafutaji wa kumbukumbu).
 
 ### 3.3 `src/domain/` — safu ya Kikoa
 
@@ -538,28 +538,28 @@ Faili mbili tekelezi zinafichuliwa katika `package.json` → `bin`:
 
 ## 7. `tests/`
 
-| Saraka                                               | Aina                                                                                                                               |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Majaribio ya kitengo kupitia kiendesha majaribio asilia cha Node (faili 1821, pamoja na saraka ndogo za `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Majaribio yanayohusisha moduli mbalimbali pamoja na hali ya DB                                                                     |
-| `tests/e2e/`                                         | Majaribio ya UI ya Playwright                                                                                                      |
-| `tests/e2e/protocol-clients.test.ts`                 | Majaribio ya e2e ya itifaki za MCP/A2A                                                                                             |
-| `tests/translator/`                                  | Majaribio mahususi ya kitafsiri                                                                                                    |
-| `tests/security/`                                    | Majaribio ya kurudi nyuma kwa usalama                                                                                              |
-| `tests/load/`                                        | Majaribio ya mzigo / msongo                                                                                                        |
-| `tests/golden-set/`                                  | Matokeo ya marejeleo kwa ajili ya majaribio ya kurudi nyuma ya kitafsiri                                                           |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Usaidizi                                                                                                                           |
+| Orodha                                               | Aina                                                                                                                    |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Majaribio ya kitengo kupitia kiendesha jaribio asili cha Node (faili 1821, pamoja na `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | Vipimo vya hali ya DB-moduli- +                                                                                         |
+| `tests/e2e/`                                         | vipimo vya Playwright UI                                                                                                |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A itifaki e2e                                                                                                     |
+| `tests/translator/`                                  | Majaribio mahususi ya mtafsiri                                                                                          |
+| `tests/security/`                                    | Rejea za usalama                                                                                                        |
+| `tests/load/`                                        | Vipimo vya mzigo / mkazo                                                                                                |
+| `tests/golden-set/`                                  | Matokeo ya marejeleo ya urejeshaji wa mtafsiri                                                                          |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Msaada                                                                                                                  |
 
 Amri za kawaida:
 
-| Amri                                                     | Kinachoendeshwa                                                                                         |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Majaribio yote ya `tests/unit/*.test.ts` kupitia kiendesha majaribio cha Node (utekelezaji sambamba 10) |
-| `npm run test:vitest`                                    | Kifurushi cha majaribio cha Vitest (MCP, autoCombo, cache)                                              |
-| `npm run test:e2e`                                       | Kifurushi cha majaribio ya UI cha Playwright                                                            |
-| `npm run test:protocols:e2e`                             | Majaribio ya e2e ya itifaki za MCP + A2A                                                                |
-| `npm run test:coverage`                                  | Kizingiti cha ufunikaji (≥60% ya mistari/kauli/vitendakazi/matawi)                                      |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Uendeshaji wa faili moja                                                                                |
+| Amri                                                                                                                                          | Inaendesha nini                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `npm run test:unit`                                                                                                                           | `tests/unit/*.test.ts` zote kupitia kiendesha jaribio la Node (concurrency 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP, autoCombo, kache)                                           |
+| `npm run test:e2e`                                                                                                                            | Playwright UI Suite                                                            |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A e2e                                                                  |
+| `npm run test:coverage`                                                                                                                       | Lango la kufunika (≥ 60% lines/statements/functions/branches)                  |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Faili moja kukimbia                                                            |
 
 ---
 

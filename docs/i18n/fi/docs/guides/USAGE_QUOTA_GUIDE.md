@@ -251,7 +251,7 @@ Otetaan tilannekuvia** jokaisesta pyynnöstä** joka käyttää > 0 -hintaa ja k
 
 ## SenseNova Token Plan -kiintiö
 
-SenseNova Token Plan -saldo näkyy vain SenseNova konsolissa, joka hylkää päättelynäppäimen API. Lukeakseen sen OmniRoute tarvitsee yhteyteen tallennetun konsolin kirjautumistunnuksen (`signin.sensecore.cn`) päivitystunnuksen. Ilman sitä yhteydelle ei näytetä kiintiötä.
+SenseNova Token Plan -saldo näkyy vain SenseNova konsolissa, joka hylkää päättelyavaimen API. Lukeakseen sen OmniRoute tarvitsee yhteyteen tallennetun konsolin kirjautumistunnuksen (`signin.sensecore.cn`) päivitystunnuksen. Ilman sitä yhteydelle ei näytetä kiintiötä.
 
 **Mitkä liitännät:** sisäänrakennettu `sensenova` palveluntarjoaja ja OpenAI- tai Anthropic-yhteensopivat mukautetut yhteydet, joiden `providerSpecificData.baseUrl` isäntä on `token.sensenova.cn` (`open-sse/services/usage/sensenovaTokenPlan.ts`).
 
@@ -346,9 +346,9 @@ Vastaus:
 
 Käyttötietoja käytetään kojelaudan tai MCP työkalujen kautta, ei suorien REST vientipäätepisteiden kautta. Käytettävissä oleva analytiikka:
 
-- **`/api/usage/analytics`** — kootut käyttötiedot (ryhmittele mallin, palveluntarjoajan, avaimen mukaan)
+- **`/api/usage/analytics`** — kootut käyttötiedot (ryhmä mallin, palveluntarjoajan, avaimen mukaan)
 - **`/api/usage/quota`** — nykyinen kiintiön tila API avainta kohti
-- **`/api/usage/history`** — pyyntöhistorian lokit
+- **`/api/usage/history`** — -pyyntöhistorialokit
 
 ---
 
@@ -382,7 +382,7 @@ Käyttöhistorian säilyttäminen konfiguroidaan UI tai `/api/settings/database`
 
 Oletusarvoisesti käyttöhistoria säilytetään** 90 päivää** .
 
-Palveluntarjoajan kiintiön tilannevedokset pyyhkäistään erikseen, ja sisäänrakennettu 90 päivän katkaisuaika. Tallennettu arvo korvaa sen:** Kiintiön tilannekuvat (päiviä)** Tietokanta-asetuksissa hyväksyy arvot 1 - 365 ja `retention.quotaSnapshots` API ssä 1 - 3650. Kaikki kyseisellä kojelautasivulla tehdyt tallennukset tallentavat myös kentässä näkyvän arvon.
+Palveluntarjoajan kiintiön tilannevedokset pyyhkäistään erikseen, ja sisäänrakennettu 90 päivän katkaisuaika. Tallennettu arvo korvaa sen:** Kiintiön tilannekuvat (päiviä)** Tietokanta-asetuksissa hyväksyy arvot 1 - 365 ja `retention.quotaSnapshots` API ssä 1 - 3650. Tietokanta-asetusten tallentaminen kojelautaan tallentaa myös kyseisessä kentässä näkyvän arvon.
 
 ### Puhdistus
 

@@ -104,7 +104,8 @@ Die Wiedergabe ist aktiviert, wenn `requiresReasoningReplay(provider, model)` `t
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 retain_thinking; `-nothink` Varianten bleiben ausgeschlossen)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -162,6 +163,7 @@ Der Cache macht zwei Endpunkte unter `src/app/api/cache/reasoning/route.ts` verf
 - **Keine Begründung, kein Cache:** `cacheReasoningFromAssistantMessage` gibt `0` zurück, wenn die Assistentennachricht kein `reasoning_content` / `reasoning` Feld enthält, sodass unüberlegte Antworten nichts kosten.
 - **Auch das Schreiben ist gesperrt:** Beide Aufrufseiten in `chatCore.ts` (Nicht-Streaming und Streaming) rufen `cacheReasoningFromAssistantMessage()` nur auf, wenn `requiresReasoningReplay(provider, model)` `true` — dasselbe Prädikat ist, das die Leseseite prüft. Installationen, die niemals einen Replay-Anbieter berühren, zahlen nicht mehr für das Schreiben, die Indexaktualisierung und die try/catch für jede begründungstragende Antwort.
 - **Nicht-strikte Anbieter:** Wenn `requiresReasoningReplay` `false` ist und das Zielformat OpenAI ist, ist der Übersetzer** Streifen** Jedes `reasoning_content` Feld aus ausgehenden Nachrichten — OpenAI Chat Completions akzeptiert es nicht.
+- **Qwen4 opportunistische Erhaltung:** `preserve_thinking` Standardeinstellung von Qwen4 ist aktiviert, und NVIDIA/Inferway akzeptiert `reasoning_content` das bei nachfolgenden Werkzeugumdrehungen als Echo angezeigt wird. Diese Modelle behalten echte client/translated oder erfasste Argumente im OpenAI-Format-Tool-Verlauf bei und geben zwischengespeicherte Überlegungen im Claude-Ziel-Tool-Verlauf wieder, während `-nothink` Varianten ausgeschlossen bleiben und nicht-strikte Hosts bei einem Cache-Fehler für beide Zielformate keinen synthetischen Platzhalter erhalten.
 
 ## Muse Opaque-Reasoning Ownership
 

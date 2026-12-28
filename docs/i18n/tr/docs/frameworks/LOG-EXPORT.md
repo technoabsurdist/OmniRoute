@@ -35,7 +35,7 @@ server (decrypt + validate config, reconcile cursor)
 
 Düğümde çalıştırılan her hedef, ayrı, kısa ömürlü bir OS alt süreci başlatır ( IPC ile değil, `worker_threads` ile `child_process` ). Gövde okumaları, yük JSON parsing/serialization, hedef `prepare()` ve hedef ağ I/O tümü sunucunun olay döngüsünde değil, orada çalışır. Yalnızca yapılandırma ve küçük ilerleme mesajları IPC geçer; dışa aktarılan kayıtlar hiçbir zaman sunucuya geri dönmez. Cron işi ve Run now rotası aynı genel sonucu ve örtüşme korumasını korur.
 
-Çocuk, sunucunun çözümlenen `DATA_DIR/storage.sqlite` salt okunur olarak `node:sqlite` kullanarak `busy_timeout=5000` ve `query_only=ON` ile açar. Hiçbir DB singleton'unu içe aktarmaz ve hiçbir geçiş, yedekleme veya SQLite güncellemesi gerçekleştirmez. Missing/corrupt yapıt defter tutma (bozuk yapı UPDATE dahil) yalnızca kontrol paneli ayrıntı yolunda kalır. Her iki yol da saf bir ayrıntı çözümleyiciyi paylaşıyor; dışa aktarma, eşzamansız dosya sistemi okumalarını ve aynı yapıyı kullanır → eski satır içi → eski disk → yok çözümleme sırası. Bir çalıştırma, alt okuyucuyu açtığında maksimum ekleme satır kimliğinin anlık görüntüsünü alır; daha sonraki eklemeler bir sonraki çalıştırmayı bekler. Bu, uzun ömürlü bir SQLite işlemi değil, bir ekleme sınırıdır: WAL yazarları ve kontrol noktaları, ağ beklemeleri sırasında serbest kalır. Mevcut satırların Updates/deletions bu sınır tarafından dondurulmaz.
+Çocuk, sunucunun çözümlenen `DATA_DIR/storage.sqlite` salt okunur olarak `node:sqlite` kullanarak `busy_timeout=5000` ve `query_only=ON` ile açar. Hiçbir DB singleton'unu içe aktarmaz ve hiçbir geçiş, yedekleme veya SQLite güncellemesi gerçekleştirmez. Missing/corrupt yapıt defter tutma (bozuk yapı UPDATE dahil) yalnızca kontrol paneli ayrıntı yolunda kalır. Her iki yol da saf bir ayrıntı çözümleyiciyi paylaşıyor; dışa aktarma, eşzamansız dosya sistemi okumalarını ve aynı yapıyı kullanır → eski satır içi → eski disk → yok çözünürlük sırası. Bir çalıştırma, alt okuyucuyu açtığında maksimum ekleme satır kimliğinin anlık görüntüsünü alır; daha sonraki eklemeler bir sonraki çalıştırmayı bekler. Bu, uzun ömürlü bir SQLite işlemi değil, bir ekleme sınırıdır: WAL yazarları ve kontrol noktaları, ağ beklemeleri sırasında serbest kalır. Mevcut satırların Updates/deletions bu sınır tarafından dondurulmaz.
 
 Kabul edilen her gruptan sonra çocuk bir onay bekler. Sunucu önce imleci `advanceLogExportCursor` ile tutar, ardından `ack` gönderir; bir sonraki parti ondan önce başlamıyor. Gönderim hatası, kilitlenme veya zaman aşımı kayıtları, söz konusu toplu işlemi ilerletmeden başarısız olur. Daha önce onaylanan gruplar bağlı kalır; en fazla bir onaylanmamış parti yeniden gönderilebilir. Başarı yalnızca `done` ve temiz bir çocuk çıkışından sonra kaydedilir. Başarısızlıklar çocuğu SIGTERM ile sonlandırır, 500 ms sonra SIGKILL yükselir ve çalıştırıcı işlemin kapanmasını bekler.
 
@@ -54,21 +54,25 @@ Hedef modüller Next.js/server-only bağımlılıkları olmadan içe aktarılabi
 
 ### Yükler (istemler ve tamamlamalar)
 
-Varsayılan olarak dışa aktarma yalnızca Günlüklerin özet alanlarını taşır.** liste** gösterir. Açılıyor** İstemleri ve yanıtları dışa aktar** (`includeBodies`) ayrıca Günlüklerin gönderdiklerini de gönderir** detay** her arama için bölme gösterilir:
+Varsayılan olarak dışa aktarma yalnızca Günlükler'deki özet alanlarını taşır.** liste** gösterir. Açılıyor** İstemleri ve yanıtları dışa aktar** (`includeBodies`) ayrıca Günlüklerin gönderdiklerini de gönderir** detay** her arama için bölme gösterilir:
 
-| Alan                             | Ne tutar                                                          |
-| -------------------------------- | ----------------------------------------------------------------- |
-| `request_body` / `response_body` | Kontrol paneli bunları oluştururken çağrı verileri                |
-| `pipeline_route_decision`        | Yönlendiricinin hangi hedefi ve modeli seçtiği                    |
-| `pipeline_client_request`        | Ham istek tam olarak müşterinin gönderdiği şekilde                |
-| `pipeline_openai_request`        | Dahili OpenAI şekline çevrildikten sonra                          |
-| `pipeline_provider_request`      | Gerçekte yukarı yönde gönderildiği şekliyle, sağlayıcı lehçesinde |
-| `pipeline_provider_response`     | Ham yukarı akış yanıtı                                            |
-| `pipeline_client_response`       | Arayan kişiye ne geri verildi?                                    |
-| `pipeline_error`                 | Başarısız bir çağrı için ardışık düzen düzeyinde hata ayrıntısı   |
-| `bodies_truncated`               | Yukarıdaki herhangi bir alan `maxBodyBytes` çarptığında doğrudur  |
+| Alan                             | Ne tutar                                                         |
+| -------------------------------- | ---------------------------------------------------------------- |
+| `request_body` / `response_body` | Kontrol paneli bunları oluştururken çağrı verileri               |
+| `pipeline_route_decision`        | Yönlendiricinin hangi hedefi ve modeli seçtiği                   |
+| `pipeline_client_request`        | Ham istek tam olarak müşterinin gönderdiği şekilde               |
+| `pipeline_openai_request`        | Dahili OpenAI şekline çevrildikten sonra                         |
+| `pipeline_provider_request`      | Aslında yukarı yönde gönderildiği gibi, sağlayıcı lehçesinde     |
+| `pipeline_provider_response`     | Ham yukarı akış yanıtı                                           |
+| `pipeline_client_response`       | Arayan kişiye ne geri verildi?                                   |
+| `pipeline_error`                 | Başarısız bir çağrı için ardışık düzen düzeyinde hata ayrıntısı  |
+| `bodies_truncated`               | Yukarıdaki herhangi bir alan `maxBodyBytes` çarptığında doğrudur |
 
-Bu hızlı içeriktir, dolayısıyla** varsayılan olarak kapalı** ve kasıtlı olarak varış noktasına göre bir seçim. Dışa aktarma ve `getCallLogById` ayrıntı çözümünü paylaştığından, gönderilenler kontrol panelinde gösterilir: yükler zaten PII açısından temizlenir ve yazıldığında gizli olarak düzenlenir ve `noLog` API anahtarıyla yapılan bir çağrı hiçbir yük depolamaz, dolayısıyla dışa aktarılacak hiçbir şey yoktur.
+Bu hızlı içeriktir, dolayısıyla** varsayılan olarak kapalı** ve kasıtlı olarak varış noktasına göre bir seçim. Dışa aktarma ve `getCallLogById` ayrıntı çözümünü paylaştığından, gösterge panosunda gösterilenler gönderilir. Düzenleme, bir çağrı dışa aktarıldığında değil günlüğe kaydedildiğinde gerçekleşir:
+
+- **Kimlik bilgileri:** `api_key`, `authorization` ve `password` gibi alanlar `[REDACTED]` olarak depolanır. Bilgi istemine yapıştırılan anahtar bir alan değil metindir, dolayısıyla yazıldığı gibi saklanır.
+- **Kişisel veriler:** varsayılan olarak alındığı şekilde saklanır. `PII_RESPONSE_SANITIZATION` açıkken, `redact` (varsayılan mod) veya `block` modunda, seçilen türler** Kontrol Paneli → Ayarlar → Güvenlik → PII maskeleme** isteklerde ve yanıtlarda maskelenir. `PII_REDACTION_ENABLED` tek başına yeterli değildir: sağlayıcıya gönderilen isteği maskeler, istemcinin gönderdiği istek ve yanıtlar alındığı gibi saklanır. Bir bayrağın açılması halihazırda günlüğe kaydedilmiş aramaları değiştirmez.
+- **Kayıt tutmayan anahtarlar:** `noLog` API anahtarıyla yapılan bir çağrı hiçbir yük depolamaz, dolayısıyla dışa aktarılacak hiçbir şey yoktur.
 
 Yükler, dosya sistemi yapısından satır başına okunur, bu nedenle nemlendirme yalnızca onu isteyen hedefler için çalışır. Eksik veya bozuk bir yapıt, toplu işlemin başarısız olması ve imlecin zor durumda kalması yerine özetini boş verilerle dışarı aktarır.
 

@@ -84,7 +84,7 @@ Eşiğin altında sağlayıcı** Olumsuz** soğutma olarak kabul edilir; bir ba�
 
 - OAuth tabanı: 5s
 - API anahtarı tabanı: 3 sn
-- API anahtarı 429: yukarı akış `Retry-After`/reset headers/parseable sıfırlama metnini tercih eder
+- API anahtarı 429: yukarı akış `Retry-After` /reset headers/parseable sıfırlama metnini tercih eder
 - Geri çekilme: `baseCooldownMs * 2 ** failureIndex`
 
 **Sağlayıcı başına yeniden deneme gecikmesi.** Sağlayıcı ayrıntı sayfasında bir** Gecikmeyi yeniden dene** (Otomatik, 15 saniyeden 1 saate kadar) seçeneğini seçin. `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` kaydeder (1–21600, `PATCH /api/resilience` aracılığıyla). Hız sınırı hatası herhangi bir yukarı akış yeniden deneme ipucu taşımadığında, bu değer sağlayıcı için ölçeklendirilmiş geri çekilmenin yerini alır ve `backoffLevel` 0'a (`open-sse/services/rotationConfig.ts::overrideFor`) sıfırlar. Hız sınırlı hatanın önceliği, önce en yüksek: yukarı akış yeniden deneme ipucu, ardından bağlantı başına `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, ardından sağlayıcı başına yeniden deneme gecikmesi, ardından env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS` ve ardından ölçeklendirilmiş geri çekilme. Alanı otomatik olarak kaldırır. Yalnızca hız sınırı nedenini etkiler, hiçbir zaman terminal durumlarını etkilemez.
@@ -123,7 +123,7 @@ Bunlar, kimlik bilgileri değişene veya operatör bunları sıfırlayana kadar 
 
 `providerSpecificData.disableCooling === true` her geçici arızada bağlantıyı yönlendirilebilir tutar. Hata hala kaydediliyor (`lastError`, `errorCode`), ancak:
 
-- ısrarlı soğutma asla yapışmaz: `src/lib/db/providers.ts` `buildMergedConnectionUpdate()` hangi yazar onları ürettiyse, gelecekteki bir `rateLimitedUntil`, geçici bir `testStatus` (`unavailable` / `rate_limited`) ve `stripTransientCoolingForOptOut()` `backoffLevel` `src/lib/db/providers/coolingOptOut.ts`) bırakır; `setConnectionRateLimitUntil()` işlem dışıdır;
+- ısrarlı soğutma asla yapışmaz: `src/lib/db/providers.ts` `buildMergedConnectionUpdate()` hangi yazar onları ürettiyse, gelecekteki bir `rateLimitedUntil`, geçici bir `testStatus` (`unavailable` / `rate_limited`) ve `backoffLevel` `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`) düşürür; `setConnectionRateLimitUntil()` işlem dışıdır;
 - bayrağın etkinleştirilmesi halihazırda devam edenleri temizler ve `clearCoolingForOptedOutConnections()` başlangıçta bu tür satırları tarar;
 - model kilitlemeleri (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), Codex alt (codex/spark) bekleme süreleri, bağlantı kapsamlı devre kesici, bağlantı başına birleşik soğuma izleyicisi, hesap semafor bloğu ve hız sınırı yöneticisinin yukarı akış duraklatmalarının tümü okunan `isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`, 2s önbellek).
 
@@ -206,7 +206,7 @@ Regresyon korumaları: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/ban
 
 - TTL çözünürlüğü: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Yeni pinler: `fill-first`, `priority` ve `cost-optimized` yeni bir oturumu öncelik sırasına göre ilk uygun hesaba sabitler (hesapların eşzamanlılık sınırında atlanması), böylece daha düşük öncelikler yalnızca yük devretmede kalır. Diğer hesap stratejileri onu en az kullanılan hesaba (`startsNewSessionsOnLru()`) bağlar.
+- Yeni pinler: `fill-first`, `priority` ve `cost-optimized` yeni bir oturumu öncelik sırasına göre ilk uygun hesaba sabitler (hesapların eşzamanlılık sınırında atlanması), böylece daha düşük öncelikler yalnızca yük devretmede kalır. `expiry-first` ve `expiryFirstOrder: "deadline"` bunu kotası ilk sıfırlanan hesaba sabitler. Diğer hesap stratejileri ve varsayılan `rate` sırasındaki `expiry-first`, onu en son kullanılan hesaba (`startsNewSessionsOnLru()`) sabitler.
 - Başlık çıkarma (genel, herhangi bir sağlayıcı): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Kalıcı pin tablosu: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Ayar: `sessionAffinityTtlMs` (ms cinsinden global TTL, `0` devre dışı bırakılır) — `src/lib/db/settings.ts`. Önceden yapılandırılmış herhangi bir Codex TTL yeni varsayılan olarak taşıyan `124_generic_session_affinity_ttl.sql` geçişiyle Yalnızca Codex `codexSessionAffinityTtlMs` yeniden adlandırıldı.
@@ -219,7 +219,7 @@ Regresyon korumaları: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/ban
 
 **Kapsam:** bir istemci isteği (birleşik isteğin her hedefi onu paylaşır). Katılım; yok veya `any-account` varsayılan yük devretmeyi korur.
 
-**Amaç:** bir hesap iptal sınıfı 401 (`token_invalidated`, `token_revoked`, reddedilen yenileme belirteci, devre dışı bırakılmış hesap) ile yanıt verdiğinde, varsayılan yönlendirici isteği bir sonraki hesapta yeniden oynatır. Bir üst çalışma alanını paylaşan OAuth lisansları için (örneğin birkaç ChatGPT Business/Team koltuğu), aynı çalışma alanının kardeş koltuğunda iptal edilen koltukta başlayan bir konuşmayı tekrar oynatır. 401'i yüzeye çıkarmayı tercih eden operatörler bu yük devretmeyi sınırlayabilir veya kapatabilir.
+**Amaç:** bir hesap iptal sınıfı 401 (`token_invalidated`, `token_revoked`, reddedilen yenileme belirteci, devre dışı bırakılmış hesap) ile yanıt verdiğinde, varsayılan yönlendirici isteği bir sonraki hesapta yeniden oynatır. Bir üst çalışma alanını paylaşan OAuth lisansları için (örneğin, birkaç ChatGPT Business/Team koltuğu), aynı çalışma alanının kardeş koltuğunda iptal edilen koltukta başlayan bir konuşmayı tekrar oynatır. 401'i yüzeye çıkarmayı tercih eden operatörler bu yük devretmeyi sınırlayabilir veya kapatabilir.
 
 - Ayar: `revokedCredentialFailover: { mode, providers }` — `mode` `any-account` (varsayılan), `other-workspace` (aynı `providerSpecificData.workspaceId` sahip hesapları atla, Codex `chatgpt-account-id` olarak gönderdiği değer) veya `none` (sağlayıcının başka bir hesabı yok; istemci 401'i alır). `providers` sağlayıcı kimliği başına `mode` geçersiz kılar. Şema: `src/shared/validation/settingsSchemas.ts`; çözünürlük: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
 - Uygulama: `src/sse/handlers/chat/revokedCredentialFailover.ts` (sınıflandırıcı ve istek kapsamlı koruma), `src/sse/handlers/chat.ts` `handleSingleModelChat` bağlanmıştır. Koruma bloklarındaki birleşik hedef, istek kapsamlı bir kod olan `revoked_credential_failover_blocked` ile yerel olarak yanıtlanır, böylece hiçbir zaman çevrilmeyen hesap soğutulmaz.

@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | ፋይል         | ዓላማ                                                            |
 | ----------- | -------------------------------------------------------------- |
 | `AGENTS.md` | ለእያንዳንዱ AI ረዳት ነጠላ የእውነት ምንጭ፡ የአውራጃ ስብሰባዎች፣ የጥራት በሮች፣ ሃርድ ደንቦች |
-| `CLAUDE.md` | ክላውድ ኮድ-የተወሰኑ ዴልታዎች; `AGENTS.md` ያስመጣል                         |
+| `CLAUDE.md` | Claude ኮድ-የተወሰኑ ዴልታዎች; `AGENTS.md` ያስመጣል                       |
 | `GEMINI.md` | ጌሚኒ-ተኮር ዴልታዎች; ወደ `AGENTS.md` ይመለሳሉ                            |
 
 የጎጆ አስጎብኚዎች ከሚገልጹት ኮድ ቀጥሎም አሉ `open-sse/services/AGENTS.md` እና `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | ራሱን የቻለ ማዋቀር ከዋና `complexity` + `max-lines-per-function` ጋር ብቻ (በሙከራዎች ጥቅም ላይ የዋለ)  |
 | `prettier.config.mjs` / `.prettierignore` | Prettier ደንቦች እና ማግለያዎች                                                             |
 | `.editorconfig`                           | የአርታዒ ነባሪዎች (ባለ2-ቦታ ገብ)                                                             |
-| `.markdownlint.json`                      | የምክር ምልክት ማድረጊያ lint (`npm run lint:md`)                                            |
+| `.markdownlint.json`                      | የማማከር ማርክ ሊንት (`npm run lint:md`)፣ በ `.markdownlint-cli2.jsonc` ውስጥ ይዘልላል           |
 | `.vale.ini`                               | የምክር ፕሮዝ ሊንት (`npm run lint:prose`)፣ መዝገበ ቃላት በ `.vale/`                            |
 
 ### ሙከራዎች, ግምገማ እና ሽፋን
@@ -138,10 +138,10 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | ፋይል                               | ዓላማ                                                                     |
 | --------------------------------- | ----------------------------------------------------------------------- |
 | `Dockerfile`                      | ባለብዙ ደረጃ ምስል (`builder` → `runner-base` → `runner-web` / `runner-cli*`) |
-| `Dockerfile.bun`                  | አማራጭ ምስል በ Bun ሩጫ ጊዜ (በ `docker-publish.yml` የተሰራ)                      |
-| `docker-compose.yml`              | ነባሪ በፕሮፋይሎች (ቤዝ፣ ድር፣ ክሊ፣ አስተናጋጅ፣ ማህደረ ትውስታ፣ ክሊፕሮክሲያፒ፣…) አዘጋጅ።           |
+| `Dockerfile.bun`                  | ተለዋጭ ምስል በ Bun ሩጫ ጊዜ (በ `docker-publish.yml` የተሰራ)                      |
+| `docker-compose.yml`              | ነባሪ በመገለጫዎች (ቤዝ ፣ ድር ፣ ክሊ ፣ አስተናጋጅ ፣ ማህደረ ትውስታ ፣ ክሊፕሮክሲያፒ ፣…) ያፃፉ       |
 | `docker-compose.prod.yml`         | በፖርት 20130 ላይ የተለየ የምርት-ቅጽበተ-ፎቶ ምሳሌ                                     |
-| `docker-compose.selfhost.yml`     | አንድ-ትዕዛዝ loopback ራስን አስተናጋጅ (ጥንዶች ከ `.env.selfhost.example` ጋር)        |
+| `docker-compose.selfhost.yml`     | አንድ-ትእዛዝ loopback እራስ አስተናጋጅ (ጥንዶች ከ `.env.selfhost.example` ጋር)        |
 | `docker-compose.ollama-local.yml` | Docker OmniRoute ከአስተናጋጅ-ተወላጅ Ollama ጋር ማውራት                            |
 | `.dockerignore`                   | Docker ግንባታ-አውድ ማግለያዎች                                                  |
 | `fly.toml`                        | Fly.io መተግበሪያ ማዋቀር (ወደብ 20128፣ `/data` ድምጽ)                             |
@@ -152,15 +152,15 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | -------------------------------------------- | --------------------------------------------------------------------- |
 | `.gitleaks.toml`                             | gitleaks ሚስጥራዊ-መቃኘት ህጎች እና የፈቃድ ዝርዝሮች                                 |
 | `.trivyignore`                               | ለኮንቴይነር ምስል ቅኝት ተቀባይነት ያለው-አደጋ ማፈን                                    |
-| `.zizmor.yml`                                | zizmor GitHub የእርምጃዎች ደህንነት-የኦዲት ውቅር                                  |
-| `socket.yml`                                 | Socket.dev መተግበሪያ ማዋቀር (ዱካ ችላ ይላል፣ CI በር አይደለም)                       |
+| `.zizmor.yml`                                | zizmor GitHub የእርምጃዎች ደህንነት-የኦዲት ማዋቀር                                 |
+| `socket.yml`                                 | Socket.dev መተግበሪያ ማዋቀር (ዱካ ችላ ይላል፤ CI በር አይደለም)                       |
 | `sonar-project.properties`                   | SonarQube/SonarCloud ፕሮጀክት ውቅር                                        |
 | `knip.json`                                  | ጥቅም ላይ ያልዋለ files/exports/deps ማዋቀርን (ምግቦች `npm run check:dead-code`) |
 | `.size-limit.json`                           | የጥቅል መጠን በጀቶች                                                         |
 | `.mergify.yml`                               | የውህደት-ወረፋ ውቅረትን አዋህድ                                                  |
 | `.coderabbit.yaml`                           | CodeRabbit ግምገማ ውቅር                                                   |
 | `.cbmignore`                                 | ለ codebase-memory-mcp ኮድ መረጃ ጠቋሚ ዝርዝርን ችላ በል                          |
-| `.gitignore` / `.gitattributes` / `.mailmap` | ደንቦችን፣ LF መስመር መጨረሻዎችን ለስክሪፕቶች፣ ቀኖናዊ ደራሲ ማንነቶችን ችላ ይበሉ                |
+| `.gitignore` / `.gitattributes` / `.mailmap` | ደንቦችን ችላ ይበሉ፣ ለስክሪፕቶች LF መስመር መጨረሻዎች፣ ቀኖናዊ ደራሲ ማንነቶች                  |
 
 ### የአካባቢ አብነቶች፣ ግዛት እና ምግቦች
 
@@ -219,8 +219,8 @@ src/
 | `app/api/tools/traffic-inspector/`                                  | የትራፊክ ኢንስፔክተር REST API — [TRAFFIC_INSPECTOR.md](../frameworks/TRAFFIC_INSPECTOR.md)                                                           |
 | `app/(dashboard)/dashboard/`                                        | በአንድ ዳሽቦርድ ክፍል አንድ አቃፊ (አቅራቢዎች፣ ጥንብሮች፣ ሎግዎች፣ አጠቃቀም፣ ወጪዎች፣ መሸጎጫ፣ መጭመቂያ፣ ማህደረ ትውስታ፣ የመጫወቻ ስፍራ፣ የፍለጋ መሳሪያዎች፣ ቅንብሮች፣ መሳሪያዎች፣…)                    |
 | `app/(dashboard)/home/`                                             | የመነሻ ማያ ገጽ እና መግብሮቹ                                                                                                                           |
-| `app/docs/`                                                         | የሰነዶች ተመልካች በ `source.config.ts` ውስጥ የተዘረዘሩትን የፉማዶክስ ክፍሎችን ያሳያል                                                                               |
-| `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | የስር አቀማመጥ፣ ስርወ ግቤት (ማዞሪያዎች)፣ PWA መግለጫ፣ አለምአቀፍ CSS                                                                                             |
+| `app/docs/`                                                         | በ `source.config.ts` ውስጥ የተዘረዘሩትን የፉማዶክስ ክፍሎችን የሚያሳይ የሰነዶች ተመልካች                                                                              |
+| `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | የስር አቀማመጥ፣ ስርወ ግቤት (ማዞሪያዎች)፣ PWA አንጸባራቂ፣ አለምአቀፍ CSS                                                                                           |
 | `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | የስህተት ገደቦች እና ውድቀቶች                                                                                                                           |
 
 API መንገዶች `Route → CORS → Zod validation → optional auth → policy → handler` ይከተላሉ; [ARCHITECTURE.md](ARCHITECTURE.md) እና [API_REFERENCE ይመልከቱ .md](../reference/API_REFERENCE.md).

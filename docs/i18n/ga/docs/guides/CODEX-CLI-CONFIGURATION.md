@@ -272,45 +272,34 @@ codex -p chat     # cx/gpt-5.5, gan iarracht socraithe (réamhshocrú an fhreast
 
 ## Próifílí a ghiniúint go huathoibríoch le `omniroute setup-codex`
 
-Má ritheann tú OmniRoute ar VPS, is féidir leat comhaid phróifíle a ghiniúint go huathoibríoch ón gcatalóg bheo samhlacha:
+Má ritheann tú OmniRoute ar VPS, is féidir leat comhaid phróifíle a ghiniúint go huathoibríoch ó chatalóg na samhla beo:
 
 ```bash
-# Ó VPS (úsáideann sé OmniRoute áitiúil ar phort 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Ó aon ríomhaire — treoraigh chuig do VPS é
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Réamhamharc gan comhaid a scríobh
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Ná gin ach próifílí GLM agus Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Scríobh chuig eolaire saincheaptha
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Faigheann an t-ordú `/v1/models`, úsáideann sé próifílí mionchoigeartaithe le haghaidh samhlacha aitheanta, téann sé i muinín meiteashonraí na catalóige le haghaidh samhlacha téacs comhoiriúnacha eile, agus scríobhann sé `~/.codex/<name>.config.toml` do gach ceann acu. Tá sé idéimitheach — is féidir é a rith arís go sábháilte.
+Faigheann an t-ordú `/v1/models`, úsáideann sé próifílí tiúnta do mhúnlaí aitheanta, titeann sé ar ais go dtí meiteashonraí catalóg do mhúnlaí téacs comhoiriúnacha eile, agus scríobhann `~/.codex/<name>.config.toml` do gach ceann acu. Idepotent — sábháilte a ath-reáchtáil.
 
-Mura bhfuil sainmhíniú `model_providers.omniroute` sa bhunchomhad `config.toml`, cuireann
-`setup-codex` follasach an sainmhíniú sin san áireamh i ngach forleagan ginte, agus úsáid á baint as an
-gcríochphointe áitiúil nó cianda roghnaithe. Fágann sé an bunchomhad gan athrú. Faightear sainmhíniú
-soláthraí atá ann cheana le hoidhreacht, lena n-áirítear a chríochphointe agus a shocruithe fíordheimhnithe. Cuireann
-TOML neamhbhailí sa bhunchomhad stop leis an nginiúint sula scríobhtar próifílí.
+Mura bhfuil aon sainmhíniú `model_providers.omniroute` ag an mbonn `config.toml`, áiríonn `setup-codex` sainráite an sainmhíniú sin i ngach forleagan ginte, ag baint úsáide as an críochphointe áitiúil nó cianda roghnaithe. Fágann sé an bunchomhad gan athrú. Faightear sainmhíniú soláthraí reatha le hoidhreacht, lena n-áirítear críochphointe agus socruithe fíordheimhnithe. Cuireann bonn neamhbhailí TOML stop le giniúint roimh phróifílí a scríobh.
 
-Nuair a sholáthraíonn tú `--api-key` nó `OMNIROUTE_API_KEY`, tagraíonn soláthraí nuashainithe do
-`env_key = "OMNIROUTE_API_KEY"`; ní shábháiltear ná ní phriontáiltear an eochair féin sa
-réamhamharc choíche. Socraigh an athróg sin sa timpeallacht ina seolann tú Codex. Gan
-eochair sholáthraithe, níl aon riachtanas eochrach sa sainmhíniú nua, le haghaidh ásc OmniRoute
-atá cumraithe chun glacadh le hiarratais neamhfhíordheimhnithe.
+Nuair a sholáthraíonn tú `--api-key` nó `OMNIROUTE_API_KEY`, tagraíonn soláthraí nua-shainithe do `env_key = "OMNIROUTE_API_KEY"`; ní dhéantar an eochair féin a shábháil ná a phriontáil sa réamhamharc. Socraigh an athróg sin sa timpeallacht ina seolann tú Codex. Gan eochair soláthraithe, níl aon phríomhriachtanas leis an sainmhíniú nua, mar shampla OmniRoute atá cumraithe chun glacadh le hiarratais neamhdheimhnithe.
 
-Caomhnaíonn uathshioncronú roghnach na catalóige a bhfuil cur síos air thíos sainmhínithe soláthraí atá
-i bhforleagan cheana féin ach ní chuireann sé socruithe nua soláthraí ar bun; cumraigh an soláthraí
-ar dtús le socrú follasach nó leis an deais. Fágtar socruithe soláthraí atá ann cheana ar lár
-ó réamhamhairc rith thirim toisc go bhféadfadh dintiúir arna mbainistiú ag an oibreoir a bheith iontu.
+Leis an gcatalóg rogha an diúltaithe a shioncronú go huathoibríoch, caomhnaíonn sé sainmhínithe an tsoláthraí i bhforleagan cheana féin ach ní bhunaítear socruithe soláthraí nua; cumraigh an soláthraí ar dtús leis an socrú sainráite nó leis an deais. Fágtar socruithe soláthraithe atá ann faoi láthair ar lár ó réamhamharcanna tirime toisc go bhféadfadh go bhfuil dintiúir arna mbainistiú ag oibreoir iontu.
 
-Is féidir le OmniRoute na comhaid phróifíle chéanna seo a **uathshioncronú** freisin tar éis d’fhionnachtain/iompórtáil rathúil samhlacha soláthraí an chatalóg bheo a athrú. Tá sé seo **roghnach agus múchta de réir réamhshocraithe**: scoránaigh é ón **deais CLI Code** ("Uathshioncronú próifílí CLI" → Codex), nó socraigh `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (urramaíonn sé `CLI_ALLOW_CONFIG_WRITES` freisin, atá casta air de réir réamhshocraithe). Nuair atá sé cumasaithe, ní scríobhann sé ach comhaid phróifíle ar leith `~/.codex/*.config.toml`; ní athraíonn sé an comhad gníomhach/réamhshocraithe `~/.codex/config.toml`, socruithe Codex-lb, fíordheimhniú ná roghnú soláthraí choíche.
+Is féidir le OmniRoute freisin** uathshioncronú** na comhaid phróifíl chéanna seo tar éis múnla soláthraí rathúil discovery/import a athrú ar an gcatalóg beo. Tá sé seo** rogha an diúltaithe agus as de réir réamhshocraithe** : scoránaigh ón** Painéal na nIonstraimí cód CLI** (" próifíl CLI auto-sync" → Codex), nó socraigh `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (ómós sé freisin `CLI_ALLOW_CONFIG_WRITES`, ar aghaidh de réir réamhshocraithe). Nuair a bhíonn sé cumasaithe ní scríobhann sé ach comhaid phróifíle `~/.codex/*.config.toml` ar leith; ní athraíonn sé na socruithe active/default `~/.codex/config.toml`, Codex-lb, údar, nó roghnú soláthraí.
 
 ---
 

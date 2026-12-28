@@ -170,7 +170,7 @@ refactor(db): სიხშირის შეზღუდვის ცხრი�
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -228,7 +228,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 
 PR გახსნამდე გამოიყენეთ [Contribution Golden Path](docs/ops/CONTRIBUTION_GOLDEN_PATH.md), რათა გაატაროთ ფოკუსირებული ციკლი იმის შესახებ, რაც შეცვალეთ. სრული ერთეულის კომპლექტი (გატეხილი CI, იხ. [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ), Vitest, დაფარვის იატაკი და ღვეზელი (იხ. ზემოთ „დაფარვის შენიშვნები“) და წარმოების კონსტრუქცია CI ს პასუხისმგებლობაა — მათ ადგილობრივად გაშვება არ ამატებს სიგნალს, რომ PR შემოწმება უკვე არ მოგცემთ, ხოლო პატარა მანქანებზე მას შეუძლია გაჯერდეს მასპინძელი (#8084):
 
-- გაუშვით სატესტო ფაილები, რომლებიც მოიცავს თქვენს ცვლილებას: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- გაუშვით სატესტო ფაილები, რომლებიც მოიცავს თქვენს ცვლილებას: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - გაუშვით `npm run lint`
 - ჩართეთ ან განაახლეთ ავტომატური ტესტები იმავე PR ში, როდესაც შეიცვლება წარმოების კოდი
 - `node:test` ფაილებში მოათავსეთ ყველა უმაღლესი დონის `await` (როგორიცაა `await import(...)`) პირველ `test()` / `describe()` მდე: `--test-force-exit` ქვეშ, ტესტები, რომლებიც რეგისტრირებულია მას შემდეგ, რაც ის ჩუმად ვერასოდეს გაშვება (#18045; იძულებითი `npm run check:test-tla-order`)
@@ -240,7 +240,7 @@ PR გახსნამდე გამოიყენეთ [Contribution Gold
 - პროვაიდერის მთარგმნელები და ფორმატის კონვერტაცია
 - სიჩქარის შეზღუდვა, ამომრთველი და ელასტიურობა
 - სემანტიკური ქეში, იმპოტენცია, პროგრესის თვალყურის დევნება
-- მონაცემთა ბაზის ოპერაციები და სქემა (21 DB მოდული)
+- მონაცემთა ბაზის ოპერაციები და სქემა
 - OAuth ნაკადები და ავთენტიფიკაცია
 - API საბოლოო წერტილის ვალიდაცია (Zod v4)
 - MCP სერვერის ინსტრუმენტები და ფარგლების აღსრულება
@@ -292,7 +292,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -310,7 +310,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -395,14 +395,14 @@ docs/
    npm run quality:evidence-stub -- --provider '<id>' --model '<id>' --url '<url>' --source-type public-page
    ```
 
-   დაამატეთ JSON `evidence` მასივს `config/quality/free-catalog-evidence.json` ში, ჩაანაცვლეთ ამ მწკრივის ნებისმიერი ჩანაწერი. შეავსეთ ყველა `TODO` წყაროს ამონაწერით, მოთხოვნის შემთხვევაში, რეზიუმე, შეზღუდვები და თქვენი სახელი ან GitHub სახელური. ამოიღეთ რიგის ძველი გასაღები `debt` დან, თუ ეს არის. წაშალეთ ძველი ჩანაწერები IDs მოდელისთვის, რომლებიც წაიშალა, დაარქვეს ან მოინიშნა `discontinued`.
+   დაამატეთ JSON `evidence` მასივს `config/quality/free-catalog-evidence.json` ში, შეცვალეთ ნებისმიერი ჩანაწერი ამ მწკრივისთვის. შეავსეთ ყველა `TODO` წყაროს ამონაწერით, თუ მოითხოვება, რეზიუმე, შეზღუდვები და თქვენი სახელი ან GitHub სახელური. ამოიღეთ რიგის ძველი გასაღები `debt` დან, თუ ეს არის. წაშალეთ ძველი ჩანაწერები IDs მოდელისთვის, რომლებიც წაიშალა, დაარქვეს ან მოინიშნა `discontinued`.
 
 4. იმავე PR ში განაახლეთ პროვაიდერის ზონდი `scripts/quality/catalog-drift/manifest.json` ში. განაახლეთ მოსალოდნელი ფრაზა ან JSON მტკიცება, `excerpt.sha256_16` და `backs` საჭიროებისამებრ. დაამატეთ ზონდი, თუ პროვაიდერს არ აქვს. გამოიყენეთ საჯარო GET გვერდზე ან API პროვაიდერის საკუთარ დომენში. თუ დღევანდელი წყარო ეწინააღმდეგება კატალოგს და გამოსწორება უნდა დაელოდო, არ შეცვალოთ `backs` მის დასამალად. ასე თქვით გამოცემაში და PR აღწერაში. თუ ზონდი კვლავ აღმოაჩენს იგივე ცვლილებას საკითხის დახურვის შემდეგ, როგორც დასრულებული, დეტექტორი კომენტარს აკეთებს, რომ ზონდი კვლავ ხედავს ძველ საბაზისო ხაზს.
 5. გაუშვით ორივე შემოწმება.
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. გახსენით PR და დაამატეთ `Closes #<issue>` მის აღწერას.

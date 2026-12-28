@@ -206,7 +206,7 @@ src/app/api/services/
 
 ጥልቅ-ዳይቭ `docs/frameworks/EMBEDDED-SERVICES.md`
 
-#### 3.1.3 `src/app/api/v1/` — OpenAI-ተኳሃኝ የህዝብ API
+#### 3.1.3 `src/app/api/v1/` — OpenAI-ተኳሃኝ የሕዝብ API
 
 ```
 v1/
@@ -286,8 +286,8 @@ Route → CORS preflight → Zod body validation → optional auth
 | `spend/`          | `batchWriter.ts` (ከኋላ ቋት ጻፍ)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `sync/`           | `bundle.ts`፣ `tokens.ts` (ክላውድ ማመሳሰል)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `system/`         | የስርዓት ደረጃ ረዳቶች                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `translator/`     | ከፍተኛ-ደረጃ ተርጓሚ ሙጫ (ወኪሎች ወደ `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `usage/`          | የአጠቃቀም አካውንቲንግ `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                             |
+| `translator/`     | ከፍተኛ ደረጃ ተርጓሚ ሙጫ (ወኪሎች ወደ `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `usage/`          | የአጠቃቀም ሒሳብ: `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                                |
 | `versionManager/` | + ሥሪት አንጸባራቂን በራስ-አዘምን                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `ws/`             | WebSocket ድልድይ                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `zed-oauth/`      | Zed አርታዒ OAuth ፍሰት                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -316,17 +316,17 @@ Route → CORS preflight → Zod body validation → optional auth
 
 የጎራ ሞጁሎች (እያንዳንዱ አንድ ወይም ብዙ ሠንጠረዦች አሉት) `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts` `compressionCombos.ts` `proxies.ts` `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts` `webhooks.ts` `files.ts`, `creditBalance.ts` `upstreamProxy.ts` `databaseSettings.ts` `syncTokens.ts` `detailedLogs.ts` `stats.ts` `domainState.ts` `secrets.ts` `encryption.ts` `readCache.ts` `evals.ts` `models.ts` `migrationRunner.ts` `tierConfig.ts` `modelComboMappings.ts` `sessionAccountAffinity.ts` `oneproxy.ts` `reasoningCache.ts` `prompts.ts` `registeredKeys.ts` `providers.ts` `settings.ts` `providerLimits.ts` `stateReset.ts` `jsonMigration.ts` `versionManager.ts` `quotaSnapshots.ts` `healthCheck.ts`
 
-`migrations/` 281 ስሪት የሆኑ `.sql` ፋይሎችን (idempotent, transactional) ይይዛል እና በ `migrationRunner.ts` ቡት ላይ ይፈጸማል.
+`migrations/` 281 ስሪት የሆኑ `.sql` ፋይሎችን ይይዛል (idempotent, transactional) እና በ `migrationRunner.ts` ሲነሳ ነው የሚፈጸመው.
 
-በፍልሰቶቹ ላይ የተፈጠሩ ሰንጠረዦች (በአጠቃላይ 123)፦
+ፍልሰቶቹ የሚፈጥሯቸው አንዳንድ ሠንጠረዦች፡-
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history` `domain_fallback_chains` `domain_lockout_state`, `eval_cases`, `eval_runs`, `mcp_tool_audit` `upstream_proxy_config` `eval_suites` `tier_config` `files` `usage_history` `hourly_usage_summary` `request_detail_logs` `provider_connections` `routing_decisions` `provider_key_limits` `semantic_cache` `proxy_assignments` `skill_executions` `proxy_logs` `sync_tokens` `proxy_registry` `skills` `quota_snapshots`, `reasoning_cache` `webhooks` `registered_keys` `tier_assignments` `provider_nodes` `key_value` `model_combo_mappings` FTS5 ትውስታ `version_manager` `session_account_affinity` `memories`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains` `domain_lockout_state` `eval_cases`, `eval_runs`, `eval_suites` `version_manager` `memories` `usage_history` `files` `upstream_proxy_config` `hourly_usage_summary` `tier_assignments` `key_value` `routing_decisions` `provider_key_limits` `semantic_cache` `proxy_assignments` `session_account_affinity` `proxy_logs` `skill_executions` `proxy_registry` `skills` `quota_snapshots` `sync_tokens` `reasoning_cache` `webhooks` `registered_keys` `model_combo_mappings` `mcp_tool_audit` `request_detail_logs` `provider_nodes` `provider_connections` `tier_config` FTS5.
 
 ### 3.3 `src/domain/` — የጎራ ንብርብር
 
-የጎራ አገልግሎቶች እና የግምገማ ኮንትራቶች። አንዳንድ ሞጁሎች በቀጥታ የጥያቄ መንገድ ይባላሉ; ሌሎች ደግሞ ራሳቸውን የቻሉ ኮንትራቶች ይቀራሉ። ይህ አጠቃላይ ማውጫ ከ I/O የጸዳ ነው ወይም እያንዳንዱን ሞጁል መቀየር የምርት መስመር ላይ ተጽዕኖ ያሳድራል ብለው አያስቡ።
+የጎራ አገልግሎቶች እና የግምገማ ኮንትራቶች። አንዳንድ ሞጁሎች በቀጥታ የጥያቄ መንገድ ይባላሉ; ሌሎች ደግሞ ራሳቸውን የቻሉ ኮንትራቶች ይቀራሉ። ይህ አጠቃላይ ማውጫ ከ I/O ነፃ ነው ወይም እያንዳንዱን ሞጁል መለወጥ የምርት መስመር ላይ ተጽዕኖ ያሳድራል ብለው አያስቡ።
 
-የቀጥታ የፖሊሲ ገጽታዎች `src/shared/utils/apiKeyPolicy.ts` እና `src/sse/handlers/chat/resolvedModelPolicy.ts` ናቸው። የቀጥታ ጥምር አያያዝ እና የዒላማ አፈታት `open-sse/services/combo.ts` ይጠቀሙ። የተሞከሩት `policyEngine.ts` እና `comboResolver.ts` ኮንትራቶች፣ከ `src/lib/container.ts` ጋር፣የተፈተሸው የውይይት መጠይቅ መንገድ መስመር አይደለም። የማዘዋወር ለውጥ ሲያቅዱ ከነዚያ ንቁ ንጣፎች ይለዩዋቸው።
+የቀጥታ የፖሊሲ ገጽታዎች `src/shared/utils/apiKeyPolicy.ts` እና `src/sse/handlers/chat/resolvedModelPolicy.ts` ናቸው። የቀጥታ ጥምር አያያዝ እና የዒላማ አፈታት `open-sse/services/combo.ts` ይጠቀሙ። የተሞከሩት `policyEngine.ts` እና `comboResolver.ts` ኮንትራቶች፣ከ `src/lib/container.ts` ጋር፣የተፈተሸው የውይይት መጠይቅ መንገድ መስመር አይደለም። የማዘዋወር ለውጥ ሲያቅዱ ከነዚያ ንቁ ቦታዎች ይለዩዋቸው።
 
 | ፋይል                                        | ዓላማ                            |
 | ------------------------------------------ | ------------------------------ |
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| ማውጫ                                                  | ዓይነት                                                                                           |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | በNode ተወላጅ የሙከራ አስኪያጅ የሚከናወኑ የዩኒት ሙከራዎች (1821 ፋይሎች፣ እንዲሁም `api/`, `auth/`, `authz/` ንዑስ ማውጫዎች) |
-| `tests/integration/`                                 | ተሻጋሪ-ሞጁል + የDB ሁኔታ ሙከራዎች                                                                       |
-| `tests/e2e/`                                         | የPlaywright UI ሙከራዎች                                                                           |
-| `tests/e2e/protocol-clients.test.ts`                 | የMCP/A2A ፕሮቶኮል e2e                                                                             |
-| `tests/translator/`                                  | ለተርጓሚው የተለዩ ሙከራዎች                                                                              |
-| `tests/security/`                                    | የደህንነት ድግመት ሙከራዎች                                                                              |
-| `tests/load/`                                        | የጭነት / የጫና ሙከራዎች                                                                               |
-| `tests/golden-set/`                                  | ለተርጓሚ ድግመት ሙከራዎች የማጣቀሻ ውጤቶች                                                                    |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ድጋፍ                                                                                            |
+| ማውጫ                                                  | ዓይነት                                                                                 |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `tests/unit/`                                        | የዩኒት ሙከራዎች በመስቀለኛ መንገድ ቤተኛ የሙከራ ሯጭ (1821 ፋይሎች፣ እና `api/`፣ `auth/`፣ `authz/` subdirs) |
+| `tests/integration/`                                 | ተሻጋሪ ሞዱል + DB-ግዛት ሙከራዎች                                                              |
+| `tests/e2e/`                                         | Playwright UI ሙከራዎች                                                                  |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A ፕሮቶኮል e2e                                                                    |
+| `tests/translator/`                                  | ተርጓሚ-የተወሰኑ ሙከራዎች                                                                     |
+| `tests/security/`                                    | የደህንነት ድጋፎች                                                                          |
+| `tests/load/`                                        | ጭነት / የጭንቀት ሙከራዎች                                                                    |
+| `tests/golden-set/`                                  | ለተርጓሚ ድግግሞሾች የማጣቀሻ ውጤቶች                                                              |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ድጋፍ                                                                                  |
 
-የተለመዱ ትዕዛዞች፦
+የተለመዱ ትዕዛዞች
 
-| ትዕዛዝ                                                     | የሚያስኬደው                                                       |
-| -------------------------------------------------------- | ------------------------------------------------------------- |
-| `npm run test:unit`                                      | ሁሉንም `tests/unit/*.test.ts` በNode የሙከራ አስኪያጅ ያስኬዳል (ትይዩነት 10) |
-| `npm run test:vitest`                                    | የVitest ስብስብ (MCP, autoCombo, cache)                          |
-| `npm run test:e2e`                                       | የPlaywright UI ስብስብ                                           |
-| `npm run test:protocols:e2e`                             | የMCP + A2A ፕሮቶኮል e2e                                          |
-| `npm run test:coverage`                                  | የሽፋን መግቢያ መስፈርት (≥60% መስመሮች/መግለጫዎች/ፈንክሽኖች/ቅርንጫፎች)             |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | አንድ ፋይል ማስኬድ                                                  |
+| ትዕዛዝ                                                                                                                                          | ምን ይሰራል                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | ሁሉም `tests/unit/*.test.ts` በኖድ የሙከራ ሯጭ በኩል (concurrency 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP፣ autoCombo፣ መሸጎጫ)                         |
+| `npm run test:e2e`                                                                                                                            | Playwright UI Suite                                         |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A ፕሮቶኮል e2e                                         |
+| `npm run test:coverage`                                                                                                                       | የሽፋን በር (≥ 60% lines/statements/functions/branches)         |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | ነጠላ ፋይል አሂድ                                                 |
 
 ---
 

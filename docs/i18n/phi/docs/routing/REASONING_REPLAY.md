@@ -104,11 +104,12 @@ Ang replay ay pinagana kapag ibinalik ng `requiresReasoningReplay(provider, mode
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; ang mga variant `-nothink` ay mananatiling hindi kasama)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
-Ang pagdaragdag ng bagong mahigpit provider/model ay nangangahulugan ng pagdaragdag sa isa sa mga listahang ito at pagsulat ng isang pagsubok sa yunit na nagsasaad ng replay na iniksyon. Dapat banggitin ng paglalarawan PR ang eksaktong upstream na 400 string na nag-udyok sa pagbabago.
+Ang pagdaragdag ng bagong mahigpit provider/model ay nangangahulugan ng pagdaragdag sa isa sa mga listahang ito at pagsulat ng isang pagsubok sa yunit na nagsasaad ng replay na iniksyon. Dapat banggitin ng paglalarawan PR ang eksaktong upstream 400 string na nag-udyok sa pagbabago.
 
 ## REST API
 
@@ -162,6 +163,7 @@ Inilalantad ng cache ang dalawang endpoint sa ilalim ng `src/app/api/cache/reaso
 - **Walang pangangatwiran, walang cache:** `cacheReasoningFromAssistantMessage` ay nagbabalik ng `0` kapag ang mensahe ng katulong ay walang patlang na `reasoning_content` / `reasoning`, kaya walang halaga ang mga sagot na hindi nag-iisip.
 - **Ang pagsulat ay may gate din:** parehong tumatawag sa mga site sa `chatCore.ts` (non-streaming at streaming) tumawag lang `cacheReasoningFromAssistantMessage()` kapag `requiresReasoningReplay(provider, model)` ay `true` — ang parehong predicate sa read side checks. Ang mga pag-install na hindi kailanman nakakaapekto sa isang replay provider ay huminto sa pagbabayad para sa pagsulat, pag-update ng index, at ang try/catch sa bawat tugon na may katwiran.
 - **Mga hindi mahigpit na provider:** Kapag `requiresReasoningReplay` ay `false` at ang target na format ay OpenAI, ang tagasalin** mga piraso** anumang `reasoning_content` field mula sa mga papalabas na mensahe — OpenAI Chat Completions ay hindi tumatanggap nito.
+- **Qwen4 oportunistang pangangalaga:** Naka-on ang default `preserve_thinking` ng Qwen4, at NVIDIA/Inferway ay tumatanggap `reasoning_content` na nag-echo pabalik sa mga pagliko ng follow-up na tool. Ang mga modelong ito ay nagpapanatili ng tunay na client/translated o nakuhang pangangatwiran sa kasaysayan ng tool na OpenAI-format at i-replay ang naka-cache na pag-iisip sa kasaysayan ng tool na target ng Claude, habang ang mga variant `-nothink` ay nananatiling hindi kasama at ang mga hindi mahigpit na host ay hindi tumatanggap ng synthetic na placeholder sa cache miss para sa alinmang target na format.
 
 ## Muse Opaque-Reasoning Ownership
 

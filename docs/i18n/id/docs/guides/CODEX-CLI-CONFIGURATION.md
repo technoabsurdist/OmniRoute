@@ -272,47 +272,36 @@ codex -p chat     # cx/gpt-5.5, tanpa effort yang ditetapkan (default server)
 
 ---
 
-## Membuat profil secara otomatis dengan `omniroute setup-codex`
+## Menghasilkan profil secara otomatis dengan `omniroute setup-codex`
 
-Jika Anda menjalankan OmniRoute di VPS, Anda dapat membuat file profil secara otomatis dari katalog model aktif:
+Jika Anda menjalankan OmniRoute di VPS, Anda dapat membuat file profil secara otomatis dari katalog model langsung:
 
 ```bash
-# Dari VPS (menggunakan OmniRoute lokal pada port 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Dari mesin mana pun — arahkan ke VPS Anda
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Pratinjau tanpa menulis file
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Hanya buat profil GLM dan Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Tulis ke direktori khusus
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Perintah tersebut mengambil `/v1/models`, menggunakan profil yang telah disesuaikan untuk model yang dikenali, menggunakan metadata katalog sebagai alternatif untuk model teks lain yang kompatibel, dan menulis `~/.codex/<name>.config.toml` untuk setiap model. Bersifat idempoten — aman untuk dijalankan kembali.
+Perintah ini mengambil `/v1/models`, menggunakan profil yang disetel untuk model yang dikenal, kembali ke metadata katalog untuk model teks lain yang kompatibel, dan menulis `~/.codex/<name>.config.toml` untuk masing-masing model. — idempoten aman untuk dijalankan kembali.
 
-Jika `config.toml` dasar tidak memiliki definisi `model_providers.omniroute`, pemanggilan eksplisit
-`setup-codex` akan menyertakan definisi tersebut dalam setiap overlay yang dibuat, menggunakan endpoint
-lokal atau jarak jauh yang dipilih. File dasar tidak akan diubah. Definisi penyedia yang sudah ada
-akan diwarisi, termasuk endpoint dan pengaturan autentikasinya. TOML dasar yang tidak valid
-akan menghentikan pembuatan sebelum profil ditulis.
+Jika `config.toml` dasar tidak memiliki definisi `model_providers.omniroute`, `setup-codex` eksplisit menyertakan definisi tersebut di setiap overlay yang dihasilkan, menggunakan titik akhir lokal atau jarak jauh yang dipilih. Itu membuat file dasar tidak berubah. Definisi penyedia yang ada diwariskan, termasuk pengaturan titik akhir dan autentikasinya. TOML basis yang tidak valid menghentikan pembuatan sebelum menulis profil.
 
-Saat Anda memberikan `--api-key` atau `OMNIROUTE_API_KEY`, penyedia yang baru didefinisikan akan merujuk ke
-`env_key = "OMNIROUTE_API_KEY"`; kunci itu sendiri tidak pernah disimpan atau ditampilkan dalam
-pratinjau. Tetapkan variabel tersebut di lingkungan tempat Anda menjalankan Codex. Tanpa
-kunci yang diberikan, definisi baru tidak memiliki persyaratan kunci, untuk instans OmniRoute
-yang dikonfigurasi agar menerima permintaan tanpa autentikasi.
+Saat Anda memasukkan `--api-key` atau `OMNIROUTE_API_KEY`, penyedia yang baru ditentukan merujuk ke `env_key = "OMNIROUTE_API_KEY"`; kuncinya sendiri tidak pernah disimpan atau dicetak di pratinjau. Setel variabel tersebut di lingkungan tempat Anda meluncurkan Codex. Tanpa kunci yang disediakan, definisi baru tidak memiliki persyaratan kunci, untuk instance OmniRoute yang dikonfigurasi untuk menerima permintaan yang tidak diautentikasi.
 
-Sinkronisasi otomatis katalog yang bersifat opsional dan dijelaskan di bawah ini mempertahankan definisi penyedia yang sudah
-ada dalam overlay, tetapi tidak melakukan bootstrap terhadap pengaturan penyedia baru; konfigurasikan penyedia
-terlebih dahulu melalui penyiapan eksplisit atau dasbor. Pengaturan penyedia yang sudah ada tidak disertakan
-dalam pratinjau dry-run karena mungkin berisi kredensial yang dikelola oleh operator.
+Sinkronisasi otomatis katalog keikutsertaan yang dijelaskan di bawah ini mempertahankan definisi penyedia yang sudah ada dalam overlay tetapi tidak mem-bootstrap pengaturan penyedia baru; konfigurasikan penyedia terlebih dahulu dengan pengaturan eksplisit atau dasbor. Pengaturan penyedia yang ada dihilangkan dari pratinjau uji coba karena mungkin berisi kredensial yang dikelola operator.
 
-OmniRoute juga dapat **menyinkronkan secara otomatis** file profil yang sama ini setelah proses penemuan/impor model penyedia berhasil mengubah katalog aktif. Fitur ini **bersifat opsional dan dinonaktifkan secara default**: aktifkan dari **dasbor CLI Code** ("Sinkronisasi otomatis profil CLI" → Codex), atau tetapkan `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (fitur ini juga mematuhi `CLI_ALLOW_CONFIG_WRITES`, yang aktif secara default). Saat diaktifkan, fitur ini hanya menulis file profil `~/.codex/*.config.toml` yang terpisah; fitur ini tidak pernah mengubah `~/.codex/config.toml` aktif/default, pengaturan Codex-lb, autentikasi, atau pemilihan penyedia.
+OmniRoute juga bisa** sinkronisasi otomatis** file profil yang sama ini setelah model penyedia yang sukses discovery/import mengubah katalog langsung. Ini** ikut serta dan tidak aktif secara default** : alihkan dari** dasbor Kode CLI** (" sinkronisasi otomatis profil CLI " → Codex), atau setel `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (juga menghormati `CLI_ALLOW_CONFIG_WRITES`, diaktifkan secara default). Saat diaktifkan, ia hanya menulis file profil `~/.codex/*.config.toml` terpisah; itu tidak pernah mengubah active/default `~/.codex/config.toml`, pengaturan Codex-lb, auth, atau pilihan penyedia.
 
 ---
 

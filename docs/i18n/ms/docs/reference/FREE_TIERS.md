@@ -218,7 +218,7 @@ Kebanyakan angka "token percuma setiap bulan" dalam ruang ini ialah jumlah label
 
 ## meja perhatian ToS
 
-> **bendera ToS adalah penasihat, bukan pintu laluan.** Pembekal bertanda `tos` masih disertakan dalam penghalaan dan combo/fallback secara lalai; bendera hanya muncul pada `/dashboard/free-tiers` dan `/api/free-tier/summary`. Parameter pertanyaan `excludeTosAvoid` mempengaruhi paparan ringkasan sahaja, bukan penghalaan global. Keputusan itu hidup dalam `open-sse/config/freeTierCatalog.ts` (maklumat, tidak dibaca oleh enjin penghalaan).
+> **`avoid` juga menghalang pembekal daripada laluan `auto`.** Secara lalai (`excludeTosAvoid`), penghalaan automatik melangkau pembekal bertanda `avoid`, walaupun dengan akaun disambungkan; meminta model secara langsung masih berfungsi. Untuk memasukkannya, hidupkan "Sertakan pembekal bertanda ToS: elakkan secara automatik" pada halaman Kombo. Keputusan lain adalah nasihat dan hanya muncul pada `/dashboard/free-tiers` dan `/api/free-tier/summary`. Parameter pertanyaan `excludeTosAvoid` bagi titik akhir itu menapis ringkasan sahaja, bukan penghalaan. Keputusan itu tinggal di `open-sse/config/freeTierCatalog.ts`.
 
 > Bacaan pantas pada setiap syarat penyedia untuk proksi peribadi pengguna tunggal yang dihoskan sendiri. `caution` = penggunaan peribadi atau klausa proksi yang patut disemak; `ambiguous` = tidak jelas; `ok` = dibenarkan dengan jelas. Bermaklumat, bukan nasihat undang-undang — anda membuat keputusan.
 

@@ -376,13 +376,13 @@ Exemple d'appel d'agent :
 
 Les données d'utilisation augmentent ~ à 10 Ko par requête. À grande échelle, cela peut être important.
 
-### Paramètres de rétention
+### Paramètres de conservation
 
 La conservation de l'historique d'utilisation est configurée via les paramètres de base de données dans UI ou via `/api/settings/database`.
 
 Par défaut, l'historique d'utilisation est conservé pour** 90 jours** .
 
-Les instantanés du quota du fournisseur sont balayés séparément, avec un délai intégré de 90 jours. Une valeur enregistrée le remplace :** Instantanés de quota (jours)** dans les paramètres de la base de données accepte 1 à 365, et `retention.quotaSnapshots` dans API accepte 1 à 3650. Toute sauvegarde sur cette page du tableau de bord stocke également la valeur affichée dans le champ.
+Les instantanés du quota du fournisseur sont balayés séparément, avec un délai intégré de 90 jours. Une valeur enregistrée le remplace :** Instantanés de quota (jours)** dans les paramètres de la base de données accepte 1 à 365, et `retention.quotaSnapshots` dans le API accepte 1 à 3650. L'enregistrement des paramètres de la base de données dans le tableau de bord stocke également la valeur affichée dans ce champ.
 
 ### Nettoyage
 

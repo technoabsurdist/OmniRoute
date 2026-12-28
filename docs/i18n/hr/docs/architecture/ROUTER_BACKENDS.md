@@ -67,7 +67,7 @@ Sva tijela pogreške oblikovana su pomoću `createErrorResponse()` → `{ error:
 
 ## Pozadina za usmjeravanje releja osi B — (strana otpreme)
 
-Samo proxy staza releja `/api/v1/relay/chat/completions` odabire pozadinu slanja; glavna `/api/v1/chat/completions` površina nikada ne konzultira `routingBackend.ts`.
+Proxy staza releja `/api/v1/relay/chat/completions` odabire pozadinu slanja. `/v1/chat/completions` i `/v1/messages` čitaju istu postavku kroz `src/shared/services/bifrost/bifrostRouting.ts` i zadržavaju neke zahtjeve na izvornom cjevovodu: pogledajte [krajnje točke Bifrosta](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **Izbor** (`resolveRelayRoutingBackend`): jedan globalni env prekidač — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Ako nije postavljeno, `auto` kada je Bifrost konfiguriran + omogućen, inače `ts`.
 - **Ponašanje:**
@@ -76,7 +76,7 @@ Samo proxy staza releja `/api/v1/relay/chat/completions` odabire pozadinu slanja
   - `ts` / post-fallback: izvorni `open-sse` translator/executor cjevovod.
 - **Hlađenje:** per-`baseUrl` neuspjeh hlađenje u `bifrostCooldown.ts`.
 
-Odabir je** sve ili ništa na razini štafete danas** — ne postoji zamjena motora po pružatelju ili zahtjevu na `release/v3.8.43`. Vrata po zahtjevu dodaju se radom manifesta sidecar-a ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) manifest + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`), koji dopušta `auto` da usmjerava samo pružatelje koji ispunjavaju uvjete za manifest kroz Bifrost.
+Odabir je** sve ili ništa na razini štafete danas** — ne postoji zamjena motora po pružatelju ili zahtjevu na `release/v3.8.43`. Vrata po zahtjevu se dodaju radom manifesta sidecar-a ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) manifest + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`), koji dopušta `auto` da usmjerava samo pružatelje koji ispunjavaju uvjete za manifest kroz Bifrost.
 
 ## Integracija nadzorne ploče
 

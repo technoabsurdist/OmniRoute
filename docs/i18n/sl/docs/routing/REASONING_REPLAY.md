@@ -104,7 +104,8 @@ Ponovno predvajanje je omogočeno, ko `requiresReasoningReplay(provider, model)`
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 ohraniti_razmišljanje; različice `-nothink` ostanejo izključene)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -160,8 +161,9 @@ Predpomnilnik izpostavi dve končni točki pod `src/app/api/cache/reasoning/rout
 - **Obnovitev po zrušitvi:** Po ponovnem zagonu je pomnilnik prazen, vendar DB še vedno vsebuje nepotečene vnose. Prvo iskanje za dani `tool_call_id` je zadetek DB ; nadaljnja iskanja so spominski zadetki.
 - **Opomba nadgradnje:** vnosi, ki so obstajali pred spremembo imenskega prostora provider/model uporabljajo prejšnji izvleček in se ne ujemajo več; ostanejo v SQLite dokler jim ne poteče 2 h TTL, nato pa se očistijo.
 - **Brez obrazložitve, brez predpomnilnika:** `cacheReasoningFromAssistantMessage` vrne `0`, ko sporočilo pomočnika nima polja `reasoning_content` / `reasoning`, tako da odgovori brez razmišljanja ne stanejo nič.
-- **Tudi pisanje je zaprto:** obe klicni mesti v `chatCore.ts` (nepretočno in pretočno) kličeta samo `cacheReasoningFromAssistantMessage()`, ko je `requiresReasoningReplay(provider, model)` `true` — isti predikat preverja stran za branje. Namestitve, ki se nikoli ne dotaknejo ponudnika ponovnega predvajanja, nehajo plačevati za pisanje, posodobitev indeksa in try/catch za vsak razumni odgovor.
+- **Tudi pisanje je zaprto:** obe klicni strani v `chatCore.ts` (brez pretakanja in pretakanja) kličeta samo `cacheReasoningFromAssistantMessage()`, ko je `requiresReasoningReplay(provider, model)` `true` — isti predikat preverja stran za branje. Namestitve, ki se nikoli ne dotaknejo ponudnika ponovnega predvajanja, nehajo plačevati za pisanje, posodobitev indeksa in try/catch za vsak razumni odgovor.
 - **Nestriktni ponudniki:** Ko je `requiresReasoningReplay` `false` in je ciljni format OpenAI, prevajalnik** trakovi** katero koli polje `reasoning_content` iz odhodnih sporočil — OpenAI Dokončanje klepeta ga ne sprejme.
+- **Qwen4 oportunistična ohranitev:** Privzeta nastavitev `preserve_thinking` za Qwen4 je vklopljena, NVIDIA/Inferway accept `reasoning_content` pa se odmeva pri nadaljnjih obratih orodja. Ti modeli hranijo pravi client/translated ali zajeto razmišljanje o zgodovini orodja v formatu OpenAI in predvajajo predpomnjeno razmišljanje o zgodovini orodja Claude-target, medtem ko različice `-nothink` ostanejo izključene in nestriktni gostitelji ne prejmejo sintetičnega označbe mesta ob zgrešenem predpomnilniku za katero koli ciljno obliko.
 
 ## Muse Opaque-Reasoning Lastništvo
 

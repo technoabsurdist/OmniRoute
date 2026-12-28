@@ -272,36 +272,36 @@ codex -p chat     # cx/gpt-5.5、強度未設定（サーバー既定値）
 
 ---
 
-## `omniroute setup-codex` によるプロファイルの自動生成
+## `omniroute setup-codex`を使用したプロファイルの自動生成
 
-VPS 上で OmniRoute を実行している場合、稼働中のモデルカタログからプロファイルファイルを自動生成できます。
+VPS上でOmniRoute実行すると、ライブ モデル カタログからプロファイル ファイルを自動生成できます。
 
 ```bash
-# VPS から（ポート 20128 のローカル OmniRoute を使用）
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# 任意のマシンから — VPS を指定
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# ファイルを書き込まずにプレビュー
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# GLM と Kimi のプロファイルのみを生成
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# カスタムディレクトリに書き込み
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-このコマンドは `/v1/models` を取得し、既知のモデルには調整済みのプロファイルを使用します。その他の互換性のあるテキストモデルにはカタログのメタデータを代替として使用し、それぞれについて `~/.codex/<name>.config.toml` を書き込みます。冪等であるため、安全に再実行できます。
+このコマンドは`/v1/models`をフェッチし、既知のモデルの調整されたプロファイルを使用し、他の互換性のあるテキスト モデルのカタログ メタデータにフォールバックし、それぞれに`~/.codex/<name>.config.toml`を書き込みます。べき等な—再実行しても安全です。
 
-ベースの `config.toml` に `model_providers.omniroute` の定義がない場合、明示的に実行された `setup-codex` は、選択されたローカルまたはリモートのエンドポイントを使用して、その定義を生成される各オーバーレイに含めます。ベースファイルは変更されません。既存のプロバイダー定義がある場合は、そのエンドポイントと認証設定を含めて継承されます。ベースの TOML が無効な場合、プロファイルを書き込む前に生成が停止します。
+ベース`config.toml`に`model_providers.omniroute`定義がない場合、明示的`setup-codex` 、選択されたローカルまたはリモート エンドポイントを使用して、生成された各オーバーレイにその定義を含めます。基本ファイルは変更されないままになります。既存のプロバイダー定義は、エンドポイントと認証設定を含めて継承されます。無効なベースTOMLプロファイルを書き込む前に生成を停止します。
 
-`--api-key` または `OMNIROUTE_API_KEY` を指定すると、新しく定義されるプロバイダーは `env_key = "OMNIROUTE_API_KEY"` を参照します。キー自体が保存されたり、プレビューに出力されたりすることはありません。Codex を起動する環境でこの変数を設定してください。キーを指定しない場合、新しい定義ではキーは要求されません。これは、認証なしのリクエストを受け入れるように構成された OmniRoute インスタンス向けです。
+`--api-key`または`OMNIROUTE_API_KEY`を指定すると、新しく定義されたプロバイダーは`env_key = "OMNIROUTE_API_KEY"`を参照します。キー自体は保存されたり、プレビューに印刷されたりすることはありません。 Codexを起動する環境でその変数を設定します。キーが提供されない場合、認証されていない要求を受け入れるように構成されたOmniRouteインスタンスに対して、新しい定義にはキー要件がありません。
 
-以下で説明するオプトイン方式のカタログ自動同期は、オーバーレイにすでに存在するプロバイダー定義を保持しますが、新しいプロバイダー設定を自動作成することはありません。最初に明示的なセットアップまたはダッシュボードでプロバイダーを構成してください。既存のプロバイダー設定には運用者が管理する認証情報が含まれている可能性があるため、ドライランのプレビューには表示されません。
+以下で説明するオプトイン カタログの自動同期では、オーバーレイ内にすでに存在するプロバイダー定義は保持されますが、新しいプロバイダー設定はブートストラップされません。最初に明示的なセットアップまたはダッシュボードを使用してプロバイダーを構成します。既存のプロバイダー設定にはオペレーターが管理する資格情報が含まれている可能性があるため、ドライラン プレビューからは省略されます。
 
-OmniRoute は、プロバイダーのモデル検出またはインポートが正常に完了し、稼働中のカタログが変更された後、同じプロファイルファイルを**自動同期**することもできます。これは**オプトイン方式で、デフォルトでは無効**です。**CLI Code ダッシュボード**（「CLI profile auto-sync」→ Codex）から切り替えるか、`OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` を設定してください（デフォルトで有効な `CLI_ALLOW_CONFIG_WRITES` も尊重されます）。有効にすると、個別の `~/.codex/*.config.toml` プロファイルファイルのみが書き込まれます。アクティブまたはデフォルトの `~/.codex/config.toml`、Codex-lb の設定、認証、プロバイダーの選択が変更されることはありません。
+OmniRouteでもできます**自動同期**成功したプロバイダー モデルdiscovery/importライブ カタログを変更した後、これらの同じプロファイル ファイルが作成されます。これは**デフォルトでのオプトインとオフ**: から切り替えます。**CLIコードダッシュボード**(「CLI profile auto-sync」 → Codex)、または`OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true`を設定します (デフォルトでオンの`CLI_ALLOW_CONFIG_WRITES`も尊重されます)。有効にすると、個別の`~/.codex/*.config.toml`プロファイル ファイルのみが書き込まれます。 active/default `~/.codex/config.toml`、Codex-lb 設定、認証、またはプロバイダーの選択は決して変更されません。
 
 ---
 

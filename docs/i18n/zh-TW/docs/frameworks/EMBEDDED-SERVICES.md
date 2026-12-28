@@ -208,7 +208,7 @@
 
 ## API參考
 
-`/api/services/`下的所有路線都是**LOCAL_ONLY** （僅環回，硬性規則#17）。無論身分驗證令牌為何，非環回請求都會接收`403 LOCAL_ONLY` 。
+`/api/services/`下的所有路線都是**LOCAL_ONLY** （僅環回，硬規則#17）。無論身分驗證令牌為何，非環回請求都會接收`403 LOCAL_ONLY` 。
 
 ### 4.1 9個路由器端點（11條路由）
 
@@ -235,7 +235,7 @@
 | `409` | 已安裝（已鎖定）                                       |
 | `500` | npm 安裝失敗—查看`message`是否有友善錯誤               |
 
-**筆記：**使用`execFile('npm', [...])` —無 shell，無內插（硬規則#13）。 EACCES錯誤以友善訊息的形式出現。
+**筆記：**使用`execFile('npm', [...])` —無外殼，無插值（硬規則#13）。 EACCES錯誤以友善訊息的形式出現。
 
 ---
 
@@ -316,7 +316,7 @@
 
 #### `POST /api/services/9router/rotate-key`
 
-為 9Router 產生新的API鑰，對其進行靜態加密，然後重新啟動服務（如果正在執行），以便它可以從其環境中取得新金鑰。舊密鑰立即失效。
+為 9Router 產生新的API鑰，對其進行靜態加密，然後重新啟動服務（如果正在運行），以便它從其環境中取得新金鑰。舊密鑰立即失效。
 
 **請求正文：**沒有任何
 
@@ -469,6 +469,16 @@ Bifrost 是一個 Go AI 閘道中繼後端 (`@maximhq/bifrost`)。它使用與CL
 
 **路由佈線：**當`BIFROST_BASE_URL`未設定且受監督的 Bifrost 實例正在執行時， `getBifrostRoutingConfig()` （在`routingBackend.ts`中）會自動使用`http://127.0.0.1:{port}`作為中繼基礎URL。顯式`BIFROST_BASE_URL` env 始終優先。
 
+**保留在本機管道上的請求：** Bifrost 選擇自己的提供者帳戶。需要OmniRoute帳戶或記錄的請求由OmniRoute本身提供服務。在`/v1/chat/completions`和`/v1/messages`它們帶有標頭`X-Routing-Fallback: bifrost-ineligible`，當`OMNIROUTE_RELAY_BACKEND=bifrost`時也是如此：
+
+- 密文開關已開啟（請求PII、回應PII或憑證）；
+- 全域預請求掛鉤或外掛程式處於活動狀態；
+- 密鑰已經下線，或請求攜帶`x-omniroute-no-log`；
+- 該模型是組合或`auto`路線，或密鑰或請求修復了另一個模型；
+- API金鑰具有允許或首選帳戶、出站代理、配額池、同時會話限制、預算（其自己、其群組或團隊的預算）、令牌限製或每分鐘或每月金鑰配額。
+
+此類請求需要OmniRoute中的提供者帳戶；僅存在於 Bifrost 配置中的帳戶不提供服務。在呼叫 sidecar 之前，會檢查模型、端點、時間表和金鑰的請求限制。
+
 ---
 
 ### 4.5 Dario端點（12條路線）
@@ -514,7 +524,7 @@ LLMLingua是一個封裝`@atjsh/llmlingua-2`提示壓縮 sidecar（真正的ONNX
 
 **邊車合約：**伺服器腳本公開`GET /health` （即時—不等待模型）和`POST /compress` (`{ text, rate }` → `{ text, compressed, ratio }`)。該模型在第一次`/compress`呼叫時延遲載入。
 
-**壓縮接線：** `open-sse/services/compression/engines/llmlingua/index.ts`的`httpSidecarBackend`呼叫`LLMLINGUA_BASE_URL` （預設`http://127.0.0.1:20135`），並且僅在嚴格短於輸入時接受 sidecar 的回應；任何失敗（未運行、超時、無操作回應）都會回退到進程內工作執行緒後端 (`./worker.ts`)。
+**壓縮接線：** `open-sse/services/compression/engines/llmlingua/index.ts`的`httpSidecarBackend`呼叫`LLMLINGUA_BASE_URL` （預設`http://127.0.0.1:20135`），並且僅在嚴格短於輸入時才接受 sidecar 的回應；任何失敗（未運行、超時、無操作回應）都會回退到進程內工作執行緒後端 (`./worker.ts`)。
 
 ---
 
@@ -554,9 +564,7 @@ GET|POST|... /dashboard/providers/services/9router/embed/[...path]
 - 從回應中刪除`set-cookie`、 `content-security-policy`、 `x-frame-options`、 `cross-origin-*`
 - 重寫HTML回應以注入`<base href>`並規範化絕對路徑 (`/foo` → `/dashboard/.../embed/foo`)
 
-嵌入式儀表板的WebSocket升級由專用連接埠上的配套伺服器處理（請參閱`src/lib/services/embedWsProxy.ts`）。
-
-每次 WebSocket 升級都會在隧道開啟前完成授權，並遵循與 HTTP 嵌入路由相同的規則：連線對端必須是回送位址，不得帶有反向代理轉送標頭；瀏覽器的 `Origin` 必須是儀表板來源（`LIVE_WS_ALLOWED_ORIGINS` 和 `LIVE_WS_ALLOWED_HOSTS` 可擴充回送預設值）；除非停用儀表板登入，呼叫端必須持有儀表板工作階段或管理範圍的 API 金鑰。
+嵌入式儀表板的WebSocket升級由專用連接埠上的配套伺服器處理（請參閱`src/lib/services/embedWsProxy.ts`）。每次升級都會在隧道開啟之前獲得授權，規則與HTTP嵌入路由相同：對等點必須是環回且沒有反向代理轉發標頭，瀏覽器`Origin`必須是儀表板來源（`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS`擴充環回預設值），且呼叫者需要儀表板會話或管理範圍停用API ，除非儀表板登入。
 
 **安全：**嵌入代理路由屬於`LOCAL_ONLY_API_PREFIXES` ，只能從環回到達。透過Cloudflare/Ngrok隧道取得JWT的攻擊者無法代理到嵌入式服務。
 

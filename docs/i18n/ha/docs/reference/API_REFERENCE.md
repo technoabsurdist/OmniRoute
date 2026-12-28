@@ -742,7 +742,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Maimaita nodes na mai bada:** `POST /v1/rerank` kuma yana hanyoyi zuwa nodes masu dacewa na OpenAI (oMLX, vLLM, Infinity, TEI a bayan ƙofa,…) da ake magana da shi azaman `<node-prefix>/<model>`. Nodes na madogara (`localhost`, `127.0.0.1`, `172.16.0.0/12`) koyaushe suna cancanta, haka ma sunayen masu masaukin baki da mai aiki ya lissafa a cikin `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (misali sunan sabis na Docker/Compose kamar `http://reranker:8080/v1`; waɗannan ana kiran su kai tsaye, ba ta hanyar `HTTP(S)_PROXY` ko wakili na haɗin gwiwa ba). Nodes akan kowane mai masaukin — akwatin LAN ko Tailscale peer — sun cancanci kawai lokacin da ma'aikaci ya ba da damar alamar fasalin `RERANK_REMOTE_PROVIDER_NODES`** kuma** Tushen kumburin URL ya wuce manufofin URL mai bayarwa (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Matsayin rerank na injin ƙwaƙwalwar ajiyar yana kiran wannan hanya akan madauki, don haka ƙa'idar iri ɗaya ce ke sarrafa `rerankProviderModel` a cikin saitunan ƙwaƙwalwar ajiya.
 >
-> **Siffofin uwar garken gida:** Ana kiran kumburin a `<base>/v1/rerank` kuma, akan 404, a `<base>/rerank` (Infinity, TEI). Jikin da ke sama yana ɗauke da haruffan Cohere/OpenAI (`documents`, `return_documents`) da kuma harafin TEI (`texts`, `return_text`), kuma amsawar sama ta daidaita zuwa ambulaf ɗin Cohere : TEI bare `[{index, score, text}]`, `{results: [{index, score}]}` daga bakin ƙofa, da salon Voyage `{data: [...]}` duk suna dawowa ga abokin ciniki kamar yadda `{results: [{index, relevance_score, document?}]}` da `top_n`.
+> **Siffofin uwar garken gida:** Ana kiran kumburin a `<base>/v1/rerank` kuma, akan 404, a `<base>/rerank` (Infinity, TEI). Tushen URL wanda tafarkinsa ya riga ya ƙare a cikin `/rerank` ko `/reranks` ana kiransa as-is — appending `/v1/rerank` can zai samar da hanya mai ninki biyu (`…/v1/reranks/v1/rerank`) wanda 404s. Jikin da ke sama yana ɗauke da haruffan Cohere/OpenAI (`documents`, `return_documents`) da kuma harafin TEI (`texts`, `return_text`), kuma martanin da ke sama ya daidaita zuwa ambulaf ɗin Cohere : TEI bare `[{index, score, text}]`, `{results: [{index, score}]}` daga bakin ƙofa , da irin Voyage-style `{data: [...]}` duk suna dawowa zuwa ga abokin ciniki ta hanyar `{results: [{index, relevance_score, document?}]}` `top_n`
 
 > **Gano kumburin mai bayarwa:** samfura akan kumburin mai dacewa na OpenAI suna bayyana a cikin `GET /v1/models` ƙarƙashin maƙalar node. Layukan da ba su ɗauke da metadata na ƙarshe ba (na al'ada don jerin `/v1/models` na gida) sun gaji `apiType` na kumburi, don haka ƙirar kumburin `embeddings` sune `type: "embedding"` kuma ƙirar node na `rerank` sune `type: "rerank"` maimakon yin taɗi; `supportedEndpoints` bayyananne akan jeren da aka daidaita ko da hannu har yanzu yana ɗaukar fifiko.
 
@@ -766,11 +766,11 @@ POST /v1/decisions {
 }
 ```
 
-A kan `/v1/decisions` jerin izinin ƙira na maɓallin API, nau'in ƙarshen `decisions`, kasafin kuɗi da iyakokin haɗin gwiwa ana duba su kafin a karanta kowace sahihanci. Shaidar ita ce haɗin `openai` da aka adana a cikin iyakar maɓalli (ba za a taɓa maɓallin muhalli ba); tushen haɗin URL ana girmama shi ne kawai lokacin da `http(s)` URL ne ba tare da takaddun shaida, tambaya ko guntun da ba ya nunawa a wannan OmniRoute. Kiran yana barin ta hanyar sufuri iri ɗaya da aka tsare kamar `decision` auto-router ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ): mai ba da tsaro na waje, babu sakewa, babu juyar da kai, 5 s lokacin ƙarewa da 64 KB tawul (mafi girma amsar ita ce 502). Jikunan neman sun iyakance zuwa 4 MiB. Kowane kira yana aika sabon `Idempotency-Key`. Kurakurai suna ɗaukar matsayi na sama kawai, ba a taɓa jikinsa ba, URL, maɓalli ko faɗakarwa.
+A kan `/v1/decisions` jerin izinin ƙira na maɓallin API, nau'in ƙarshen `decisions`, kasafin kuɗi da iyakokin haɗin gwiwa ana duba su kafin a karanta kowace sahihanci. Shaidar ita ce haɗin `openai` da aka adana a cikin iyakar maɓalli (ba za a taɓa maɓallin muhalli ba); tushen haɗin URL ana girmama shi ne kawai lokacin da `http(s)` URL ne ba tare da takaddun shaida, tambaya ko guntun da ba ya nuna wannan OmniRoute. Kiran yana barin ta hanyar sufuri iri ɗaya da aka tsare kamar `decision` auto-router ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ): mai ba da tsaro na waje, babu sakewa, babu juyar da kai, 5 s lokacin ƙarewa da 64 KB tawul (mafi girma amsar ita ce 502). Jikunan neman sun iyakance zuwa 4 MiB. Kowane kira yana aika sabon `Idempotency-Key`. Kurakurai suna ɗaukar matsayi na sama kawai, ba a taɓa jikinsa ba, URL, maɓalli ko faɗakarwa.
 
 ### Fage da Amsoshi masu dagewa
 
-Yanayin dagewa yana bawa samfurin goyan baya damar ci gaba da tunani akan buƙatun Amsa guda ɗaya har zuwa awanni 24. An kashe sai dai idan buƙatar ta nemi shi, kuma yana iya haɓaka amfani. Yana aiki akan haɗin `openai` kuma akan [mai bada sabar app-Codex](../guides/CODEX-APP-SERVER-PROVIDER.md#persistent-mode).
+Yanayin dagewa yana bawa samfurin tallafi damar ci gaba da tunani akan buƙatun Amsa guda ɗaya har zuwa awanni 24. An kashe sai dai idan buƙatar ta nemi shi, kuma yana iya haɓaka amfani. Yana aiki akan haɗin `openai` kuma akan [mai bada sabar app-Codex](../guides/CODEX-APP-SERVER-PROVIDER.md#persistent-mode).
 
 ```bash
 POST /v1/responses {
@@ -786,7 +786,7 @@ Don haɗin OpenAI, OmniRoute yana juya `persistent_mode: true` zuwa `reasoning.e
 Don bin amsa ta id ɗinsa, ƙirƙira shi da `background: true` kuma ba tare da yawo ba. Akan Codex app-uwar garken wannan kuma yana buƙatar Yanayin dagewa. Ba a bin diddigin martanin da aka watsa, don haka waɗannan hanyoyin sun dawo musu da 404. A kan OpenAI, yi amfani da haɗi tare da tsoho tushen URL da samfurin katalogi wanda ke goyan bayan Amsoshi API: buƙatun da OmniRoute ya aika ta Ƙarshen Taɗi ya rasa `background` kuma ya ƙare a cikin ainihin kiran.
 
 - `GET /v1/responses/{id}` ta dawo da matsayinta na yanzu. Fitar da juzu'in sabar app- Codex yana samuwa ne kawai yayin da tsarin OmniRoute wanda ya fara shi yana riƙe da juyawa, har zuwa awanni 24 bayan ya ƙare; bayan sake kunnawa matsayi yana dawowa tare da fitar da komai. Idan an kashe shigar da buƙatun don maɓallin API, `output` koyaushe babu komai.
-- `POST /v1/responses/{id}/cancel` soke shi.
+- `POST /v1/responses/{id}/cancel` ta soke shi.
 - `POST /v1/responses/{id}/steer` tare da `{ "input": "..." }` yana aika sabbin umarni zuwa jujjuyawar uwar garken Codex mai gudana. hanyoyin haɗin OpenAI sun dawo 400 (`persistent_steering_unsupported`).
 
 Maɓallin API zai iya karantawa, sokewa ko sarrafa martanin da ya ƙirƙira; duk wani id ya dawo 404. Kira yana zuwa haɗin da ya haifar da amsa kuma baya faɗuwa zuwa wani asusu. OmniRoute yana adana metadata mai sarrafa bayanai don waɗannan martanin, ba gaggawa ba, fitarwa ko takaddun shaida.
@@ -1592,63 +1592,41 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Rubuta fayilolin sauti ta amfani da kowane mai samar da STT da aka tsara. Sashin farko na hanyar
-yana zaɓar mai samarwa na asali (`openai/…`, `deepgram/…`). Ƙofofin da ke sake fitar da samfurin
-wani mai sayarwa suna amfani da ingantaccen id
-(`openrouter/deepgram/nova-3`).
+Kwafi fayilolin mai jiwuwa ta amfani da kowane mai bada STT da aka saita. Bangare na farko yana zaɓar mai ba da gida (`openai/…`, `deepgram/…`). Ƙofofin da ke sake fitar da samfurin wani mai siyarwa suna amfani da ingantaccen id (`openrouter/deepgram/nova-3`).
 
-Zaɓi **Codex Transcribe (OAuth)** a shafin **Speech to Text**, ko aika
-`model=cx/transcribe` (`codex/transcribe` ma yana aiki). OmniRoute yana sake amfani da haɗin
-Codex OAuth da ke akwai, sannan ya aika rikodin zuwa wurin ƙarshen rubutun cikin gida na ChatGPT.
+Zaɓi**Codex (OAuth)** a cikin** Magana zuwa Rubutu** tab, ko aika `model=cx/transcribe` (`codex/transcribe` shima yana aiki). OmniRoute yana sake yin amfani da haɗin Codex OAuth da ke wanzu kuma yana aika rikodi zuwa ƙarshen rubutun ChatGPT na ciki.
 
-> **Wurin ƙarshen da ba na hukuma ba.** Wannan ba OpenAI API ne da aka rubuta a takardu ba. Ana aika sautin zuwa
-> OpenAI ƙarƙashin asusun Codex OAuth (ta hanyar wakilin haɗin da aka tsara), kuma
-> wurin ƙarshen na iya canzawa ko daina aiki ba tare da sanarwa ba. Ana kunna shi ne kawai ta samfurin:
-> `cx/transcribe` ba a taɓa zaɓarsa ta atomatik ba. Yi amfani da shi kawai don sautin da kake da izinin
-> aikawa zuwa OpenAI.
+> **Ƙarshen ƙarshe mara izini.** Wannan ba a rubuce ba ne OpenAI API. Ana aika sautin zuwa OpenAI a ƙarƙashin asusun Codex OAuth (ta hanyar haɗin haɗin da aka saita), kuma ƙarshen ƙarshen zai iya canzawa ko dakatar da aiki ba tare da sanarwa ba. Ana shigar da shi ta samfuri kawai: `cx/transcribe` ba a taɓa zaɓa ta atomatik ba. Yi amfani da shi kawai don sautin da aka ba ku izini don aikawa zuwa OpenAI.
 
-Wannan samfurin yana karɓar `file` na multipart mai girman har zuwa 25 MiB da tsawon daƙiƙa 120. Zaɓin
-`response_format` na zaɓi shi ne `json` (na tsohuwa, tare da filin `text`) ko `text`. Harshe,
-umarnin jagora, tambarin lokaci, da tsarin taken bidiyo ba su da tallafi. FFmpeg yana maida
-sautin a gida zuwa mono 16 kHz PCM16 WAV. Dole ne FFmpeg ya kasance a kan `PATH`: hoton Docker na tsohuwa
-ba ya ƙunsa, saboda haka gina shi da `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`.
-Idan babu FFmpeg, buƙatar za ta gaza da 503.
+Wannan ƙirar tana karɓar `file` da yawa har zuwa 25 MiB da 120 seconds. `response_format` na zaɓi shine `json` (tsoho, tare da filin `text` ) ko `text`. Harshe, faɗakarwa, tambarin lokaci, da tsarin rubutu ba su da tallafi. FFmpeg yana canza sautin a gida zuwa mono 16 kHz PCM16 WAV. FFmpeg dole ne ya kasance akan `PATH`: tsohon hoton Docker bai haɗa da shi ba, don haka gina da `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Ba tare da FFmpeg ba buƙatun ya gaza tare da 503.
 
-**Buƙata:**
+**nema:**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**Amsa:**
+**Martani:**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Misalan ids na samfurai:** `openai/whisper-1` (yana buƙatar maɓallin OpenAI),
-`openrouter/deepgram/nova-3` (yana buƙatar maɓallin OpenRouter),
-`deepgram/nova-3` (yana buƙatar maɓallin Deepgram na asali). Buƙatar
-`deepgram/nova-3` kai tsaye ba ta amfani da OpenRouter.
+**Misali ids:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Prefix yana zaɓar mai bayarwa. Lokacin da mai ba da sabis ɗin ba shi da maɓalli, buƙatar ta je wurin mai ba da haɗin kai na farko wanda ke jera samfurin iri ɗaya kuma maɓallin API ku baya toshewa, don haka `deepgram/nova-3` yana wucewa ta OpenRouter idan kawai OpenRouter yana da maɓalli. Sauti don mai ba da sabis na al'ada yana zama tare da mai bayarwa.
 
-**Tsarukan da ake tallafawa:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
+**Siffofin tallafi:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** rubutun fayil ta hanyar Gemini Live
-WebSocket (yana buƙatar maɓallin Gemini API). Ana maida abin da aka loda zuwa 16 kHz mono PCM ta `ffmpeg`
-(dole ne ya kasance a kan `PATH`, sai dai idan fayil ɗin ya riga ya kasance 16 kHz mono PCM WAV), ana
-watsa shi zuwa zaman, sannan a dawo da rubutun da aka kammala a matsayin `{ "text": "..." }`. Filayen
-`language` da `prompt` na zaɓi ana tura su gaba. Iyakoki: abubuwan da aka loda sama da 25 MiB ko
-sautin da aka warware wanda ya fi tsawon mintuna 10 suna amsa da `413`; idan maida fayil ɗin ya ɗauki
-fiye da daƙiƙa 60, ana kashe shi kuma a amsa da `504`. Ana aika maɓallin API a cikin taken
-`x-goog-api-key` kawai, ba a taɓa saka shi a cikin URL na WebSocket ba.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** yi amfani da tsarin `json` tare da `gpt-transcribe`. Yana ɗaukar filayen `languages[]` da `keywords[]` maimaitawa; ana gabatar da `language` guda kamar `languages[]`. Don tambarin lokaci, `verbose_json`, `srt` ko `vtt`, yi amfani da `whisper-1`, wanda OpenAI ke rufe ranar 2027-02-26 tare da `/v1/audio/translations`.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** fassarar yanayin fayil akan Gemini Live WebSocket (yana buƙatar API Gemini. Ana jujjuya abubuwan zuwa 16 kHz mono PCM tare da `ffmpeg` (dole ne ya kasance akan `PATH`, sai dai idan fayil ɗin ya riga ya kasance 16 kHz mono PCM WAV), zazzagewa zuwa zaman kuma ana mayar da rubutun da aka kammala azaman `{ "text": "..." }`. Ana tura filayen `language` da `prompt` na zaɓi. Iyaka: loda sama da 25 MiB ko faifan sauti fiye da mintuna 10 amsa `413`; an kashe jujjuyawar da tayi fiye da 60 s kuma tana amsa `504`. Ana aika maɓallin API a cikin taken `x-goog-api-key` kawai, ba a cikin WebSocket URL.
+
+---
 
 ## Ollama Daidaituwa
 

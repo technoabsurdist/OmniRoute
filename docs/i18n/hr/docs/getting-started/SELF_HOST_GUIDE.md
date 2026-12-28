@@ -10,7 +10,7 @@
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +47,11 @@ Nije potreban lanac alata za izradu, čvor, git klon: preuzimate dvije datoteke 
 
 ## Korak 1 — konfiguracija (1 min)
 
-Preuzmite dvije samostalne datoteke u prazan direktorij, prikvačene na oznaku izdanja i izradite svoj `.env` iz predloška:
+Preuzmite dvije self-host datoteke u prazan direktorij i kreirajte svoj `.env` iz predloška. Ogranak `main` ima najnovije izdanje:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,9 +84,9 @@ Ostale varijable (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEMOR
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Povlači `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB komprimirano) i `redis:8.8.5-alpine`, pokreće oba i čeka da Redis bude zdrav prije pokretanja aplikacije.
+Povlači `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB komprimirano) i `redis:8.8.6-alpine`, pokreće oba i čeka da Redis bude zdrav prije pokretanja aplikacije.
 
-### 3. korak — potvrda (30 s)
+### Korak 3 — Verify (30 s)
 
 ```bash
 # process lifecycle + readiness
@@ -204,7 +204,7 @@ Za TLS / a domenu, pokrenite Caddy ili Traefik ispred i ostavite `APP_BIND_HOST`
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Datoteke samodomaćina nisu u vašem trenutnom direktoriju. Prvo ih preuzmite (pogledajte [1. korak](#step-1--configure-1-min) ); isporučuju se od v3.8.51 nadalje, tako da URLs prikvačeni oznakom ne postoje za v3.8.50 ili ranije. Na v3.8.50 koristite [`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run).
+Datoteke samodomaćina nisu u vašem trenutnom direktoriju. Prvo ih preuzmite (pogledajte [1. korak](#step-1--configure-1-min) ). Oni su za v3.8.51 i novije. Na v3.8.50 koristite [`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -248,7 +248,7 @@ Podignite `OMNIROUTE_MEMORY_MB` u `.env` (npr. `4096`), zatim `docker compose -f
 Dva načina da to popravite, bez mijenjanja dokumentirane zadane postavke:
 
 - **`chown` domaćin dir** korisniku spremnika, tako da se u vezivanje može pisati. Slika se pokreće kao `node` korisnik (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
-- **Uključite se u imenovani volumen kojim upravlja Docker** umjesto povezivanja mount: u `docker-compose.selfhost.yml`, komentirajte `- ./data:/app/data` redak i uklonite komentare `- omniroute-data:/app/data` alternativi odmah ispod njega, plus `omniroute-data:` unos ispod `volumes:` najviše razine. Imajte na umu da ovo mijenja mjesto na kojem žive vaši podaci:
+- **Uključite se u imenovani volumen kojim upravlja Docker** umjesto povezivanja mount: u `docker-compose.selfhost.yml`, komentirajte `- ./data:/app/data` redak i uklonite komentare za `- omniroute-data:/app/data` alternativu odmah ispod njega, plus `omniroute-data:` unos ispod `volumes:` najviše razine. Imajte na umu da ovo mijenja mjesto na kojem žive vaši podaci:
   - započinje novi imenovani volumen** prazan** — na postojeću instalaciju, prvo kopirajte `./data` u nju ili će se OmniRoute pokrenuti kao nova instanca;
   - `bin/snapshot-data.sh` i `bin/restore-data.sh` read/write `./data` izravno na glavnom računalu, tako da neće vidjeti sadržaj imenovanog volumena osim ako ga zasebno ne napravite sigurnosnu kopiju, na primjer:
 
@@ -263,7 +263,7 @@ Dva načina da to popravite, bez mijenjanja dokumentirane zadane postavke:
 <summary>Dobavljači web-kolačića (Gemini Web, Claude Turnstile) ne uspijevaju s
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-`base` slika isporučuje se bez Chromiuma. Samostalno sastavljanje koristi objavljenu `base` sliku. Za pružatelje web-kolačića, prebacite se na potpuno sastavljanje s profilom `web` (koji uključuje Playwright/Chromium):
+`base` slika isporučuje se bez Chromiuma. Samostalno sastavljanje koristi objavljenu `base` sliku. Za pružatelje web-kolačića, prebacite se na potpuno sastavljanje sa `web` profilom (koji uključuje Playwright/Chromium):
 
 ```bash
 docker compose --profile web up -d

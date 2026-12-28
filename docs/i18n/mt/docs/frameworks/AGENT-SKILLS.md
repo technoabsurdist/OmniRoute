@@ -165,7 +165,7 @@ Ara [A2A-SERVER.md](./A2A-SERVER.md) għad-dettalji tal-protokoll.
 | `omni-sync-cloud`      | sync-cloud           | Sinkronizzazzjoni tas-sħab             |
 | `omni-db-backups`      | db-backups           | Backups tad-database                   |
 | `omni-webhooks`        | webhooks             | Dispatcher tal-avvenimenti tal-Webhook |
-| `omni-mcp`             | mcp                  | MCP server (110 għodda, 3 trasporti)   |
+| `omni-mcp`             | mcp                  | MCP server (stdio, SSE, HTTP stream)   |
 | `omni-agents-a2a`      | agents-a2a           | A2A agent protocol                     |
 | `omni-version-manager` | maniġer tal-verżjoni | Ġestjoni tal-verżjoni u l-aġġornament  |
 | `omni-inference`       | inferenza            | Inferenza diretta / tlestija           |

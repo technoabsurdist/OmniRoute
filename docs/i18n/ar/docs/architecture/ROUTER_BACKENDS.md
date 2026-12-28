@@ -67,7 +67,7 @@
 
 ## الواجهة الخلفية لتوجيه ترحيل المحور B — (جانب الإرسال)
 
-فقط مسار وكيل الترحيل `/api/v1/relay/chat/completions` هو الذي يحدد الواجهة الخلفية للإرسال؛ سطح `/api/v1/chat/completions` الرئيسي لا يستشير `routingBackend.ts` أبدًا.
+يقوم مسار وكيل الترحيل `/api/v1/relay/chat/completions` بتحديد الواجهة الخلفية للإرسال. يقرأ `/v1/chat/completions` و `/v1/messages` نفس الإعداد من خلال `src/shared/services/bifrost/bifrostRouting.ts` ويحتفظان ببعض الطلبات في المسار الأصلي: راجع [Bifrost endpoints](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **اختيار** (`resolveRelayRoutingBackend`): تبديل env عالمي واحد — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. إذا لم يتم تعيينه، فسيتم تمكين `auto` عند تكوين Bifrost +، وإلا `ts`.
 - **سلوك:**

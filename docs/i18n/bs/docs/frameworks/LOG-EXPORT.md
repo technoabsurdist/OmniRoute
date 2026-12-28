@@ -35,7 +35,7 @@ server (decrypt + validate config, reconcile cursor)
 
 Svako odredište pokrenuto na čvoru pokreće poseban, kratkotrajni OS podređeni proces (`child_process` sa IPC, ne `worker_threads`). Čitanje tijela, korisni teret JSON parsing/serialization, odredište `prepare()` i odredišna mreža I/O se pokreću tamo, a ne u petlji događaja servera. Samo konfiguracijske i male poruke o napretku prelaze IPC; izvezeni zapisi se nikada ne vraćaju na server. Cron posao i ruta Run now zadržavaju isti javni rezultat i zaštitu od preklapanja.
 
-Dijete otvara serverov riješeni `DATA_DIR/storage.sqlite` samo za čitanje koristeći `node:sqlite`, sa `busy_timeout=5000` i `query_only=ON`. Ne uvozi DB singleton i ne izvodi migracije, sigurnosne kopije ili SQLite ažuriranja. Knjigovodstvo artefakata Missing/corrupt (uključujući corrupt-artefact UPDATE) ostaje samo u putanji detalja na kontrolnoj tabli. Oba puta dijele čiste detalje; izvoz koristi asinkrono čitanje sistema datoteka i isti artefakt → naslijeđeni inline → naslijeđeni disk → bez reda rezolucije. Pokretanje snimaka maksimalnog reda umetanja kada dijete otvori svoj čitač; kasniji umetci čekaju sljedeće pokretanje. Ovo je granica umetanja, a ne dugotrajna SQLite transakcija: WAL pisci i kontrolne tačke ostaju slobodni tokom mrežnog čekanja. Updates/deletions postojećih redova nije zamrznut ovom granicom.
+Dijete otvara serverov riješeni `DATA_DIR/storage.sqlite` samo za čitanje koristeći `node:sqlite`, sa `busy_timeout=5000` i `query_only=ON`. Ne uvozi DB singleton i ne izvodi migracije, sigurnosne kopije ili SQLite ažuriranja. Knjigovodstvo artefakata Missing/corrupt (uključujući corrupt-artefact UPDATE) ostaje samo u putanji detalja na kontrolnoj tabli. Oba puta dijele čist rezover detalja; izvoz koristi asinkrono čitanje sistema datoteka i isti artefakt → naslijeđeni inline → naslijeđeni disk → bez reda rezolucije. Pokretanje snimaka maksimalnog reda umetanja kada dijete otvori svoj čitač; kasniji umetci čekaju sljedeće pokretanje. Ovo je granica umetanja, a ne dugotrajna SQLite transakcija: WAL pisci i kontrolne tačke ostaju slobodni tokom mrežnog čekanja. Updates/deletions postojećih redova nije zamrznut ovom granicom.
 
 Nakon svake prihvaćene serije, dijete čeka potvrdu. Server prvo zadržava kursor sa `advanceLogExportCursor`, a zatim šalje `ack`; nijedna sljedeća serija ne počinje prije nje. Neuspjeh slanja, pad ili istek vremena bilježe neuspjeh bez napredovanja te grupe. Prethodno potvrđeni paketi ostaju predani; najviše jedna neprepoznata serija može biti ponovo poslana. Uspjeh se bilježi tek nakon `done` i čistog izlaza djeteta. Greške prekidaju dijete sa SIGTERM, eskalirajući na SIGKILL nakon 500 ms, a pokretač čeka na zatvaranje procesa.
 
@@ -52,7 +52,7 @@ Odredišni moduli moraju biti uvezivi bez Next.js/server-only zavisnosti. Postoj
 
 Kada je `includeBodies` omogućen, preferirajte ritam na nivou minuta, kao što je `OMNIROUTE_LOG_EXPORT_CRON="*/5 * * * *"` umjesto da gomilate zaostatak korisnog opterećenja po satu. Ograničenja serije i reda i dalje su vezana za svako pokretanje. Pokretanje procesa se plaća po odredištu po pokretanju; ovo menja mali trošak pokretanja za izolaciju serverske petlje događaja, a ne smanjenu ukupnu upotrebu CPU.
 
-### Korisno opterećenje (uputi i dovršenja)
+### Korisna opterećenja (uputi i dovršenja)
 
 Podrazumevano izvoz nosi samo polja sažetka Dnevnici** lista** emisije. Uključuje se** Izvezite upite i odgovore** (`includeBodies`) dodatno šalje ono što je Dnevnik** detalj** okno prikazuje za svaki poziv:
 
@@ -68,9 +68,13 @@ Podrazumevano izvoz nosi samo polja sažetka Dnevnici** lista** emisije. Uključ
 | `pipeline_error`                 | Detalji greške na nivou cjevovoda za neuspjeli poziv         |
 | `bodies_truncated`               | Tačno kada bilo koje polje iznad pogodi `maxBodyBytes`       |
 
-Ovo je brz sadržaj, tako je** isključeno po defaultu** i namjerno izbor po destinaciji. Ono što se šalje je ono što pokazuje kontrolna tabla, jer izvoz i `getCallLogById` dijele rezoluciju detalja: korisni tereti su već pročišćeni od PII-a i tajno redigovani kada su napisani, a poziv napravljen pomoću `noLog` API ključa uopće ne pohranjuje korisni teret, tako da nema ništa za izvoz.
+Ovo je brz sadržaj, tako je** isključeno prema zadanim postavkama** i namjerno izbor po destinaciji. Ono što se isporučuje je ono što pokazuje kontrolna tabla, jer export i `getCallLogById` dijele rezoluciju detalja. Redakcija se dešava kada se poziv evidentira, a ne kada se eksportuje:
 
-Korisno opterećenje se čita po redu iz artefakta sistema datoteka, tako da se hidratacija izvodi samo za odredišta koja su to zatražila. Artefakt koji nedostaje ili je oštećen izvozi svoj sažetak s nultim korisnim učitavanjem umjesto da ne uspije u grupi i nasuče kursor.
+- **akreditivi:** polja kao što su `api_key`, `authorization` i `password` se pohranjuju kao `[REDACTED]`. Ključ zalijepljen u prompt je tekst, a ne polje, pa se pohranjuje onako kako je otkucano.
+- **Lični podaci:** pohranjeni kao primljeni prema zadanim postavkama. Kada `PII_RESPONSE_SANITIZATION` uključen, u `redact` (podrazumevani režim) ili `block` režimu, vrste odabrane u** Kontrolna tabla → Postavke → Sigurnost → PII maskiranje** maskirani su u zahtjevima i odgovorima. `PII_REDACTION_ENABLED` sam po sebi nije dovoljan: on maskira zahtjev poslat provajderu, dok se zahtjev kako ga je klijent poslao i odgovori pohranjuju kao primljeni. Uključivanje zastavice ne mijenja pozive koji su već evidentirani.
+- **Ključevi bez zapisnika:** poziv napravljen sa `noLog` API ključem uopšte ne pohranjuje korisni teret, tako da nema ništa za eksport.
+
+Korisno opterećenje se čita po redu iz artefakta sistema datoteka, tako da se hidratacija izvodi samo za odredišta koja su to zatražila. Artefakt koji nedostaje ili je oštećen izvozi svoj rezime sa nultim korisnim učitavanjem, a ne da ne uspe u grupi i da nasuče kursor.
 
 `maxBodyBytes` (zadano 262144) zatvara svako polje. Duže nosivosti su** skraćeni, a ne ispušteni** — isječeni prompt i dalje odgovara "šta je traženo" — i red je označen sa `bodies_truncated`. Delte koje se prenose dio po dio se ne izvoze; skupljeni odgovor je već u `pipeline_provider_response` i `pipeline_client_response`.
 

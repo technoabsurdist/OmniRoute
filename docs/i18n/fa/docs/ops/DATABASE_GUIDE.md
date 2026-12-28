@@ -4,16 +4,16 @@
 
 ---
 
-> **خلاصه**: OmniRoute از **SQLite با ژورنالنویسی WAL** بهعنوان مخزن اصلی خود استفاده میکند و برای فیلدهای حساس، رمزنگاری **AES-256-GCM** در حالت سکون را بهکار میگیرد. این راهنما طرحواره، مهاجرتها، پشتیبانگیری/بازیابی و دستورالعملهای عملیاتی را پوشش میدهد.
+> **TL;DR** : OmniRoute استفاده می کند**SQLite با WAL journaling** به عنوان فروشگاه اصلی آن، با**AES-256-GCM** رمزگذاری در حالت استراحت برای فیلدهای حساس این راهنما طرحواره، مهاجرت، backup/recovery و runbookهای عملیاتی را پوشش می دهد.
 
 **منابع:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (۱۷ جدول پایه)
-- `src/lib/db/migrationRunner.ts` — مهاجرتهای نسخهبندیشده
-- `src/lib/db/migrations/` — ۱۶۷ فایل SQL نسخهبندیشده
-- `src/lib/db/encryption.ts` — توابع کمکی رمزنگاری
-- `src/lib/db/backup.ts` — برونبری/درونریزی نسخه پشتیبان
-- `src/lib/db/healthCheck.ts` — عیبیابی سلامت
+- `src/lib/db/core.ts` — تک تن + SCHEMA_SQL (جدول پایه)
+- مهاجرت های نسخه `src/lib/db/migrationRunner.ts` —
+- فایل های SQL نسخه `src/lib/db/migrations/` —
+- کمک های رمزگذاری `src/lib/db/encryption.ts` —
+- `src/lib/db/backup.ts` — پشتیبان export/import
+- تشخیص سلامت `src/lib/db/healthCheck.ts` —
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## معماری ماژولهای دامنه
+## معماری ماژول دامنه
 
-پایگاه داده OmniRoute دارای **110 ماژول سطحبالای TypeScript** در `src/lib/db/` است. هر ماژول دامنه:
+کد پایگاه داده OmniRoute در ماژول های TypeScript سطح بالا در `src/lib/db/` زندگی می کند. هر ماژول دامنه:
 
-- مالک یک یا چند جدول مشخص است
-- توابع CRUD نوعدار را export میکند
-- هرگز به جداول ماژولهای دیگر دسترسی ندارد
-- برای دسترسی به پایگاه داده از `getDbInstance()` در `core.ts` استفاده میکند
+- دارای یک یا چند جدول خاص است
+- توابع CRUD تایپ شده را صادر می کند
+- هرگز جداول ماژول دیگری را لمس نمی کند
+- از `getDbInstance()` از `core.ts` برای دسترسی به DB استفاده می کند
 
-### 110 ماژول سطحبالای پایگاه داده
+### ماژول های DB سطح بالا
 
-OmniRoute دارای **110 فایل سطحبالای TypeScript** در `src/lib/db/` است. در ادامه نمونهای از ماژولهای اصلی آمده است؛ برای مشاهده فهرست کامل، به فهرست دایرکتوری مراجعه کنید:
+در زیر نمونه ای از ماژول های اصلی آمده است. دایرکتوری `src/lib/db/` را برای لیست کامل ببینید:
 
 | ماژول                   | جداول                                                          | مسئولیت                                                                    |
 | ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | ثبت ارائهدهنده و اطلاعات احراز هویت با کلید OAuth/API                      |
-| `models.ts`             | `key_value` (دادههای مدل)                                      | تعاریف مدل، قابلیتها و قیمتگذاری                                           |
-| `combos.ts`             | `combos`                                                       | پیکربندیها و ترتیب مسیریابی ترکیبی                                         |
-| `apiKeys.ts`            | `api_keys`                                                     | چرخه عمر کلید API، محدودههای دسترسی و رهگیری سهمیه                         |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | پیکربندی سیستم و فضای ذخیرهسازی مشترک KV                                   |
-| `backup.ts`             | —                                                              | عملیات export/import نسخه پشتیبان                                          |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | پیکربندیهای پروکسی و قواعد مسیریابی                                        |
-| `prompts.ts`            | `prompt_templates`                                             | قالبهای پرامپت قابل استفاده مجدد و نسخهبندی                                |
-| `webhooks.ts`           | `webhooks`                                                     | اشتراکها و گزارشهای webhook رویدادمحور                                     |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | ثبت گزارش ممیزی برای هر درخواست (اختیاری، با حجم بالا)                     |
-| `domainState.ts`        | `domain_*` (5 جدول)                                            | بودجههای دامنه، قطعکنندههای مدار، قفلها، زنجیرههای جایگزین و تاریخچه هزینه |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | کلیدهای API مجازشده برای MCP/A2A                                           |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | سوابق تاریخی مصرف سهمیه                                                    |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | نگاشت مدلها به مقادیر پیشفرض ترکیبی                                        |
-| `cliToolState.ts`       | `cli_tool_state`                                               | وضعیت ماندگار مختص CLI                                                     |
-| `encryption.ts`         | —                                                              | توابع کمکی برای رمزگذاری/رمزگشایی فیلدها                                   |
-| `readCache.ts`          | —                                                              | حافظه نهان درونحافظهای برای عملیات با حجم خواندن بالا                      |
-| `secrets.ts`            | `key_value` (ورودیهای رمزگذاریشده)                             | ذخیرهسازی رمزگذاریشده اطلاعات محرمانه                                      |
-| `stateReset.ts`         | —                                                              | پاکسازی/بازنشانی وضعیت پایگاه داده برای آزمایش                             |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | زمینه نشست برای تحویل به عامل دیگر                                         |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | رهگیری میزان استفاده                                                       |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | پیکربندی فشردهسازی                                                         |
+| `providers.ts`          | `provider_connections`                                         | ثبت نام و اعتبار ارائه دهنده کلید OAuth/API                                |
+| `models.ts`             | `key_value` (داده های مدل)                                     | تعاریف مدل، قابلیت ها، قیمت گذاری                                          |
+| `combos.ts`             | `combos`                                                       | تنظیمات مسیریابی ترکیبی و سفارش                                            |
+| `apiKeys.ts`            | `api_keys`                                                     | چرخه حیات کلید API ، محدوده، ردیابی سهمیه                                  |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | پیکربندی سیستم و فروشگاه مشترک KV                                          |
+| `backup.ts`             | —                                                              | پشتیبان گیری از عملیات export/import                                       |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | تنظیمات پروکسی و قوانین مسیریابی                                           |
+| `prompts.ts`            | `prompt_templates`                                             | قالب های سریع قابل استفاده مجدد، نسخه سازی                                 |
+| `webhooks.ts`           | `webhooks`                                                     | اشتراکها و گزارشهای وب هوک مبتنی بر رویداد                                 |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | ثبت حسابرسی هر درخواست (اختیاری، حجم بالا)                                 |
+| `domainState.ts`        | `domain_*`                                                     | بودجه دامنه، قطع کننده های مدار، قفل ها، زنجیره های بازگشتی، تاریخچه هزینه |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | کلیدهای API در لیست سفید برای MCP/A2A                                      |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | استفاده از سهمیه تاریخی                                                    |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | نقشه مدل ها به پیش فرض های ترکیبی                                          |
+| `cliToolState.ts`       | `cli_tool_state`                                               | حالت پایدار خاص CLI                                                        |
+| `encryption.ts`         | —                                                              | یاوران برای مزارع encrypting/decrypting                                    |
+| `readCache.ts`          | —                                                              | کش درون حافظه برای عملیات خواندنی سنگین                                    |
+| `secrets.ts`            | `key_value` (ورودی های رمزگذاری شده)                           | ذخیره سازی مخفی رمزگذاری شده                                               |
+| `stateReset.ts`         | —                                                              | حالت Wipe/reset DB برای آزمایش                                             |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | زمینه جلسه برای انتقال مامور                                               |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | ردیابی استفاده                                                             |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | پیکربندی فشرده سازی                                                        |
 
-### مرزهای ماژولها
+### مرزهای ماژول
 
-یک قاعده معماری اصلی: **ماژولها مستقیماً به جداول یکدیگر دسترسی ندارند**. برای کار با دادههای ماژولی دیگر، تابع موردنظر را از همان ماژول import کنید.
+یک قانون اصلی معماری:** ماژول ها مستقیماً به جداول یکدیگر دسترسی ندارند** . برای کار با داده های یک ماژول دیگر، تابع را از آن ماژول وارد کنید.
 
 ```ts
-// ❌ نادرست: اجرای مستقیم SQL از ماژولی دیگر
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ درست: استفاده از تابع ماژول providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-این قاعده از طریق بازبینی کد اعمال میشود — هیچ بررسی ایستاییای وجود ندارد، اما تخلفها علامتگذاری میشوند.
+این قانون با بررسی کد — اجرا میشود، هیچ بررسی ثابتی وجود ندارد، اما نقضها پرچمگذاری میشوند.
 
 ---
 
-## شِمای پایه (17 جدول)
+## طرحواره پایه
 
-فایل `core.ts` هفده جدول پایه را در `SCHEMA_SQL` تعریف میکند. این جدولها توسط مهاجرت `001_initial_schema.sql` ایجاد میشوند و شِمای اصلی را تشکیل میدهند.
+`core.ts` جداول پایه را در `SCHEMA_SQL` تعریف می کند و زمانی که پایگاه داده را باز می کند، قبل از اجرای مهاجرت، آنها را ایجاد می کند. بنابراین مهاجرت `001_initial_schema.sql` به عنوان قبلاً اعمال شده ثبت می شود.
 
-### جدولهای اصلی (ایجادشده در مهاجرت اولیه)
+### جداول اصلی
 
-| جدول                       | کاربرد                                      | ستونهای کلیدی                                                           |
-| -------------------------- | ------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | اطلاعات احراز هویت ارائهدهنده (رمزگذاریشده) | `id`، `provider`، `auth_type`، `api_key`، `is_active`                   |
-| `provider_nodes`           | اطلاعات مسیریابی گره ارائهدهنده             | `id`، `type`، `name`، `base_url`، `created_at`                          |
-| `key_value`                | مخزن عمومی کلید-مقدار                       | `namespace`، `key`، `value`                                             |
-| `combos`                   | تعاریف ترکیبهای مسیریابی                    | `id`، `name`، `data`، `sort_order`                                      |
-| `api_keys`                 | کلیدهای API برای درگاه                      | `id`، `name`، `key`، `machine_id`، `allowed_models`                     |
-| `db_meta`                  | فراداده پایگاه داده                         | `key`، `value`                                                          |
-| `usage_history`            | سوابق مصرف درخواستها                        | `id`، `provider`، `model`، `tokens_input`، `tokens_output`، `timestamp` |
-| `call_logs`                | محتوای درخواستها و پاسخها                   | `id`، `timestamp`، `status`، `model`، `provider`، `latency_ms`          |
-| `proxy_logs`               | گزارشهای درخواست پروکسی                     | `id`، `timestamp`، `proxy_type`، `status`، `provider`                   |
-| `domain_fallback_chains`   | زنجیرههای مدل به ارائهدهنده                 | `model`، `chain`                                                        |
-| `domain_budgets`           | بودجههای هزینه بهازای هر دامنه              | `api_key_id`، `daily_limit_usd`، `warning_threshold`، `reset_interval`  |
-| `domain_budget_reset_logs` | تاریخچه بازنشانی بودجه                      | `id`، `api_key_id`، `reset_interval`، `previous_spend`، `reset_at`      |
-| `domain_cost_history`      | ردیابی هزینه بهازای هر دامنه                | `id`، `api_key_id`، `cost`، `timestamp`                                 |
-| `domain_lockout_state`     | وضعیت محدودیت نرخ دامنه                     | `identifier`، `attempts`، `locked_until`                                |
-| `domain_circuit_breakers`  | وضعیت قطعکننده مدار بهازای هر دامنه         | `name`، `state`، `failure_count`، `last_failure_time`                   |
-| `semantic_cache`           | حافظه نهان پاسخهای LLM                      | `id`، `signature`، `model`، `prompt_hash`، `response`                   |
-| `quota_snapshots`          | تصاویر لحظهای تاریخی سهمیه                  | `id`، `provider`، `connection_id`، `window_key`، `remaining_percentage` |
+| جدول                       | هدف                               | ستون های کلیدی                                                          |
+| -------------------------- | --------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | اعتبار ارائه دهنده (رمزگذاری شده) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | اطلاعات مسیریابی گره ارائه دهنده  | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | فروشگاه جنرال KV                  | `namespace`, `key`, `value`                                             |
+| `combos`                   | تعاریف ترکیبی مسیریابی            | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | کلیدهای API برای دروازه           | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | فراداده پایگاه داده               | `key`, `value`                                                          |
+| `usage_history`            | درخواست سوابق استفاده             | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | محمولهها و پاسخها را درخواست کنید | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | گزارش های درخواست پروکسی          | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | زنجیره های مدل به ارائه دهنده     | `model`, `chain`                                                        |
+| `domain_budgets`           | بودجه های خرج شده برای هر دامنه   | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | سابقه بازنشانی بودجه              | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | ردیابی هزینه هر دامنه             | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | وضعیت نرخ دامنه                   | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | وضعیت قطع کننده مدار در هر دامنه  | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | حافظه پنهان پاسخ LLM              | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | عکس های لحظه ای سهمیه تاریخی      | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | قالب های کلید API                 | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### جدولهای اضافی (افزودهشده توسط مهاجرتهای بعدی)
+### جداول اضافی (اضافه شده توسط مهاجرت های بعدی)
 
-مهاجرتهای بعدی جدولهایی از این قبیل را اضافه میکنند:
+مهاجرت های بعدی جدول هایی مانند:
 
-- `cli_tool_state` (مهاجرت 011) — وضعیت ابزار CLI
-- جدولهای `mcp_*` — ممیزی سرور MCP
-- جدولهای `a2a_*` — وضعیت وظایف A2A
-- جدولهای `usage_*` — ردیابی مصرف
-- جدولهای `plugin_*` — سامانه افزونه
-- `skill_executions` — تاریخچه اجرای مهارتها
-- جدولهای `memory_*` — سامانه حافظه
-- جدولهای `compression_*` — سامانه فشردهسازی
-- جدولهای `webhook_*` — گزارش تحویل webhook
-- جدولهای `acp_*` — پروتکل کلاینت عامل
-- جدولهای `oneproxy_*` — بازار 1proxy
-- `proxy_assignments` — اتصالهای محدوده پروکسی
-- `detailed_call_artifacts` — فراداده مصنوعات گزارش فراخوانی
-- `quota_alert_history` — ممیزی هشدار سهمیه
-- `command_code_auth_sessions` — نشستهای OAuth مربوط به Command Code
+- `cli_tool_state` (مهاجرت 011) — CLI tool state
+- جداول `mcp_*` ممیزی سرور — MCP
+- جدول `a2a_*` — A2A وضعیت وظیفه
+- ردیابی استفاده از جداول `usage_*` —
+- سیستم افزونه `plugin_*` tables —
+- تاریخچه اجرای مهارت `skill_executions` —
+- جداول `memory_*` سیستم حافظه —
+- جداول `compression_*` سیستم فشرده سازی —
+- جدول تحویل `webhook_*` — webhook
+- `acp_*` — Agent Client Protocol
+- `oneproxy_*` — 1proxy marketplace
+- اتصالات دامنه پروکسی `proxy_assignments` —
+- فراداده مصنوعات گزارش تماس `detailed_call_artifacts` —
+- ممیزی هشدار سهمیه `quota_alert_history` —
+- کد دستوری `command_code_auth_sessions` — جلسات OAuth
 
-فهرست کامل بیش از 30 جدول در `src/lib/db/migrations/` قرار دارد.
+لیست کامل جداول در `src/lib/db/migrations/` موجود است.
 
 ---
 
@@ -559,7 +560,7 @@ POST /api/db/health   # عیبیابی + تعمیر
 | `isHealthy`       | هنگامی `true` است که `issues` خالی باشد. `driver` هرگز بر آن تأثیر نمیگذارد.                                                                                                     |
 | `issues[].type`   | یکی از مقادیر `integrity_check_failed`، `broken_reference`، `stale_snapshot` یا `invalid_state` است.                                                                             |
 | `repairedCount`   | تعداد ردیفهای تعمیرشده در این اجرا؛ هنگامی که `autoRepair` برابر با false باشد، همیشه `0` است.                                                                                   |
-| `backupCreated`   | مشخص میکند آیا پیش از تعمیر، نسخهٔ پشتیبان تهیه شده است یا خیر.                                                                                                                  |
+| `backupCreated`   | مشخص میکند آیا پیش از تعمیر، نسخهٔ پشتیبان تهیه شده است یا خیر.                                                                                                                   |
 | `checkedAt`       | برچسب زمانی ISO که میان اجرا و هر یادداشت تعمیری که نوشته میشود مشترک است.                                                                                                       |
 | `driver.name`     | درایور SQLite که پایگاه داده بررسیشده را ارائه میکند.                                                                                                                            |
 | `driver.degraded` | هنگامی `true` است که نوشتنها بهصورت ماندگار توسط فایل پایگاه داده پشتیبانی نشوند — یعنی در حالت جایگزین WASM مبتنی بر `sql.js` (ماندگاری کل فایل) یا یک پایگاه داده درونحافظهای. |
@@ -577,18 +578,18 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ---
 
-## بازیابی پس از فاجعه
+## بازیابی بلایا
 
-### سناریوی 1: فایل WAL از دست رفته است
+### سناریو 1: فایل WAL از دست رفت
 
-فایل `-wal` وجود ندارد، اما `-shm` و پایگاه دادهٔ اصلی سالم هستند:
+فایل `-wal` وجود ندارد اما `-shm` و DB اصلی دست نخورده هستند:
 
 ```bash
-# در بازگشایی بعدی بهطور خودکار بازیابی میشود
+# Recovers automatically on next open
 omniroute
 ```
 
-اگر SQLite نتواند بهطور خودکار بازیابی کند:
+اگر SQLite نمی تواند به طور خودکار بازیابی شود:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### سناریوی 2: فایل پایگاه دادهٔ اصلی خراب شده است
+### سناریو 2: فایل اصلی DB خراب شده است
 
-از نسخهٔ پشتیبان بازیابی کنید:
+بازیابی از پشتیبان:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` فقط یک آرشیو کامل `.tar.gz` را از یک سرور در حال اجرا دانلود میکند
-(`GET /api/db-backups/exportAll`، نیازمند اعتبارنامهٔ اپراتور)؛ این فرمان چیزی را بازیابی نمیکند.
+`omniroute sync pull [outPath]` فقط یک آرشیو کامل `.tar.gz` را از یک سرور در حال اجرا دانلود می کند (`GET /api/db-backups/exportAll`، اعتبار اپراتور مورد نیاز است). چیزی را بازیابی نمی کند.
 
-### سناریوی 3: کلید رمزنگاری از دست رفته است
+### سناریو 3: کلید رمزگذاری گم شده است
 
-بدون کلید، **هیچ امکانی برای بازیابی وجود ندارد**. فیلدهای رمزنگاریشده قابل خواندن نیستند. همهٔ ارائهدهندگان را با اعتبارنامههای جدید بهصورت دستی دوباره اضافه کنید.
+**امکان بازیابی وجود ندارد** بدون کلید فیلدهای رمزگذاری شده قابل خواندن نیستند. همه ارائه دهندگان را به صورت دستی با اعتبارنامه های جدید دوباره اضافه کنید.
 
-> **راهکار کاهش ریسک**: همیشه از کلید رمزنگاری بهصورت جداگانه نسخهٔ پشتیبان تهیه کنید؛ ترجیحاً در یک مدیر گذرواژه یا KMS.
+> **کاهش** : همیشه از کلید رمزگذاری به طور جداگانه نسخه پشتیبان تهیه کنید، به طور ایده آل در مدیریت رمز عبور یا KMS.
 
-### سناریوی 4: دیسک پر است
+### سناریو 4: دیسک پر
 
-SQLite خطاهای `SQLITE_FULL` را برمیگرداند. فضای دیسک را آزاد کنید، سپس:
+SQLite خطاهای `SQLITE_FULL` را برمی گرداند. فضای دیسک آزاد، سپس:
 
 ```bash
-# برای آزاد کردن فضا، از WAL نقطهٔ بررسی بگیرید
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,7 +722,7 @@ PRAGMA mmap_size = 0;
 
 ## همچنین ببینید
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — جدولهای مصرف
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — پایش سلامت
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — فرایند انتشار
-- منبع: `src/lib/db/` (بیش از 80 فایل، حدود 25K خط کد)
+- جداول استفاده [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) —
+- نظارت بر سلامت [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) —
+- جریان انتشار [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) —
+- منبع: `src/lib/db/`

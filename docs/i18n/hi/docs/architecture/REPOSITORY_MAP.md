@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | फ़ाइल        | उद्देश्य                                                               |
 | ----------- | ------------------------------------------------------------------- |
 | `AGENTS.md` | प्रत्येक AI सहायक के लिए सत्य का एकल स्रोत: सम्मेलन, गुणवत्ता द्वार, कठिन नियम |
-| `CLAUDE.md` | क्लाउड कोड-विशिष्ट डेल्टा; `AGENTS.md` आयात करता है                      |
+| `CLAUDE.md` | Claude कोड-विशिष्ट डेल्टा; आयात `AGENTS.md`                            |
 | `GEMINI.md` | मिथुन-विशिष्ट डेल्टा; `AGENTS.md` पर वापस इंगित करता है                   |
 
 नेस्टेड गाइड उनके द्वारा वर्णित कोड के बगल में भी मौजूद हैं: `open-sse/services/AGENTS.md` और `src/lib/db/AGENTS.md`।
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | केवल कोर `complexity` + `max-lines-per-function` के साथ स्टैंडअलोन कॉन्फ़िगरेशन (परीक्षणों द्वारा प्रयुक्त) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier नियम और बहिष्करण                                                                      |
 | `.editorconfig`                           | संपादक डिफ़ॉल्ट (2-स्पेस इंडेंटेशन)                                                                    |
-| `.markdownlint.json`                      | सलाहकार मार्कडाउन लिंट (`npm run lint:md`)                                                      |
+| `.markdownlint.json`                      | सलाहकार मार्कडाउन लिंट (`npm run lint:md`), फ़ाइलें इसे `.markdownlint-cli2.jsonc` में छोड़ देती हैं      |
 | `.vale.ini`                               | सलाहकार गद्य लिंट (`npm run lint:prose`), `.vale/` में शब्दावली                                    |
 
 ### परीक्षण, मूल्यांकन और कवरेज
@@ -267,8 +267,8 @@ API मार्ग `Route → CORS → Zod validation → optional auth → pol
 | `db/core.ts`          | `getDbInstance()` सिंगलटन (WAL जर्नलिंग)                                                             |
 | `db/migrations/`      | क्रमांकित, निष्क्रिय `.sql` माइग्रेशन (लेखन के समय 281 फ़ाइलें; `check-migration-numbering.mjs` गार्ड क्रमांकन) |
 | `db/migrationRunner/` | प्रवास धावक                                                                                        |
-| `db/adapters/`        | SQLite ड्राइवर एडाप्टर (better-sqlite3, नोड:sqlite, bun:sqlite, sql.js)                             |
-| `db/repositories/`    | SQLite रिपॉजिटरी कार्यान्वयन (कॉम्बो, खेल का मैदान प्रीसेट, रूटिंग कॉन्फ़िगरेशन)                              |
+| `db/adapters/`        | SQLite ड्राइवर एडेप्टर (better-sqlite3, नोड:sqlite, bun:sqlite, sql.js)                              |
+| `db/repositories/`    | SQLite रिपोजिटरी कार्यान्वयन (कॉम्बो, खेल का मैदान प्रीसेट, रूटिंग कॉन्फ़िगरेशन)                              |
 | `db/<domain>.ts`      | लगभग 213 डोमेन मॉड्यूल (प्रदाता, कॉम्बो, apiKeys, सेटिंग्स, उपयोग,…) — हमेशा इन्हें सीधे आयात करते हैं            |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
@@ -278,7 +278,7 @@ API मार्ग `Route → CORS → Zod validation → optional auth → pol
 | `domain/policyEngine.ts`                                       | नीति इंजन                                                                                                                                       |
 | `domain/fallbackPolicy.ts`, `lockoutPolicy.ts`, `costRules.ts` | फ़ॉलबैक निर्णय, तालाबंदी नीति, लागत नियम                                                                                                           |
 | `domain/quotaCache*.ts`, `quotaSnapshot*.ts`                   | कोटा कैश और स्नैपशॉट दृढ़ता                                                                                                                         |
-| `domain/assessment/`                                           | मॉडल मूल्यांकन (मूल्यांकनकर्ता, वर्गीकरणकर्ता, स्व-उपचारक)                                                                                               |
+| `domain/assessment/`                                           | मॉडल मूल्यांकन (मूल्यांकनकर्ता, वर्गीकरणकर्ता, स्व-उपचारकर्ता)                                                                                            |
 | `server/authz/`                                                | प्राधिकरण पाइपलाइन और रूट गार्ड (`routeGuard.ts`) — देखें [AUTHZ_GUIDE.md](AUTHZ_GUIDE.md), [ROUTE_GUARD_TIERS.md](../security/ROUTE_GUARD_TIERS.md) |
 | `server/origin/`, `server/cors/`                               | Public/MCP/WS मूल रिज़ॉल्यूशन और CORS — [CORS.md](../security/CORS.md) देखें                                                                          |
 | `server/ws/`                                                   | लाइव डैशबोर्ड WebSocket सर्वर                                                                                                                     |

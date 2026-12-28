@@ -19,7 +19,7 @@ Mashhur ochiq manbali AI routerlar bilan ob'ektiv xususiyatlarni taqqoslash.
 | **Tier 1/2/3 zaxirasi (→ arzon → obunasi bepul)**               |                     ✅ + UI                     |        qo'llanma        |         n/a          |  qo'llanma   |
 | **Tokenni siqish**                                              | 12 dvigatelli stack (RTK + Caveman + LLMLingua) |          yo'q           |         yo'q         |     yo'q     |
 | **Multimodal avlod (speech/music/video)**                       |                       ✅                        |           ❌            |        o'tish        |      ❌      |
-| **O'rnatilgan MCP serveri**                                     |         ✅ 110 asboblari, 33 ta doirasi         |           ❌            |          ❌          |      ❌      |
+| **O'rnatilgan MCP serveri**                                     |         ✅ har bir kalit doirasi bilan          |           ❌            |          ❌          |      ❌      |
 | **A2A protokoli**                                               |                ✅ 6 ko'nikmalar                 |           ❌            |          ❌          |      ❌      |
 | **Xotira (FTS5 + vektori)**                                     |                       ✅                        |           ❌            |          ❌          |      ❌      |
 | **Guardrails (PII, in'ektsiya, ko'rish)**                       |                       ✅                        |         qisman          |          ❌          | ✅ to'langan |

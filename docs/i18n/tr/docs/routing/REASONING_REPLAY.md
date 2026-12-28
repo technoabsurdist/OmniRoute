@@ -104,11 +104,12 @@ Dizinler: `expires_at`, `provider`, `model`, `created_at`. `expires_at` Unix dö
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 save_thinking; `-nothink` çeşitleri hariç kalır)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
-Yeni bir katı provider/model eklemek, bu listelerden birine ekleme yapmak ve tekrar enjeksiyonunu ileri süren bir birim testi yazmak anlamına gelir. PR açıklaması, değişikliği motive eden 400 yukarı akış dizesini tam olarak belirtmelidir.
+Yeni bir katı provider/model eklemek, bu listelerden birine ekleme yapmak ve tekrar enjeksiyonunu ileri süren bir birim testi yazmak anlamına gelir. PR açıklaması, değişikliği motive eden yukarı akış 400 dizesini tam olarak belirtmelidir.
 
 ## REST API
 
@@ -160,8 +161,9 @@ Yeni bir katı provider/model eklemek, bu listelerden birine ekleme yapmak ve te
 - **Kilitlenme kurtarma:** Yeniden başlatmanın ardından bellek boştur ancak DB hala süresi dolmamış girişleri tutmaktadır. Belirli bir `tool_call_id` için ilk arama bir DB isabetidir; sonraki aramalar hafıza isabetleridir.
 - **Yükseltme notu:** provider/model ad alanı değişikliğinden önce devam eden girişler önceki özeti kullanır ve artık eşleşmez; 2 saatlik TTL süreleri dolana kadar SQLite kalırlar ve daha sonra temizlenirler.
 - **Gerekçe yok, önbellek yok:** `cacheReasoningFromAssistantMessage` asistan mesajında `reasoning_content` / `reasoning` alanı olmadığında `0` döndürür, dolayısıyla düşünmeyen yanıtların hiçbir maliyeti yoktur.
-- **Yazma da kapılıdır:** `chatCore.ts` her iki çağrı sitesi de (akışsız ve akışlı) `cacheReasoningFromAssistantMessage()` yalnızca `requiresReasoningReplay(provider, model)` `true` olduğunda çağırır — okuma tarafı kontrolleriyle aynı yüklemdir. Hiçbir zaman bir tekrar sağlayıcıya dokunmayan kurulumlar, her akıl yürütme yanıtı için yazma, dizin güncellemesi ve try/catch için ödeme yapmayı durdurur.
+- **Yazma da kapılıdır:** `chatCore.ts` her iki çağrı sitesi (akışsız ve akışlı) yalnızca `requiresReasoningReplay(provider, model)` `true` olduğunda `cacheReasoningFromAssistantMessage()` çağırır — okuma tarafı kontrolleriyle aynı yüklemdir. Hiçbir zaman bir tekrar sağlayıcıya dokunmayan kurulumlar, her muhakeme gerektiren yanıtta yazma, dizin güncellemesi ve try/catch için ödeme yapmayı durdurur.
 - **Katı olmayan sağlayıcılar:** `requiresReasoningReplay` `false` ve hedef format OpenAI olduğunda çevirmen** şeritler** giden mesajlardan herhangi bir `reasoning_content` alanı — OpenAI Chat Completions bunu kabul etmez.
+- **Qwen4 fırsatçı koruma:** Qwen4'ün `preserve_thinking` varsayılanı açıktır ve NVIDIA/Inferway takip aracı dönüşlerinde `reasoning_content` yankılandığını kabul eder. Bu modeller, OpenAI biçimli araç geçmişinde gerçek client/translated veya yakalanmış muhakemeyi korur ve Claude hedef araç geçmişinde önbelleğe alınmış düşünmeyi yeniden yürütürken, `-nothink` değişkenleri hariç kalır ve katı olmayan ana bilgisayarlar, her iki hedef format için de önbellek kaçırmada hiçbir sentetik yer tutucu almaz.
 
 ## Muse Opaque-Akıl Yürütme Sahipliği
 

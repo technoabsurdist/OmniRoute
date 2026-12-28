@@ -233,9 +233,9 @@ Bu maydondagi aksariyat "oyiga bepul tokenlar" raqamlari har bir modeldagi tegla
 
 ## ToS e'tibor jadvali
 
-> **ToS bayrog'i marshrutlash darvozasi emas, balki maslahatdir.** `tos` belgilangan provayderlar hali ham marshrutlash va combo/fallback sukut bo'yicha kiritilgan; bayroq faqat `/dashboard/free-tiers` va `/api/free-tier/summary` da yuzaga chiqadi. `excludeTosAvoid` so'rovi parametri global marshrutga emas, balki faqat umumiy ko'rinishga ta'sir qiladi. Hukm `open-sse/config/freeTierCatalog.ts` da yashaydi (axborot, marshrutlash dvigatellari tomonidan o'qilmaydi).
+> **`avoid` shuningdek, provayderni `auto` marshrutlaridan tashqarida tutadi.** Odatiy bo'lib (`excludeTosAvoid`), avtomatik marshrutlash hatto hisob ulangan bo'lsa ham `avoid` belgilangan provayderlarni o'tkazib yuboradi; to'g'ridan-to'g'ri modelni so'rash hali ham ishlaydi. Ularni qo'shish uchun Combos sahifasida " ToS belgilangan provayderlarni qo'shish: avtomatik ravishda qochish" ni yoqing. Boshqa hukmlar maslahat xarakterlidir va faqat `/dashboard/free-tiers` va `/api/free-tier/summary` bo'yicha yuzaga keladi. Ushbu so'nggi nuqtaning `excludeTosAvoid` so'rovi parametri marshrutlashni emas, balki faqat xulosani filtrlaydi. Hukm `open-sse/config/freeTierCatalog.ts` yashaydi.
 
-> O'z-o'zidan boshqariladigan, bitta foydalanuvchi shaxsiy proksi-server uchun har bir provayderning shartlarini tezkor o'qish. `caution` = tekshirishga arziydigan shaxsiy foydalanish yoki proksi bandi; `ambiguous` = noaniq; `ok` = aniq ruxsat berilgan. Axborot, huquqiy maslahat emas — siz qaror.
+> O'z-o'zidan boshqariladigan, bir foydalanuvchi shaxsiy proksi-server uchun har bir provayderning shartlarini tezkor o'qish. `caution` = tekshirishga arziydigan shaxsiy foydalanish yoki proksi bandi; `ambiguous` = noaniq; `ok` = aniq ruxsat berilgan. Axborot, huquqiy maslahat emas — siz qaror.
 
 ### ⚠️ —
 
@@ -259,7 +259,7 @@ Bu maydondagi aksariyat "oyiga bepul tokenlar" raqamlari har bir modeldagi tegla
 | `nlpcloud`       | ToS "boshqalarga u orqali Xizmatga kirish imkonini beruvchi proksi-server yoki boshqa qurilmani o'rnatishni" aniq taqiqlaydi va faqat o'tkazilmaydigan,…                                                            |
 | `t3-web`         | ToS hisoblarni faqat shaxsiy foydalanish uchun aniq cheklaydi, hisob ma'lumotlarini uchinchi shaxslar bilan almashishni taqiqlaydi va automated/bot/scraping — kirishni taqiqlaydi ...                              |
 
-### ✅ Umuman ruxsat beruvchi — ehtiyotkorlik / noaniq / ok (qolganlari)
+### ✅ Umuman ruxsat — ehtiyotkorlik / noaniq / ok (qolganlari)
 
 | Provayder        | ToS         | Eslatma                                                                                                                                                                                                  |
 | ---------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -304,7 +304,7 @@ Bu maydondagi aksariyat "oyiga bepul tokenlar" raqamlari har bir modeldagi tegla
 | `novita`         | ehtiyot     | ToS qayta sotish va raqobatbardosh xizmatlarni taqiqlaydi, lekin shaxsiy proksi-serverlarga aniq murojaat qilmaydi; shaxsiy foydalanish ...                                                              |
 | `nscale`         | ehtiyot     | AUP "nusxalash, o'zgartirish, ko'paytirish... ramka, oyna, qayta nashr etish... Nscale platformasining to'liq yoki biron bir qismini tarqatishni ..." taqiqlaydi.                                        |
 | `nvidia`         | ehtiyot     | Bepul daraja aniq prototyping/dev/research/evaluation uchun faqat — ishlab chiqarishda foydalanish (haqiqiy oxirgi foydalanuvchilarga xizmat ko'rsatish) talab qiladi ...                                |
-| `openrouter`     | ehtiyot     | ToS API kirishini qayta sotishni yoki raqobatdosh xizmatni ishlab chiqishni aniq taqiqlaydi; bitta foydalanuvchi o'z-o'zidan joylashtirilgan shaxsiy proksi-server…                                      |
+| `openrouter`     | ehtiyot     | ToS API kirishini qayta sotishni yoki raqobatdosh xizmatni ishlab chiqishni aniq taqiqlaydi; yagona foydalanuvchi o'z-o'zidan joylashtirilgan shaxsiy proksi-server…                                     |
 | `pollinations`   | ehtiyot     | API docs da keltirilgan MIT litsenziyasi liberal qayta foydalanishni taklif qiladi; o'z-o'zidan proksi-serverga kirishda aniq taqiq topilmadi. Biroq, siz…                                               |
 | `predibase`      | ehtiyot     | Predibase korporativ fine-tuning/serving platformasi sifatida joylashtirilgan; bepul sinov versiyasi aniq tadqiqot va ...                                                                                |
 | `publicai`       | ehtiyot     | ToS (publicai.co/tc) xizmatlarni "birinchi navbatda tadqiqot va ta'lim maqsadlarida foydalanish uchun" deb belgilaydi; aniq proksi-server yoki qayta sotish p…                                           |
@@ -314,9 +314,9 @@ Bu maydondagi aksariyat "oyiga bepul tokenlar" raqamlari har bir modeldagi tegla
 | `sensenova`      | ehtiyot     | Ko'rib chiqilgan ToS da aniq proksi-server yoki qayta sotish taqiqlangani topilmadi, lekin bepul daraja SLA reklama beta versiyasidir, Sen…                                                              |
 | `serper-search`  | ehtiyot     | ToS "qo'shilgan qiymatsiz boshqa serverdagi materiallarni aks ettirishni" aniq taqiqlaydi — oddiy o'tish pr...                                                                                           |
 | `siliconflow`    | ehtiyot     | ToS (3.4(e)(f)(p) bandi) xizmatni har qanday uchinchi shaxslarga taqdim etishni aniq taqiqlaydi, reselling/sublicensing,…                                                                                |
-| `sparkdesk`      | ehtiyot     | SparkDesk Foydalanuvchi shartnomasi faqat shaxsiy, notijorat foydalanish huquqlarini beradi; API Interface Policy avtomatlashtirilgan ma'lumotlarni taqiqlaydi...                                        |
+| `sparkdesk`      | ehtiyot     | SparkDesk Foydalanuvchi shartnomasi faqat shaxsiy, notijorat foydalanish huquqlarini beradi; API Interface Policy avtomatlashtirilgan ma'lumotlarni taqiqlaydi ...                                       |
 | `tavily-search`  | ehtiyot     | ToS API "hech qanday uchinchi tomonga o'tkazish, tayinlash, baham ko'rish yoki boshqa tarzda foydalanish mumkin emas ...                                                                                 |
-| `tencent`        | ehtiyot     | Tencent Cloud ToS API ruxsatini sublitsenziyalash yoki qayta sotishni aniq taqiqlaydi; shaxsiy proksi-server…                                                                                            |
+| `tencent`        | ehtiyot     | Tencent Cloud ToS API ruxsatini sublitsenziyalash yoki qayta sotishni aniq taqiqlaydi; shaxsiy proksi-server ...                                                                                         |
 | `together`       | ehtiyot     | ToS 4.3(d) bo'limida xizmatlarni o'tkazish, tarqatish, qayta sotish, ijaraga berish yoki taklif qilishni aniq taqiqlaydi ...                                                                             |
 | `uncloseai`      | ehtiyot     | Shaxsiy proksi-serverdan foydalanish maqsadga muvofiq, lekin aniq ruxsat berilmaydi; ToS "raqobatdosh mashinalarni o'rganish xizmatlarini yaratishni taqiqlaydi ...                                      |
 | `veoaifree-web`  | ehtiyot     | ToS "g'ayriinsoniy tezlikda" ishlaydigan avtomatlashtirilgan botlarni yoki skriptlarni aniq taqiqlaydi va platformani yaratish uchun nusxalashni taqiqlaydi ...                                          |
@@ -327,12 +327,12 @@ Bu maydondagi aksariyat "oyiga bepul tokenlar" raqamlari har bir modeldagi tegla
 | `chutes`         | noma'lum    | ToS sahifasi chutes.ai/terms da mavjud, lekin kontentga olib kelish orqali kirish imkoni yo‘q edi; hech qanday aniq proxy/resale bandlari topilmadi ...                                                  |
 | `freemodel-dev`  | noma'lum    | Xizmat ko'rsatish shartlari sahifasi (freemodel.dev/terms) faqat WebFetch orqali o'qilishi mumkin bo'lmagan tarkibga ega bo'lmagan sarlavhani qaytardi; bandi yo'q...                                    |
 | `gitlawb`        | noma'lum    | ToS yoki maqbul foydalanish siyosati topilmadi; proxy/resale cheklovlari noma'lum — o'z-o'zidan proksi-serverdan foydalanishda ehtiyot bo'ling.                                                          |
-| `liquid`         | noma'lum    | Proksi-server uchun xostlangan API mavjud emas; yillik daromadi 10 million dollardan kam bo'lgan tashkilotlar uchun ochiq manba modeli tijorat maqsadlarida foydalanish bepul. O'z-o'zini egasi yo'q ... |
-| `yi`             | noma'lum    | ToS loginsiz hamma uchun ochiq emas; hech qanday proxy/resale bandlarini ko'rib chiqish mumkin emas. Shaxsiy proksi-serverdan foydalanish st…                                                            |
+| `liquid`         | noma'lum    | Proksi-server uchun xostlangan API mavjud emas; ochiq manba modeli tijorat maqsadlarida foydalanish yillik daromadi 10 million dollardan kam bo'lgan tashkilotlar uchun bepul. O'z-o'zini egasi yo'q ... |
+| `yi`             | noma'lum    | ToS loginsiz hamma uchun ochiq emas; hech qanday proxy/resale bandlari ko'rib chiqilmaydi. Shaxsiy proksi-serverdan foydalanish st…                                                                      |
 | `comfyui`        | Kelishdikmi | GPL-3.0 ochiq manba litsenziyasi o'z-o'zidan shaxsiy proksi-serverdan foydalanishga aniq ruxsat beradi; Comfy Org ToS tijorat maqsadlarida foydalanishni tasdiqlaydi…                                    |
 | `scaleway`       | Kelishdikmi | Scaleway-ning Umumiy Xizmat shartlari standart tijorat bulut shartnomasi bo'lib, o'z-o'zini boshqarishni aniq taqiqlamaydi ...                                                                           |
-| `sdwebui`        | Kelishdikmi | AGPL-3.0 litsenziyasi: foydalanish hajmi bo'yicha cheklovlarsiz shaxsiy foydalanish uchun o'z-o'ziga xost uchun bepul; shaxsiy proksi-server buni ishlatadi ...                                          |
-| `searxng-search` | Kelishdikmi | AGPL-3.0 ochiq manba litsenziyasi o'z-o'zidan shaxsiy proksi-serverdan foydalanish turiga, qayta sotishga hech qanday cheklovlarsiz foydalanishga aniq ruxsat beradi ...                                 |
+| `sdwebui`        | Kelishdikmi | AGPL-3.0 litsenziyasi: foydalanish hajmi bo'yicha hech qanday cheklovlarsiz shaxsiy foydalanish uchun bepul; shaxsiy proksi-server buni ishlatadi ...                                                    |
+| `searxng-search` | Kelishdikmi | AGPL-3.0 ochiq manba litsenziyasi o'z-o'zidan joylashtirilgan shaxsiy proksi-serverdan foydalanish turiga, qayta sotishga hech qanday cheklovlarsiz foydalanishga aniq ruxsat beradi…                    |
 
 ---
 

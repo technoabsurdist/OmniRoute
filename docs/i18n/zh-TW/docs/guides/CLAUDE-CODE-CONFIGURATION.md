@@ -162,15 +162,11 @@ Claude工具卡（**儀表板→ CLI代碼**) 渲染此實例的精確`settings.
 
 ---
 
-## 設定檔（`CLAUDE_CONFIG_DIR`）
+## 簡介 (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **沒有原生的設定檔檔案**（不同於 Codex 的 `~/.codex/<name>.config.toml`）。
-慣用的機制是 `CLAUDE_CONFIG_DIR`——每個設定檔使用獨立的設定目錄，
-各自擁有自己的 `settings.json`、憑證、歷史記錄與快取。
+Claude代碼有**沒有本機設定檔**（與Codex的`~/.codex/<name>.config.toml`不同）。慣用的機制是`CLAUDE_CONFIG_DIR` —每個設定檔都有一個單獨的設定目錄，每個目錄都有自己的`settings.json`、憑證、歷史記錄和快取。
 
-`omniroute setup-claude` 會擷取即時的 `/v1/models` 目錄，並在
-`~/.claude/profiles/<name>/settings.json` 為每個模型寫入一個設定檔，重複使用
-**與 `setup-codex` 相同的名稱**（`glm52`、`kimi-k27`、`deepseek-pro`、…）：
+`omniroute setup-claude`取得即時`/v1/models`目錄並在`~/.claude/profiles/<name>/settings.json`中為每個模型寫入一個設定文件，重複使用**與`setup-codex`同名**（`glm52`， `kimi-k27`， `deepseek-pro`，...）：
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -187,38 +183,30 @@ Claude Code **沒有原生的設定檔檔案**（不同於 Codex 的 `~/.codex/<
 }
 ```
 
-> **驗證權杖絕不會寫入設定檔。** 請使用
-> `omniroute launch --profile <name>` 啟動（它會從目前使用中的環境注入 `ANTHROPIC_AUTH_TOKEN`），
-> 或自行匯出 `ANTHROPIC_AUTH_TOKEN`，然後執行
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`。
+> **身份驗證令牌永遠不會寫入設定檔。**使用`omniroute launch --profile <name>`啟動（它從活動上下文注入`ANTHROPIC_AUTH_TOKEN` ），或自行導出`ANTHROPIC_AUTH_TOKEN`並運行`CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`。
 
-**模型探索後自動同步（選用）。** 每當提供者模型同步變更即時目錄時，OmniRoute 可自動重新產生這些相同的
-`~/.claude/profiles/<name>/settings.json` 檔案——如此一來，新增或重新命名的模型便能取得設定檔，而無須重新執行
-命令。此功能**預設為關閉**：可從 **CLI Code 儀表板**切換（「CLI 設定檔
-自動同步」→ Claude Code），或設定 `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true`（它也會遵循
-`CLI_ALLOW_CONFIG_WRITES`，預設為啟用）。啟用後，它只會寫入設定檔檔案；絕不會
-變更目前使用中或預設的 Claude 設定、驗證資訊，或 `~/.claude/settings.json`。
+**模型發現後自動同步（選擇加入）。**每當提供程式模型同步更改即時目錄—時， OmniRoute都可以自動重新產生這些相同的`~/.claude/profiles/<name>/settings.json`文件，因此new/renamed模型無需重新執行命令即可取得設定檔。這是**預設關閉**：從**CLI程式碼儀表板**（“CLI設定檔自動同步” → Claude代碼），或設定`OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` （它也支援`CLI_ALLOW_CONFIG_WRITES`，預設為啟用狀態）。啟用後，它僅寫入設定檔；它永遠不會更改您的active/default Claude配置、身份驗證或`~/.claude/settings.json`。
 
-### 產生並使用設定檔
+### 使用設定檔產生+
 
 ```bash
-# 本機 OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# 遠端 VPS（將 VPS URL 寫入每個設定檔）
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# 僅限部分提供者
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# 也為此主機上未偵測到的本機 CLI 提供者（zcode、auggie、devin-cli-agentic、
-# codex-app-server）寫入設定檔（以本機為目標時，預設會略過）
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# 預覽但不寫入
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# 啟動設定檔
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

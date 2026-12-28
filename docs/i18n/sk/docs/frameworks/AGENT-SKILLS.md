@@ -167,7 +167,7 @@ Podrobnosti o protokole nájdete v dokumente [A2A-SERVER.md](./A2A-SERVER.md).
 | `omni-sync-cloud`      | synchronizačný cloud | Cloud synchronizácia                     |
 | `omni-db-backups`      | db-backups           | Zálohy databázy                          |
 | `omni-webhooks`        | webhooky             | Dispečer udalostí webhooku               |
-| `omni-mcp`             | mcp                  | MCP server (110 nástrojov, 3 transporty) |
+| `omni-mcp`             | mcp                  | MCP server (stdio, SSE, HTTP stream)     |
 | `omni-agents-a2a`      | agents-a2a           | protokol agenta A2A                      |
 | `omni-version-manager` | správca verzií       | Správa verzií a aktualizácií             |
 | `omni-inference`       | záver                | Priama inferencia / dokončenie           |

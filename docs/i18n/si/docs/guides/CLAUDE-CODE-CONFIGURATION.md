@@ -29,15 +29,15 @@ omniroute launch --profile glm52  # OmniRoute හරහා glm/glm-5.2 භාව
 
 Claude කේතය කතා කරයි**Anthropic පණිවිඩ API** සහ පරිසර විචල්‍යයන් සහිත අභිරුචි අන්ත ලක්ෂ්‍යයකට යොමු කර ඇත (එයට `--base-url` ධජයක් නොමැත):
 
-| විචල්ය                                       | අරමුණ                                                                                          |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `ANTHROPIC_BASE_URL`                         | Gateway root URL (Claude කේතය `/v1/messages` එකතු කරයි).** `/v1` උපසර්ගයක් නැත.**              |
-| `ANTHROPIC_AUTH_TOKEN`                       | `Authorization: Bearer …` — ලෙස යවන ලද ඔබගේ OmniRoute ප්‍රවේශ ටෝකනය / API යතුර භාවිතා කරන්න    |
-| `ANTHROPIC_API_KEY`                          | විකල්ප: `x-api-key` ලෙස යවනු ලැබේ. දෙකම සෙට් උනොත් `ANTHROPIC_AUTH_TOKEN` දිනනවා               |
-| `ANTHROPIC_MODEL`                            | නිශ්චිත ආකෘතියක් බල කරන්න ( `/model` පිකර් පෙරනිමිය අභිබවා යයි)                                |
-| `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → ස්වදේශීය `/model` පිකර් `/v1/models` වෙතින් `claude*`/`anthropic*` ආකෘති ලැයිස්තුගත කරයි |
-| `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | ප්‍රතිචාරයකට කැප් ප්‍රතිදාන ටෝකන (උදා: `65536`)                                                |
-| `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | ස්වයං සංයුක්ත කිරීම සඳහා ටෝකන සීමාව                                                            |
+| විචල්ය                                         | අරමුණ                                                                                    |
+| -------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `ANTHROPIC_BASE_URL`                         | Gateway root URL (Claude කේතය `/v1/messages` එකතු කරයි).** `/v1` උපසර්ගයක් නැත.**           |
+| `ANTHROPIC_AUTH_TOKEN`                       | `Authorization: Bearer …` — ලෙස යවන ලද ඔබගේ OmniRoute ප්‍රවේශ ටෝකනය / API යතුර භාවිතා කරන්න |
+| `ANTHROPIC_API_KEY`                          | විකල්ප: `x-api-key` ලෙස යවනු ලැබේ. දෙකම සෙට් උනොත් `ANTHROPIC_AUTH_TOKEN` දිනනවා              |
+| `ANTHROPIC_MODEL`                            | නිශ්චිත ආකෘතියක් බල කරන්න ( `/model` පිකර් පෙරනිමිය අභිබවා යයි)                                     |
+| `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → ස්වදේශීය `/model` පිකර් `/v1/models` වෙතින් `claude*`/`anthropic*` ආකෘති ලැයිස්තුගත කරයි     |
+| `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | ප්‍රතිචාරයකට කැප් ප්‍රතිදාන ටෝකන (උදා: `65536`)                                              |
+| `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | ස්වයං සංයුක්ත කිරීම සඳහා ටෝකන සීමාව                                                           |
 
 > Env vars කියවනු ලැබේ** ආරම්භයේදී වරක්** — ඒවා වෙනස් කිරීමෙන් පසු Claude කේතය නැවත ආරම්භ කරන්න.
 
@@ -55,12 +55,12 @@ OmniRoute එක් එක් API යතුරේ ඉල්ලීම් කා�
 
 කිසිදු සේවාදායක සැකසුමකින් තොරව වාර්තා කර ඇති දේ:
 
-| ක්ෂේත්රය   | මූලාශ්රය                                                                                                                                  |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| සැසිය      | `x-claude-code-session-id` ශීර්ෂකය ( `metadata.user_id.session_id` ට සමාන අගයක් ), සැසියකට ස්ථායී                                         |
-| ව්යාපෘතිය  | `Primary working directory:` රේඛාව Claude කේතය එහි පාරිසරික පණිවිඩය යවයි; `.claude/worktrees/` යටතේ ඇති worktree ෆෝල්ඩර නිධි නාමයට විසඳයි |
-| ශාඛාව      | `Current branch:` git තත්ත්වයෙන් Claude කේතය පළමු පණිවිඩය සමඟ යවයි                                                                        |
-| සේවාදායකයා | `user-agent` (`claude-cli/<version>`)                                                                                                     |
+| ක්ෂේත්රය     | මූලාශ්රය                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| සැසිය       | `x-claude-code-session-id` ශීර්ෂකය ( `metadata.user_id.session_id` ට සමාන අගයක් ), සැසියකට ස්ථායී                                   |
+| ව්යාපෘතිය    | `Primary working directory:` රේඛාව Claude කේතය එහි පාරිසරික පණිවිඩය යවයි; `.claude/worktrees/` යටතේ ඇති worktree ෆෝල්ඩර නිධි නාමයට විසඳයි |
+| ශාඛාව      | `Current branch:` git තත්ත්වයෙන් Claude කේතය පළමු පණිවිඩය සමඟ යවයි                                                                   |
+| සේවාදායකයා | `user-agent` (`claude-cli/<version>`)                                                                                         |
 
 Codex (`<environment_context><cwd>`) සහ OpenCode (`x-opencode-session`) එකම ආකාරයකින් හඳුනා ගැනේ. සමඟ යතුරු** no-log** සැසි හැඳුනුම්පත සහ ශීර්ෂය සපයන ව්‍යාපෘති ක්ෂේත්‍ර පමණක් තබා ගැනීමට සක්‍රීය කර ඇත; විමසුමෙන් කියවන කිසිවක් (මාර්ගය, ශාඛාව) ගබඩා නොවේ.
 
@@ -68,9 +68,9 @@ Codex (`<environment_context><cwd>`) සහ OpenCode (`x-opencode-session`) එ�
 
 වැඩ කරන නාමාවලිය යන්ත්‍ර අතර වෙනස් වේ, එබැවින් එකම ගබඩාව විවිධ මාර්ග යටතේ පෙන්විය හැක. ඒ වෙනුවට ව්‍යාපෘතිය පැහැදිලිව යවන්න: Claude කේතය සෑම ආදර්ශ ඉල්ලීමකටම `ANTHROPIC_CUSTOM_HEADERS` හි ලැයිස්තුගත කර ඇති ඕනෑම ශීර්ෂයක් එක් කරයි, සහ OmniRoute ඒවායින් දෙකක් කියවයි:
 
-| ශීර්ෂකය                    | වටිනාකම                                                                |
-| -------------------------- | ---------------------------------------------------------------------- |
-| `x-omniroute-project`      | ව්‍යාපෘතියේ නම, උදා: `omniroute`                                       |
+| ශීර්ෂකය                      | වටිනාකම                                                              |
+| -------------------------- | ------------------------------------------------------------------- |
+| `x-omniroute-project`      | ව්‍යාපෘතියේ නම, උදා: `omniroute`                                      |
 | `x-omniroute-project-repo` | සාමාන්‍යකරණය කළ දුරස්ථය, උදා: `github.com/cheaper-inference/OmniRoute` |
 
 දෙකම කියවන්නේ ආරෝපණය සඳහා පමණි; ඒවා කිසිවිටෙක උඩුගං බලා සපයන්නා වෙත යොමු නොකෙරේ.
@@ -118,11 +118,11 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 
 **මෙය පෙරනිමියෙන් අක්රීයයි** සහ ත්රි-මට්ටම් gate එකකින් පාලනය වේ (වඩාත් නිශ්චිත එක ජය ගනී), එබැවින් සාමාන්ය OmniRoute එකක් Claude Code භාවිත නොකරන clients සඳහා එහි catalog එක කිසිවිටෙක දෙගුණ නොකරයි:
 
-| මට්ටම    | කොහෙද                                                                          |
-| -------- | ------------------------------------------------------------------------------ |
-| මොඩලය    | Provider විස්තර පිටුව → මොඩලය-එකකට "Expose in Claude Code" toggle එක           |
-| Provider | Provider විස්තර පිටුව → provider-මට්ටම් toggle එක (එහි සියලු මොඩල් ආවරණය කරයි) |
-| ගෝලීය    | Settings → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (පෙරනිමියෙන් අක්රීය)  |
+| මට්ටම     | කොහෙද                                                                    |
+| -------- | ------------------------------------------------------------------------ |
+| මොඩලය    | Provider විස්තර පිටුව → මොඩලය-එකකට "Expose in Claude Code" toggle එක         |
+| Provider | Provider විස්තර පිටුව → provider-මට්ටම් toggle එක (එහි සියලු මොඩල් ආවරණය කරයි)      |
+| ගෝලීය     | Settings → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (පෙරනිමියෙන් අක්රීය) |
 
 `EXPOSE_CC_DISCOVERY_ALIASES` පරිසර විචල්යය ගෝලීය මට්ටම බලහත්කාරයෙන් සක්රීය කරයි සහ dashboard override එකට වඩා ප්රමුඛතාව ගනී (එය එසේ වන විට Feature Flags තිරය "active via environment variable" සටහනක් පෙන්වයි). per-provider සහ per-model toggles එතැනින් සිට වැඩිදුර සකසයි — උදා. ගෝලීය අක්රීය + Kimi provider සක්රීය විට Kimi හි මොඩල් පමණක් නිරාවරණය වේ.
 
@@ -164,13 +164,9 @@ URL පාදය යනු කාඩ්පත මගින් විසඳන �
 
 ## පැතිකඩ (`CLAUDE_CONFIG_DIR`)
 
-Claude Code සතුව **ස්වදේශීය පැතිකඩ ගොනු නොමැත** (Codex හි `~/.codex/<name>.config.toml` මෙන් නොව).
-සාමාන්යයෙන් භාවිත කරන යාන්ත්රණය වන්නේ `CLAUDE_CONFIG_DIR` ය — එක් එක් පැතිකඩ සඳහා වෙනම වින්යාස නාමාවලියක් වන අතර,
-ඒ සෑම එකකටම තමන්ගේම `settings.json`, අක්තපත්ර, ඉතිහාසය සහ හැඹිලිය ඇත.
+Claude කේතය ඇත** ස්වදේශීය පැතිකඩ ගොනු නොමැත** ( Codex ගේ `~/.codex/<name>.config.toml` මෙන් නොව). idiomatic යාන්ත්‍රණය `CLAUDE_CONFIG_DIR` — යනු පැතිකඩකට වෙනම වින්‍යාස නාමාවලියකි, ඒ සෑම එකක්ම තමන්ගේම `settings.json`, අක්තපත්‍ර, ඉතිහාසය සහ හැඹිලි ඇත.
 
-`omniroute setup-claude` සජීවී `/v1/models` නාමාවලිය ලබාගෙන,
-**`setup-codex` හි ඇති නම්ම භාවිත කරමින්** (`glm52`, `kimi-k27`, `deepseek-pro`, …)
-එක් එක් ආකෘතිය සඳහා `~/.claude/profiles/<name>/settings.json` හි පැතිකඩක් ලියයි:
+`omniroute setup-claude` සජීවී `/v1/models` නාමාවලිය ලබාගෙන `~/.claude/profiles/<name>/settings.json` හි ආකෘතියකට එක් පැතිකඩක් ලියා නැවත භාවිතා කරයි** `setup-codex` ලෙසම නම්** (`glm52`, `kimi-k27`, `deepseek-pro`, ...):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -187,40 +183,30 @@ Claude Code සතුව **ස්වදේශීය පැතිකඩ ගොන
 }
 ```
 
-> **සත්යාපන ටෝකනය කිසිවිටෙකත් පැතිකඩට ලියනු නොලැබේ.** `omniroute launch --profile <name>`
-> සමඟ දියත් කරන්න (එය සක්රිය සන්දර්භයෙන් `ANTHROPIC_AUTH_TOKEN` ඇතුළත් කරයි), නැතහොත්
-> `ANTHROPIC_AUTH_TOKEN` ඔබම export කර
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` ධාවනය කරන්න.
+> **සත්‍යාපන ටෝකනය කිසි විටෙක පැතිකඩට ලියා නැත.** `omniroute launch --profile <name>` සමඟ දියත් කරන්න (එය සක්‍රිය සන්දර්භයෙන් `ANTHROPIC_AUTH_TOKEN` එන්නත් කරයි), නැතහොත් `ANTHROPIC_AUTH_TOKEN` ඔබම අපනයනය කර `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` ධාවනය කරන්න.
 
-**ආකෘති සොයාගැනීමෙන් පසු ස්වයංක්රීය සමමුහුර්තකරණය (තෝරා සක්රිය කළ යුතුය).** සැපයුම්කරුවෙකුගේ ආකෘති
-සමමුහුර්තකරණයක් සජීවී නාමාවලිය වෙනස් කරන සෑම අවස්ථාවකම OmniRoute හට මෙම
-`~/.claude/profiles/<name>/settings.json` ගොනු ස්වයංක්රීයව නැවත ජනනය කළ හැක — එබැවින් විධානය නැවත
-ධාවනය නොකරම නව/නැවත නම් කළ ආකෘති සඳහා පැතිකඩ ලැබේ. එය **පෙරනිමියෙන් අක්රියය**: **CLI Code උපකරණ පුවරුවෙන්**
-("CLI පැතිකඩ ස්වයංක්රීය සමමුහුර්තකරණය" → Claude Code) එය මාරු කරන්න, නැතහොත්
-`OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` සකසන්න (එය පෙරනිමියෙන් සක්රිය `CLI_ALLOW_CONFIG_WRITES` ද
-ගරු කරයි). සක්රිය කළ විට එය ලියන්නේ පැතිකඩ ගොනු පමණි; එය කිසිවිටෙකත් ඔබේ සක්රිය/පෙරනිමි Claude වින්යාසය,
-සත්යාපනය හෝ `~/.claude/settings.json` වෙනස් නොකරයි.
+**මාදිලිය සොයා ගැනීමෙන් පසු ස්වයංක්‍රීය සමමුහුර්තකරණය (තෝරන්න).** සපයන්නෙකුගේ ආකෘති සමමුහුර්තකරණය සජීවී නාමාවලිය — වෙනස් කරන විට OmniRoute මෙම `~/.claude/profiles/<name>/settings.json` ගොනු ස්වයංක්‍රීයව නැවත උත්පාදනය කළ හැක, එබැවින් new/renamed මාදිලි විධානය නැවත ක්‍රියාත්මක නොකර පැතිකඩ ලබා ගනී. එය වේ** පෙරනිමියෙන් අක්රිය** : සිට එය ටොගල් කරන්න**CLI කේත උපකරණ පුවරුව** ("CLI පැතිකඩ ස්වයංක්‍රීය සමමුහුර්තකරණය" → Claude කේතය), හෝ `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` සකසන්න (එය පෙරනිමියෙන් `CLI_ALLOW_CONFIG_WRITES` ට ගරු කරයි). සබල කළ විට එය ලියන්නේ පැතිකඩ ගොනු පමණි; එය කිසිවිටෙක ඔබගේ active/default Claude config, auth, හෝ `~/.claude/settings.json` වෙනස් නොකරයි.
 
-### පැතිකඩ ජනනය කිරීම + භාවිත කිරීම
+### පැතිකඩ භාවිතයෙන් + ජනනය කිරීම
 
 ```bash
-# දේශීය OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# දුරස්ථ VPS (සෑම පැතිකඩකටම VPS URL එක ඇතුළත් කරයි)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# ඇතැම් සැපයුම්කරුවන් පමණි
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# මෙම ධාරකයේ හඳුනා නොගත් local-CLI සැපයුම්කරුවන් සඳහාද (zcode, auggie, devin-cli-agentic,
-# codex-app-server) පැතිකඩ ලියන්න (දේශීය ඉලක්කයක් සඳහා පෙරනිමියෙන් මඟ හරිනු ලැබේ)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# නොලියා පෙරදසුනක් බලන්න
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# පැතිකඩක් දියත් කරන්න
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

@@ -84,7 +84,7 @@ Abaixo do limite o fornecedor está** não** considerado resfriamento; um sucess
 
 - base OAuth : 5s
 - Base de chave de API: 3s
-- Chave de API 429: prefere texto de redefinição upstream `Retry-After`/reset headers/parseable
+- Chave de API 429: prefere texto de redefinição upstream `Retry-After` /reset headers/parseable
 - Retirada: `baseCooldownMs * 2 ** failureIndex`
 
 **Atraso de nova tentativa por provedor.** A página de detalhes do provedor tem um** Atraso na nova tentativa** selecione (Auto, 15s até 1h). Ele salva `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, por meio de `PATCH /api/resilience`). Quando um erro de limite de taxa não traz nenhuma dica de nova tentativa upstream, esse valor substitui a espera escalonada para o provedor e redefine `backoffLevel` para 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Precedência para um erro de taxa limitada, o mais alto primeiro: dica de nova tentativa upstream, depois `providerSpecificData.rotationOverrides.rateLimitResetSeconds` por conexão, depois o atraso de nova tentativa por provedor, depois env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS` e, por fim, a espera escalonada. Remove automaticamente o campo. Afeta apenas o motivo do limite de taxa, nunca os estados terminais.
@@ -206,7 +206,7 @@ Guardas de regressão: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/ban
 
 - resolução TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Novos pinos: `fill-first`, `priority` e `cost-optimized` fixam uma nova sessão na primeira conta elegível em ordem de prioridade (ignorando contas em seu limite de simultaneidade), para que as prioridades mais baixas permaneçam somente para failover. As outras estratégias de conta fixam-na na conta usada menos recentemente (`startsNewSessionsOnLru()`).
+- Novos pinos: `fill-first`, `priority` e `cost-optimized` fixam uma nova sessão na primeira conta elegível em ordem de prioridade (ignorando contas em seu limite de simultaneidade), para que as prioridades mais baixas permaneçam somente para failover. `expiry-first` com `expiryFirstOrder: "deadline"` fixa-o na conta cuja cota é redefinida primeiro. As outras estratégias de conta, e `expiry-first` em sua ordem `rate` padrão, fixam-na na conta usada menos recentemente (`startsNewSessionsOnLru()`).
 - Extração de cabeçalho (genérico, qualquer provedor): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Tabela de pinos persistentes: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Configuração: `sessionAffinityTtlMs` ( TTL global em ms, `0` desabilita) — `src/lib/db/settings.ts`. Renomeado do `codexSessionAffinityTtlMs` somente do Codex pela migração `124_generic_session_affinity_ttl.sql`, que transporta qualquer Codex TTL configurado anteriormente como o novo padrão.

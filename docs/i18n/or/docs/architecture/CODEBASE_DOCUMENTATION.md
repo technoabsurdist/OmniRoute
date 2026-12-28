@@ -318,9 +318,9 @@ Route → CORS preflight → Zod body validation → optional auth
 
 `migrations/` 281 ସଂସ୍କରଣିତ `.sql` ଫାଇଲଗୁଡ଼ିକୁ ଧାରଣ କରିଥାଏ (idempotent, transactional) ଏବଂ ବୁଟରେ `migrationRunner.ts` ଦ୍ୱାରା ଏକଜେକ୍ୟୁଟ୍ ହୁଏ।
 
-ସ୍ଥାନାନ୍ତରଣରେ ସୃଷ୍ଟି ହୋଇଥିବା ଟେବୁଲଗୁଡିକ (ସମୁଦାୟ 123):
+ସ୍ଥାନାନ୍ତରଣ ସୃଷ୍ଟି କରୁଥିବା କିଛି ସାରଣୀ:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers` `model_combo_mappings` `domain_cost_history` `domain_fallback_chains` `domain_lockout_state` `eval_cases` `eval_runs` `mcp_tool_audit` `eval_suites` `version_manager` `files` `hourly_usage_summary` `skill_executions` `provider_connections` `request_detail_logs` `provider_key_limits` FTS5 `proxy_assignments` `proxy_logs` `webhooks` `proxy_registry` `quota_snapshots`, `reasoning_cache`, `registered_keys` `upstream_proxy_config` `skills` `semantic_cache` `sync_tokens` `provider_nodes` `tier_assignments` `memories` `tier_config` `routing_decisions` `session_account_affinity` `key_value` `usage_history`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases` `eval_runs`, `eval_suites`, `memories`, `files` `webhooks` `hourly_usage_summary` `usage_history` `key_value` `skills` `provider_key_limits` `routing_decisions` `provider_nodes`, `proxy_logs`, `proxy_registry` FTS5 `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs` `upstream_proxy_config` `sync_tokens` `skill_executions` `tier_assignments` `provider_connections` `tier_config` `model_combo_mappings` `proxy_assignments` `session_account_affinity` `semantic_cache` `mcp_tool_audit` `version_manager`
 
 ### 3.3 `src/domain/` — ଡୋମେନ୍ ସ୍ତର।
 
@@ -372,7 +372,7 @@ server/
 - `validation/` — `schemas.ts` (~ 80 Zod ସ୍କିମା), `compressionConfigSchemas.ts`, `providerSchema.ts`, `settingsSchemas.ts`, `helpers.ts`।
 - `contracts/` — ସର୍ବସାଧାରଣ API ଚୁକ୍ତିନାମା npm କୁ ପଠାଗଲା।
 - `types/` — ଅଂଶୀଦାର TS ପ୍ରକାରଗୁଡିକ।
-- `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`, `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`, `cors.ts`, `featureFlags.ts`, `fetchTimeout.ts`, `formatting.ts` `hooks/` `inputSanitizer.ts` `components/` `logger.ts` `schemas/` `machine.ts` `network/` `machineId.ts` `providerModelAliases.ts`, `maskEmail.ts` `releaseNotes.ts` `modelCatalogSearch.ts` `a11yAudit.ts` `nodeRuntimeSupport.ts` `middleware/` `parseApiKeys.ts`, `providerHints.ts` ଅଧୀନରେ `services/` hooks/components `rateLimiter.ts`
+- `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`, `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`, `cors.ts`, `featureFlags.ts`, `fetchTimeout.ts` `services/` `formatting.ts` `hooks/` `inputSanitizer.ts` `components/` `logger.ts` `schemas/` `machine.ts` `middleware/` `machineId.ts` `providerModelAliases.ts`, `maskEmail.ts` `releaseNotes.ts` `modelCatalogSearch.ts` `network/` `nodeRuntimeSupport.ts`, `parseApiKeys.ts`, `providerHints.ts` ଅଧୀନରେ hooks/components `a11yAudit.ts` `rateLimiter.ts`
 - `components/` — ଡ୍ୟାସବୋର୍ଡ ଉପାଦାନ API (`index.tsx` ବ୍ୟାରେଲ: `Button`, `Input`, `Select`, `Modal`, `Card`, `DataTable`,…)। ପ୍ରାଥମିକତା ହେଉଛି ବିକ୍ରେତା କିଟ୍ (`packages/ui-kit`, ଉପାଦାନ ସବପାଥ୍ ଯେପରିକି `@omniroute/ui-kit/button` ଦ୍ୱାରା ଆମଦାନୀ) ଉପରେ ଆଡାପ୍ଟର, ତେଣୁ ମାର୍କଅପ୍ କିଟ୍ ଥିବାବେଳେ ପରଦାଗୁଡ଼ିକ ଆମଦାନି ରଖନ୍ତି। ଶେଲ୍ ହେଉଛି `Sidebar.tsx` ଏବଂ `Header.tsx` ସହିତ `layouts/DashboardLayout.tsx` → `layouts/DashboardShell.tsx` (କିଟ୍ `SidebarProvider`/`SidebarInset`); ଆଇକନ୍ ଗୁଡିକ `Icon.tsx` ଏବଂ `constants/iconMap.ts` ଦେଇ ଯାଆନ୍ତି। `docs/architecture/DESIGN_SYSTEM.md` ଦେଖନ୍ତୁ।
 
 ---
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| ନିର୍ଦ୍ଦେଶିକା                                             | ପ୍ରକାର                                                                                          |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Node ନେଟିଭ୍ ପରୀକ୍ଷଣ ରନର୍ ମାଧ୍ୟମରେ ୟୁନିଟ୍ ପରୀକ୍ଷଣ (1821 ଫାଇଲ୍, `api/`, `auth/`, `authz/` ଉପ-ନିର୍ଦ୍ଦେଶିକା ସହିତ) |
-| `tests/integration/`                                 | ମଡ୍ୟୁଲ୍-କ୍ରସ୍ + DB-ଅବସ୍ଥା ପରୀକ୍ଷଣ                                                                     |
-| `tests/e2e/`                                         | Playwright UI ପରୀକ୍ଷଣ                                                                           |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A ପ୍ରୋଟୋକଲ୍ e2e                                                                            |
-| `tests/translator/`                                  | ଅନୁବାଦକ-ନିର୍ଦ୍ଦିଷ୍ଟ ପରୀକ୍ଷଣ                                                                           |
-| `tests/security/`                                    | ସୁରକ୍ଷା ପ୍ରତିଗମନ                                                                                   |
-| `tests/load/`                                        | ଲୋଡ୍ / ସ୍ଟ୍ରେସ୍ ପରୀକ୍ଷଣ                                                                             |
-| `tests/golden-set/`                                  | ଅନୁବାଦକ ପ୍ରତିଗମନ ପାଇଁ ରେଫରେନ୍ସ୍ ଆଉଟପୁଟ୍                                                                |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ସମର୍ଥନ                                                                                          |
+| ଡିରେକ୍ଟୋରୀ                                             | ଟାଇପ୍ କରନ୍ତୁ।                                                                              |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | ନୋଡ୍ ଦେଶୀ ପରୀକ୍ଷା ରନର୍ (1821 ଫାଇଲ୍, ଏବଂ `api/`, `auth/`, `authz/` ସବ୍ଡିର୍) ମାଧ୍ୟମରେ ୟୁନିଟ୍ ପରୀକ୍ଷା। |
+| `tests/integration/`                                 | କ୍ରସ୍-ମଡ୍ୟୁଲ୍ + DB- ରାଜ୍ୟ ପରୀକ୍ଷା।                                                             |
+| `tests/e2e/`                                         | Playwright UI ପରୀକ୍ଷା                                                                    |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A ପ୍ରୋଟୋକଲ୍ e2e।                                                                    |
+| `tests/translator/`                                  | ଅନୁବାଦକ-ନିର୍ଦ୍ଦିଷ୍ଟ ପରୀକ୍ଷା।                                                                   |
+| `tests/security/`                                    | ସୁରକ୍ଷା ରିଗ୍ରେସନ୍।                                                                           |
+| `tests/load/`                                        | ଲୋଡ୍ / ଚାପ ପରୀକ୍ଷା।                                                                       |
+| `tests/golden-set/`                                  | ଅନୁବାଦକ ରିଗ୍ରେସନ୍ ପାଇଁ ରେଫରେନ୍ସ ଆଉଟପୁଟ୍।                                                        |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ସମର୍ଥନ                                                                                   |
 
-ସାଧାରଣ କମାଣ୍ଡ:
+ସାଧାରଣ ନିର୍ଦ୍ଦେଶ:
 
-| କମାଣ୍ଡ                                                    | ଯାହା ଚଳାଏ                                                           |
-| -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Node ପରୀକ୍ଷଣ ରନର୍ ମାଧ୍ୟମରେ ସମସ୍ତ `tests/unit/*.test.ts` (ସମାନାନ୍ତରତା 10) |
-| `npm run test:vitest`                                    | Vitest ସୁଇଟ୍ (MCP, autoCombo, cache)                                  |
-| `npm run test:e2e`                                       | Playwright UI ସୁଇଟ୍                                                   |
-| `npm run test:protocols:e2e`                             | MCP + A2A ପ୍ରୋଟୋକଲ୍ e2e                                               |
-| `npm run test:coverage`                                  | କୋଭରେଜ୍ ଗେଟ୍ (≥60% ଲାଇନ୍/ଷ୍ଟେଟମେଣ୍ଟ/ଫଙ୍କ୍ସନ/ବ୍ରାଞ୍ଚ)                         |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | ଏକକ ଫାଇଲ୍ ଚଳାନ୍ତୁ                                                      |
+| ନିର୍ଦ୍ଦେଶ।                                                                                                                                       | ଏହା କ’ଣ ଚାଲିଥାଏ।                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | ନୋଡ୍ ଟେଷ୍ଟ୍ ରନର୍ ମାଧ୍ୟମରେ ସମସ୍ତ `tests/unit/*.test.ts` (ସମାନତା 10)। |
+| `npm run test:vitest`                                                                                                                         | Vitest ସୁଟ୍ (MCP, autoCombo, କ୍ୟାଚ୍)                              |
+| `npm run test:e2e`                                                                                                                            | Playwright UI ସୁଟ୍।                                             |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A ପ୍ରୋଟୋକଲ୍ e2e।                                        |
+| `npm run test:coverage`                                                                                                                       | କଭରେଜ୍ ଗେଟ୍ (≥ 60% lines/statements/functions/branches)         |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | ଏକକ ଫାଇଲ୍ ଚଲାନ୍ତୁ।                                               |
 
 ---
 

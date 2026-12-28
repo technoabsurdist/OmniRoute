@@ -4,16 +4,16 @@
 
 ---
 
-> **요약**: OmniRoute는 기본 저장소로 **WAL 저널링을 사용하는 SQLite**를 사용하며, 민감한 필드의 저장 데이터에는 **AES-256-GCM** 암호화를 적용합니다. 이 가이드에서는 스키마, 마이그레이션, 백업/복구 및 운영 런북을 다룹니다.
+> **TL;DR** : OmniRoute 사용** WAL 저널링을 사용한 SQLite** 주요 매장으로**AES-256-GCM** 민감한 필드에 대한 미사용 암호화. 이 가이드에서는 스키마, 마이그레이션, backup/recovery 및 운영 런북을 다룹니다.
 
 **출처:**
 
-- `src/lib/db/core.ts` — 싱글턴 + SCHEMA_SQL(기본 테이블 17개)
-- `src/lib/db/migrationRunner.ts` — 버전별 마이그레이션
-- `src/lib/db/migrations/` — 버전별 SQL 파일 167개
-- `src/lib/db/encryption.ts` — 암호화 헬퍼
-- `src/lib/db/backup.ts` — 백업 내보내기/가져오기
-- `src/lib/db/healthCheck.ts` — 상태 진단
+- `src/lib/db/core.ts` — 싱글톤 + SCHEMA_SQL (기본 테이블)
+- `src/lib/db/migrationRunner.ts` — 버전 마이그레이션
+- `src/lib/db/migrations/` — 버전의 SQL 파일
+- `src/lib/db/encryption.ts` — 암호화 도우미
+- `src/lib/db/backup.ts` — 백업 export/import
+- `src/lib/db/healthCheck.ts` — 건강 진단
 
 ---
 
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## 도메인 모듈 아키텍처
 
-OmniRoute의 데이터베이스에는 `src/lib/db/`에 **110개의 최상위 TypeScript 모듈**이 있습니다. 각 도메인 모듈은 다음 원칙을 따릅니다.
+OmniRoute 의 데이터베이스 코드는 `src/lib/db/` 의 최상위 TypeScript 모듈에 있습니다. 각 도메인 모듈:
 
-- 하나 이상의 특정 테이블을 소유합니다
-- 타입이 지정된 CRUD 함수를 내보냅니다
-- 다른 모듈의 테이블에 절대 접근하지 않습니다
-- DB에 접근하기 위해 `core.ts`의 `getDbInstance()`를 사용합니다
+- 하나 이상의 특정 테이블을 소유합니다.
+- 입력된 CRUD 함수를 내보냅니다.
+- 다른 모듈의 테이블을 절대 건드리지 마세요
+- DB 에 액세스하기 위해 `core.ts` 의 `getDbInstance()` 사용합니다.
 
-### 110개의 최상위 DB 모듈
+### 최상위 DB 모듈
 
-OmniRoute에는 `src/lib/db/`에 **110개의 최상위 TypeScript 파일**이 있습니다. 다음은 핵심 모듈의 일부 예시이며, 전체 목록은 디렉터리 목록을 참조하세요.
+다음은 핵심 모듈의 샘플입니다. 전체 목록은 `src/lib/db/` 디렉토리를 참조하십시오.
 
-| 모듈                    | 테이블                                                         | 역할                                                 |
+| 기준 치수               | 테이블                                                         | 책임                                                 |
 | ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | OAuth/API 키 제공자 등록 및 자격 증명 관리           |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API 키 공급자 등록 및 자격 증명                |
 | `models.ts`             | `key_value` (모델 데이터)                                      | 모델 정의, 기능, 가격                                |
-| `combos.ts`             | `combos`                                                       | 콤보 라우팅 구성 및 순서 지정                        |
-| `apiKeys.ts`            | `api_keys`                                                     | API 키 수명 주기, 범위, 할당량 추적                  |
+| `combos.ts`             | `combos`                                                       | 콤보 라우팅 구성 및 주문                             |
+| `apiKeys.ts`            | `api_keys`                                                     | API 키 수명주기, 범위, 할당량 추적                   |
 | `settings.ts`           | `key_value`, `api_keys`, `combos`                              | 시스템 구성 및 공유 KV 저장소                        |
-| `backup.ts`             | —                                                              | 백업 내보내기/가져오기 작업                          |
+| `backup.ts`             | —                                                              | 백업 export/import 작업                              |
 | `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | 프록시 구성 및 라우팅 규칙                           |
-| `prompts.ts`            | `prompt_templates`                                             | 재사용 가능한 프롬프트 템플릿 및 버전 관리           |
+| `prompts.ts`            | `prompt_templates`                                             | 재사용 가능한 프롬프트 템플릿, 버전 관리             |
 | `webhooks.ts`           | `webhooks`                                                     | 이벤트 기반 웹훅 구독 및 로그                        |
 | `detailedLogs.ts`       | `request_detail_logs`                                          | 요청별 감사 로깅(선택 사항, 대용량)                  |
-| `domainState.ts`        | `domain_*` (5개 테이블)                                        | 도메인 예산, 회로 차단기, 잠금, 폴백 체인, 비용 이력 |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A용 허용 목록 API 키                           |
+| `domainState.ts`        | `domain_*`                                                     | 도메인 예산, 회로 차단기, 잠금, 대체 체인, 비용 내역 |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A 용 화이트리스트 API 키                       |
 | `quotaSnapshots.ts`     | `quota_snapshots`                                              | 과거 할당량 사용량                                   |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | 모델을 기본 콤보에 매핑                              |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI 전용 영구 상태                                   |
-| `encryption.ts`         | —                                                              | 필드 암호화/복호화를 위한 헬퍼                       |
-| `readCache.ts`          | —                                                              | 읽기 작업이 많은 경우를 위한 인메모리 캐시           |
-| `secrets.ts`            | `key_value` (암호화된 항목)                                    | 암호화된 비밀 정보 저장소                            |
-| `stateReset.ts`         | —                                                              | 테스트를 위한 DB 상태 삭제/재설정                    |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | 모델을 콤보 기본값에 매핑                            |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI 특정 지속 상태                                   |
+| `encryption.ts`         | —                                                              | encrypting/decrypting 필드 도우미                    |
+| `readCache.ts`          | —                                                              | 읽기 집약적인 작업을 위한 인메모리 캐시              |
+| `secrets.ts`            | `key_value` (암호화된 항목)                                    | 암호화된 비밀 저장소                                 |
+| `stateReset.ts`         | —                                                              | 테스트를 위한 Wipe/reset DB 상태                     |
 | `contextHandoffs.ts`    | `context_handoffs`                                             | 에이전트 핸드오프를 위한 세션 컨텍스트               |
 | `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | 사용량 추적                                          |
 | `compression*.ts`       | `compression_settings`, `compression_combos`                   | 압축 구성                                            |
 
 ### 모듈 경계
 
-핵심 아키텍처 규칙은 **모듈이 서로의 테이블에 직접 접근하지 않는 것**입니다. 다른 모듈의 데이터를 사용하려면 해당 모듈에서 함수를 가져오세요.
+핵심 아키텍처 규칙:** 모듈은 서로의 테이블에 직접 액세스하지 않습니다.** . 다른 모듈의 데이터로 작업하려면 해당 모듈에서 함수를 가져옵니다.
 
 ```ts
-// ❌ 잘못된 방식: 다른 모듈에서 직접 SQL 실행
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ 올바른 방식: providers 모듈 함수 사용
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-이 규칙은 코드 리뷰를 통해 적용됩니다. 정적 검사는 없지만, 위반 사항은 지적됩니다.
+이 규칙은 코드 검토에 의해 시행됩니다 — 정적 검사는 없지만 위반 사항은 표시됩니다.
 
 ---
 
-## 기본 스키마(테이블 17개)
+## 기본 스키마
 
-`core.ts`는 `SCHEMA_SQL`에 17개의 기본 테이블을 정의합니다. 이 테이블들은 마이그레이션 `001_initial_schema.sql`에 의해 생성되며 핵심 스키마를 구성합니다.
+`core.ts` `SCHEMA_SQL` 에서 기본 테이블을 정의하고 마이그레이션이 실행되기 전에 데이터베이스를 열 때 해당 테이블을 생성합니다. 따라서 마이그레이션 `001_initial_schema.sql` 는 이미 적용된 것으로 기록됩니다.
 
-### 핵심 테이블(초기 마이그레이션에서 생성)
+### 핵심 테이블
 
-| 테이블                     | 용도                        | 주요 열                                                                 |
-| -------------------------- | --------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | 공급자 자격 증명(암호화됨)  | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | 공급자 노드 라우팅 정보     | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | 범용 KV 저장소              | `namespace`, `key`, `value`                                             |
-| `combos`                   | 라우팅 조합 정의            | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | 게이트웨이용 API 키         | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | 데이터베이스 메타데이터     | `key`, `value`                                                          |
-| `usage_history`            | 요청 사용량 기록            | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | 요청 페이로드 및 응답       | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | 프록시 요청 로그            | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | 모델-공급자 체인            | `model`, `chain`                                                        |
-| `domain_budgets`           | 도메인별 지출 예산          | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | 예산 재설정 기록            | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | 도메인별 비용 추적          | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | 도메인 요청 제한 상태       | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | 도메인별 서킷 브레이커 상태 | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM 응답 캐시               | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | 과거 할당량 스냅샷          | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| 테이블                     | 목적                       | 주요 열                                                                 |
+| -------------------------- | -------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | 공급자 자격 증명(암호화됨) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | 공급자 노드 라우팅 정보    | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | 일반 KV 매장               | `namespace`, `key`, `value`                                             |
+| `combos`                   | 라우팅 콤보 정의           | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | 게이트웨이용 API 키        | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | 데이터베이스 메타데이터    | `key`, `value`                                                          |
+| `usage_history`            | 이용기록 요청              | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | 페이로드 및 응답 요청      | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | 프록시 요청 로그           | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | 모델-공급자 체인           | `model`, `chain`                                                        |
+| `domain_budgets`           | 도메인당 지출 예산         | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | 예산 재설정 내역           | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | 도메인당 비용 추적         | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | 도메인 속도 제한 상태      | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | 도메인당 회로 차단기 상태  | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM 응답 캐시              | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | 과거 할당량 스냅샷         | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API 키 템플릿              | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### 추가 테이블(후속 마이그레이션에서 추가)
+### 추가 테이블(나중에 마이그레이션으로 추가됨)
 
 후속 마이그레이션에서는 다음과 같은 테이블을 추가합니다.
 
-- `cli_tool_state`(마이그레이션 011) — CLI 도구 상태
+- `cli_tool_state` (마이그레이션 011) — CLI 도구 상태
 - `mcp_*` 테이블 — MCP 서버 감사
 - `a2a_*` 테이블 — A2A 작업 상태
-- `usage_*` 테이블 — 사용량 추적
+- `usage_*` 테이블 — 사용 추적
 - `plugin_*` 테이블 — 플러그인 시스템
-- `skill_executions` — 스킬 실행 기록
+- `skill_executions` — 스킬 실행 내역
 - `memory_*` 테이블 — 메모리 시스템
 - `compression_*` 테이블 — 압축 시스템
-- `webhook_*` 테이블 — 웹훅 전송 로그
-- `acp_*` 테이블 — Agent Client Protocol
-- `oneproxy_*` 테이블 — 1proxy 마켓플레이스
+- `webhook_*` 테이블 — 웹훅 전달 로그
+- `acp_*` 테이블 — 에이전트 클라이언트 프로토콜
+- `oneproxy_*` 테이블 — 1프록시 마켓플레이스
 - `proxy_assignments` — 프록시 범위 바인딩
-- `detailed_call_artifacts` — 호출 로그 아티팩트 메타데이터
-- `quota_alert_history` — 할당량 알림 감사
-- `command_code_auth_sessions` — Command Code OAuth 세션
+- `detailed_call_artifacts` — 통화 로그 아티팩트 메타데이터
+- `quota_alert_history` — 할당량 경고 감사
+- `command_code_auth_sessions` — 명령 코드 OAuth 세션
 
-약 30개 이상의 전체 테이블 목록은 `src/lib/db/migrations/`에 있습니다.
+테이블의 전체 목록은 `src/lib/db/migrations/` 에 있습니다.
 
 ---
 
@@ -581,14 +582,14 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ### 시나리오 1: WAL 파일 손실
 
-`-wal` 파일이 없지만 `-shm` 파일과 기본 DB는 온전한 경우:
+`-wal` 파일이 누락되었지만 `-shm` 및 기본 DB 는 그대로 유지됩니다.
 
 ```bash
-# 다음 실행 시 자동으로 복구됩니다
+# Recovers automatically on next open
 omniroute
 ```
 
-SQLite에서 자동으로 복구할 수 없는 경우:
+SQLite 자동 복구할 수 없는 경우:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### 시나리오 2: 기본 DB 파일 손상
+### 시나리오 2: 기본 DB 파일이 손상됨
 
-백업에서 복원합니다:
+백업에서 복원:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]`은 실행 중인 서버에서 전체 `.tar.gz` 아카이브만 다운로드하며
-(`GET /api/db-backups/exportAll`, 운영자 자격 증명 필요), 아무것도 복원하지 않습니다.
+`omniroute sync pull [outPath]` 실행 중인 서버에서만 전체 `.tar.gz` 아카이브를 다운로드합니다(`GET /api/db-backups/exportAll`, 운영자 자격 증명 필요). 아무것도 복원하지 않습니다.
 
-### 시나리오 3: 암호화 키 손실
+### 시나리오 3: 암호화 키 분실
 
-키가 없으면 **복구할 수 없습니다**. 암호화된 필드는 읽을 수 없습니다. 새 자격 증명을 사용하여 모든 공급자를 수동으로 다시 추가하세요.
+**복구 불가능** 키 없이. 암호화된 필드는 읽을 수 없습니다. 새 자격 증명을 사용하여 모든 공급자를 수동으로 다시 추가합니다.
 
-> **완화 조치**: 암호화 키는 항상 별도로 백업하세요. 가급적 암호 관리자나 KMS에 백업하는 것이 좋습니다.
+> **완화** : 항상 암호화 키를 별도로 백업하세요. 이상적으로는 비밀번호 관리자나 KMS 에 백업하세요.
 
 ### 시나리오 4: 디스크 가득 참
 
-SQLite에서 `SQLITE_FULL` 오류가 반환됩니다. 디스크 공간을 확보한 후 다음을 실행하세요:
+SQLite `SQLITE_FULL` 오류를 반환합니다. 여유 디스크 공간을 확보한 후:
 
 ```bash
-# 공간을 확보하기 위해 WAL 체크포인트를 수행합니다
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -720,9 +720,9 @@ PRAGMA mmap_size = 0;
 
 ---
 
-## 관련 문서
+## 참조
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — 사용량 테이블
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — 사용 테이블
 - [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — 상태 모니터링
 - [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — 릴리스 흐름
-- 소스: `src/lib/db/` (80개 이상의 파일, 약 25K LOC)
+- 출처: `src/lib/db/`

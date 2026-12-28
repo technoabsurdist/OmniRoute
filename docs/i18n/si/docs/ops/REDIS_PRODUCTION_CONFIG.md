@@ -8,12 +8,12 @@
 
 Redis යනු an** විකල්ප, මෘදු යැපීම** OmniRoute — හි Redis නොමැති විට යෙදුම අලංකාර ලෙස (මතකයේ වැටීම්) පිරිහී යයි. නිෂ්පාදනයේ දී, Redis සුසර කිරීම වෙනස් කාර්ය භාර හතරක් සඳහා ප්‍රමාදය අඩු කරයි:
 
-| වැඩ බර             | රියදුරු                       | සේවාලාභී කර්මාන්ත ශාලාව                             | යතුරු රටාව                                         |
-| ------------------ | ----------------------------- | --------------------------------------------------- | -------------------------------------------------- |
-| අනුපාත සීමා කිරීම  | `rateLimiter.ts`              | `getRedisClient()` — කම්මැලි `ioredis` singleton    | `<prefix>rl:*` Lua-පරමාණුක අනුපාත සීමා කවුළු       |
-| සත්‍යාපන හැඹිලිය   | `apiKeys.ts`                  | `rateLimiter` හි සේවාදායකයා නැවත භාවිතා කරයි        | TTL සමඟ `<prefix>auth:api_key:<sha256>`            |
-| කෝටා ගබඩාව         | `redisQuotaStore.ts`          | වෙනම `getRedisClient(url)` singleton                | `<prefix>quota:*` වින්‍යාසගත කළ හැකි එක්-උදාහරණයක් |
-| උණුසුම් පරිපථ කඩනය | `redisCircuitBreakerStore.ts` | `circuitBreakerFactory.ts` හි සේවාදායකයා වෙන් කරන්න | `<prefix>warmup:cb:<connectionId>`                 |
+| වැඩ බර         | රියදුරු                          | සේවාලාභී කර්මාන්ත ශාලාව                             | යතුරු රටාව                                      |
+| -------------- | ----------------------------- | ------------------------------------------------ | --------------------------------------------- |
+| අනුපාත සීමා කිරීම  | `rateLimiter.ts`              | `getRedisClient()` — කම්මැලි `ioredis` singleton   | `<prefix>rl:*` Lua-පරමාණුක අනුපාත සීමා කවුළු       |
+| සත්‍යාපන හැඹිලිය  | `apiKeys.ts`                  | `rateLimiter` හි සේවාදායකයා නැවත භාවිතා කරයි        | TTL සමඟ `<prefix>auth:api_key:<sha256>`       |
+| කෝටා ගබඩාව     | `redisQuotaStore.ts`          | වෙනම `getRedisClient(url)` singleton             | `<prefix>quota:*` වින්‍යාසගත කළ හැකි එක්-උදාහරණයක් |
+| උණුසුම් පරිපථ කඩනය | `redisCircuitBreakerStore.ts` | `circuitBreakerFactory.ts` හි සේවාදායකයා වෙන් කරන්න | `<prefix>warmup:cb:<connectionId>`            |
 
 වැඩ බර හතරම එක් නාම අවකාශ උපසර්ගයක් බෙදා ගන්නා නිසා OmniRoute තනි Redis අවස්ථාවක (උදා: `127.0.0.1:6379`) වෙනත් යෙදුම් සමඟ සහජීවනය විය හැක. [Key Namespacing](#key-namespacing) බලන්න.
 
@@ -21,18 +21,18 @@ Redis යනු an** විකල්ප, මෘදු යැපීම** OmniRout
 
 ## වත්මන් වින්‍යාසය (කේත පෙරනිමි)
 
-| සැකසීම                          | වටිනාකම                                        | කොහෙද                                                                                 |
-| ------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `REDIS_URL` env var             | `redis://redis:6379` (රචනය), විකල්ප            | `rateLimiter.ts:5`, `.env.example`                                                    |
-| `REDIS_KEY_PREFIX` env var      | `omniroute:` (පෙරනිමි)                         | `rateLimiter.ts`, `redisQuotaStore.ts`, `redisCircuitBreakerStore.ts`, `.env.example` |
-| `QUOTA_STORE_REDIS_URL` env var | වෙනම, `REDIS_URL` වලින් වෙනස් විය හැක          | `quota/storeFactory.ts`                                                               |
-| `QUOTA_STORE_DRIVER`            | `"sqlite"` (පෙරනිමි), `"redis"` විකල්ප         | `quota/storeFactory.ts`                                                               |
-| ioredis `maxRetriesPerRequest`  | `3`                                            | `rateLimiter.ts` සේවාදායක නිර්මාණය                                                    |
-| `enableReadyCheck`              | සකසා නැත (ioredis පෙරනිමිය: `true`)            | —                                                                                     |
-| `lazyConnect`                   | සකසා නැත (ioredis පෙරනිමිය: `false`)           | —                                                                                     |
+| සැකසීම                           | වටිනාකම                                      | කොහෙද                                                                                 |
+| ------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `REDIS_URL` env var             | `redis://redis:6379` (රචනය), විකල්ප           | `rateLimiter.ts:5`, `.env.example`                                                    |
+| `REDIS_KEY_PREFIX` env var      | `omniroute:` (පෙරනිමි)                        | `rateLimiter.ts`, `redisQuotaStore.ts`, `redisCircuitBreakerStore.ts`, `.env.example` |
+| `QUOTA_STORE_REDIS_URL` env var | වෙනම, `REDIS_URL` වලින් වෙනස් විය හැක           | `quota/storeFactory.ts`                                                               |
+| `QUOTA_STORE_DRIVER`            | `"sqlite"` (පෙරනිමි), `"redis"` විකල්ප          | `quota/storeFactory.ts`                                                               |
+| ioredis `maxRetriesPerRequest`  | `3`                                         | `rateLimiter.ts` සේවාදායක නිර්මාණය                                                      |
+| `enableReadyCheck`              | සකසා නැත (ioredis පෙරනිමිය: `true`)           | —                                                                                     |
+| `lazyConnect`                   | සකසා නැත (ioredis පෙරනිමිය: `false`)          | —                                                                                     |
 | `retryStrategy`                 | සකසා නැත (ioredis පෙරනිමිය: 200ms පදනම, ඝාතීය) | —                                                                                     |
-| TLS / මුරපදය / DB දර්ශකය        | **වින්‍යාස කර නැත**                            | —                                                                                     |
-| සෙන්ටිනල් / පොකුරු              | **වින්‍යාස කර නැත** — ස්වාධීන තනි-නෝඩය පමණි    | —                                                                                     |
+| TLS / මුරපදය / DB දර්ශකය          | **වින්‍යාස කර නැත**                           | —                                                                                     |
+| සෙන්ටිනල් / පොකුරු                   | **වින්‍යාස කර නැත** — ස්වාධීන තනි-නෝඩය පමණි       | —                                                                                     |
 
 ---
 
@@ -110,15 +110,15 @@ hz 10                                # default; 100 for latency‑sensitive
 activedefrag yes                     # auto‑defragment when fragmentation >10%
 ```
 
-**`maxmemory-policy allkeys-lru` සඳහා වෙළඳාම:** මතක පීඩනය යටතේ සත්‍යාපන හැඹිලි ඇතුළත් කිරීම් ඉවත් කළ හැකිය. මෙය ආරක්ෂිත — `setCachedApiKey` සෑම විටම මග හැරුණු විට නැවත ජනාකීර්ණ වන අතර SQLite පසුබැසීම බලයලත් වේ. අනුපාත-සීමාකරු Lua ස්ක්‍රිප්ට් නිර්මාණය මගින් කෙටිකාලීන කුඩා යතුරු නිර්මාණය කරයි.
+**`maxmemory-policy allkeys-lru` සඳහා වෙළඳාම:** මතක පීඩනය යටතේ සත්‍යාපන හැඹිලි ඇතුළත් කිරීම් ඉවත් කළ හැකිය. මෙය ආරක්ෂිත — `setCachedApiKey` සෑම විටම මග හැරුණු විට නැවත ජනාකීර්ණ වන අතර SQLite පසුබැසීම බලයලත් වේ. අනුපාත-සීමාකරු Lua ස්ක්‍රිප්ට් නිර්මාණය මගින් කෙටි කාලීන කුඩා යතුරු නිර්මාණය කරයි.
 
-### 3. Docker රචනා සැකසුම්
+### 3. Docker රචනා සැකසීම්
 
-නිෂ්පාදනයේ සංයුතිය (`docker-compose.prod.yml`) `redis:8.8.5-alpine` භාවිතා කරයි. එකතු කරන්න:
+නිෂ්පාදනයේ සංයුතිය (`docker-compose.prod.yml`) `redis:8.8.6-alpine` භාවිතා කරයි. එකතු කරන්න:
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -141,7 +141,7 @@ redis:
 
 ### 4. බහු-උදාහරණ / පරිමාණ සලකා බැලීම්
 
-**සියලුම අනුරූ සඳහා තනි Redis** — අනුපාත-සීමකය Lua ස්ක්‍රිප්ට් එක බලයලත් යතුරු ඉඩක් මත රඳා පවතී. අනුරූ පිටුපස බහු Redis අවස්ථාවන් පරමාණුකත්වය නැති වී අයවැය දෙගුණ කරයි. සියලුම යෙදුම් අනුරූ සඳහා තනි Redis (හෝ අසාර්ථක වූ Redis සෙන්ටිනල් පොකුරක්) භාවිතා කරන්න.
+**සියලුම අනුරූ සඳහා තනි Redis** — අනුපාත-සීමකය Lua ස්ක්‍රිප්ට් එක බලයලත් යතුරු ඉඩක් මත රඳා පවතී. අනුරූ පිටුපස බහු Redis අවස්ථා පරමාණුකත්වය නැති වී අයවැය දෙගුණ කරයි. සියලුම යෙදුම් අනුරූ සඳහා තනි Redis (හෝ අසාර්ථක වූ Redis සෙන්ටිනල් පොකුරක්) භාවිතා කරන්න.
 
 **සම්බන්ධතා ගණන:** සෑම යෙදුම් අනුරුවක්ම විවෘත වේ** 2 TCP සම්බන්ධතා** Redis වෙත (අනුපාත සීමා සේවාදායකයා + කෝටා ගබඩා සේවාලාභියා). 10 අනුපිටපත් → සම්බන්ධතා 20 කදී, පෙරනිමි Redis උදාහරණයේ 10k සම්බන්ධතා සිවිලිම තුළ හොඳින්.
 
@@ -191,13 +191,13 @@ flowchart LR
 
 ## යොමු කිරීම්
 
-| ගොනුව                              | අරමුණ                                                                       |
-| ---------------------------------- | --------------------------------------------------------------------------- |
-| `src/shared/utils/rateLimiter.ts`  | ප්‍රාථමික Redis සේවාලාභියා, Lua අනුපාත-සීමා ස්ක්‍රිප්ට්, මතකයේ ඇති පසුබැසීම |
-| `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite Fallback                                          |
-| `src/lib/quota/redisQuotaStore.ts` | විකල්ප කෝටා ගබඩාව සඳහා Redis සේවාලාභියා වෙන් කරන්න                          |
-| `src/lib/quota/storeFactory.ts`    | `sqlite` සහ `redis` කෝටා ධාවකයන් අතර මාරු වේ                                |
-| `docker-compose.prod.yml`          | Prod Redis බහාලුම් (රූපය `redis:8.8.5-alpine`)                              |
-| `.env.example`                     | Redis env vars ලේඛනගත කිරීම                                                 |
-| `src/app/api/local/redis/`         | dev බහාලුම් වාද්‍ය වෘන්දය සඳහාAPI මාර්ග                                     |
-| `bin/cli/commands/redis.mjs`       | dev බහාලුම් වාද්‍ය වෘන්දය සඳහාCLI විධාන                                     |
+| ගොනුව                               | අරමුණ                                                        |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `src/shared/utils/rateLimiter.ts`  | ප්‍රාථමික Redis සේවාලාභියා, Lua අනුපාත-සීමා ස්ක්‍රිප්ට්, මතකයේ පසුබැසීම |
+| `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite Fallback                          |
+| `src/lib/quota/redisQuotaStore.ts` | විකල්ප කෝටා ගබඩාව සඳහා Redis සේවාලාභියා වෙන් කරන්න               |
+| `src/lib/quota/storeFactory.ts`    | `sqlite` සහ `redis` කෝටා ධාවකයන් අතර මාරු වේ                  |
+| `docker-compose.prod.yml`          | Prod Redis බහාලුම් (රූපය `redis:8.8.6-alpine`)                 |
+| `.env.example`                     | Redis env vars ලේඛනගත කිරීම                                   |
+| `src/app/api/local/redis/`         | dev බහාලුම් වාද්‍ය වෘන්දය සඳහාAPI මාර්ග                          |
+| `bin/cli/commands/redis.mjs`       | dev බහාලුම් වාද්‍ය වෘන්දය සඳහාCLI විධාන                          |

@@ -147,30 +147,30 @@ A protokoll részleteit lásd az [A2A-SERVER.md](./A2A-SERVER.md) dokumentumban.
 
 ### API készségek (23)
 
-| ID                     | Terület           | Belépési pont                            |
-| :--------------------- | :---------------- | :--------------------------------------- |
-| `omni-auth`            | auth              | Auth + munkamenet-kezelés                |
-| `omni-providers`       | szolgáltatók      | Szolgáltatói kapcsolatkezelés            |
-| `omni-models`          | modellek          | Modellkatalógus és képességek            |
-| `omni-combos-routing`  | combos-routing    | Kombinált útválasztási stratégiák        |
-| `omni-api-keys`        | api-kulcsok       | API kulcskezelés                         |
-| `omni-usage-logs`      | használati naplók | Használati és költségnaplók              |
-| `omni-budget`          | költségvetés      | Költségvetési őrök                       |
-| `omni-settings`        | beállításokat     | Globális beállítások                     |
-| `omni-proxies`         | proxyk            | Proxy pool kezelése                      |
-| `omni-cache`           | gyorsítótár       | Szemantikus + prompt gyorsítótár         |
-| `omni-compression`     | tömörítés         | Kontextus-kompressziós motorok           |
-| `omni-context-rtk`     | kontextus-rtk     | RTK tömörítés                            |
-| `omni-resilience`      | rugalmasság       | Megszakítók + cooldowns                  |
-| `omni-cli-tools`       | kli-szerszámok    | CLI tools REST proxy                     |
-| `omni-tunnels`         | alagutak          | Alagútkezelés                            |
-| `omni-sync-cloud`      | szinkronfelhő     | Felhő szinkronizálás                     |
-| `omni-db-backups`      | db-backups        | Adatbázis biztonsági mentések            |
-| `omni-webhooks`        | webhookok         | Webhook esemény diszpécsere              |
-| `omni-mcp`             | mcp               | MCP szerver (110 szerszám, 3 transzport) |
-| `omni-agents-a2a`      | agents-a2a        | A2A ügynöki protokoll                    |
-| `omni-version-manager` | verziókezelő      | Verzió- és frissítéskezelés              |
-| `omni-inference`       | következtetés     | Közvetlen következtetés / befejezések    |
+| ID                     | Terület           | Belépési pont                             |
+| :--------------------- | :---------------- | :---------------------------------------- |
+| `omni-auth`            | auth              | Auth + munkamenet-kezelés                 |
+| `omni-providers`       | szolgáltatók      | Szolgáltatói kapcsolatkezelés             |
+| `omni-models`          | modellek          | Modellkatalógus és képességek             |
+| `omni-combos-routing`  | combos-routing    | Kombinált útválasztási stratégiák         |
+| `omni-api-keys`        | api-kulcsok       | API kulcskezelés                          |
+| `omni-usage-logs`      | használati naplók | Használati és költségnaplók               |
+| `omni-budget`          | költségvetés      | Költségvetési őrök                        |
+| `omni-settings`        | beállításokat     | Globális beállítások                      |
+| `omni-proxies`         | proxyk            | Proxy pool kezelése                       |
+| `omni-cache`           | gyorsítótár       | Szemantikus + prompt gyorsítótár          |
+| `omni-compression`     | tömörítés         | Kontextus-kompressziós motorok            |
+| `omni-context-rtk`     | kontextus-rtk     | RTK tömörítés                             |
+| `omni-resilience`      | rugalmasság       | Megszakítók + cooldowns                   |
+| `omni-cli-tools`       | kli-szerszámok    | CLI tools REST proxy                      |
+| `omni-tunnels`         | alagutak          | Alagútkezelés                             |
+| `omni-sync-cloud`      | szinkronfelhő     | Felhő szinkronizálás                      |
+| `omni-db-backups`      | db-backups        | Adatbázis biztonsági mentések             |
+| `omni-webhooks`        | webhookok         | Webhook esemény diszpécsere               |
+| `omni-mcp`             | mcp               | MCP szerver (stdio, SSE, HTTP adatfolyam) |
+| `omni-agents-a2a`      | agents-a2a        | A2A ügynöki protokoll                     |
+| `omni-version-manager` | verziókezelő      | Verzió- és frissítéskezelés               |
+| `omni-inference`       | következtetés     | Közvetlen következtetés / befejezések     |
 
 ### CLI készségek (21)
 

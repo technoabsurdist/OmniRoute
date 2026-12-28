@@ -165,6 +165,8 @@ Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
 Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
 ```
 
+Дневник захтева и историја коришћења чувају ове путање са `[redacted]` уместо кључа. Обрнути прокси или приступни дневник испред OmniRoute и даље види цео URL, па преферирајте `Authorization` заглавље кад год уређивач може да га пошаље.
+
 Ради са Claude Цоде, Codex CLI, Cursor, Cline, OpenClaw, OpenCode и SDKs компатибилним са ОпенАИ.
 
 #### Аутоматско конфигурисање помоћу `setup-*`
@@ -254,7 +256,7 @@ claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream 
 
 Кључ путује као `Authorization: Bearer <api-key>` (погледајте [MCP сервер → Даљински приступ](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) за удаљене хостове; удаљеном кључу је потребан `mcp:connect` плус његови read/write опсеги).
 
-**Комплетна MCP документација:** [MCP сервер README](../../open-sse/mcp-server/README.md) — 110 алати, IDE конфигурације, Python/TS/Go клијенти. Референца за оператера за алате за компресију CCR/dedup (маркери, предуслови, опсези по алату, пагинација за проналажење, дијагностика): [Мотори компресије → Предуслови / водич за оператера](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Комплетна MCP документација:** [MCP сервер README](../../open-sse/mcp-server/README.md) — алати, IDE конфигурације, Python/TS/Go клијенти. Референца за оператера за алате за компресију CCR/dedup (маркери, предуслови, опсези по алату, пагинација за проналажење, дијагностика): [Мотори компресије → Предуслови / водич за оператера](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A подешавање (протокол агент-то-агент)
 

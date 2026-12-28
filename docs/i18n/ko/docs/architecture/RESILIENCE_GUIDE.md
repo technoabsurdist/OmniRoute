@@ -84,7 +84,7 @@ OmniRoute 에는 서로 다르지만 관련된 세 가지 탄력성 메커니즘
 
 - OAuth 베이스: 5초
 - API 키 기반: 3초
-- API 키 429: 업스트림 `Retry-After`/reset headers/parseable 재설정 텍스트를 선호합니다.
+- API 키 429: 업스트림 `Retry-After` /reset headers/parseable 재설정 텍스트를 선호합니다.
 - 백오프: `baseCooldownMs * 2 ** failureIndex`
 
 **공급자별 재시도 지연.** 공급자 세부정보 페이지에는** 재시도 지연** (자동, 15초~1시간)을 선택합니다. `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, `PATCH /api/resilience` 통해)를 저장합니다. 속도 제한 오류에 업스트림 재시도 힌트가 없으면 해당 값이 공급자에 대한 확장된 백오프를 대체하고 `backoffLevel` 0(`open-sse/services/rotationConfig.ts::overrideFor`)으로 재설정합니다. 속도 제한 오류에 대한 우선순위가 가장 높습니다. 업스트림 재시도 힌트, 연결별 `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, 공급자별 재시도 지연, env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, 확장된 백오프 순입니다. 자동으로 필드를 제거합니다. 속도 제한 이유에만 영향을 미치며 최종 상태에는 영향을 미치지 않습니다.
@@ -137,7 +137,7 @@ OmniRoute 에는 서로 다르지만 관련된 세 가지 탄력성 메커니즘
 
 - 상태 머신 + 응답 분류: `open-sse/services/claudeLowPriority.ts`
 - status/claim 클라이언트 재설정: `open-sse/services/claudeLimitReset.ts`
-- 실행자 후크(헤더 주입 + 동일 계정 재시도): `open-sse/executors/base.ts::execute()`
+- 실행자 후크(헤더 삽입 + 동일 계정 재시도): `open-sse/executors/base.ts::execute()`
 - 옵트인 지속성: `src/lib/providers/requestDefaults.ts::normalizeProviderSpecificData()`
 
 **방아쇠:** 5시간 사용 벽 — a `429` 헤더에 `anthropic-ratelimit-unified-status: rejected` 가 있고 계정이 자격이 있는 경우 `anthropic-ratelimit-unified-slow-offer: treatment` 포함됩니다. 첫 번째 벽(429) 이전에는 아무것도 전송되지 않습니다. 통합 헤더가 없는 버스트 429는 일반 쿨다운 경로를 통과합니다.
@@ -152,22 +152,22 @@ OmniRoute 에는 서로 다르지만 관련된 세 가지 탄력성 메커니즘
 
 **세션 제한 재설정** (`autoLimitReset`, 둘 다 켜져 있을 때 차선 이전에 시도함):
 
-- `GET https://api.anthropic.com/api/oauth/usage?at_wall=1&skip_spend=1` → `juniper_tide` 블록; `arm: "reset"` 및 `available: true`, `{ "program": "juniper_tide" }` `POST https://api.anthropic.com/api/organizations/{orgUUID}/reset_rate_limits` `providerSpecificData.organizationUUID` 의 조직 UUID, 부트스트랩 폴백).
-- `result: reset|not_limited` → 요청은 최고 속도(느린 헤더 없음)로 재시도됩니다. `already_used` / `not_offered` memoise `next_available_at` (기본 1주); 모든 실패는 15분 후에 취소됩니다. 재설정은 일주일에 한 번이며 여전히 주간 한도에 포함됩니다.
+- `GET https://api.anthropic.com/api/oauth/usage?at_wall=1&skip_spend=1` → `juniper_tide` 블록; `arm: "reset"` 및 `available: true` 인 경우, `{ "program": "juniper_tide" }` 가 있는 `POST https://api.anthropic.com/api/organizations/{orgUUID}/reset_rate_limits` ( `providerSpecificData.organizationUUID` 의 조직 UUID, 부트스트랩 폴백).
+- `result: reset|not_limited` → 요청은 최고 속도로 재시도됩니다(느린 헤더 없음). `already_used` / `not_offered` memoise `next_available_at` (기본 1주); 모든 실패는 15분 후에 취소됩니다. 재설정은 일주일에 한 번이며 여전히 주간 한도에 포함됩니다.
 
 회귀 가드: `tests/unit/claude-low-priority-mode.test.ts`, `tests/unit/claude-limit-reset.test.ts`, `tests/unit/claude-low-priority-executor.test.ts`.
 
 ### 은행 재설정 자동 적용
 
-**범위:** Codex 및 Claude 구독(OAuth) 연결.** 선택** : `bankedResetAutoApply` 설정은 꺼져 있고 기본적으로 `dry-run` 모드입니다(설정 → AI → 자동 적용 뱅킹 재설정).
+**범위:** Codex 및 Claude 구독(OAuth) 연결.** 선택** : `bankedResetAutoApply` 설정은 꺼져 있고 기본적으로 `dry-run` 모드입니다( → AI → 자동 적용 뱅킹 재설정 설정).
 
 **목적:** 운영자가 공급자 한도 페이지에서 "사용"을 누를 때까지 기다리지 않고 계정이 사용 한계에 도달할 때 자체적으로 은행 재설정을 소비합니다.
 
-| 신용 유형(`creditTypes`) | 무엇이 구속되었는가                | 실행되는 곳                                 |
-| ------------------------ | ---------------------------------- | ------------------------------------------- |
-| `codexCredits`           | Codex 크레딧 재설정                | 백그라운드 작업, 60초마다                   |
-| `claudeCredits`          | Claude 은행 보조금(`GRANT` 크레딧) | 백그라운드 작업, 60초마다                   |
-| `claudeSessionReset`     | Claude 주간 세션 제한 재설정(위)   | 요청 경로, 계정별 토글과 동일한 정책을 통해 |
+| 신용 유형(`creditTypes`) | 무엇이 구속되었는가                | 실행되는 곳                                |
+| ------------------------ | ---------------------------------- | ------------------------------------------ |
+| `codexCredits`           | Codex 크레딧 재설정                | 백그라운드 작업, 60초마다                  |
+| `claudeCredits`          | Claude 은행 보조금(`GRANT` 크레딧) | 백그라운드 작업, 60초마다                  |
+| `claudeSessionReset`     | Claude 주간 세션 제한 재설정(위)   | 계정별 토글과 동일한 정책을 통해 요청 경로 |
 
 **구현:**
 
@@ -206,7 +206,7 @@ OmniRoute 에는 서로 다르지만 관련된 세 가지 탄력성 메커니즘
 
 - TTL 해상도: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - 핀 selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- 새로운 핀: `fill-first`, `priority` 및 `cost-optimized` 우선 순위에 따라 첫 번째 적격 계정에 새 세션을 고정하므로(동시성 한도에서 계정 건너뛰기) 우선 순위가 낮은 경우 장애 조치만 유지됩니다. 다른 계정 전략은 이를 가장 최근에 사용된 계정(`startsNewSessionsOnLru()`)에 고정합니다.
+- 새로운 핀: `fill-first`, `priority` 및 `cost-optimized` 우선 순위에 따라 첫 번째 적격 계정에 새 세션을 고정하므로(동시성 한도에서 계정 건너뛰기) 우선 순위가 낮은 경우 장애 조치만 유지됩니다. `expiryFirstOrder: "deadline"` 가 포함된 `expiry-first` 는 할당량이 먼저 재설정되는 계정에 이를 고정합니다. 다른 계정 전략과 기본 `rate` 순서의 `expiry-first` 는 가장 최근에 사용된 계정(`startsNewSessionsOnLru()`)에 고정합니다.
 - 헤더 추출(일반, 모든 공급자): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - 지속형 핀 테이블: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - 설정: `sessionAffinityTtlMs` (밀리초 단위의 전역 TTL, `0` 비활성화) — `src/lib/db/settings.ts`. 이전에 구성된 Codex TTL 새로운 기본값으로 전달하는 `124_generic_session_affinity_ttl.sql` 마이그레이션을 통해 Codex 전용 `codexSessionAffinityTtlMs` 에서 이름이 변경되었습니다.
@@ -243,7 +243,7 @@ OmniRoute 에는 서로 다르지만 관련된 세 가지 탄력성 메커니즘
 
 - OAuth 세션 점유는 OAuth 계정에 대한 프로세스-로컬 소프트 배포입니다.
 - 계정 세마포는 요청 동시성 허용을 부여하고 요청이 완료되면 종료됩니다.
-- 독점적인 관리형 세션 임대는 생성 펜스를 사용한 내구성 있는 수명 주기 소유권입니다.
+- 독점적인 관리형 세션 임대는 세대 펜스를 사용한 내구성 있는 수명 주기 소유권입니다.
 
 ---
 

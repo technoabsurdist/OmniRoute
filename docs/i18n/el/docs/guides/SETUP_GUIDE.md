@@ -165,6 +165,8 @@ Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
 Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
 ```
 
+Το αρχείο καταγραφής αιτημάτων και το ιστορικό χρήσης αποθηκεύουν αυτές τις διαδρομές με `[redacted]` στη θέση του κλειδιού. Ένας αντίστροφος διακομιστής μεσολάβησης ή ένα αρχείο καταγραφής πρόσβασης μπροστά από το OmniRoute εξακολουθεί να βλέπει το πλήρες URL, επομένως προτιμήστε την κεφαλίδα `Authorization` όποτε μπορεί να τη στείλει ο επεξεργαστής.
+
 Λειτουργεί με Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode και SDKs συμβατό με OpenAI.
 
 #### Αυτόματη διαμόρφωση με `setup-*`
@@ -254,7 +256,7 @@ claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream 
 
 Το κλειδί ταξιδεύει ως `Authorization: Bearer <api-key>` (δείτε [MCP Server → Απομακρυσμένη πρόσβαση](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) για απομακρυσμένους κεντρικούς υπολογιστές· ένα απομακρυσμένο κλειδί χρειάζεται `mcp:connect` συν τα πεδία read/write του).
 
-**Πλήρης τεκμηρίωση MCP :** [Διακομιστής MCP README](../../open-sse/mcp-server/README.md) — 110 εργαλεία, ρυθμίσεις παραμέτρων IDE, πελάτες Python/TS/Go. Αναφορά χειριστή για τα εργαλεία συμπίεσης CCR/dedup (δείκτες, προαπαιτούμενα, πεδία ανά εργαλείο, σελιδοποίηση ανάκτησης, διαγνωστικά): [Μηχανές συμπίεσης → Προαπαιτούμενα / οδηγός χειριστή](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Πλήρης τεκμηρίωση MCP :** [Διακομιστής MCP Εργαλεία README](../../open-sse/mcp-server/README.md) —, ρυθμίσεις παραμέτρων IDE, πελάτες Python/TS/Go. Αναφορά χειριστή για τα εργαλεία συμπίεσης CCR/dedup (δείκτες, προαπαιτούμενα, πεδία ανά εργαλείο, σελιδοποίηση ανάκτησης, διαγνωστικά): [Μηχανές συμπίεσης → Προαπαιτούμενα / οδηγός χειριστή](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### Ρύθμιση A2A (Πρωτόκολλο Agent-to-Agent)
 

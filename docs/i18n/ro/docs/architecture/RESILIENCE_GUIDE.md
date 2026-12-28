@@ -84,7 +84,7 @@ Sub pragul se află furnizorul** nu** considerată răcire; un succes curăță 
 
 - Baza OAuth : 5s
 - Baza cheii API: 3s
-- Cheia API 429: preferă textul de resetare `Retry-After`/reset headers/parseable în amonte
+- Cheia API 429: preferă textul de resetare `Retry-After` /reset headers/parseable în amonte
 - Backoff: `baseCooldownMs * 2 ** failureIndex`
 
 **Întârziere de reîncercare pentru fiecare furnizor.** Pagina de detalii a furnizorului are un** Reîncercați întârziere** selectați (Automat, 15s până la 1h). Salvează `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, prin `PATCH /api/resilience`). Când o eroare de limită a ratei nu prezintă nicio indicație de reîncercare în amonte, acea valoare înlocuiește backoff-ul scalat pentru furnizor și resetează `backoffLevel` la 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Prioritate pentru o eroare cu rată limitată, mai întâi cea mai mare: indiciu de reîncercare în amonte, apoi `providerSpecificData.rotationOverrides.rateLimitResetSeconds` per conexiune, apoi întârzierea reîncercării per furnizor, apoi env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, apoi retragerea scalată. Auto elimină câmpul. Afectează doar motivul pentru limita de rată, niciodată stările terminale.
@@ -124,12 +124,12 @@ Acestea persistă până când acreditările se schimbă sau un operator le rese
 `providerSpecificData.disableCooling === true` menține o conexiune rutabilă prin fiecare defecțiune tranzitorie. Eroarea este încă înregistrată (`lastError`, `errorCode`), dar:
 
 - răcirea persistentă nu se lipește niciodată: `buildMergedConnectionUpdate()` în `src/lib/db/providers.ts` scade un viitor `rateLimitedUntil`, un `testStatus` tranzitoriu (`unavailable` / `rate_limited`) și `backoffLevel` prin `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`), indiferent de scriitor care le-a produs; `setConnectionRateLimitUntil()` este un no-op;
-- activarea steagului șterge ceea ce a fost deja persistent și `clearCoolingForOptedOutConnections()` mătură astfel de rânduri la pornire;
+- activarea steagului șterge ceea ce a persistat deja, iar `clearCoolingForOptedOutConnections()` mătură astfel de rânduri la pornire;
 - blocări de model (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), Codex child (codex/spark) cooldown-uri, întrerupătorul de circuit pentru conexiune, trackerul de răcire combinat per conexiune, blocul de semafor al contului și pauzele din amonte ale managerului de limita de rată citesc toate `isConnectionCoolingDisabled()` (2 `src/lib/db/providers/rateLimit.ts`).
 
 Stările terminale (`banned`, `expired`, `credits_exhausted`, `deactivated`) încă elimină conexiunea, la fel și protecția cheltuielilor Claude „blocați utilizarea suplimentară” (`lastErrorSource: "extra_usage"`), care este politica operatorului mai degrabă decât răcirea. Mecanismele la nivel de furnizor (întrerupător de circuit al furnizorului, fereastra de răcire a furnizorului) nu sunt afectate.
 
-### Zidul de utilizare Claude OAuth : resetarea limitei de sesiune a benzii cu prioritate inferioară +
+### Zidul de utilizare Claude OAuth : resetarea limitei de sesiune + a benzii cu prioritate inferioară
 
 **Domeniu de aplicare:** o conexiune de abonament Claude (OAuth). Ambele caracteristici sunt** înscriere pe conexiune** (Editați conexiunea → Claude secțiunea → `lowPriorityMode` / `autoLimitReset` în `providerSpecificData`, ambele dezactivate implicit) și oglindiți comenzile `/low-priority` și `/limit-reset` ale codului Claude (contractul prin cablu capturat din Codul Claude 2.1.263).
 
@@ -206,10 +206,10 @@ Gardieni de regresie: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/bank
 
 - rezoluție TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Pinuri noi: `fill-first`, `priority` și `cost-optimized` fixează o nouă sesiune la primul cont eligibil în ordinea priorităților (sărirea conturilor la limita de concurență), astfel încât prioritățile inferioare rămân doar pentru trecerea la erori. Celelalte strategii de cont îl fixează pe contul cel mai puțin folosit recent (`startsNewSessionsOnLru()`).
+- Pinuri noi: `fill-first`, `priority` și `cost-optimized` fixează o nouă sesiune la primul cont eligibil în ordinea priorităților (sărirea conturilor la limita de concurență), astfel încât prioritățile inferioare rămân doar pentru trecerea la erori. `expiry-first` cu `expiryFirstOrder: "deadline"` îl fixează în contul a cărui cotă se resetează mai întâi. Celelalte strategii de cont și `expiry-first` în ordinea sa implicită `rate`, îl fixează la cel mai puțin recent cont utilizat (`startsNewSessionsOnLru()`).
 - Extragere antet (generic, orice furnizor): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Tabel de pin persistent: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
-- Setare: `sessionAffinityTtlMs` ( TTL global în ms, `0` dezactivează) — `src/lib/db/settings.ts`. Redenumită din codul `codexSessionAffinityTtlMs` numai pentru Codex prin migrare `124_generic_session_affinity_ttl.sql`, care transferă orice Codex TTL configurat anterior ca nou implicit.
+- Setare: `sessionAffinityTtlMs` ( TTL global în ms, `0` dezactivează) — `src/lib/db/settings.ts`. Redenumit din `codexSessionAffinityTtlMs` numai pentru Codex prin migrare `124_generic_session_affinity_ttl.sql`, care transferă orice Codex TTL configurat anterior ca noua versiune implicită.
 
 Înainte de #7274, `resolveSessionAffinityTtlMs()` a transferat `0` pentru fiecare furnizor, cu excepția `codex`, astfel încât setarea TTL (și anteturile de sesiune) nu a avut niciun efect în altă parte, chiar dacă mecanismul de fixare și extragerea antetului erau deja agnostice de furnizor. Remedierea a eliminat acea revenire anticipată; TTL se aplică acum în mod uniform fiecărui furnizor odată setat global peste `0`.
 
@@ -217,12 +217,12 @@ Cele trei anteturi de afinitate de sesiune nu sunt niciodată redirecționate î
 
 ### Failover după o acreditare revocată (`revokedCredentialFailover`)
 
-**Domeniu de aplicare:** o cerere client (fiecare țintă a unei solicitări combo o partajează). înscriere; absent sau `any-account` păstrează failover-ul implicit.
+**Domeniu de aplicare:** o cerere client (fiecare țintă a unei cereri combo o partajează). înscriere; absent sau `any-account` păstrează failover-ul implicit.
 
 **Scop:** când un cont răspunde cu o clasă de revocare 401 (`token_invalidated`, `token_revoked`, un jeton de reîmprospătare respins, un cont dezactivat), routerul implicit redă cererea pe următorul cont. Pentru locurile OAuth care împart un spațiu de lucru în amonte (de exemplu, mai multe locuri ChatGPT Business/Team ), aceasta redă o conversație care a început pe scaunul revocat pe un loc de frate din același spațiu de lucru. Operatorii care preferă să iasă la suprafață pe 401 pot limita sau dezactiva acest failover.
 
 - Setare: `revokedCredentialFailover: { mode, providers }` — `mode` este `any-account` (implicit), `other-workspace` (omite conturi cu același `providerSpecificData.workspaceId`, valoarea Codex o trimite ca `chatgpt-account-id`) sau `none` (nici un alt cont al furnizorului; clientul primește 401). `providers` înlocuiește `mode` per ID de furnizor. Schema: `src/shared/validation/settingsSchemas.ts`; rezolutie: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
-- Execuție: `src/sse/handlers/chat/revokedCredentialFailover.ts` (clasificator și pază în domeniul cererii), conectat la `handleSingleModelChat` în `src/sse/handlers/chat.ts`. O țintă combinată la care blocurile de gardă i se răspunde local cu `revoked_credential_failover_blocked`, un cod de cerere, astfel încât contul pe care nu l-a format niciodată nu este răcit.
+- Execuție: `src/sse/handlers/chat/revokedCredentialFailover.ts` (clasificator și pază în domeniul cererii), conectat la `handleSingleModelChat` în `src/sse/handlers/chat.ts`. La o țintă combinată la care blochează garda i se răspunde local cu `revoked_credential_failover_blocked`, un cod în domeniul cererii, astfel încât contul pe care nu l-a format niciodată nu este răcit.
 - Se modifică doar failoverul la cerere. Contul revocat este încă marcat de `markAccountUnavailable` și calea de reîmprospătare ca înainte, iar o solicitare ulterioară este direcționată în mod normal. Conturile fără un ID de spațiu de lucru nu sunt niciodată tratate ca partajând unul; utilizați `none` când este prea permisiv.
 
 Garda de regresie: `tests/unit/revoked-credential-failover.test.ts`.
@@ -233,11 +233,11 @@ Garda de regresie: `tests/unit/revoked-credential-failover.test.ts`.
 
 **Scop:** oferiți o proprietate durabilă exclusivă a conexiunii pentru clienții care au nevoie de un gard dur de rutare între solicitări. Aceasta diferă de afinitatea sesiunii, care este o preferință de continuitate ușoară: o închiriere exclusivă persistă starea ciclului de viață în SQLite, impune unicitatea globală a proprietarului activ și a conexiunii active și respinge o generație învechită înainte de expedierea furnizorului.
 
-Funcția este opt-in pe cheie API. O cheie gestionată trebuie să aibă domeniul de aplicare `lease:exclusive` și o listă `allowedConnections` explicită nevide. Orice client HTTP poate folosi punctul final al ciclului de viață; nu este necesar niciun nume de client, utilizator-agent, furnizor, metodă OAuth sau model. Contractul de închiriere deține o conexiune, nu un model, astfel încât o schimbare de model păstrează obligația în timp ce conexiunea rămâne în mod obișnuit eligibilă. Regulile normale de model, cotă, sănătate, cooldown și liste de permise rămân autoritare și pot trece aceeași generație la o altă conexiune eligibilă gratuită.
+Caracteristica este opt-in pe cheie API. O cheie gestionată trebuie să aibă domeniul de aplicare `lease:exclusive` și o listă `allowedConnections` explicită nevide. Orice client HTTP poate folosi punctul final al ciclului de viață; nu este necesar un nume de client, utilizator-agent, furnizor, metodă OAuth sau model. Contractul de închiriere deține o conexiune, nu un model, astfel încât o schimbare de model păstrează obligația în timp ce conexiunea rămâne în mod obișnuit eligibilă. Regulile normale de model, cotă, sănătate, cooldown și liste de permise rămân autoritare și pot trece aceeași generație la o altă conexiune eligibilă gratuită.
 
 Ciclul de viață este `POST /api/v1/session-leases` cu acțiuni JSON `acquire`, `renew` și `release`. Solicitările de inferență gestionate prezintă valoarea `X-OmniRoute-Lease-Owner` opac și `X-OmniRoute-Lease-Generation` exact. Proprietarul folosește `vlo_` urmat de 43 de caractere base64url; numai hash-ul său SHA-256 este stocat. Fiecare gard final de expediere leagă, de asemenea, cheia API ID autentificată și conexiunea activă ID. Antetele de control al leasingului sunt eliminate din jurnale, instantaneele cererilor reținute și antetele executorului din amonte.
 
-Dacă ruta obișnuită are candidați gestionați eligibili, dar fiecare candidat liber este ocupat de un contract de închiriere activ străin, OmniRoute returnează HTTP `429`, codul de închiriere-capacitate indisponibilă, o stare de așteptare a capacității și un `Retry-After` limitat derivat din cea mai devreme expirare relevantă. Eligibilitatea goală obișnuită nu este o dispută de închiriere și își păstrează semantica existentă a erorilor de rutare.
+Dacă ruta obișnuită are candidați gestionați eligibili, dar fiecare candidat liber este ocupat de un contract de închiriere activ străin, OmniRoute returnează HTTP `429`, codul de închiriere-capacitate indisponibilă, o stare de așteptare a capacității și un `Retry-After` limitat derivat din cea mai devreme expirare relevantă. Eligibilitatea obișnuită goală nu este o dispută de închiriere și își păstrează semantica existentă a erorii de rutare.
 
 Mecanismele conexe rămân separate:
 

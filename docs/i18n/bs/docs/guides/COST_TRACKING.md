@@ -34,11 +34,12 @@ Budući da je broj procjena:
 Troškovi dolaze iz tabele spojenih cijena u [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), ovim redoslijedom prioriteta (** najviša prva** ):
 
 1. **Korisnik nadjačava** — cijene postavljene na kontrolnoj tabli ili putem `PATCH /api/pricing` ( `pricing` imenski prostor).
-2. **models.dev sync** — cijene preuzete iz `https://models.dev/api.json` ( `models_dev_pricing` imenski prostor).
-3. **LiteLLM sync** — cijene dohvaćene iz LiteLLM-ovog javnog `model_prices_and_context_window.json` ( `pricing_synced` imenskog prostora).
-4. **Hardcoded defaults** — cijene isporučene u [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
+2. **Katalog dobavljača** — cijena koju provajder objavljuje za svoj model u `/v1/models`, pohranjenu sa listom modela kada se uvozi ili sinhronizira. Samo za provajdere čiji unos u registar postavlja `catalogPricing`, jer se katalozi ne slažu oko jedinice. Danas je to FreeTheAi. Kada računi vide različite cijene za model, koristi se najviša stopa svake vrste.
+3. **models.dev sync** — cijene preuzete iz `https://models.dev/api.json` ( `models_dev_pricing` imenski prostor).
+4. **LiteLLM sync** — cijene dohvaćene iz LiteLLM-ovog javnog `model_prices_and_context_window.json` ( `pricing_synced` imenskog prostora).
+5. **Hardcoded defaults** — cijene isporučene u [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
 
-Za isti provider/model, vrijednosti iz slojeva višeg prioriteta zamenjuju odgovarajuća polja u nižim slojevima; polja koja su odsutna iz gornjeg sloja i dalje mogu doći iz nižeg sloja. Redoslijed je fiksiran čak i kada se oba nezavisna posla sinhronizacije pokreću u isto vrijeme. `GET /api/pricing?includeSources=1` vraća `pricing` i `sourceMap`, čije oznake po modelu (`user`, `modelsDev`, `litellm`, `default`) identificiraju sloj najvišeg prioriteta koji sadrži taj model.
+Za isti provider/model, vrijednosti iz slojeva višeg prioriteta zamenjuju odgovarajuća polja u nižim slojevima; polja koja su odsutna iz gornjeg sloja još uvijek mogu doći iz nižeg sloja. Redoslijed je fiksiran čak i kada se oba nezavisna posla sinhronizacije pokreću u isto vrijeme. `GET /api/pricing?includeSources=1` vraća `pricing` i `sourceMap`, čije oznake po modelu (`user`, `catalog`, `modelsDev`, `litellm`, `default`) identificiraju sloj najvišeg prioriteta koji sadrži taj model.
 
 **LiteLLM sync** je uključeno, onemogućeno prema zadanim postavkama. Njegove varijable okruženja (pogledajte [`.env.example`](../../.env.example) ) su:
 
@@ -55,7 +56,7 @@ Za isti provider/model, vrijednosti iz slojeva višeg prioriteta zamenjuju odgov
 | `MODELS_DEV_SYNC_ENABLED`  | _(nepostavljeno)_ | Unset prati preklopku Postavke; `1/true/on/yes` se uključuje i `0/false/off/no` prisilno isključuje (čak i ako postavke to omogućavaju). |
 | `MODELS_DEV_SYNC_INTERVAL` | `86400`           | Zadani interval sinhronizacije models.dev u sekundama (dnevno).                                                                          |
 
-`PRICING_SYNC_SOURCES` radi** ne** enable models.dev; kontroliše samo LiteLLM sinhronizaciju. Brisanjem zaobilaženja korisnika ne briše se ni jedan sinkronizirani imenski prostor; sljedeći dostupni sloj cijena postaje efikasan. Za model bez cijene, provjerite i postavke sinhronizacije i `sourceMap` prije dodavanja ručnog nadjačavanja.
+`PRICING_SYNC_SOURCES` radi** ne** enable models.dev; kontroliše samo LiteLLM sinhronizaciju. Brisanjem zaobilaženja korisnika ne brišete ni sinkronizirani prostor imena; sljedeći dostupni sloj cijena postaje efikasan. Za model bez cijene, provjerite i postavke sinhronizacije i `sourceMap` prije dodavanja ručnog nadjačavanja.
 
 ### Formula troškova
 
@@ -93,15 +94,15 @@ Troškovi preferiraju tačnu naplatu koju je prijavio provajder (`provider_cost_
 - Istorija korištenja, analiza troškova, prozori provider/account, ograničenja potrošnje API ključeva, knjiga troškova zahtjeva i dnevni podaci o korištenju uključuju ove troškove. Ključevi bez evidencije zadržavaju numeričko računovodstvo bez zadržavanja izvornog teksta.
 - Nedostaje upotreba ili tarife** nepoznato** , nije besplatno: zaglavlje cijene odgovora je izostavljeno, a postojeća politika korištenja bez cijene se primjenjuje na ograničene API ključeve. Eksplicitno konfigurirane nulte stope ostaju važeće za korištenje bez troškova.
 
-Ovo je samo unaprijed računovodstvo. Stari OCR/embedding pozivi koji nikada nisu napisali istoriju upotrebe ne mogu se rekonstruisati iz ove migracije. Procjene kataloga su USD procjene, a ne faktura, i ne uključuju konverziju valuta, porez ili popuste.
+Ovo je samo unaprijed računovodstvo. Stari OCR/embedding pozivi koji nikada nisu pisali istoriju upotrebe ne mogu se rekonstruisati iz ove migracije. Procjene kataloga su USD procjene, a ne faktura, i ne uključuju konverziju valuta, porez ili popuste.
 
 ### Govor i slike
 
 - Uspješni `/v1/audio/transcriptions`, `/v1/audio/speech` i pokušaji generiranja slike dijele numeričko računovodstvo. Direktni i kombinovani pozivi nose API ključ pozivaoca i odabranu vezu; kombinovani omot nikada ne dodaje drugo zaduženje.
 - USD koju je prijavio provajder pobjeđuje katalošku procjenu, uključujući eksplicitnu nultu naplatu. OpenRouter-ov JSON `usage.cost` je normaliziran na `cost_usd`. Inače, izmjereni tokeni koriste cijene tokena, sekunde za transkripciju koriste cijene po sekundi, govorni unos koristi Unicode broj znakova, a slike s fiksnom cijenom koriste stvarno vraćeni broj, a ne traženi `n`.
-- Binarno OpenRouter TTS nema JSON tijelo upotrebe. Nakon što se zvuk završi ili pozivatelj otkaže, OmniRoute postavlja upit za svoju generaciju ID na** isto** konfigurirano OpenRouter porijeklo. EU zahtjev se nikada ne vraća na globalno porijeklo. Ovo je ograničeno pretraživanje samo za čitanje; sinteza se ne pokušava ponovo koristiti za računovodstvo. Zapisi naplate se mogu pojaviti nakon što se zvuk završi: pokušaji traženja se izvode u pozadini do oko 52 sekunde, uključujući mrežne rokove.
-- Tokom tog pretraživanja, audio odgovor ima `X-OmniRoute-Cost-Status: pending` i nema zaglavlje cijene odgovora. Njegova konačna naplata se pojavljuje u istoriji korištenja, analitici i ključnoj knjizi nakon usaglašavanja. Ako su metapodaci nedostupni, koristi se snimak konfigurisane tarife; inače trošak ostaje nepoznat.
-- Broj sekundi, znakova i slika imaju zasebna polja obračunske jedinice, nikada lažni broj tokena. Računovodstvo zadržava samo numeričku upotrebu, a ne govorni tekst, transkripte ili slikovne bajtove. Postojeća izuzeća za slike bez cijene su nepromijenjena: stvarno nedostajuća slika tarifa ne zaključava ograničeni ključ, a odgovor izostavlja zaglavlje cijene umjesto da proglašava poziv besplatnim. Neuspjeh trgovine s cijenama i dalje zadržava dokaze o korištenju za provođenje neuspješnog zatvaranja.
+- Binarno OpenRouter TTS nema JSON tijelo upotrebe. Nakon što se zvuk završi ili pozivatelj otkaže, OmniRoute postavlja upit za svoju generaciju ID na** isto** konfigurirano OpenRouter porijeklo. EU zahtjev se nikada ne vraća na globalno porijeklo. Ovo je ograničeno pretraživanje samo za čitanje; sinteza se ne pokušava ponovo koristiti za računovodstvo. Zapisi o naplati mogu se pojaviti nakon što se zvuk završi: pokušaji traženja se izvode u pozadini do oko 52 sekunde, uključujući mrežne rokove.
+- Tokom tog pretraživanja, audio odgovor ima `X-OmniRoute-Cost-Status: pending` i nema zaglavlje cijene odgovora. Njegova konačna naplata se pojavljuje u istoriji upotrebe, analitici i ključnoj knjizi nakon usaglašavanja. Ako su metapodaci nedostupni, koristi se snimak konfigurisane tarife; inače trošak ostaje nepoznat.
+- Broj sekundi, znakova i slika imaju zasebna polja obračunske jedinice, nikada lažni broj tokena. Računovodstvo zadržava samo numeričku upotrebu, a ne govorni tekst, transkripte ili slikovne bajtove. Postojeća izuzeća za slike bez cijene su nepromijenjena: stvarno nedostaje slika tarifa ne zaključava ograničeni ključ, a odgovor izostavlja zaglavlje cijene umjesto da proglašava poziv besplatnim. Neuspjeh trgovine s cijenama i dalje zadržava dokaze o korištenju za provođenje neuspješnog zatvaranja.
 
 Nikakva istorijska speech/image naplata nije izmišljena ili zatrpana. Naplata provajdera ostaje referentna za fakture i za pozive čija naplata nije prijavljena.
 
@@ -109,43 +110,29 @@ Nikakva istorijska speech/image naplata nije izmišljena ili zatrpana. Naplata p
 
 ## Kontrolna tabla: stranica Troškovi
 
-Stranica **Troškovi** (Costs) se nalazi na `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Njen glavni prikaz je kartica **Pregled troškova** (Cost Overview)
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-koja učitava sve iz `GET /api/usage/analytics`.
+The** Troškovi** stranica živi na `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Njegov glavni pogled je** Pregled troškova** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), koji učitava sve iz `GET /api/usage/analytics`.
 
-Šta prikazuje:
+Šta pokazuje:
 
-- **Pločice potrošnje** — procijenjena potrošnja za _Danas (1d)_, _7d_, _30d_ i odabrani
-  period. Birač raspona: `7d`, `30d`, `90d`, `all`.
-- **Glavne metrike** — zahtjevi u periodu, aktivni provajderi, aktivni modeli, prosječni
-  trošak po zahtjevu.
-- **Istraživač troškova** (Cost Explorer) — tabela koja se može sortirati/filtrirati, grupisana po **provajderu**, **modelu**,
-  **API ključu**, **nalogu** ili **nivou usluge**, sa troškovima, zahtjevima, tokenima, prosječnim
-  troškom po zahtjevu i udjelom u ukupnom iznosu u %.
-- **Upotreba tokena** — ukupni / ulazni / izlazni tokeni i odnos ulaz:izlaz.
-- **Efikasnost rutiranja** — broj rezervnih opcija (fallback), stopa rezervnih opcija i pokrivenost traženih modela.
-- **Mjesečna prognoza** — projektuje potrošnju na kraju mjeseca na osnovu nedavnog dnevnog prosjeka.
-- **Poređenje perioda** — % promjene između prve i druge polovine perioda.
-- **Grafikoni** — dnevni trend troškova, udio provajdera (kružni), top provajderi, top modeli, troškovi
-  po API ključu, troškovi po nalogu, obrazac sedmične upotrebe i toplotna mapa aktivnosti.
-- **Izvoz** — preuzimanje trenutnog perioda kao **CSV** ili **JSON** (dugmad se pojavljuju
-  kada postoje podaci o troškovima koji nisu nula).
+- **Trošite pločice** — procijenjena potrošnja za _Danas (1d)_, _7d_, _30d_ i odabrani prozor. Selektor opsega: `7d`, `30d`, `90d`, `all`.
+- **metrika naslova** — zahtjevi u prozoru, aktivni provajderi, aktivni modeli, prosječna cijena po zahtjevu.
+- **Cost Explorer** — sortable/filterable tablica grupirana po** provajdera** ,** model** ,**API ključ** ,** račun** , ili** servisni nivo** , sa troškovima, zahtjevima, tokenima, prosječnim cost/request, i udjelom u ukupnom %.
+- **Upotreba tokena** — ukupni / ulazni / izlazni tokeni i omjer ulaza i izlaza.
+- **Efikasnost rutiranja** — rezervni broj, stopa zamjene i pokrivenost traženog modela.
+- **Mjesečna prognoza** — potrošnju ovog mjeseca do sada, plus nedavni dnevni prosjek za svaki preostali dan u mjesecu.
+- **Poređenje perioda** — % promjene između prve i druge polovine prozora.
+- **Charts** — dnevni trend troškova, udio provajdera (pita), vrhunski provajderi, vrhunski modeli, cijena prema API ključu, cijena po računu, sedmični obrazac korištenja i toplotna mapa aktivnosti.
+- **Izvoz** — preuzmi trenutni prozor kao**CSV** ili**JSON** (dugmad se pojavljuju kada postoje podaci o troškovima koji nisu nula).
 
-Kada nema naplativog saobraćaja, redovi se prikazuju kao oznaka "Legacy / Free" umjesto `$0`,
-što odražava model praćenja ušteda.
+Kada nema saobraćaja po cijeni, redovi se prikazuju kao oznaka "Legacy / Free" umjesto `$0`, odražavajući model praćenja štednje.
 
-### Povezane podstranice Troškova
+### Podstranice povezanih troškova
 
-Oblast Troškovi takođe sadrži (sve pod `/dashboard/costs/`):
+Područje Troškovi također sadrži (sve pod `/dashboard/costs/`):
 
-- **Cijene** (Pricing) (`/dashboard/costs/pricing`) — pregled i nadjačavanje cijena po modelu (renderuje
-  dijeljenu karticu Cijene).
-- **Budžet** (Budget) (`/dashboard/costs/budget`) — postavljanje ograničenja potrošnje po opsegu (renderuje
-  dijeljenu karticu Budžet).
-- **Dijeljenje kvota** (Quota Share) (`/dashboard/costs/quota-share`) — bazeni dijeljenih kvota i prikazi
-  stope potrošnje.
+- **Pricing** (`/dashboard/costs/pricing`) — prikaz i nadjačavanje cijena po modelu (otvara zajedničku karticu Cijene).
+- **Budžet** (`/dashboard/costs/budget`) — postavlja ograničenja potrošnje po opsegu (prikazuje dijeljenu karticu Budžet).
+- **Quota Share** (`/dashboard/costs/quota-share`) — skupovi zajedničkih kvota i pregledi stope sagorevanja.
 
 ---
 
@@ -176,16 +163,16 @@ Sve ovo zahtijeva auth upravljanja (loopback/JWT, preko `requireManagementAuth`)
 
 ### Pricing
 
-| Metoda   | Krajnja tačka           | Svrha                                                                                                                                                         |
-| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Objedinjeno četveroslojno određivanje cijena (korisnik, models.dev, LiteLLM, defaults). `?includeSources=1` vraća `pricing` + `sourceMap`.                    |
-| `PATCH`  | `/api/pricing`          | Poništavanje cijena za `{ provider: { model: { input, output, cached, … } } }`.                                                                               |
-| `DELETE` | `/api/pricing`          | Uklonite zaobilaženja korisničkih cijena (opcionalno u opsegu od `?provider=&model=`); sinhronizirane stope ili ugrađene zadane postavke ostaju kao rezervne. |
-| `GET`    | `/api/pricing/defaults` | Prikaži zadane zamjenske stope per-1M.                                                                                                                        |
-| `GET`    | `/api/pricing/models`   | Cijene prema modelu.                                                                                                                                          |
-| `POST`   | `/api/pricing/sync`     | Aktivirajte ručnu sinhronizaciju iz vanjskih izvora (LiteLLM).                                                                                                |
-| `GET`    | `/api/pricing/sync`     | Trenutni status sinhronizacije.                                                                                                                               |
-| `DELETE` | `/api/pricing/sync`     | Obriši samo LiteLLM sinhronizovane cijene (`pricing_synced`); podaci models.dev su odvojeni.                                                                  |
+| Metoda   | Krajnja tačka           | Svrha                                                                                                                                                              |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`    | `/api/pricing`          | Objedinjeno petoslojno određivanje cijena (korisnik, katalog provajdera, models.dev, LiteLLM, zadane postavke). `?includeSources=1` vraća `pricing` + `sourceMap`. |
+| `PATCH`  | `/api/pricing`          | Poništavanje cijena za `{ provider: { model: { input, output, cached, … } } }`.                                                                                    |
+| `DELETE` | `/api/pricing`          | Uklonite zaobilaženja korisničkih cijena (opcionalno u opsegu od `?provider=&model=`); sinhronizirane stope ili ugrađene zadane postavke ostaju kao rezervne.      |
+| `GET`    | `/api/pricing/defaults` | Prikaži zadane zamjenske stope per-1M.                                                                                                                             |
+| `GET`    | `/api/pricing/models`   | Cijene prema modelu.                                                                                                                                               |
+| `POST`   | `/api/pricing/sync`     | Aktivirajte ručnu sinhronizaciju iz vanjskih izvora (LiteLLM).                                                                                                     |
+| `GET`    | `/api/pricing/sync`     | Trenutni status sinhronizacije.                                                                                                                                    |
+| `DELETE` | `/api/pricing/sync`     | Obriši samo LiteLLM sinhronizovane cijene (`pricing_synced`); podaci models.dev su odvojeni.                                                                       |
 
 ### Druge krajnje tačke relevantne za troškove
 
@@ -209,7 +196,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Kolone: grupa, zahtjevi, tokeni in/out, cijena (USD) i % od ukupnog iznosa. Na kraju se ispisuje ukupna linija (potisnuta sa `--quiet` ili `--output json`).
@@ -218,18 +205,18 @@ Kolone: grupa, zahtjevi, tokeni in/out, cijena (USD) i % od ukupnog iznosa. Na k
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Pokrenite `omniroute usage agy` na mašini na kojoj se prijavljujete na Antigravity CLI. Prosljeđuje [izvorni izvještaj o kvoti](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) iz `agy usage`. I `--json` i `--output json` vraćaju izvorni JSON odgovor. Izvještaj pripada nalogu prijavljenom na taj lokalni CLI. Za kupljena kreditna stanja, otvorite izvorni [`/credits` panel](https://antigravity.google/docs/cli/commands/credits/). Korištenje kredita je opt-in. Omogućite [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) u postavkama Antigravity CLI za lični račun koji ispunjava uslove za trošenje kredita nakon što vam ponestane kvota plana.
@@ -242,7 +229,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` čita `GET /api/pricing/defaults`. Da biste umjesto toga uredili pojedinačne cijene modela, koristite** Pricing** stranica kontrolne table ili `PATCH /api/pricing`.

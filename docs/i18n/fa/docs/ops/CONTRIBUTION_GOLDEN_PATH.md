@@ -47,8 +47,8 @@
 ```bash
 npm run check:provider-consistency
 npm run check:provider-assets
-node --import tsx/esm --test tests/unit/provider-translate-path-golden.test.ts
-node --import tsx/esm --test tests/unit/<provider-or-executor>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/provider-translate-path-golden.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<provider-or-executor>.test.ts
 npm run gen:provider-reference   # preview the generated reference; do not commit it
 npm run lint
 ```
@@ -67,7 +67,7 @@ npm run lint
 **حلقه متمرکز**
 
 ```bash
-node --import tsx/esm --test tests/unit/combo-<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/combo-<behavior>.test.ts
 npm run test:combo:matrix        # strategy or dispatch changes
 npm run check:known-symbols      # strategy registration changes
 npm run lint
@@ -86,7 +86,7 @@ npm run lint
 **حلقه متمرکز**
 
 ```bash
-node --import tsx --test tests/unit/dashboard/<feature>.test.ts
+node --import tsx --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/dashboard/<feature>.test.ts
 npx vitest run --config vitest.config.ts tests/unit/ui/<component>.test.tsx
 npm run check:dashboard-typecheck
 npm run lint
@@ -131,7 +131,7 @@ npm run lint
 **حلقه متمرکز**
 
 ```bash
-node --import tsx/esm --test tests/unit/cli/<command>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/cli/<command>.test.ts
 node scripts/check/check-cli-i18n.mjs --mode=pr
 npm run build:cli             # generated/bundled CLI changes
 npm run check:pack-policy     # package-surface changes
@@ -153,8 +153,8 @@ npm run lint
 ```bash
 npm run check:migration-numbering
 npm run check:db-rules
-node --import tsx/esm --test tests/unit/db/<domain>.test.ts
-node --import tsx/esm --test tests/unit/db/migration-<number>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/<domain>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/migration-<number>.test.ts
 npm run lint
 ```
 
@@ -171,14 +171,14 @@ npm run lint
 **حلقه متمرکز**
 
 ```bash
-node --import tsx/esm --test tests/unit/build/<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/build/<behavior>.test.ts
 npm run check:build-scope
 npm run check:lockfile         # dependency or lockfile changes
 npm run check:pack-policy      # published package surface changes
 npm run lint
 ```
 
-تنها زمانی `npm run build` به صورت محلی استفاده کنید که تغییر بر کامپایل، مونتاژ مستقل، داراییها یا بستهبندی زمان اجرا تأثیر بگذارد. `npm run build:release` فقط برای اعتبار سنجی release/deploy استفاده کنید. ساخت CI سیگنال نهایی کراس پلتفرم است. تغییرات Electron مخصوص پلتفرم نیاز به شواهد ساخت و یا دود متمرکز تطبیقی دارند.
+تنها زمانی `npm run build` به صورت محلی استفاده کنید که تغییر بر کامپایل، مونتاژ مستقل، داراییها یا بستهبندی زمان اجرا تأثیر بگذارد. `npm run build:release` فقط برای اعتبار سنجی release/deploy استفاده کنید. ساخت CI سیگنال نهایی کراس پلتفرم است. تغییرات Electron مخصوص پلتفرم نیاز به شواهد ساخت و یا دود متمرکز منطبق دارد.
 
 ## اسکریپتهای توسعهدهنده برای یک ماشین اشتراکی
 
@@ -255,11 +255,11 @@ directory دادهٔ آن هرگز تغییر نمیکنند. CLI promoteشده 
 
 ## چرخهٔ محلی در برابر CI
 
-| برای هر وصله بهصورت محلی اجرا کنید                                              | CI سیگنال گسترده را فراهم میکند                                           |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| آزمونهای مستقیم رفتار و دروازههای دستهبندی بالا                                 | مجموعهٔ کامل آزمونهای واحد بهصورت تقسیمشده و آزمونهای ترتیبی              |
-| `npm run lint`                                                                  | مجموعهآزمونهای Vitest و سازوکارهای افزایش تدریجی پوشش/کیفیت               |
-| بررسی نوعها یا ساخت، فقط زمانی که قرارداد تحت تأثیر آن را ایجاب میکند           | ساخت نسخهٔ عملیاتی، امنیت، مستندات، وابستگیها و دروازههای خطمشی PR        |
+| برای هر وصله بهصورت محلی اجرا کنید                                             | CI سیگنال گسترده را فراهم میکند                                           |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| آزمونهای مستقیم رفتار و دروازههای دستهبندی بالا                                | مجموعهٔ کامل آزمونهای واحد بهصورت تقسیمشده و آزمونهای ترتیبی               |
+| `npm run lint`                                                                 | مجموعهآزمونهای Vitest و سازوکارهای افزایش تدریجی پوشش/کیفیت               |
+| بررسی نوعها یا ساخت، فقط زمانی که قرارداد تحت تأثیر آن را ایجاب میکند          | ساخت نسخهٔ عملیاتی، امنیت، مستندات، وابستگیها و دروازههای خطمشی PR         |
 | بررسیهای تعاملی/زندهٔ دستی، فقط زمانی که خودکارسازی نمیتواند رفتار را اثبات کند | بررسیهای یکپارچهسازی میان jobها و پلتفرم که توسط workflow پیکربندی شدهاند |
 
 سبز بودن چرخهٔ متمرکز، شاهدی دربارهٔ قرارداد تغییریافته است، نه اثباتی بر اینکه بررسیهای نامرتبط CI

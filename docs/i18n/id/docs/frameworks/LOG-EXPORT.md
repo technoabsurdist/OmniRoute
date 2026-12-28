@@ -68,7 +68,11 @@ Secara default, ekspor hanya membawa bidang ringkasan Log** daftar** menunjukkan
 | `pipeline_error`                 | Detail kesalahan tingkat saluran untuk panggilan yang gagal    |
 | `bodies_truncated`               | Benar ketika bidang apa pun di atas mencapai `maxBodyBytes`    |
 
-Ini adalah konten yang cepat, memang begitu** mati secara default** dan sengaja menjadi pilihan per tujuan. Apa yang dikirim adalah apa yang ditampilkan dasbor, karena ekspor dan `getCallLogById` berbagi resolusi detail: muatan sudah disanitasi PII dan disunting secara rahasia saat ditulis, dan panggilan yang dilakukan dengan kunci `noLog` API tidak menyimpan muatan sama sekali, jadi tidak ada apa pun untuk diekspor.
+Ini adalah konten yang cepat, memang begitu** mati secara default** dan sengaja menjadi pilihan per tujuan. Apa yang dikirimkan adalah apa yang ditampilkan dasbor, karena ekspor dan `getCallLogById` berbagi resolusi detail. Redaksi terjadi saat panggilan dicatat, bukan saat diekspor:
+
+- **Kredensial:** bidang seperti `api_key`, `authorization` dan `password` disimpan sebagai `[REDACTED]`. Kunci yang ditempelkan ke dalam prompt adalah teks, bukan bidang, sehingga disimpan saat diketik.
+- **Data pribadi:** disimpan sebagai diterima secara default. Dengan `PII_RESPONSE_SANITIZATION` aktif, dalam `redact` (mode default) atau `block`, jenis yang dipilih** Dasbor → Pengaturan → Keamanan → PII masking** ditutupi dalam permintaan dan tanggapan. `PII_REDACTION_ENABLED` saja tidak cukup: ia menutupi permintaan yang dikirim ke penyedia, sementara permintaan saat klien mengirimkannya dan balasannya disimpan sebagai diterima. Mengaktifkan tanda tidak mengubah panggilan yang telah dicatat.
+- **Kunci tanpa log:** panggilan yang dilakukan dengan kunci `noLog` API tidak menyimpan muatan sama sekali, jadi tidak ada yang bisa diekspor.
 
 Payload dibaca per baris dari artefak sistem file, sehingga hidrasi hanya berjalan untuk tujuan yang memintanya. Artefak yang hilang atau rusak mengekspor ringkasannya dengan muatan nol daripada menggagalkan batch dan membuat kursor terdampar.
 

@@ -164,11 +164,9 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 
 ## መገለጫዎች (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **አብሮገነብ የመገለጫ ፋይሎች የሉትም** (እንደ Codex `~/.codex/<name>.config.toml` አይደለም)።
-የተለመደው ዘዴ `CLAUDE_CONFIG_DIR` ነው — ለእያንዳንዱ መገለጫ የተለየ የውቅረት ማውጫ ሲሆን፣
-እያንዳንዱም የራሱ `settings.json`፣ የመግቢያ ማረጋገጫዎች፣ ታሪክ እና መሸጎጫ አለው።
+Claude ኮድ አለው** ምንም ቤተኛ መገለጫ ፋይሎች የሉም** ( Codex `~/.codex/<name>.config.toml` በተቃራኒ)። ፈሊጣዊው ዘዴ `CLAUDE_CONFIG_DIR` — በፕሮፋይሉ የተለየ የውቅረት ማውጫ ነው፣ እያንዳንዱም የራሱ `settings.json`፣ ምስክርነቶች፣ ታሪክ እና መሸጎጫ አለው።
 
-`omniroute setup-claude` ቀጥታውን `/v1/models` ካታሎግ አምጥቶ፣ ከ**`setup-codex` ጋር ተመሳሳይ ስሞችን** (`glm52`፣ `kimi-k27`፣ `deepseek-pro`፣ …) በመጠቀም ለእያንዳንዱ ሞዴል አንድ መገለጫ በ`~/.claude/profiles/<name>/settings.json` ይጽፋል፦
+`omniroute setup-claude` የቀጥታ `/v1/models` ካታሎግ ያወጣል እና በአንድ ሞዴል `~/.claude/profiles/<name>/settings.json` ላይ አንድ መገለጫ ይጽፋል፣ እንደገና ይጠቀማል** ከ `setup-codex` ጋር ተመሳሳይ ስሞች** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -185,36 +183,30 @@ Claude Code **አብሮገነብ የመገለጫ ፋይሎች የሉትም** (�
 }
 ```
 
-> **የማረጋገጫ ቶከኑ በመገለጫው ውስጥ ፈጽሞ አይጻፍም።** በ
-> `omniroute launch --profile <name>` ያስጀምሩ (ከንቁ አውድ `ANTHROPIC_AUTH_TOKEN`ን ያስገባል)፣ ወይም `ANTHROPIC_AUTH_TOKEN`ን ራስዎ export አድርገው
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`ን ያሂዱ።
+> **የማረጋገጫ ማስመሰያው በጭራሽ ወደ መገለጫው አይጻፍም።** በ `omniroute launch --profile <name>` ያስጀምሩ (ከገቢር አውድ `ANTHROPIC_AUTH_TOKEN` ያስገባል) ወይም `ANTHROPIC_AUTH_TOKEN` እራስዎ ወደ ውጭ ይላኩ እና `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` ያሂዱ።
 
-**ከሞዴል ፍለጋ በኋላ ራስ-ሰር ማመሳሰል (በምርጫ የሚነቃ)።** የአቅራቢ ሞዴል
-ማመሳሰል ቀጥታውን ካታሎግ በሚቀይርበት ጊዜ ሁሉ፣ OmniRoute እነዚህን ተመሳሳይ
-`~/.claude/profiles/<name>/settings.json` ፋይሎች በራስ-ሰር እንደገና ማመንጨት ይችላል — ስለዚህ አዲስ/እንደገና የተሰየሙ ሞዴሎች ትዕዛዙን እንደገና ሳያሂዱ መገለጫዎችን ያገኛሉ።
-በ**ነባሪነት ጠፍቷል**፦ ከ**CLI Code ዳሽቦርድ** ("CLI profile
-auto-sync" → Claude Code) ያብሩት፣ ወይም `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` ያዘጋጁ (`CLI_ALLOW_CONFIG_WRITES`ንም ያከብራል፤ ይህም በነባሪነት እንዲሰራ ተደርጓል)። ሲነቃ የሚጽፈው የመገለጫ ፋይሎችን ብቻ ነው፤ ንቁ/ነባሪ የClaude ውቅርዎን፣ ማረጋገጫዎን ወይም `~/.claude/settings.json`ን ፈጽሞ አይቀይርም።
+**ከሞዴል ግኝት በኋላ (መርጦ መግባት) በራስ-አመሳስል።** OmniRoute የአቅራቢው ሞዴል ማመሳሰል የቀጥታ ካታሎግ — ሲለውጥ `~/.claude/profiles/<name>/settings.json` new/renamed ሞዴሎች ትዕዛዙን እንደገና ሳያስኬዱ መገለጫዎችን ያገኛሉ። ነው።** በነባሪ ጠፍቷል** : ከ ቀይር**CLI ኮድ ዳሽቦርድ** ("CLI መገለጫ በራስ ማመሳሰል" → Claude ኮድ)፣ ወይም `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` አቀናብር (እንዲሁም `CLI_ALLOW_CONFIG_WRITES` ያከብራል፣ በነባሪነት)። ሲነቃ የመገለጫ ፋይሎችን ብቻ ይጽፋል; የእርስዎን active/default Claude ውቅረት፣ ማረጋገጥ ወይም `~/.claude/settings.json` በጭራሽ አይለውጠውም።
 
-### መገለጫዎችን ማመንጨት + መጠቀም
+### መገለጫዎችን በመጠቀም + ማመንጨት
 
 ```bash
-# አካባቢያዊ OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# የርቀት VPS (የVPS URLን በእያንዳንዱ መገለጫ ውስጥ ያካትታል)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# የተወሰኑ አቅራቢዎች ብቻ
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# በዚህ አስተናጋጅ ላይ ያልተገኙ የአካባቢያዊ-CLI አቅራቢዎችን (zcode, auggie, devin-cli-agentic,
-# codex-app-server) መገለጫዎችም ይጻፉ (ለአካባቢያዊ ዒላማ በነባሪነት ይዘለላሉ)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# ሳይጽፉ ቅድመ ዕይታ ያድርጉ
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# አንድ መገለጫ ያስጀምሩ
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

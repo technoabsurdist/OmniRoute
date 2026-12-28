@@ -272,47 +272,36 @@ codex -p chat     # cx/gpt-5.5, ebda sforz issettjat (valur predefinit tas-serve
 
 ---
 
-## Ġenerazzjoni awtomatika ta’ profili b’`omniroute setup-codex`
+## Tiġġenera profili awtomatikament bi `omniroute setup-codex`
 
-Jekk tħaddem OmniRoute fuq VPS, tista’ tiġġenera awtomatikament fajls tal-profili mill-katalgu attiv tal-mudelli:
+Jekk tmexxi OmniRoute fuq VPS, tista' tiġġenera awtomatikament fajls tal-profili mill-katalgu tal-mudell live:
 
 ```bash
-# Minn VPS (juża l-OmniRoute lokali fuq il-port 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Minn kwalunkwe magna — ipponta lejn il-VPS tiegħek
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Uri previżjoni mingħajr ma tikteb fajls
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Iġġenera biss il-profili GLM u Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Ikteb f’direttorju personalizzat
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Il-kmand jikseb `/v1/models`, juża profili rfinuti għal mudelli magħrufa, jirrikorri għall-metadata tal-katalgu għal mudelli oħra kompatibbli mat-test, u jikteb `~/.codex/<name>.config.toml` għal kull wieħed. Huwa idempotenti — tista’ tħaddmu mill-ġdid mingħajr periklu.
+Il-kmand iġib `/v1/models`, juża profili sintonizzati għal mudelli magħrufa, jaqa' lura għall-metadejta tal-katalgu għal mudelli oħra ta' test kompatibbli, u jikteb `~/.codex/<name>.config.toml` għal kull wieħed. Idempotent — sikur biex terġa' tmexxi.
 
-Jekk il-`config.toml` bażi ma jkollux definizzjoni `model_providers.omniroute`, l-użu espliċitu ta’
-`setup-codex` jinkludi dik id-definizzjoni f’kull overlay iġġenerat, billi juża l-endpoint
-lokali jew remot magħżul. Il-fajl bażi jibqa’ l-istess. Definizzjoni eżistenti tal-fornitur
-tintiret, inklużi l-endpoint u s-settings tal-awtentikazzjoni tagħha. TOML bażi invalidu
-jwaqqaf il-ġenerazzjoni qabel ma jinkitbu l-profili.
+Jekk iż- `config.toml` bażi m'għandha l-ebda definizzjoni `model_providers.omniroute`, `setup-codex` espliċitu jinkludi dik id-definizzjoni f'kull overlay iġġenerat, bl-użu tal-endpoint lokali jew remot magħżul. Iħalli l-fajl bażi mhux mibdul. Definizzjoni ta' fornitur eżistenti tintiret, inklużi s-settings tal-endpoint u l-awtentikazzjoni tagħha. Bażi invalida TOML twaqqaf il-ġenerazzjoni qabel ma tikteb profili.
 
-Meta tipprovdi `--api-key` jew `OMNIROUTE_API_KEY`, fornitur definit ġdid jirreferi għal
-`env_key = "OMNIROUTE_API_KEY"`; iċ-ċavetta nnifisha qatt ma tiġi ssejvjata jew stampata fil-
-previżjoni. Issettja dik il-varjabbli fl-ambjent minn fejn tħaddem Codex. Mingħajr ċavetta
-pprovduta, id-definizzjoni l-ġdida ma jkollhiex rekwiżit ta’ ċavetta, għal istanza ta’ OmniRoute
-kkonfigurata biex taċċetta talbiet mhux awtentikati.
+Meta tforni `--api-key` jew `OMNIROUTE_API_KEY`, fornitur definit ġdid jirreferi għal `env_key = "OMNIROUTE_API_KEY"`; iċ-ċavetta nnifisha qatt ma tiġi salvata jew stampata fil-preview. Issettja dik il-varjabbli fl-ambjent fejn tniedi Codex. Mingħajr ċavetta fornita, id-definizzjoni l-ġdida m'għandha l-ebda rekwiżit ewlieni, għal istanza OmniRoute kkonfigurata biex taċċetta talbiet mhux awtentikati.
 
-Is-sinkronizzazzjoni awtomatika fakultattiva tal-katalgu deskritta hawn taħt iżżomm id-definizzjonijiet tal-fornituri li diġà
-jinsabu f’overlay iżda ma toħloqx settings ġodda tal-fornitur; l-ewwel ikkonfigura l-fornitur
-permezz ta’ setup espliċitu jew mid-dashboard. Is-settings eżistenti tal-fornitur jitħallew barra
-mill-previżjonijiet dry-run għax jista’ jkun fihom kredenzjali ġestiti mill-operatur.
+Is-sinkronizzazzjoni awtomatika tal-katalgu ta' l-opt-in deskritta hawn taħt tippreserva d-definizzjonijiet tal-fornitur diġà f'overlay iżda ma tibbotjax settings ġodda tal-fornitur; kkonfigura l-fornitur l-ewwel b'setup espliċitu jew id-dashboard. Is-settings eżistenti tal-fornitur jitħallew barra mill-previews ta' dry-run minħabba li jista' jkun fihom kredenzjali ġestiti mill-operatur.
 
-OmniRoute jista’ wkoll **jissinkronizza awtomatikament** dawn l-istess fajls tal-profili wara li skoperta/importazzjoni b’suċċess ta’ mudelli tal-fornitur tibdel il-katalgu attiv. Din hija **fakultattiva u diżattivata b’mod awtomatiku**: attivaha mid-**dashboard ta’ CLI Code** ("Sinkronizzazzjoni awtomatika tal-profili CLI" → Codex), jew issettja `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (jirrispetta wkoll `CLI_ALLOW_CONFIG_WRITES`, attiv b’mod awtomatiku). Meta tkun attivata, tikteb biss fajls separati tal-profili `~/.codex/*.config.toml`; qatt ma tibdel il-`~/.codex/config.toml` attiv/predefinit, is-settings ta’ Codex-lb, l-awtentikazzjoni, jew l-għażla tal-fornitur.
+OmniRoute tista wkoll** sinkronizzazzjoni awtomatika** dawn l-istess fajls tal-profil wara li mudell ta 'fornitur ta' suċċess discovery/import jibdel il-katalgu ħaj. Dan hu** opt-in u off b'mod awtomatiku** : taqlebha mill-** Dashboard tal-kodiċi CLI** ("CLI profile auto-sync " → Codex), jew issettja `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (tkun jonora wkoll `CLI_ALLOW_CONFIG_WRITES`, fuq awtomatikament). Meta tkun attivata tikteb biss fajls separati tal-profil `~/.codex/*.config.toml` ; qatt ma tbiddel is-settings active/default `~/.codex/config.toml`, Codex-lb, l-awth, jew l-għażla tal-fornitur.
 
 ---
 

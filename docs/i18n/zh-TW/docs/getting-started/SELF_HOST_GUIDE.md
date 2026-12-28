@@ -10,7 +10,7 @@
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +47,11 @@ OmniRoute提供了一個有設定檔（`base`、 `web`、 `cli`、 `host`、 `cl
 
 ## 步驟 1 —配置（1 分鐘）
 
-將兩個自託管檔案下載到空目錄中，固定到發布標籤，然後從範本建立`.env` ：
+將兩個自託管檔案下載到空目錄中並從範本建立`.env` 。 `main`分支擁有最新版本：
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +84,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-拉取`cheaperinference/omniroute:latest` （多架構AMD64 + ARM64、 ~ 530 MB壓縮）和`redis:8.8.5-alpine`，啟動兩者，並在應用程式啟動之前等待Redis正常運作。
+拉取`cheaperinference/omniroute:latest` （多架構AMD64 + ARM64、 ~ 530 MB壓縮）和`redis:8.8.6-alpine`，啟動兩者，並在應用程式啟動之前等待Redis正常運作。
 
 ### 步驟 3 —驗證（30 秒）
 
@@ -204,13 +204,13 @@ npm run build && npm start
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-自託管文件不在您的目前目錄中。首先下載它們（請參閱[步驟1](#step-1--configure-1-min) ）；它們從 v3.8.51 開始發布，因此 v3.8.50 或更早版本中不存在標記固定的URLs 。在 v3.8.50 上使用[`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run) 。
+自託管文件不在您的目前目錄中。首先下載它們（請參閱[步驟 1](#step-1--configure-1-min) ）。它們適用於 v3.8.51 及更高版本。在 v3.8.50 上使用[`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run) 。
 </details>
 
 <details>
 <summary>編輯了<code>~/.omniroute/.env</code> ，沒有任何改變</summary>
 
-該檔案僅由 npm CLI install 讀取。 Docker流讀取`docker-compose.selfhost.yml`旁邊的`.env` 。編輯該內容並重新執行`docker compose -f docker-compose.selfhost.yml up -d`。
+該檔案只能由 npm CLI install 讀取。 Docker流讀取`docker-compose.selfhost.yml`旁邊的`.env` 。編輯該內容並重新執行`docker compose -f docker-compose.selfhost.yml up -d`。
 </details>
 
 <details>

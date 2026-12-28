@@ -17,7 +17,7 @@
 
 ## වෙනස් කිරීමේ වර්ගය අනුව රන් මාර්ග
 
-පහත දැක්වෙන විධානයන් අවම අවධානය යොමු කළ චෙක්පත් වේ, ඔබ වෙනස් කළ හැසිරීම සෘජුව ආවරණය කරන පරීක්ෂණයක් මඟ හැරීමට අවසර නැත.
+පහත විධානයන් අවම අවධානය යොමු කරන ලද චෙක්පත් වේ, ඔබ වෙනස් කළ හැසිරීම සෘජුවම ආවරණය කරන පරීක්ෂණයක් මඟ හැරීමට අවසර නැත.
 
 ### සපයන්නා
 
@@ -33,8 +33,8 @@
 ```bash
 npm run check:provider-consistency
 npm run check:provider-assets
-node --import tsx/esm --test tests/unit/provider-translate-path-golden.test.ts
-node --import tsx/esm --test tests/unit/<provider-or-executor>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/provider-translate-path-golden.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<provider-or-executor>.test.ts
 npm run gen:provider-reference   # preview the generated reference; do not commit it
 npm run lint
 ```
@@ -53,7 +53,7 @@ npm run lint
 **නාභිගත ලූපය**
 
 ```bash
-node --import tsx/esm --test tests/unit/combo-<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/combo-<behavior>.test.ts
 npm run test:combo:matrix        # strategy or dispatch changes
 npm run check:known-symbols      # strategy registration changes
 npm run lint
@@ -72,7 +72,7 @@ npm run lint
 **නාභිගත ලූපය**
 
 ```bash
-node --import tsx --test tests/unit/dashboard/<feature>.test.ts
+node --import tsx --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/dashboard/<feature>.test.ts
 npx vitest run --config vitest.config.ts tests/unit/ui/<component>.test.tsx
 npm run check:dashboard-typecheck
 npm run lint
@@ -88,7 +88,7 @@ npm run lint
 - CLI නාමාවලි `bin/cli/locales/` යටතේ වෙන වෙනම ජීවත් වේ.
 - ICU ස්ථාන දරණ සහ ටැග් හරියටම සංරක්ෂණය කරන්න. product/provider/model නම්, ප්‍රොටෝකෝලය සහ ශීර්ෂ නාම, විධාන, code/JSON හඳුනාගැනීම්, URLs, පරිසර විචල්‍යයන් හෝ `OmniRoute`, `OAuth`, `MCP`, සහ `A2A` වැනි ආරක්ෂිත යෙදුම් පරිවර්තනය නොකරන්න. වත්මන් මූලාශ්ර ලැයිස්තුව `scripts/i18n/glossary/protected-terms.json` වේ.
 
-විශේෂාංගයක් PR සංස්කරණය කරන්නේ `src/i18n/messages/en.json` (CLI: `bin/cli/locales/en.json`) පමණි; අනෙක් පෙදෙසි නිකුතුවකට වරක් සම්පූර්ණ කරනු ලබන්නේ නිකුතු නැවුම් කිරීමකින් හෝ පරිවර්තන තරංගයකින් (`docs/guides/I18N.md` → "විශේෂාංග PRs ස්පර්ශ `en.json` පමණි"). `npm run check:pr-derived-paths` වෙනත් දේශීය නාමාවලියක් සංස්කරණය කරන PR විශේෂාංගයක් අසමත් වේ.
+විශේෂාංගයක් PR සංස්කරණය කරන්නේ `src/i18n/messages/en.json` (CLI: `bin/cli/locales/en.json`) පමණි; අනෙක් පෙදෙසි නිකුතුවකට වරක් සම්පූර්ණ කරනු ලබන්නේ නිකුතුව නැවුම් කිරීම හෝ පරිවර්තන තරංගයක් මගිනි (`docs/guides/I18N.md` → "විශේෂාංග PRs ස්පර්ශ `en.json` පමණි"). `npm run check:pr-derived-paths` වෙනත් දේශීය නාමාවලියක් සංස්කරණය කරන PR විශේෂාංගයක් අසමත් වේ.
 
 **නාභිගත ලූපය**
 
@@ -117,7 +117,7 @@ npm run lint
 **නාභිගත ලූපය**
 
 ```bash
-node --import tsx/esm --test tests/unit/cli/<command>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/cli/<command>.test.ts
 node scripts/check/check-cli-i18n.mjs --mode=pr
 npm run build:cli             # generated/bundled CLI changes
 npm run check:pack-policy     # package-surface changes
@@ -139,12 +139,12 @@ npm run lint
 ```bash
 npm run check:migration-numbering
 npm run check:db-rules
-node --import tsx/esm --test tests/unit/db/<domain>.test.ts
-node --import tsx/esm --test tests/unit/db/migration-<number>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/<domain>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/migration-<number>.test.ts
 npm run lint
 ```
 
-සංක්‍රමණයක් එක් කරන විට නැවුම් දත්ත සමුදායක් පරීක්ෂා කර පෙර ක්‍රමයෙන් උත්ශ්‍රේණි කරන්න. දත්ත සමුදා පරීක්‍ෂණ මගින් හසුරු වසා දමා පිරිසිදු කිරීමේදී `resetDbInstance()` ඇමතීමට සිදුවේ. හොඳම උත්සාහය Bun ඇඩැප්ටර මාර්ගය වෙනස් වූ විට පමණක් `npm run test:bun:db` ධාවනය කරන්න; Node බලයලත් ලෙස පවතී.
+සංක්‍රමණයක් එක් කරන විට නැවුම් දත්ත සමුදායක් පරීක්‍ෂා කර පෙර ක්‍රමයෙන් උත්ශ්‍රේණි කරන්න. දත්ත සමුදා පරීක්‍ෂණ මගින් හසුරු වසා දමා පිරිසිදු කිරීමේදී `resetDbInstance()` ඇමතීමට සිදුවේ. හොඳම උත්සාහය Bun ඇඩැප්ටර මාර්ගය වෙනස් වූ විට පමණක් `npm run test:bun:db` ධාවනය කරන්න; Node බලයලත් ලෙස පවතී.
 
 ### ගොඩනැගීම / යෙදවීම
 
@@ -157,7 +157,7 @@ npm run lint
 **නාභිගත ලූපය**
 
 ```bash
-node --import tsx/esm --test tests/unit/build/<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/build/<behavior>.test.ts
 npm run check:build-scope
 npm run check:lockfile         # dependency or lockfile changes
 npm run check:pack-policy      # published package surface changes
@@ -202,11 +202,11 @@ npm run dev:candidate -- run --from-tarball <file.tgz>  # වෙනත් තැ
 
 ## දේශීය ලූපය සහ CI අතර වෙනස
 
-| සෑම පැච් එකක් සඳහාම දේශීයව ධාවනය කරන්න                                              | CI මඟින් පුළුල් සංඥාව සපයයි                                          |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| ඉහත සෘජු හැසිරීම් පරීක්ෂණ සහ ප්රවර්ග ද්වාර                                          | කොටස් කළ සම්පූර්ණ ඒකක පරීක්ෂණ කට්ටලය සහ අනුක්රමික පරීක්ෂණ            |
-| `npm run lint`                                                                      | Vitest පරීක්ෂණ කට්ටල සහ ආවරණ/ගුණාත්මකතා රැචට්                        |
-| බලපෑමට ලක් වූ ගිවිසුමට අවශ්ය විට පමණක් වර්ග පරීක්ෂාව හෝ ගොඩනැගීම                    | නිෂ්පාදන ගොඩනැගීම, ආරක්ෂාව, ලේඛන, පරායත්තතා සහ PR-ප්රතිපත්ති ද්වාර   |
+| සෑම පැච් එකක් සඳහාම දේශීයව ධාවනය කරන්න                              | CI මඟින් පුළුල් සංඥාව සපයයි                                     |
+| --------------------------------------------------------------- | --------------------------------------------------------- |
+| ඉහත සෘජු හැසිරීම් පරීක්ෂණ සහ ප්රවර්ග ද්වාර                               | කොටස් කළ සම්පූර්ණ ඒකක පරීක්ෂණ කට්ටලය සහ අනුක්රමික පරීක්ෂණ             |
+| `npm run lint`                                                  | Vitest පරීක්ෂණ කට්ටල සහ ආවරණ/ගුණාත්මකතා රැචට්                   |
+| බලපෑමට ලක් වූ ගිවිසුමට අවශ්ය විට පමණක් වර්ග පරීක්ෂාව හෝ ගොඩනැගීම            | නිෂ්පාදන ගොඩනැගීම, ආරක්ෂාව, ලේඛන, පරායත්තතා සහ PR-ප්රතිපත්ති ද්වාර  |
 | ස්වයංක්රීයකරණයට හැසිරීම තහවුරු කළ නොහැකි විට පමණක් අතින් අන්තර්ක්රියා/සජීවී පරීක්ෂණ | කාර්ය ප්රවාහය මඟින් වින්යාස කළ කාර්ය-අතර ඒකාබද්ධතා සහ වේදිකා පරීක්ෂණ |
 
 සාර්ථක ඉලක්කගත ලූපයක් යනු වෙනස් කළ ගිවිසුම පිළිබඳ සාක්ෂියක් මිස සම්බන්ධ නොවන CI පරීක්ෂණ

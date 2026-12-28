@@ -19,7 +19,7 @@ Objektiver Funktionsvergleich mit beliebten Open-Source AI Routern.
 | **Stufe 1/2/3 Fallback (Abonnement → günstig → kostenlos)** |                   ✅ + UI                    |     Handbuch      |        n/a        |   Handbuch    |
 | **Token-Komprimierung**                                     | 12-Motoren-Stack (RTK + Caveman + LLMLingua) |      keiner       |      keiner       |    keiner     |
 | **Multimodale Generierung (speech/music/video)**            |                      ✅                      |        ❌         |    Passthrough    |      ❌       |
-| **Integrierter MCP Server**                                 |      ✅ 110 Werkzeuge, 33 Zielfernrohre      |        ❌         |        ❌         |      ❌       |
+| **Integrierter MCP Server**                                 |          ✅ mit Schlüsselbereichen           |        ❌         |        ❌         |      ❌       |
 | **A2A -Protokoll**                                          |               ✅ 6 Fähigkeiten               |        ❌         |        ❌         |      ❌       |
 | **Speicher (FTS5 + Vektor)**                                |                      ✅                      |        ❌         |        ❌         |      ❌       |
 | **Leitplanken (PII, Injektion, Sicht)**                     |                      ✅                      |     teilweise     |        ❌         |  ✅ bezahlt   |

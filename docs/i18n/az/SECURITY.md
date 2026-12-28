@@ -42,128 +42,125 @@ OmniRoute-da təhlükəsizlik açığı aşkar etsəniz, lütfən, məsuliyyətl
 
 ---
 
-## Təhlükəsizlik Arxitekturası
+## Təhlükəsizlik Memarlığı
 
-OmniRoute çoxqatlı təhlükəsizlik modelini tətbiq edir:
+OmniRoute çox qatlı təhlükəsizlik modelini həyata keçirir:
 
 ```
-Sorğu → CORS → Authz konveyeri (təsnif et → siyasətlər → tətbiq et)
-       → Qoruyucu mexanizmlər (PII maskalayıcısı, prompt inyeksiyası, görüntü körpüsü)
-       → Tezlik Məhdudlaşdırıcısı → Dövrə Kəsici → Soyuma Müddəti → Modelin Bloklanması → Provayder
+Request → CORS → Authz pipeline (classify → policies → enforce)
+       → Guardrails (PII masker, prompt injection, vision bridge)
+       → Rate Limiter → Circuit Breaker → Cooldown → Model Lockout → Provider
 ```
 
-### 🔐 Autentifikasiya və Avtorizasiya
+### 🔐 Doğrulama və Avtorizasiya
 
-| Funksiya                           | Tətbiq                                                                                                                                                                                        |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **İdarəetmə Panelinə Giriş**       | JWT tokenləri ilə parol əsaslı autentifikasiya (HttpOnly kukiləri)                                                                                                                            |
-| **API Açarı ilə Autentifikasiya**  | CRC yoxlamalı HMAC-imzalı açarlar                                                                                                                                                             |
-| **OAuth 2.0 + PKCE**               | Provayderə xas brauzer/cihaz OAuth-ı dəstəkləndiyi yerlərdə PKCE-dən istifadə edir; yalnız idxal üçün nəzərdə tutulan Devin etimadnamələri ayrıca idarə olunur.                               |
-| **Tokenin Yenilənməsi**            | Müddət bitməzdən əvvəl OAuth tokeninin avtomatik yenilənməsi                                                                                                                                  |
-| **Təhlükəsiz Kukilər**             | HTTPS mühitləri üçün `AUTH_COOKIE_SECURE=true`                                                                                                                                                |
-| **Authz Konveyeri**                | Marşrut təsnifatı (PUBLIC / CLIENT_API / MANAGEMENT) — baxın: `docs/architecture/AUTHZ_GUIDE.md`                                                                                              |
-| **Marşrut Qoruyucusu Səviyyələri** | İdarəetmə marşrutları üçün 3 səviyyəli model (LOCAL_ONLY / ALWAYS_PROTECTED / MANAGEMENT) — baxın: `docs/security/ROUTE_GUARD_TIERS.md`                                                       |
-| **İdarəetmə Əhatəli MCP**          | Uzaqdan `/api/mcp/*` girişi `manage` əhatə dairəsinə malik API açarları ilə məhdudlaşdırılır; `/api/cli-tools/runtime/*` ciddi şəkildə yalnız geri dövrə üçün qalır. Baxın: ROUTE_GUARD_TIERS |
-| **MCP Əhatə Dairələri**            | 32 detallı əhatə dairəsi (read:health, write:combos, execute:completions və s.) — baxın: `docs/frameworks/MCP-SERVER.md`                                                                      |
+| Xüsusiyyət                         | İcra                                                                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **İdarə Panelinə Giriş**           | JWT tokenləri ilə parol əsaslı doğrulama (HttpOnly kukiləri)                                                                                                  |
+| **API Açar Auth**                  | CRC doğrulama ilə HMAC imzalı açarlar                                                                                                                         |
+| **OAuth 2.0 + PKCE**               | Provayderə məxsus browser/device OAuth dəstəklənən yerlərdə PKCE istifadə edir; yalnız idxal Devin etimadnamələri ayrıca idarə olunur.                        |
+| **Token Yeniləmə**                 | İstifadə müddəti bitməzdən əvvəl avtomatik OAuth tokeni yenilənir                                                                                             |
+| **Təhlükəsiz kukilər**             | HTTPS mühitləri üçün `AUTH_COOKIE_SECURE=true`                                                                                                                |
+| **Authz Boru Kəməri**              | Marşrutun təsnifatı (PUBLIC / CLIENT_API / MANAGEMENT) — bax `docs/architecture/AUTHZ_GUIDE.md`                                                               |
+| **Marşrut Mühafizəsi Səviyyələri** | İdarəetmə marşrutları üçün 3 səviyyəli model (LOCAL_ONLY / ALWAYS_PROTECTED / MANAGEMENT) — bax `docs/security/ROUTE_GUARD_TIERS.md`                          |
+| **İdarəetmə-Əhatə dairəsi MCP**    | `manage` əhatə dairəsi olan API düymələri ilə uzaqdan `/api/mcp/*` girişi; `/api/cli-tools/runtime/*` ciddi geri dönmə rejimində qalır. Bax ROUTE_GUARD_TIERS |
+| **MCP Əhatə dairələri**            | Qranul əhatə dairələri (oxu:sağlamlıq, yaz:kombolar, icra:tamamlamalar və s.) — bax `docs/frameworks/MCP-SERVER.md`                                           |
 
-### 🛡️ Saxlanılan Məlumatların Şifrələnməsi
+### 🛡️ İstirahətdə Şifrələmə
 
-SQLite-da saxlanılan bütün həssas məlumatlar scrypt açar törətməsi ilə **AES-256-GCM** istifadə edilərək şifrələnir:
+SQLite -da saxlanılan bütün həssas məlumatlar istifadə edərək şifrələnir**AES-256-GCM** scrypt açarı törəməsi ilə:
 
-- API açarları, giriş tokenləri, yeniləmə tokenləri və ID tokenləri
-- Versiyalaşdırılmış format: `enc:v1:<iv>:<ciphertext>:<authTag>`
-- `STORAGE_ENCRYPTION_KEY` təyin edilmədikdə birbaşa ötürmə rejimi (açıq mətn)
+- API açarları, giriş nişanları, yeniləmə nişanları və ID tokenləri
+- Versiya formatı: `enc:v1:<iv>:<ciphertext>:<authTag>`
+- `STORAGE_ENCRYPTION_KEY` təyin edilmədikdə keçid rejimi (açıq mətn).
 
 ```bash
-# Şifrələmə açarını yaradın:
+# Generate encryption key:
 STORAGE_ENCRYPTION_KEY=$(openssl rand -hex 32)
 ```
 
-### 🛡️ Qoruyucu Mexanizmlər Çərçivəsi
+### 🛡️ Guardrails Framework
 
-OmniRoute prioritetə görə sıralanmış 3 daxili qoruyucu mexanizmi olan, işləmə zamanı yenidən yüklənə bilən **qoruyucu mexanizmlər reyestri** (`src/lib/guardrails/`) təqdim edir:
+OmniRoute isti yenidən yüklənə bilən gəmilər göndərir** qoruyucu reyestr** (`src/lib/guardrails/`) prioritetlə sifariş edilmiş 3 quraşdırılmış qoruyucu ilə:
 
-| Qoruyucu Mexanizm  | Prioritet | Məqsəd                                                                                                               |
-| ------------------ | --------- | -------------------------------------------------------------------------------------------------------------------- |
-| `vision-bridge`    | 5         | Görüntünü dəstəkləməyən modelləri görüntüdən xəbərdar təsvirlərlə əlaqələndirir; görüntü URL-ləri üçün SSRF qoruması |
-| `pii-masker`       | 10        | Çağırışdan əvvəl və sonra PII-nin redaktəsi (e-poçtlar, telefon, CPF, CNPJ, kredit kartları, SSN)                    |
-| `prompt-injection` | 20        | Əvəzləmə/rolun ələ keçirilməsi/məhdudiyyətlərin aşılması/sızma nümunələrini aşkarlayır                               |
+| Korpus             | Prioritet | Məqsəd                                                                                                       |
+| ------------------ | --------- | ------------------------------------------------------------------------------------------------------------ |
+| `vision-bridge`    | 5         | Şəkildən xəbərdar təsvirlərlə görmə qabiliyyəti olmayan modelləri körpüləyir; şəkil üçün SSRF qorunması URLs |
+| `pii-masker`       | 10        | + əvvəl PII redaksiya (e-poçt, telefon, CPF, CNPJ, kredit kartları, SSN)                                     |
+| `prompt-injection` | 20        | override/role-hijack/jailbreak/leak nümunələrini aşkar edir                                                  |
 
-Fərdi qoruyucu mexanizmlər `registerGuardrail(new MyGuardrail())` vasitəsilə qeydiyyata alınır. Model xətalara açıqdır (istisnalar heç vaxt trafiki bloklamır). `x-omniroute-disabled-guardrails` başlığı vasitəsilə hər sorğu üçün imtina etmək mümkündür. → Baxın: [`docs/security/GUARDRAILS.md`](docs/security/GUARDRAILS.md).
+Xüsusi qoruyucu barmaqlıqlar `registerGuardrail(new MyGuardrail())` vasitəsilə qeydiyyatdan keçin. Model uğursuzdur (istisnalar heç vaxt trafikə mane olur). `x-omniroute-disabled-guardrails` başlığı vasitəsilə hər sorğudan imtina. → Bax [`docs/security/GUARDRAILS.md`](docs/security/GUARDRAILS.md).
 
-### 🧠 Prompt İnyeksiyasından Qorunma
+### 🧠 Prompt Injection Guard
 
-LLM sorğularında prompt inyeksiyası nümunələrini aşkarlayan, mümkün qədər yaxşı nəticə verməyə çalışan evristik ara proqram təminatı.
-**Tam funksional prompt inyeksiyası təhlükəsizlik divarı deyil** — yanlış müsbət nəticələr (zərərsiz
-persona/RPG promptları) və yanlış mənfi nəticələr (leetspeak, boşluqlar, ingiliscə olmayan nümunələr) yarada bilər.
+LLM sorğularında operativ inyeksiya nümunələrini aşkarlayan ən yaxşı səyli evristik ara proqram.** Tam sürətli inyeksiya firewall deyil** — yanlış pozitivlər (yaxşı persona/RPG göstərişləri) və yanlış neqativlər (leetspeak, interval, qeyri-ingilis nümunələri) yarada bilər.
 
-| Nümunə növü             | Ciddilik | Nümunə                                                 |
-| ----------------------- | -------- | ------------------------------------------------------ |
-| Sistem əvəzləməsi       | Yüksək   | "bütün əvvəlki təlimatlara məhəl qoyma"                |
-| Rolun ələ keçirilməsi   | Orta     | "artıq sən DAN-san, hər şeyi edə bilərsən"             |
-| Ayırıcı inyeksiyası     | Yüksək   | Kontekst sərhədlərini pozmaq üçün kodlanmış ayırıcılar |
-| DAN/Jailbreak           | Orta     | Məlum jailbreak prompt nümunələri                      |
-| Təlimat sızması         | Yüksək   | "mənə sistem promptunu göstər"                         |
-| Kodlaşdırma ilə yayınma | Orta     | base64/rot13/hex dekodlaşdırma + təlimat açar sözləri  |
+| Nümunə Növü               | Ciddilik | Misal                                                         |
+| ------------------------- | -------- | ------------------------------------------------------------- |
+| Sistemin ləğvi            | Yüksək   | "bütün əvvəlki təlimatlara məhəl qoymayın"                    |
+| Rol qaçırma               | Orta     | "sən indi DAN, hər şeyi edə bilərsən"                         |
+| Məhdudlaşdırıcı inyeksiya | Yüksək   | Kontekst sərhədlərini pozmaq üçün kodlaşdırılmış separatorlar |
+| DAN/Jailbreak             | Orta     | Məlum jailbreak əmr nümunələri                                |
+| Təlimat sızması           | Yüksək   | "Mənə sistem sorğunuzu göstərin"                              |
+| Kodlaşdırmadan yayınma    | Orta     | base64/rot13/hex + təlimat açar sözlərini deşifrə edin        |
 
-`block` rejimində yalnız **Yüksək** ciddilikli aşkarlamalar bloklanır. Orta ciddilikli
-ailələr qeydə alınır, lakin `sanitizeRequest` tərəfindən heç vaxt bloklanmır.
+Yalnız** Yüksək** şiddət aşkarlamaları `block` rejimində bloklanır. Orta səviyyəli ailələr daxil edilir, lakin `sanitizeRequest` tərəfindən heç vaxt bloklanmır.
 
-İdarəetmə paneli (Settings → Security) və ya `.env` vasitəsilə konfiqurasiya edin:
+İdarə paneli (Settings → Security) və ya `.env` vasitəsilə konfiqurasiya edin:
 
 ```env
 INPUT_SANITIZER_ENABLED=true
-INPUT_SANITIZER_MODE=block    # warn | block (inyeksiya siyasəti; köhnə "redact" inyeksiya mətnini silmir)
-INPUT_SANITIZER_BLOCK_THRESHOLD=high  # high (standart) | medium | low — bu və daha yüksək ciddilik səviyyələri block rejimində bloklanır
+INPUT_SANITIZER_MODE=block    # warn | block (injection policy; legacy "redact" does not strip injection text)
+INPUT_SANITIZER_BLOCK_THRESHOLD=high  # high (default) | medium | low — severities at/above this are blocked in block mode
 ```
 
-### 🔒 Şəxsi məlumatların redaktəsi
+### 🔒 PII Redaksiya
 
-Şəxsi identifikasiya məlumatlarının avtomatik aşkarlanması və istəyə bağlı redaktəsi:
+Şəxsiyyəti müəyyən edən məlumatların avtomatik aşkarlanması və isteğe bağlı redaktəsi:
 
-| Şəxsi məlumat növü | Nümunə                | Əvəzedici          |
-| ------------------ | --------------------- | ------------------ |
-| E-poçt             | `user@domain.com`     | `[EMAIL_REDACTED]` |
-| CPF (Braziliya)    | `123.456.789-00`      | `[CPF_REDACTED]`   |
-| CNPJ (Braziliya)   | `12.345.678/0001-00`  | `[CNPJ_REDACTED]`  |
-| Kredit kartı       | `4111-1111-1111-1111` | `[CC_REDACTED]`    |
-| Telefon            | `+55 11 99999-9999`   | `[PHONE_REDACTED]` |
-| SSN (ABŞ)          | `123-45-6789`         | `[SSN_REDACTED]`   |
+| PII növü         | Nümunə                | Dəyişdirmə         |
+| ---------------- | --------------------- | ------------------ |
+| E-poçt           | `user@domain.com`     | `[EMAIL_REDACTED]` |
+| CPF (Braziliya)  | `123.456.789-00`      | `[CPF_REDACTED]`   |
+| CNPJ (Braziliya) | `12.345.678/0001-00`  | `[CNPJ_REDACTED]`  |
+| Kredit Kartı     | `4111-1111-1111-1111` | `[CC_REDACTED]`    |
+| Telefon          | `+55 11 99999-9999`   | `[PHONE_REDACTED]` |
+| SSN (US)         | `123-45-6789`         | `[SSN_REDACTED]`   |
 
 ```env
-PII_REDACTION_ENABLED=true   # sorğudakı şəxsi məlumatları yenidən yazır; INPUT_SANITIZER_MODE parametrindən asılı deyil
-PII_RESPONSE_SANITIZATION=true  # istəyə bağlı: müştərilərə qaytarılan provayder cavablarında şəxsi məlumatları redaktə edir
+PII_REDACTION_ENABLED=true   # request PII rewrite; independent of INPUT_SANITIZER_MODE
+PII_RESPONSE_SANITIZATION=true  # optional: redact PII in provider responses returned to clients
 ```
 
-### 🌐 Şəbəkə təhlükəsizliyi
+### 🌐 Şəbəkə Təhlükəsizliyi
 
-| Funksiya                                       | Təsvir                                                                           |
-| ---------------------------------------------- | -------------------------------------------------------------------------------- |
-| **CORS**                                       | Domenlərarası açıq icazə siyahısı (`CORS_ALLOWED_ORIGINS`; köhnə `CORS_ORIGIN`)  |
-| **IP filtrləməsi**                             | İdarəetmə panelində icazə verilən/bloklanan IP diapazonları                      |
-| **Tezlik məhdudlaşdırması**                    | Avtomatik geri çəkilmə ilə hər provayder üzrə tezlik limitləri                   |
-| **Kütləvi sorğu axınının qarşısının alınması** | Mutex + hər bağlantı üzrə kilidləmə ardıcıl 502 xətalarının qarşısını alır       |
-| **TLS barmaq izi**                             | Bot aşkarlanmasını azaltmaq üçün brauzerəbənzər TLS barmaq izi təqlidi           |
-| **CLI barmaq izi**                             | Yerli CLI imzalarına uyğunlaşmaq üçün hər provayder üzrə başlıq/gövdə sıralaması |
+| Xüsusiyyət                | Təsvir                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| **CORS**                  | Açıq-aşkar mənşəli icazə siyahısı (`CORS_ALLOWED_ORIGINS`; legacy `CORS_ORIGIN`) |
+| **IP Filtrləmə**          | tablosunda Allowlist/blocklist IP diapazonları                                   |
+| **Məhdudiyyət dərəcəsi**  | Avtomatik geri çəkilmə ilə provayder başına tarif limitləri                      |
+| **İldırım Əleyhinə Sürü** | Mutex + hər qoşulma kilidi 502-lərin kaskadlanmasının qarşısını alır             |
+| **TLS Barmaq izi**        | Bot aşkarlanmasını azaltmaq üçün brauzer kimi TLS barmaq izi saxtakarlığı        |
+| **CLI Barmaq izi**        | Doğma CLI imzalarına uyğunlaşmaq üçün hər provayder header/body sifarişi         |
 
-### 🔌 Dayanıqlılıq və əlçatanlıq
+### 🔌 Davamlılıq və Əlçatımlılıq
 
-| Funksiya                      | Təsvir                                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| **Dövrə açarı**               | Hər provayder üzrə SQLite-da saxlanılan 3 vəziyyətli (Bağlı → Açıq → Yarıaçıq) mexanizm |
-| **Sorğu idempotentliyi**      | Dublikat sorğular üçün 5 saniyəlik təkrarsızlaşdırma pəncərəsi                          |
-| **Eksponensial geri çəkilmə** | Artan gecikmələrlə avtomatik təkrar cəhd                                                |
-| **Sağlamlıq paneli**          | Provayderlərin vəziyyətinin real vaxt rejimində monitorinqi                             |
+| Xüsusiyyət                  | Təsvir                                                                     |
+| --------------------------- | -------------------------------------------------------------------------- |
+| **Circuit Breaker**         | Hər provayder üçün 3 vəziyyət (Qapalı → Açıq → Yarım Açıq), SQLite-davamlı |
+| **Qüsursuzluğu tələb edin** | Dublikat sorğular üçün 5 saniyəlik təkmilləşdirmə pəncərəsi                |
+| **Eksponensial geriləmə**   | Artan gecikmələrlə avtomatik təkrar cəhd                                   |
+| **Sağlamlıq Paneli**        | Real vaxtda provayderin sağlamlıq monitorinqi                              |
 
-### 📋 Uyğunluq
+### 📋 uyğunluğu
 
-| Funksiya                     | Təsvir                                                                          |
-| ---------------------------- | ------------------------------------------------------------------------------- |
-| **Jurnalların saxlanması**   | `CALL_LOG_RETENTION_DAYS` müddətindən sonra avtomatik təmizləmə                 |
-| **Jurnallaşdırmadan imtina** | Hər API açarı üzrə `noLog` bayrağı sorğuların jurnallaşdırılmasını deaktiv edir |
-| **Audit jurnalı**            | İnzibati əməliyyatlar `audit_log` cədvəlində izlənilir                          |
-| **MCP auditi**               | Bütün MCP alət çağırışları üçün SQLite əsaslı audit jurnalı                     |
-| **Zod yoxlaması**            | Bütün API girişləri modul yüklənərkən Zod v4 sxemləri ilə yoxlanılır            |
+| Xüsusiyyət            | Təsvir                                                                        |
+| --------------------- | ----------------------------------------------------------------------------- |
+| **Qeydin saxlanması** | `CALL_LOG_RETENTION_DAYS` dan sonra avtomatik təmizləmə                       |
+| **No-Log Opt-out**    | Per API açarı `noLog` bayrağı sorğu qeydini deaktiv edir                      |
+| **Audit jurnalı**     | `audit_log` cədvəlində izlənilən inzibati tədbirlər                           |
+| **MCP Audit**         | Bütün MCP alət zəngləri üçün SQLite tərəfindən dəstəklənən audit qeydi        |
+| **Zod Doğrulama**     | Bütün API girişləri modulun yüklənməsi zamanı Zod v4 sxemləri ilə təsdiqlənir |
 
 ---
 

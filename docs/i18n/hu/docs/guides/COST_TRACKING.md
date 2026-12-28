@@ -43,18 +43,19 @@ Mivel az érték becslés:
 A költségek a [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts) egyesített ártáblázatából származnak, ebben a sorrendben (** a legmagasabb először** ):
 
 1. **Felhasználó felülírja** az irányítópulton vagy `PATCH /api/pricing` (a `pricing` névtéren) keresztül beállított — árak.
-2. **model.dev szinkron** — árképzés `https://models.dev/api.json` ből (a `models_dev_pricing` névtérből) származik.
-3. **LiteLLM szinkron** — árak LiteLLM nyilvános `model_prices_and_context_window.json` (a `pricing_synced` névtérből) származnak.
-4. **Hardcoded alapértelmezések** — árak [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) ben szállítva.
+2. **Szolgáltatói katalógus** — az az ár, amelyet a szolgáltató a saját modelljéhez tesz közzé `/v1/models` ben, a modelllistával együtt tárolva, amikor azt importálják vagy szinkronizálják. Csak azoknak a szolgáltatóknak, akiknek a regisztrációs bejegyzése `catalogPricing` beállítást tartalmazza, mert a katalógusok nem egyeznek meg az egységről. Ma ez a FreeTheAi. Ha a fiókok eltérő árakat látnak egy modellhez, akkor az egyes típusok legmagasabb díját használja a rendszer.
+3. **model.dev szinkron** — árképzés `https://models.dev/api.json` ből (a `models_dev_pricing` névtérből) származik.
+4. **LiteLLM szinkron** — árak LiteLLM nyilvános `model_prices_and_context_window.json` (a `pricing_synced` névtérből) származnak.
+5. **Hardcoded alapértelmezések** — árak [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) ben szállítva.
 
-Ugyanazon provider/model esetén a magasabb prioritású rétegekből származó értékek felülírják az alacsonyabb rétegek egyező mezőit; a felső rétegből hiányzó mezők továbbra is származhatnak egy alsó rétegből. A sorrend akkor is rögzített, ha mindkét független szinkronizálási feladat egyszerre fut. `GET /api/pricing?includeSources=1` `pricing` és `sourceMap` adja vissza, amelyek modellenkénti címkéi (`user`, `modelsDev`, `litellm`, `default`) az adott modellt tartalmazó legmagasabb prioritású réteget azonosítják.
+Ugyanazon provider/model esetén a magasabb prioritású rétegekből származó értékek felülírják az alacsonyabb rétegek egyező mezőit; a felső rétegből hiányzó mezők továbbra is származhatnak egy alsó rétegből. A sorrend akkor is rögzített, ha mindkét független szinkronizálási feladat egyszerre fut. `GET /api/pricing?includeSources=1` `pricing` és `sourceMap` értéket ad vissza, amelyek modellenkénti címkéi (`user`, `catalog`, `modelsDev`, `litellm`, `default`) az adott modellt tartalmazó legmagasabb prioritású réteget azonosítják.
 
 **LiteLLM szinkron** engedélyezve van, alapértelmezés szerint le van tiltva. Környezeti változói (lásd [`.env.example`](../../.env.example) ) a következők:
 
 | Env var                 | Alapértelmezett | Cél                                                                                     |
 | ----------------------- | --------------- | --------------------------------------------------------------------------------------- |
 | `PRICING_SYNC_ENABLED`  | `false`         | A háttér LiteLLM árszinkronizálásának engedélyezése.                                    |
-| `PRICING_SYNC_INTERVAL` | `86400`         | Szinkronizálási idő másodpercben (naponta).                                             |
+| `PRICING_SYNC_INTERVAL` | `86400`         | Szinkronizálási intervallum másodpercben (naponta).                                     |
 | `PRICING_SYNC_SOURCES`  | `litellm`       | Forrás kiválasztása csak ehhez a szinkronizáláshoz; jelenleg csak `litellm` támogatott. |
 
 **model.dev szinkron** elkülönül a LiteLLM sync-től, és alapértelmezés szerint le is van tiltva. Engedélyezze a Beállításokban (models.dev sync), vagy használja az alábbi változókat:
@@ -64,7 +65,7 @@ Ugyanazon provider/model esetén a magasabb prioritású rétegekből származó
 | `MODELS_DEV_SYNC_ENABLED`  | _(unset)_       | Az Unset a Beállítások kapcsolót követi; `1/true/on/yes` bekapcsol, `0/false/off/no` pedig kikapcsol (még akkor is, ha a Beállítások engedélyezi). |
 | `MODELS_DEV_SYNC_INTERVAL` | `86400`         | Az alapértelmezett models.dev szinkronizálási időköz másodpercben (naponta).                                                                       |
 
-`PRICING_SYNC_SOURCES` igen** nem** model.dev engedélyezése; csak a LiteLLM szinkronizálást vezérli. A felhasználói felülírás törlése nem törli a szinkronizált névteret sem; a következő elérhető árréteg lép hatályba. Ár nélküli modellek esetén ellenőrizze mind a szinkronizálási beállításokat, mind a `sourceMap` mielőtt manuális felülbírálást adna hozzá.
+`PRICING_SYNC_SOURCES` igen** nem** model.dev engedélyezése; csak a LiteLLM szinkronizálást vezérli. A felhasználói felülírás törlése nem törli egyik szinkronizált névteret sem; a következő elérhető árréteg lép hatályba. Ár nélküli modellek esetén ellenőrizze mind a szinkronizálási beállításokat, mind a `sourceMap` mielőtt manuális felülírást adna hozzá.
 
 ### A költségképlet
 
@@ -90,27 +91,27 @@ A modellnevek először normalizálódnak (a szolgáltató elérési útjának e
   | `OMNIROUTE_SPEND_FLUSH_INTERVAL_MS` | `60000`         | Öblítési intervallum ezredmásodpercben.        |
   | `OMNIROUTE_SPEND_MAX_BUFFER_SIZE`   | `1000`          | Maximális pufferelt bejegyzések öblítés előtt. |
 
-A költségek előnyben részesítik a pontos szolgáltató által bejelentett díjat (`provider_cost_usd`), majd egy katalógusáras kérés pillanatképet (`calculated_cost_usd`), majd a token átárazást az aktuális katalógusból. A tárolt költségeket nem terheljük újra a tokenszámuk alapján. A csak jogkivonattal rendelkező régi sorok továbbra is változnak, ha a katalógusárak módosulnak.
+A költségek előnyben részesítik a pontos szolgáltató által bejelentett díjat (`provider_cost_usd`), majd egy katalógusáras kérés pillanatképet (`calculated_cost_usd`), majd a token átárazást az aktuális katalógusból. A tárolt költségeket nem terheljük újra a tokenszámuk alapján. A csak jogkivonattal rendelkező régi sorok továbbra is változnak, ha katalógusáraik módosulnak.
 
 ### OCR és beágyazások
 
 - A sikeres `/v1/ocr` kérések az upstream `usage_info.pages_processed` használják, nem a kért oldaltartományt vagy a visszaadott oldalobjektumok számát. A becslés oldalak × `ocr_cost_per_page` (abszolút USD/page,** nem** USD/million).
 - A dokumentum- vagy határolódoboz-jelöléssel ellátott kérésekhez külön `ocr_cost_per_annotated_page` tarifa szükséges. Enélkül a költségek ismeretlenek maradnak; a rendes OCR tarifát nem csendben helyettesítik.
 - LiteLLM sync az upstream `annotation_cost_per_page` mezőjét leképezi `ocr_cost_per_annotated_page` mezőre, megtartva az abszolút USD/page értéket és a csak megjegyzéseket tartalmazó bejegyzéseket, beleértve az explicit nullát is. A megadott kanonikus mező élvez elsőbbséget; az érvénytelen alias értékeket figyelmen kívül hagyja. A felhasználói árfelülírások megtartják normál prioritásukat. Tekintse meg [LiteLLMOCR árazási kulcsait](https://docs.litellm.ai/docs/providers/mistral_batches#batch-ocr-cost-tracking).
-- OCR használat tárolja az oldalak számát, az egységárat, a számított USD költséget, API kulcsot és a kiválasztott kapcsolatot. Az oldalak soha nem jelennek meg tokenekként. A hívásnaplók számlázási metaadatokat tartalmaznak, nem URLs dokumentumot, PDF bájtokat vagy kivont szöveget.
-- A sikeres `/v1/embeddings` kérelmek fizikai kötegenként egy használati sort rögzítenek, beleértve az ugyanazon ezredmásodperc alatt elkészült különálló kötegeket is. A szolgáltató által jelentett díjak elsőbbséget élveznek a jelképes becslésekkel szemben; a kombinált burkolók nem adnak díjat.
+- OCR használat tárolja az oldalak számát, az egységárat, a számított USD költséget, API kulcsot és a kiválasztott kapcsolatot. Az oldalak soha nem szerepelnek tokenként. A hívásnaplók számlázási metaadatokat tartalmaznak, nem URLs dokumentumot, PDF bájtokat vagy kivont szöveget.
+- A sikeres `/v1/embeddings` kérések fizikai kötegenként egy használati sort rögzítenek, beleértve az ugyanazon ezredmásodperc alatt elkészült különálló kötegeket is. A szolgáltató által jelentett díjak elsőbbséget élveznek a jelképes becslésekkel szemben; a kombinált burkolólapok nem adnak díjat.
 - A használati előzmények, a költségelemzés, provider/account ablakok, az API-kulcs kiadási korlátai, a kérelem-költségkönyv és a napi használati összesítések tartalmazzák ezeket a költségeket. A naplózás nélküli kulcsok megtartják a numerikus elszámolást a forrásszöveg megőrzése nélkül.
-- Hiányzó használat vagy tarifák vannak** ismeretlen** , nem ingyenes: a válaszköltség fejléc kimaradt, és a korlátozott API kulcsokra a meglévő árazatlan használati szabályzat vonatkozik. A kifejezetten konfigurált nulla díjak továbbra is érvényesek nulla költségű használatban.
+- Hiányzó használati vagy tarifák vannak** ismeretlen** , nem ingyenes: a válaszköltség fejléc kimaradt, és a korlátozott API kulcsokra a meglévő árazatlan használati szabályzat vonatkozik. A kifejezetten konfigurált nulla díjak továbbra is érvényesek nulla költségű használatban.
 
 Ez csak előremutató könyvelés. A régi OCR/embedding -hívások, amelyek soha nem írtak használati előzményeket, nem rekonstruálhatók ebből az áttelepítésből. A katalógus becslései USD becslések, nem számlák, és nem tartalmazzák a valutaváltást, az adókat vagy a kedvezményeket.
 
 ### Beszéd és képek
 
-- A sikeres `/v1/audio/transcriptions`, `/v1/audio/speech` és képgenerálási kísérletek megosztják a numerikus elszámolást. A közvetlen és kombinált hívások a hívó API gombját és a kiválasztott kapcsolatot hordozzák; a kombinált burkoló soha nem ad hozzá második terhelést.
-- A szolgáltató által jelentett USD nyeri a katalógus becslését, beleértve az explicit nulla díjat. OpenRouterJSON `usage.cost` `cost_usd`- re normalizálva van . Ellenkező esetben a mért tokenek tokenárakat, az átírási másodpercek a másodpercenkénti árat, a beszédbevitel Unicode karakterszámokat, az átalányáras képek pedig a ténylegesen visszaadott számot használják, nem a kért `n`.
+- A sikeres `/v1/audio/transcriptions`, `/v1/audio/speech` és képgenerálási kísérletek megosztják a numerikus elszámolást. A közvetlen és kombinált hívások a hívó API gombját és a kiválasztott kapcsolatot hordozzák; a kombinált csomagoló soha nem ad hozzá második terhelést.
+- A szolgáltató által jelentett USD nyeri a katalógus becslését, beleértve az explicit nulla díjat. OpenRouterJSON `usage.cost` `cost_usd`- re normalizálva van . Ellenkező esetben a mért tokenek tokenárakat, az átírási másodpercek másodpercenkénti árat, a beszédbevitel Unicode karakterszámokat, az átalányáras képek pedig a ténylegesen visszaadott számot használják, nem a kért `n`.
 - A bináris OpenRouter TTS nincs JSON használati törzse. Miután a hang befejeződött vagy a hívó megszakítja, OmniRoute lekérdezi ID generálását a** azonos** konfigurált OpenRouter eredet. A EU kérés soha nem esik vissza a globális eredetre. Ez egy korlátozott, csak olvasható keresés; a szintézist nem próbálják újra elszámolni. A számlázási rekordok a hang befejezése után jelenhetnek meg: a keresési újrapróbálkozások a háttérben futnak körülbelül 52 másodpercig, beleértve a hálózati határidőket is.
 - A keresés során az audioválasz `X-OmniRoute-Cost-Status: pending` rendelkezik, és nincs válaszköltség fejléc. Végső terhelése az egyeztetés után megjelenik a használati előzményekben, az analitikában és a kulcskönyvben. Ha a metaadatok nem állnak rendelkezésre, a rendszer egy konfigurált tarifa-pillanatképet használ; ellenkező esetben a költségek ismeretlenek maradnak.
-- A másodpercek, a karakterek és a képek számának külön számlázási egységmezője van, soha nem hamis tokenszám. A könyvelés csak a numerikus felhasználást tartja meg, a beszédszöveget, az átiratokat vagy a képbájtokat nem. A meglévő árazatlan képmentességek változatlanok: a valóban hiányzó képtarifa nem zár újonnan egy korlátozott kulcsot, és a válasz elhagyja a költségfejlécet, ahelyett, hogy a hívást ingyenesnek nyilvánítaná. Az árképzési bolt meghibásodása továbbra is megőrzi a használati bizonyítékot a hibamentes végrehajtáshoz.
+- A másodpercek, karakterek és képek számának külön számlázási egységmezője van, soha nem hamis tokenszám. A könyvelés csak a numerikus felhasználást tartja meg, a beszédszöveget, az átiratokat vagy a képbyte-okat nem. A meglévő árazatlan képmentességek változatlanok: a valóban hiányzó képtarifa nem zár újonnan egy korlátozott kulcsot, és a válasz elhagyja a költségfejlécet, ahelyett, hogy a hívást ingyenesnek nyilvánítaná. Az árképzési bolt meghibásodása továbbra is megőrzi a használati bizonyítékot a hibamentes végrehajtáshoz.
 
 Semmilyen történelmi speech/image töltést nem találnak ki vagy töltenek vissza. A szolgáltató számlázása marad a referencia a számlák és a nem jelentett hívások esetében.
 
@@ -118,43 +119,29 @@ Semmilyen történelmi speech/image töltést nem találnak ki vagy töltenek vi
 
 ## Irányítópult: a Költségek oldal
 
-A **Költségek** oldal a `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`) útvonalon található.
-Fő nézete a **Költségáttekintés** lap
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-amely minden adatot a `GET /api/usage/analytics` végpontról tölt be.
+A** Költségek** oldal a `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`) címen él. Fő nézete a** Költség áttekintése** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), amely mindent betölt `GET /api/usage/analytics` ből.
 
-A megjelenített információk:
+Mit mutat:
 
-- **Kiadási csempék** — a becsült kiadás a _mai napra (1d)_, _7 napra_, _30 napra_ és a kiválasztott
-  időszakra. Időszakválasztó: `7d`, `30d`, `90d`, `all`.
-- **Kiemelt mérőszámok** — az időszakon belüli kérések, aktív szolgáltatók, aktív modellek és az egy
-  kérésre jutó átlagos költség.
-- **Költségböngésző** — rendezhető és szűrhető táblázat **szolgáltató**, **modell**,
-  **API-kulcs**, **fiók** vagy **szolgáltatási szint** szerinti csoportosítással, amely megjeleníti a költséget, a kéréseket, a tokeneket, az egy
-  kérésre jutó átlagos költséget és a teljes összegből való részesedést százalékban.
-- **Tokenhasználat** — összes / bemeneti / kimeneti token, valamint a bemeneti és kimeneti tokenek aránya.
-- **Útválasztási hatékonyság** — tartalék útvonalra váltások száma, váltási arány és a kért modellek lefedettsége.
-- **Havi előrejelzés** — a közelmúlt napi átlaga alapján megbecsüli a hónap végi kiadást.
-- **Időszakok összehasonlítása** — az időszak első és második fele közötti százalékos változás.
-- **Diagramok** — napi költségtrend, szolgáltatói részesedés (kördiagram), vezető szolgáltatók, vezető modellek, költség
-  API-kulcsonként, költség fiókonként, heti használati minta és aktivitási hőtérkép.
-- **Exportálás** — az aktuális időszak letöltése **CSV** vagy **JSON** formátumban (a gombok akkor jelennek
-  meg, ha vannak nullánál nagyobb költségadatok).
+- **Töltsön csempe** — becsült ráfordítás _Ma (1d)_, _7d_, _30d_ és a kiválasztott ablakban. Tartományválasztó: `7d`, `30d`, `90d`, `all`.
+- **Címsor mérőszámai** — kérések ablakban, aktív szolgáltatók, aktív modellek, átlagos kérésenkénti költség.
+- **Költségfeltáró** — egy sortable/filterable táblázat csoportosítása szerint** szolgáltató** ,** modell** ,**API kulcs** ,** fiókot** , vagy** szolgáltatási szint** , költséggel, kérésekkel, tokenekkel, átlagos cost/request és a teljes százalékos részesedéssel.
+- **Token használat** — teljes / bemeneti / kimeneti tokenek és bemenet: kimenet arány.
+- **Útválasztási hatékonyság** — tartalék szám, tartalék arány és kért modell lefedettség.
+- **Havi előrejelzés** — az e hónap eddigi költése, plusz a legutóbbi napi átlag a hónapból hátralévő minden napra vonatkozóan.
+- **Időszak összehasonlítása** — % változás az ablak első és második fele között.
+- **Diagramok** — napi költségtrend, szolgáltatói részesedés (torta), legnépszerűbb szolgáltatók, legjobb modellek, költség API kulcs szerint, költség számlánként, heti használati minta és tevékenységi hőtérkép.
+- **Export** — töltse le az aktuális ablakot mint**CSV** vagy**JSON** (a gombok akkor jelennek meg, ha nem nulla költségadatok vannak).
 
-Ha nincs árazott forgalom, a sorokban `$0` helyett a „Régi / Ingyenes” címke jelenik meg,
-a megtakarításkövető modellnek megfelelően.
+Ha nincs árazott forgalom, a sorok "Régi / Ingyenes" címkeként jelennek meg `$0` helyett, tükrözve a megtakarítási nyomkövető modellt.
 
-### Kapcsolódó Költségek aloldalak
+### Kapcsolódó költségek aloldalak
 
-A Költségek terület a következő oldalakat is tartalmazza (mindegyik a `/dashboard/costs/` alatt):
+A Költségek területen található még (mind `/dashboard/costs/` alatt):
 
-- **Árazás** (`/dashboard/costs/pricing`) — modellenkénti árak megtekintése és felülbírálása (a
-  megosztott Árazás lapot jeleníti meg).
-- **Költségkeret** (`/dashboard/costs/budget`) — hatókörönkénti kiadási korlátok beállítása (a megosztott
-  Költségkeret lapot jeleníti meg).
-- **Kvótamegosztás** (`/dashboard/costs/quota-share`) — megosztott kvótakészletek és felhasználási ütemet
-  mutató nézetek.
+- **Árképzés** (`/dashboard/costs/pricing`) — megtekintheti és felülírhatja a modellenkénti árakat (megosztott árképzési lapot jelenít meg).
+- **Költségvetés** (`/dashboard/costs/budget`) — hatókörönkénti költési korlátokat állít be (megjeleníti a megosztott Költségvetés lapot).
+- **Kvótamegosztás** (`/dashboard/costs/quota-share`) — megosztott kvótakészletek és égési sebességű nézetek.
 
 ---
 
@@ -187,7 +174,7 @@ Ezek mindegyike kezelési hitelesítést igényel (loopback/JWT, via `requireMan
 
 | Módszer  | Végpont                 | Cél                                                                                                                                                                           |
 | -------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Összevont négyrétegű árképzés (felhasználó, models.dev, LiteLLM, alapértelmezett). `?includeSources=1` `pricing` + `sourceMap` értéket adja vissza.                           |
+| `GET`    | `/api/pricing`          | Összevont ötrétegű árképzés (felhasználói, szolgáltatói katalógus, models.dev, LiteLLM, alapértelmezések). `?includeSources=1` `pricing` + `sourceMap` értéket adja vissza.   |
 | `PATCH`  | `/api/pricing`          | `{ provider: { model: { input, output, cached, … } } }` árának felülbírálása.                                                                                                 |
 | `DELETE` | `/api/pricing`          | Felhasználói ár-felülírások eltávolítása (opcionálisan a `?provider=&model=` hatóköre); a szinkronizált díjak vagy a beépített alapértelmezett értékek tartalékként maradnak. |
 | `GET`    | `/api/pricing/defaults` | Az alapértelmezett per-1M tartalék arányok megjelenítése.                                                                                                                     |
@@ -218,27 +205,27 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
-Oszlopok: csoport, kérelmek, tokenek in/out, költség (USD) és az összes %-a. A végére egy végösszeg sor kerül kinyomtatásra (elnyomva `--quiet` vagy `--output json` billentyűkkel).
+Oszlopok: csoport, kérelmek, tokenek in/out, költség (USD) és a teljes összeg %-a. A végére egy végösszeg sor kerül (elnyomva `--quiet` vagy `--output json` billentyűkkel).
 
 ### `omniroute usage`
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Futtassa `omniroute usage agy` azon a gépen, amelyen bejelentkezik a Antigravity CLI. Továbbítja [a natív kvótajelentést](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) `agy usage` ből. `--json` és `--output json` is a natív JSON választ adja vissza. A jelentés ahhoz a fiókhoz tartozik, amelybe bejelentkezett a helyi CLI. A vásárolt hitelegyenlegekhez nyissa meg a natív [`/credits` panelt](https://antigravity.google/docs/cli/commands/credits/). A hitelfelhasználás önkéntes. Engedélyezze [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) a Antigravity CLI beállításaiban egy jogosult személyes fiókhoz, hogy jóváírást költhessen el, miután a terv kvótája kifogy.
@@ -251,10 +238,10 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
-> `pricing defaults show` `GET /api/pricing/defaults` olvas. Ehelyett az egyes modellek árának szerkesztéséhez használja a** Árképzés** irányítópult oldal vagy `PATCH /api/pricing`.
+> `pricing defaults show` `GET /api/pricing/defaults` olvas. Az egyes modellek árának szerkesztéséhez használja a** Árképzés** irányítópult oldal vagy `PATCH /api/pricing`.
 
 ---
 

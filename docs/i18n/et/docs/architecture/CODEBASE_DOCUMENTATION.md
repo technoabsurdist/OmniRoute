@@ -204,7 +204,7 @@ src/app/api/services/
 
 Vastav armatuurlaud UI: `src/app/(dashboard)/dashboard/providers/services/` — kahe vahelehega leht (CLIProxyAPI + 9Router). Pöördpuhverserver 9Routeri manustatud UI: `src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts` jaoks
 
-Sügavsukeldumine: `docs/frameworks/EMBEDDED-SERVICES.md`
+Süvasukeldumine: `docs/frameworks/EMBEDDED-SERVICES.md`
 
 #### 3.1.3 `src/app/api/v1/` — OpenAI-ga ühilduv avalik API
 
@@ -314,13 +314,13 @@ Singleton SQLite andmebaas (`getDbInstance()` in `core.ts`, WAL journaling).** �
 
 > Allikas: [diagrams/db-schema-overview.mmd](../diagrams/db-schema-overview.mmd)
 
-Domeenimoodulid (igaühele kuulub üks või mitu tabelit): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts` `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts` `readCache.ts` `proxies.ts` `quotaSnapshots.ts`, `registeredKeys.ts`, `secrets.ts` `reasoningCache.ts` `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`, `webhooks.ts`.
+Domeenimoodulid (igaühel on üks või mitu tabelit): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts` `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts` `domainState.ts`, `files.ts` `encryption.ts` `evals.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts` `tierConfig.ts` `providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `readCache.ts`, `upstreamProxy.ts`, `versionManager.ts` `webhooks.ts`
 
 `migrations/` sisaldab 281 versiooniga `.sql` faili (idempotentsed, tehingupõhised) ja `migrationRunner.ts` käivitab selle alglaadimisel.
 
-Üleviimiste ajal loodud tabelid (kokku 123):
+Mõned tabelid, mille migratsioonid loovad:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history` `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `key_value` `files` `hourly_usage_summary`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `request_detail_logs` `registered_keys` `reasoning_cache` `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments` `provider_nodes` `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (pluss FTS5 virtuaalsed mäluotsingu tabelid).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains` `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `mcp_tool_audit`, `hourly_usage_summary`, `key_value`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `routing_decisions` `request_detail_logs` `registered_keys`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` `proxy_assignments` pluss FTS5 virtuaalsed tabelid mäluotsingu jaoks).
 
 ### 3,3 `src/domain/` — domeenikiht
 
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| Kataloog                                             | tüüp                                                                                                    |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Ühiktestid Node'i pärandite testijooksjaga (1821 faili, pluss `api/`, `auth/`, `authz/` alamkataloogid) |
-| `tests/integration/`                                 | Ristmooduli + DB-oleku testid                                                                           |
-| `tests/e2e/`                                         | Playwright kasutajaliidese testid                                                                       |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protokolli e2e                                                                                  |
-| `tests/translator/`                                  | Tõlkija-spetsiifilised testid                                                                           |
-| `tests/security/`                                    | Turvaregressioonid                                                                                      |
-| `tests/load/`                                        | Koormus / stressitestid                                                                                 |
-| `tests/golden-set/`                                  | Tõlkija regressioonide võrdlusväljundid                                                                 |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Toetavad ressursid                                                                                      |
+| Kataloog                                             | Tüüp                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Ühikutestid Node'i natiivse testikäivitaja kaudu (1821 faili, pluss `api/`, `auth/`, `authz/` alamkataloogid) |
+| `tests/integration/`                                 | Moodulitevahelised + DB-oleku testid                                                                          |
+| `tests/e2e/`                                         | Playwright UI testid                                                                                          |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protokoll e2e                                                                                         |
+| `tests/translator/`                                  | Tõlkispetsiifilised testid                                                                                    |
+| `tests/security/`                                    | Turvalisuse taandarengud                                                                                      |
+| `tests/load/`                                        | Koormus- / stressitestid                                                                                      |
+| `tests/golden-set/`                                  | Tõlkija regressioonide võrdlusväljundid                                                                       |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Toetus                                                                                                        |
 
-Üldised käsud:
+Levinud käsud:
 
-| Käsk                                                     | Mida see käivitab                                                   |
-| -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Kõik `tests/unit/*.test.ts` Node'i testijooksjaga (paralleelsus 10) |
-| `npm run test:vitest`                                    | Vitest komplekt (MCP, autoCombo, cache)                             |
-| `npm run test:e2e`                                       | Playwright kasutajaliidese komplekt                                 |
-| `npm run test:protocols:e2e`                             | MCP + A2A protokolli e2e                                            |
-| `npm run test:coverage`                                  | Katvuse värav (≥60% ridu/lauseid/funktsioone/harusid)               |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Üksiku faili käivitamine                                            |
+| Käsk                                                                                                                                          | Mida see jookseb                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Kõik `tests/unit/*.test.ts` sõlme testimise kaudu (samaaegsus 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest komplekt (MCP, autoCombo, vahemälu)                        |
+| `npm run test:e2e`                                                                                                                            | Playwright UI komplekt                                            |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A protokoll e2e                                           |
+| `npm run test:coverage`                                                                                                                       | Katvusvärav (≥ 60% lines/statements/functions/branches)           |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Ühe faili käivitamine                                             |
 
 ---
 

@@ -75,7 +75,7 @@ Alle bijgehouden bestanden in de hoofdmap van de repository (`git ls-files | gre
 | Bestand     | Doel                                                                                        |
 | ----------- | ------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Eén bron van waarheid voor iedere AI assistent: conventies, kwaliteitspoorten, harde regels |
-| `CLAUDE.md` | Claude Code-specifieke delta's; importeert `AGENTS.md`                                      |
+| `CLAUDE.md` | Claude Codespecifieke delta's; importeert `AGENTS.md`                                       |
 | `GEMINI.md` | Gemini-specifieke delta's; wijst terug naar `AGENTS.md`                                     |
 
 Er bestaan ook geneste hulplijnen naast de code die ze beschrijven: `open-sse/services/AGENTS.md` en `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Er bestaan ook geneste hulplijnen naast de code die ze beschrijven: `open-sse/se
 | `eslint.complexity.config.mjs`            | Standalone configuratie met alleen kern `complexity` + `max-lines-per-function` (gebruikt door tests)                     |
 | `prettier.config.mjs` / `.prettierignore` | Prettier -regels en uitsluitingen                                                                                         |
 | `.editorconfig`                           | Standaardinstellingen voor de editor (inspringing met 2 spaties)                                                          |
-| `.markdownlint.json`                      | Adviesprijsverlaging lint (`npm run lint:md`)                                                                             |
+| `.markdownlint.json`                      | Adviesprijsverlaging lint (`npm run lint:md`), bestanden die het overslaat in `.markdownlint-cli2.jsonc`                  |
 | `.vale.ini`                               | Adviserend prozalint (`npm run lint:prose`), woordenschat in `.vale/`                                                     |
 
 ### Tests, evaluatie en dekking
@@ -164,14 +164,14 @@ Er bestaan ook geneste hulplijnen naast de code die ze beschrijven: `open-sse/se
 
 ### Omgevingssjablonen, status en feeds
 
-| Bestand                     | Doel                                                                                    |
-| --------------------------- | --------------------------------------------------------------------------------------- |
-| `.env.example`              | Sjabloon gekopieerd naar `.env` bij de eerste installatie; referentielijst van env vars |
-| `.env.selfhost.example`     | Sjabloon voor `docker-compose.selfhost.yml`                                             |
-| `.env.homolog.example`      | Sjabloon voor de homologatieloper (`npm run homolog`)                                   |
-| `.env.devin-bridge.example` | Voorbeeld env-bestand voor de Devin -bridge-installatie                                 |
-| `.i18n-state.json`          | Incrementele vertaalstatus (bron-hashes per document en landinstelling)                 |
-| `news.json`                 | Gelokaliseerde aankondigingsfeed (schema v2) gelezen door het dashboard                 |
+| Bestand                     | Doel                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| `.env.example`              | Sjabloon gekopieerd naar `.env` bij eerste installatie; referentielijst van env vars |
+| `.env.selfhost.example`     | Sjabloon voor `docker-compose.selfhost.yml`                                          |
+| `.env.homolog.example`      | Sjabloon voor de homologatieloper (`npm run homolog`)                                |
+| `.env.devin-bridge.example` | Voorbeeld env-bestand voor de Devin -bridge-installatie                              |
+| `.i18n-state.json`          | Incrementele vertaalstatus (bron-hashes per document en landinstelling)              |
+| `news.json`                 | Gelokaliseerde aankondigingsfeed (schema v2) gelezen door het dashboard              |
 
 ---
 
@@ -240,13 +240,13 @@ Ongeveer 90 submappen plus ongeveer 90 modules op het hoogste niveau. Hoofdgroep
 | Veiligheid en bestuur      | `guardrails/`, `compliance/`, `pii/`, `security/`                                                                   | [GUARDRAILS.md](../security/GUARDRAILS.md), [COMPLIANCE.md](../security/COMPLIANCE.md)                                                         |
 | Agent-functies             | `a2a/`, `acp/`, `cloudAgent/`, `memory/`, `skills/`, `agentSkills/`                                                 | [AGENT_PROTOCOLS_GUIDE.md](../frameworks/AGENT_PROTOCOLS_GUIDE.md), [MEMORY.md](../frameworks/MEMORY.md), [SKILLS.md](../frameworks/SKILLS.md) |
 | Plug-ins en services       | `plugins/`, `services/` (embedded-service installateurs en supervisor)                                              | [PLUGINS.md](../frameworks/PLUGINS.md), [EMBEDDED-SERVICES.md](../frameworks/EMBEDDED-SERVICES.md)                                             |
-| Routing en veerkracht      | `combos/`, `routing/`, `resilience/`, `reasoningRouting/`, `promptCache/`                                           | [RESILIENCE_GUIDE.md](RESILIENCE_GUIDE.md)                                                                                                     |
+| Routing en veerkracht      | `combos/`, `routing/`, `resilience/`, `reasoningRouting/`, `promptCache/`                                           | [RESILIENCE_GUIDE](RESILIENCE_GUIDE.md)                                                                                                        |
 | Proxy's en netwerken       | `proxyHealth/`, `proxySubscription/`, `proxyRelay/`, `proxyEvents/`, tunnelmodules                                  | [PROXY_GUIDE.md](../ops/PROXY_GUIDE.md), [TUNNELS_GUIDE.md](../ops/TUNNELS_GUIDE.md)                                                           |
 | Taken en planning          | `jobs/`, `jobRegistry/`, `warmupScheduler/`                                                                         |                                                                                                                                                |
 | Waarneembaarheid en export | `monitoring/`, `logExport/`, `webhooks/`, `audit/`, `events/`                                                       | [LOG-EXPORT.md](../frameworks/LOG-EXPORT.md), [WEBHOOKS.md](../frameworks/WEBHOOKS.md)                                                         |
 | CLI en IDE integratie      | `cliTools/`, `cli-helper/`, `vscode/`, `inspector/`, `versionManager/`                                              | [CLI-TOOLS.md](../reference/CLI-TOOLS.md), [VSCODE-COPILOT.md](../guides/VSCODE-COPILOT.md)                                                    |
-| Contextbronnen             | `localCorpus/`, `notion/`, `obsidian/`                                                                              | [LOCAL_CORPUS_CONTEXT.md](../frameworks/LOCAL_CORPUS_CONTEXT.md)                                                                               |
-| Andere kenmerken           | `evals/`, `playground/`, `gamification/`, `telegram/`, `conductor/`, `batches/`, `deploy/`, `transfer/`, `sync/`, … | [EVALS.md](../frameworks/EVALS.md), [PLAYGROUND_STUDIO](../frameworks/PLAYGROUND_STUDIO.md)                                                    |
+| Contextbronnen             | `localCorpus/`, `notion/`, `obsidian/`                                                                              | [LOCAL_CORPUS_CONTEXT](../frameworks/LOCAL_CORPUS_CONTEXT.md)                                                                                  |
+| Andere kenmerken           | `evals/`, `playground/`, `gamification/`, `telegram/`, `conductor/`, `batches/`, `deploy/`, `transfer/`, `sync/`, … | [EVALS.md](../frameworks/EVALS.md), [PLAYGROUND_STUDIO.md](../frameworks/PLAYGROUND_STUDIO.md)                                                 |
 
 Modules op het hoogste niveau die de moeite waard zijn om te weten:
 

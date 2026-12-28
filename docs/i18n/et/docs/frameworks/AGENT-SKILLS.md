@@ -147,30 +147,30 @@ Protokolli üksikasjade kohta vaadake dokumenti [A2A-SERVER.md](./A2A-SERVER.md)
 
 ### API oskused (23)
 
-| ID                     | Piirkond                    | Sisenemispunkt                           |
-| :--------------------- | :-------------------------- | :--------------------------------------- |
-| `omni-auth`            | aut                         | Auth + seansi haldamine                  |
-| `omni-providers`       | pakkujad                    | Pakkuja ühenduse haldamine               |
-| `omni-models`          | mudelid                     | Mudelikataloog ja võimalused             |
-| `omni-combos-routing`  | kombineeritud marsruutimine | Kombineeritud marsruutimise strateegiad  |
-| `omni-api-keys`        | api-võtmed                  | API võtmehaldus                          |
-| `omni-usage-logs`      | kasutuslogid                | Kasutus- ja kululogid                    |
-| `omni-budget`          | eelarve                     | Eelarve valvurid                         |
-| `omni-settings`        | seaded                      | Globaalsed seaded                        |
-| `omni-proxies`         | puhverserverid              | Puhverserveri haldamine                  |
-| `omni-cache`           | vahemälu                    | Semantiline + kiire vahemälu             |
-| `omni-compression`     | kokkusurumine               | Konteksti kompressioonmootorid           |
-| `omni-context-rtk`     | kontekst-rtk                | RTK kompressioon                         |
-| `omni-resilience`      | vastupidavus                | Kaitselülitid + jahutused                |
-| `omni-cli-tools`       | klii-tööriistad             | CLI tööriistad REST puhverserver         |
-| `omni-tunnels`         | tunnelid                    | Tunneli haldamine                        |
-| `omni-sync-cloud`      | sünkroonimispilv            | Pilvesünkroonimine                       |
-| `omni-db-backups`      | db-varukoopiad              | Andmebaasi varukoopiad                   |
-| `omni-webhooks`        | veebihaagid                 | Veebihaagi sündmuste dispetšer           |
-| `omni-mcp`             | mcp                         | MCP server (110 tööriista, 3 transporti) |
-| `omni-agents-a2a`      | agents-a2a                  | A2A agendi protokoll                     |
-| `omni-version-manager` | versioonihaldur             | Versioonide ja värskenduste haldamine    |
-| `omni-inference`       | järeldus                    | Otsene järeldus / lõpetamine             |
+| ID                     | Piirkond                    | Sisenemispunkt                          |
+| :--------------------- | :-------------------------- | :-------------------------------------- |
+| `omni-auth`            | aut                         | Auth + seansi haldamine                 |
+| `omni-providers`       | pakkujad                    | Pakkuja ühenduse haldamine              |
+| `omni-models`          | mudelid                     | Mudelikataloog ja võimalused            |
+| `omni-combos-routing`  | kombineeritud marsruutimine | Kombineeritud marsruutimise strateegiad |
+| `omni-api-keys`        | api-võtmed                  | API võtmehaldus                         |
+| `omni-usage-logs`      | kasutuslogid                | Kasutus- ja kululogid                   |
+| `omni-budget`          | eelarve                     | Eelarve valvurid                        |
+| `omni-settings`        | seaded                      | Globaalsed seaded                       |
+| `omni-proxies`         | puhverserverid              | Puhverserveri haldamine                 |
+| `omni-cache`           | vahemälu                    | Semantiline + kiire vahemälu            |
+| `omni-compression`     | kokkusurumine               | Konteksti kompressioonmootorid          |
+| `omni-context-rtk`     | kontekst-rtk                | RTK kompressioon                        |
+| `omni-resilience`      | vastupidavus                | Kaitselülitid + jahutused               |
+| `omni-cli-tools`       | klii-tööriistad             | CLI tööriistad REST puhverserver        |
+| `omni-tunnels`         | tunnelid                    | Tunneli haldamine                       |
+| `omni-sync-cloud`      | sünkroonimispilv            | Pilvesünkroonimine                      |
+| `omni-db-backups`      | db-varukoopiad              | Andmebaasi varukoopiad                  |
+| `omni-webhooks`        | veebihaagid                 | Veebihaagi sündmuste dispetšer          |
+| `omni-mcp`             | mcp                         | MCP server (stdio, SSE, HTTP voog)      |
+| `omni-agents-a2a`      | agents-a2a                  | A2A agendi protokoll                    |
+| `omni-version-manager` | versioonihaldur             | Versioonide ja värskenduste haldamine   |
+| `omni-inference`       | järeldus                    | Otsene järeldus / lõpetamine            |
 
 ### CLI oskused (21)
 
@@ -178,14 +178,14 @@ Protokolli üksikasjade kohta vaadake dokumenti [A2A-SERVER.md](./A2A-SERVER.md)
 | :-------------------- | :---------------------- | :---------------------- |
 | `cli-serve`           | kli-server              | `omniroute serve`       |
 | `cli-health`          | kli-tervis              | `omniroute health`      |
-| `cli-providers`       | klipi pakkujad          | `omniroute providers`   |
+| `cli-providers`       | klii pakkujad           | `omniroute providers`   |
 | `cli-keys`            | klikiklahvid            | `omniroute keys`        |
 | `cli-models`          | kliimudelid             | `omniroute models`      |
 | `cli-chat`            | klikivestlus            | `omniroute chat`        |
 | `cli-routing`         | Cli-marsruutimine       | `omniroute combo`       |
 | `cli-resilience`      | kliiniline vastupidavus | `omniroute resilience`  |
 | `cli-compression`     | kli-kompressioon        | `omniroute compression` |
-| `cli-contexts`        | kli-kontekstid          | `omniroute contexts`    |
+| `cli-contexts`        | kliki kontekstid        | `omniroute contexts`    |
 | `cli-cost-usage`      | kli-kulu-kasutus        | `omniroute cost`        |
 | `cli-mcp`             | cli-mcp                 | `omniroute mcp`         |
 | `cli-a2a`             | cli-a2a                 | `omniroute a2a`         |

@@ -274,47 +274,36 @@ codex -p chat     # cx/gpt-5.5, atọrọghị mgbalị (ndabara sava)
 
 ---
 
-## Iji `omniroute setup-codex` mepụta profaịlụ na-akpaghị aka
+## Iji `omniroute setup-codex` na-emepụta profaịlụ na-akpaghị aka
 
-Ọ bụrụ na ị na-agba OmniRoute na VPS, ị nwere ike imepụta faịlụ profaịlụ na-akpaghị aka site na katalọgụ model dị ugbu a:
+Ọ bụrụ na ị na-agba OmniRoute na VPS, ị nwere ike ịmepụta faịlụ profaịlụ na akpaghị aka site na katalọgụ ụdị ndụ:
 
 ```bash
-# Site na VPS (na-eji OmniRoute mpaghara na port 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Site na igwe ọ bụla — tụọ ya aka na VPS gị
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Lelee ihe ga-apụta n'ebughị faịlụ
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Mepụta naanị profaịlụ GLM na Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Dee ha na ndekọ ahaziri iche
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Iwu ahụ na-eweta `/v1/models`, na-eji profaịlụ ahaziri nke ọma maka model ndị amaara, na-adabere na metadata katalọgụ maka model ederede ndị ọzọ dakọtara, ma na-ede `~/.codex/<name>.config.toml` maka nke ọ bụla. Ọ bụ idempotent — ọ dị mma ịgba ya ọzọ.
+Iwu ahụ fetches `/v1/models`, na-eji profaịlụ emeziri maka ụdị amara, daa azụ na metadata katalọgụ maka ụdị ederede dakọtara, wee dee `~/.codex/<name>.config.toml` maka nke ọ bụla. — dị mma nke nwere ike imegharị ọzọ.
 
-Ọ bụrụ na `config.toml` bụ isi enweghị nkọwa `model_providers.omniroute`, ịkpọ
-`setup-codex` kpọmkwem ga-etinye nkọwa ahụ n'ime overlay ọ bụla emepụtara, na-eji endpoint
-mpaghara ma ọ bụ remote ahọpụtara. Ọ naghị agbanwe faịlụ bụ isi. A ga-eketa nkọwa provider
-dị adị, gụnyere endpoint ya na ntọala authentication ya. TOML bụ isi na-adịghị irè
-ga-akwụsị mmepụta tupu e dee profaịlụ.
+Ọ bụrụ na ntọala `config.toml` enweghị nkọwa `model_providers.omniroute`, `setup-codex` doro anya na-agụnye nkọwa ahụ na mkpuchi nke ọ bụla emepụtara, na-eji ebe njedebe mpaghara ma ọ bụ nke dịpụrụ adịpụ ahọpụtara. Ọ na-ahapụ faịlụ ntọala agbanweghị. A na-eketa nkọwa ndị na-eweta ihe dị adị, gụnyere njedebe njedebe ya na ntọala nyocha. Isi TOML na-ezighi ezi na-akwụsị ọgbọ tupu ịde profaịlụ.
 
-Mgbe ị nyere `--api-key` ma ọ bụ `OMNIROUTE_API_KEY`, provider akọwapụtara ọhụrụ ga-arụtụ aka na
-`env_key = "OMNIROUTE_API_KEY"`; a naghị echekwa key ahụ n'onwe ya ma ọ bụ bipụta ya na
-nlele tupu ide. Tọọ variable ahụ na environment ebe ị na-ebido Codex. Ọ bụrụ na enyeghị
-key, nkọwa ọhụrụ ahụ agaghị achọ key, maka instance OmniRoute
-ahaziri ịnakwere arịrịọ na-enweghị authentication.
+Mgbe ị na-enye `--api-key` ma ọ bụ `OMNIROUTE_API_KEY`, onye na-eweta ọhụrụ akọwapụtara na-ezo aka na `env_key = "OMNIROUTE_API_KEY"`; A naghị echekwa igodo n'onwe ya ma ọ bụ bipụta ya na nhụchalụ. Tọọ mgbanwe ahụ na gburugburu ebe ị malitere Codex. Enweghị igodo ewepụtara, nkọwa ọhụrụ ahụ enweghị isi ihe achọrọ, maka ihe atụ OmniRoute ahaziri ịnakwere arịrịọ akwadoghị.
 
-Auto-sync katalọgụ a na-ahọrọ isonye na ya nke akọwara n'okpuru na-echekwa nkọwa provider ndị dịlarị
-n'ime overlay mana ọ naghị ebido ntọala provider ọhụrụ; buru ụzọ hazie provider
-site na setup kpọmkwem ma ọ bụ dashboard. A naghị egosi ntọala provider ndị dị adị
-na nlele dry-run n'ihi na ha nwere ike ịnwe credentials ndị operator na-elekọta.
+Nbanye akpaaka katalọgụ nke akọwara n'okpuru na-echekwa nkọwa ndị na-eweta ya na ihe mkpuchi mana ọ naghị akwagide ntọala ndị na-eweta ọhụrụ; Hazie onye na-eweta ya na iji ntọala doro anya ma ọ bụ dashboard. Ewepụla ntọala ndị na-eweta ndị dị adị na nhụchalụ akpọnwụrụ n'ihi na ha nwere ike ịnwe nzere onye ọrụ jisiri ike.
 
-OmniRoute nwekwara ike ime **auto-sync** nke otu faịlụ profaịlụ ndị a mgbe nchọpụta/mbubata model provider gara nke ọma gbanwere katalọgụ dị ugbu a. Nke a bụ **ihe a ga-ahọrọ isonye na ya ma agbanyụghị ya na ndabara**: gbanye ya site na **CLI Code dashboard** ("CLI profile auto-sync" → Codex), ma ọ bụ tọọ `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (ọ na-asọpụrụkwa `CLI_ALLOW_CONFIG_WRITES`, nke agbanyere na ndabara). Mgbe agbanyere ya, ọ na-ede naanị faịlụ profaịlụ `~/.codex/*.config.toml` dị iche iche; ọ dịghị mgbe ọ na-agbanwe `~/.codex/config.toml` nke na-arụ ọrụ/ndabara, ntọala Codex-lb, auth, ma ọ bụ nhọrọ provider.
+OmniRoute nwekwara ike** akpaaka-mmekọrịta** faịlụ profaịlụ ndị a mgbe ụdị onye na-eweta ihe ịga nke ọma discovery/import gbanwere katalọgụ dị ndụ. Nke a bụ** Nwepu ma gbanyụọ site na ndabara** : tụgharịa ya na** dashboard koodu CLI** ("CLI profaịlụ auto-sync" → Codex), ma ọ bụ tọọ `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (ọ na-asọpụrụ `CLI_ALLOW_CONFIG_WRITES`, na ndabara). Mgbe enyere ya aka, ọ na-ede faịlụ profaịlụ `~/.codex/*.config.toml` dị iche iche; ọ dịghị agbanwe agbanwe active/default `~/.codex/config.toml`, Codex-lb ntọala, auth, ma ọ bụ onye na-eweta nhọrọ.
 
 ---
 

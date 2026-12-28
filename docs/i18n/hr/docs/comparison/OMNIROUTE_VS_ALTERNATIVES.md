@@ -19,7 +19,7 @@ Objektivna usporedba značajki s popularnim open-source AI usmjerivačima.
 | **Tier 1/2/3 backback (pretplata → jeftino → besplatno)** |                        ✅ + UI                        |       priručnik       |        n/a        | priručnik  |
 | **Kompresija tokena**                                     | Skup od 12 motora (RTK + Pećinski čovjek + LLMLingua) |        nikakav        |      nikakav      |  nikakav   |
 | **Multimodalna generacija (speech/music/video)**          |                          ✅                           |          ❌           |    prolaz kroz    |     ❌     |
-| **Ugrađeni MCP poslužitelj**                              |                ✅ 110 alata, 33 nišana                |          ❌           |        ❌         |     ❌     |
+| **Ugrađeni MCP poslužitelj**                              |                ✅ s opsegom po ključu                 |          ❌           |        ❌         |     ❌     |
 | **A2A protokol**                                          |                     ✅ 6 vještine                     |          ❌           |        ❌         |     ❌     |
 | **Memorija (FTS5 + vektor)**                              |                          ✅                           |          ❌           |        ❌         |     ❌     |
 | **Zaštitne ograde (PII, injekcija, vid)**                 |                          ✅                           |      djelomičan       |        ❌         | ✅ plaćeno |

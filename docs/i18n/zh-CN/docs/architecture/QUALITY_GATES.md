@@ -56,12 +56,12 @@ PRs欠`Gate / CI`之前的九个分片，因为这种情况，除了表面上的
 
 `ci.yml`、 `quality.yml`和`api-route-typecheck.yml`监听`pull_request` `edited`事件， GitHub发送该事件有两个不同的目的：
 
-- **基础变化**（重新定位，就像每次发布冻结时一样）。活动携带`changes.base`.该运行在新基础上验证头部，就像在共享并发组中的`synchronize`一样，因此它取消了旧基础上的陈旧运行。
+- **基础变化**（重新定位，就像每次发布冻结时一样）。活动携带`changes.base`.该运行使用共享并发组，因此它取消了旧基础上的陈旧运行。与`synchronize`一样，它测试GitHub对PR的测试合并，但重定向并不总是重建该合并：在发布冻结时GitHub保持一个小于 12 小时的时间，并且运行再次测试旧的基础。 `scripts/release/rehome-open-prs.mjs`等待这 12 个小时，它的`--recheck`列出了CI最后在旧基地运行的PRs 。规则在`scripts/release/lib/test-merge.mjs`中。
 - **标题或正文编辑**（`changes.title`或`changes.body`，无`changes.base`）。机器人针对每个拉取请求发出多个请求：Mergify 将其队列摘要写入其草稿， CodeRabbit其摘要写入，Blacksmith 应用程序将其页脚写入。这样的运行有自己的并发组（`-metadata-edit-<run_id>`），因此它无法取消同一头上的实际运行，并且会跳过每个作业，包括`Merge integrity` 。运行结束`skipped`。
 
 没有命名任何更改的`edited`事件将运行所有内容。
 
-跳过的作业由其未计算的`name:`表达式命名，因此使用者按名称（`Gate / CI`、 `Gate / Quality`、 `Merge integrity (changelog + generated skills)`、 `API Route Typecheck`）读取其检查的每个作业都有一个表达式名称。编辑运行的跳过作业永远不会采用所需的名称，并且实际运行的检查保留分支规则、合并和全队列的最新名称。跳过的具有所需名称的检查将被读取为已传递给分支规则，并且无法合并，从而使#18961在其中之一 (2026-11-04) 上出列。全方位队列不会让结束`skipped`运行取代该头上的实际运行（ [`docs/ops/OMNI_QUEUE.md`](../ops/OMNI_QUEUE.md#the-prs-own-gates-prchecksrequired) ）。该合约由`tests/unit/ci-mergify-candidate.test.mjs`和`tests/unit/merge-queue/workflows.test.mjs`固定。
+跳过的作业由其未计算的`name:`表达式命名，因此使用者按名称（`Gate / CI`、 `Gate / Quality`、 `Merge integrity (changelog + generated skills)`、 `API Route Typecheck`）读取其检查的每个作业都有一个表达式名称。编辑运行的跳过作业永远不会采用所需的名称，并且实际运行的检查保留分支规则、合并和全队列的最新名称。跳过的具有所需名称的检查将被读取为已传递给分支规则，并且无法合并，从而使#18961在其中之一 (2026-11-04) 上出列。 omni-queue 不会让结束`skipped`运行取代该头上的实际运行 ( [`docs/ops/OMNI_QUEUE.md`](../ops/OMNI_QUEUE.md#the-prs-own-gates-prchecksrequired) )。该合约由`tests/unit/ci-mergify-candidate.test.mjs`和`tests/unit/merge-queue/workflows.test.mjs`固定。
 
 ### 在接受减速器中保留证据
 
@@ -112,7 +112,7 @@ CLI要求`--evidence-root`验证保留的证据。文件解析为`<evidence-root
 | `check:fetch-targets`             | 客户端`src/`中的每个`fetch("/api/...")`都会解析为真正的`route.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 是的                                |
 | `check:deps`                      | 存储库中每个`package.json`的所有`npm install` -able依赖项都在`dependency-allowlist.json`中；新的未固定或已标记的包裹                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 是的                                |
 | `audit:deps`                      | 对所有五个独立锁定文件（root、 Electron、 OpenCode插件v1/v2和提供程序）进行 npm 审核。高级别和关键建议会阻止更改这些根的`package.json`或`package-lock.json`的拉取请求，以及每次非 PR 运行（每晚发布绿色打开基红色）；其他拉取请求会收到警告。 `config/quality/dependency-audit-exceptions.json`中经过审查的过期异常（与`check:vuln-ratchet`共享）可以涵盖仅开发包的列出的非关键建议；请参阅下面的“依赖项建议例外”。缺失或失败的审计是INCOMPLETE和 block。保留每个范围的锁哈希值和报告。                                                                                                                                                                                                      | 是的                                |
-| `check:lockfile`                  | 每个跟踪的`package-lock.json` （root、 Electron和OpenCode软件包）的完整性— https 注册表、完整性哈希、无主机覆盖                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 是的                                |
+| `check:lockfile`                  | 每个跟踪的`package-lock.json` （根、 Electron和OpenCode软件包）的完整性— https 注册表、完整性哈希值、与软件包名称匹配的地址、无主机覆盖                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 是的                                |
 | `check:licenses`                  | 生产依赖项的SPDX许可证白名单                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 是的                                |
 | `check:tracked-artifacts`         | 没有构建工件/提交的`node_modules`符号链接（也在 husky 预提交中运行；预推送有意为轻— #6716）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 是的                                |
 | `check:ai-attribution`            | PR提交、标题或正文中没有AI/bot `Co-Authored-By`预告片或 AI 生成页脚—硬规则#16 （在PR→ `release/**` — `quality.yml`快速门循环中读取事件负载， PRs —无操作和`ci.yml` lint 中PR→ `main`的仅 PR 步骤；还有 husky `commit-msg`钩子；允许人类合著者； #14436）                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -123,7 +123,7 @@ CLI要求`--evidence-root`验证保留的证据。文件解析为`<evidence-root
 | `check:public-creds`              | `publicCreds.ts`之外没有文字OAuth `client_id`/`client_secret`或 Firebase Web 密钥（硬规则#11）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 是的                                |
 | `check:db-rules`                  | `src/lib/db/`模块之外没有原始SQL ；没有从`localDb.ts`进口桶（硬规则#2/#5）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 是的                                |
 | `check:known-symbols`             | 在其调度表中注册的提供程序执行程序、路由策略和转换器与磁盘上的文件—没有孤立或未声明的符号                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 是的                                |
-| `check:route-guard-membership`    | 每条生成子进程的路由都按`isLocalOnlyPath()`分类（硬规则#15/#17）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 是的                                |
+| `check:route-guard-membership`    | 每个生成子进程的路由都按`isLocalOnlyPath()`分类（硬规则#15/#17）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 是的                                |
 | `check:test-discovery`            | 存储库中的每个`*.test.ts` / `*.spec.ts`文件都由至少一个测试运行程序收集（棘轮： `test-discovery-baseline.json`中的孤儿列表只能缩小）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 是的                                |
 | `check:test-tla-order`            | `tests/unit`下没有`node:test`文件注册测试，命中顶级`await`，然后注册更多（#18045；棘轮： `test-tla-order-allowlist.json`只能收缩）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 是的                                |
 | `check:agent-skills-sync`         | 生成的代理技能工件与其源目录相匹配（无偏差）。释放模式检查每项技能；功能PR （`pr`模式）仅检查其编辑生成文本的技能—请参阅[生成的文件和派生基线](#generated-files-and-derived-baselines-written-at-release)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -231,13 +231,13 @@ node scripts/quality/check-quality-ratchet.mjs --only coverage. --require-tighte
 
 翻译wave（`docs/i18n-*` / `chore/i18n-*`，包括预定的`i18n-mirror-refresh.yml`）和发布刷新重写翻译镜像和`.i18n-state.json`。更改根`llm.txt`的功能PRs也会提交其机械副本。镜像门通过`scripts/check/lib/gateMode.mjs`按以下顺序解析其模式： `--mode=pr|release`、 `OMNIROUTE_GATE_MODE`，然后是 Actions 事件。本地运行默认为`release`。
 
-- `check:docs-sync`在发布模式下运行每个检查。 PR模式检查package.json/OpenAPI版本、根CHANGELOG标题和取代的文档。在`config/quality/derived-paths/*.json`中声明为翻译编写器的头分支严格运行两个镜像检查。编辑`llm.txt`或其副本的PR运行严格的`llm.txt`检查，编辑翻译的CHANGELOG镜像的PR运行严格的CHANGELOG检查。两个文档作业都使用 Actions PR合并提交的第一个父级作为 diff 基础。当PR更改根`llm.txt`时，运行`node scripts/i18n/sync-llm-mirrors.mjs`并提交根更改的输出。对于其他PRs一致性检查在每个镜像都存在时容忍继承的`llm.txt`漂移，保留其`---`分隔符并携带根主体或大多数镜像共享的主体。
+- `check:docs-sync`在发布模式下运行每个检查。 PR模式检查package.json/OpenAPI版本、根CHANGELOG标题和取代的文档。在`config/quality/derived-paths/*.json`中声明为翻译编写器的头分支严格运行这两个镜像检查。编辑`llm.txt`或其副本的PR运行严格的`llm.txt`检查，编辑翻译的CHANGELOG镜像的PR运行严格的CHANGELOG检查。两个文档作业都使用 Actions PR合并提交的第一个父级作为 diff 基础。当PR更改根`llm.txt`时，运行`node scripts/i18n/sync-llm-mirrors.mjs`并提交根更改的输出。对于其他PRs一致性检查在每个镜像都存在时容忍继承的`llm.txt`漂移，保留其`---`分隔符并携带根主体或大多数镜像共享的主体。
 - 当提交的副本与基本版本的复印机输出（包括其区域设置标头）匹配时，`check:pr-derived-paths`允许这些机械副本与根`llm.txt`更改一起进行。其他翻译遵循现有的派生族规则。
 - 预提交挂钩运行`check-docs-sync.mjs --mode=pr`因为普通本地运行默认为发布模式，其中从基础继承的陈旧镜像将阻止每个后续提交，直到转换波运行。相同的规则适用于由 Husky 钩子运行的任何模式感知门，钩子传递`--mode=pr`和释放模式运行提供严格的判决。
 - 镜像内容单元测试（`tests/_helpers/mirrorFreshness.ts`： `cycle-docs-mirror-contract`、 `resilience-pre-dispatch-docs-mirrors`、 `cli-env-quality-docs-mirrors`、 `docs/*-locales`） —发布模式断言每个区域设置。 PR模式根据`.i18n-state.json` （整个文件哈希，或测试引脚的部分记录的部分哈希）仅断言英文源当前的镜像，并有理由跳过过时的镜像。 `target_hash`来源检查在两种模式下针对每个区域设置运行。新鲜度是每个`## `部分，单位`run-translation.mjs`哈希值；较长的部分（该文件的门库存大约是其中的一半）意味着其中的任何编辑都会使这些镜像变得陈旧，并且它们的 PR 模式断言会跳过，直到下一波。英文源不再包含的锚点会退回到整个文件比较。
-- `i18n translation drift` —关于PRs咨询，严格控制推送、夜间和发布削减，因此过时的镜像无法在发布中发布。
+- `i18n translation drift` —关于PRs咨询，严格推送、夜间和发布削减，因此过时的镜像无法在发布中发布。
 
-`scripts/i18n/sync-llm-mirrors.mjs` （也导出为`syncLlmMirrors()`，带有`--dry-run`）重写PR中的`llm.txt`镜像，从而更改其源。发布刷新、翻译波和预定的`i18n-mirror-refresh.yml`也运行它。计划的刷新通过试运行检测继承的漂移，并在`check:docs-all`之前同步副本。
+`scripts/i18n/sync-llm-mirrors.mjs` （也导出为`syncLlmMirrors()`，带有`--dry-run`）重写PR中的`llm.txt`镜像，从而更改其源。发布刷新、翻译波和预定的`i18n-mirror-refresh.yml`也运行它。计划的刷新通过试运行检测继承的漂移并在`check:docs-all`之前同步副本。
 
 `docs/diagrams/`下的 12 个README SVGs已生成（`scripts/docs/gen-readme-<name>.mjs`； `npm run docs:readme-diagrams`重新生成所有这些）。每个都有一个字节比较单元测试（`tests/unit/docs/readme-*-svg.test.ts`、 job `test-unit`），当提交的文件在发布模式下过时时，该测试会失败；在PR中， `check:generated-artifacts`判断PR编辑的SVG ，并且基础的漂移留给发布刷新（请参阅[生成的文件和派生基线](#generated-files-and-derived-baselines-written-at-release)） —和`check:docs-counts`从其`<text>`节点—读取规范数字，这就是大纲步骤将文件中的每个大纲字符串保持为不可见`<text>`原因。 SVG规范数字检查读取`SVG_DIAGRAM_FILES` (`scripts/check/check-docs-counts-sync.mjs`) 中列出的文件： `docs/diagrams/readme-hero.svg`、 `free-tier-budget.svg`、 `promise-pillars.svg`、 `comparison-table.svg`、 `cli-terminal.svg`、 `tier-cascade.svg`，以及`public/images/tier-flow-dark.svg`和`tier-flow-light.svg`；永久免费、目录条目、循环池和评分因素声明也为`promise-pillars.svg`、 `free-tier-budget.svg`和`strategies-grid.svg`。这些生成器绘制的计数（提供程序总数、 MCP工具、路由策略、永久免费提供程序等）来自`docs/reference/derived-facts.json`到`scripts/docs/readmeFacts.mjs`的事实快照，而不是来自文字，因此在任何分支上重新生成图表都会重现提交的文件。 `free-tier-budget.svg`从同一快照（`code.freeTierBudget`，事实探测记录的目录摘要）中提取行，因此对`FREE_MODEL_BUDGETS`的更改会在下次刷新时到达卡，而不是将CI变成红色。
 
@@ -271,11 +271,11 @@ node scripts/quality/check-quality-ratchet.mjs --only coverage. --require-tighte
 | 发布PR (`release/v* → main`)、推送、计划和手动运行                             | `release`                                                                                                                                                                |
 | 发布-绿色 (`scripts/quality/validate-release-green.mjs`)                       | HARD项目与`OMNIROUTE_GATE_MODE=pr`一起运行（“底座坏了吗？”）； DRIFT项`derived-refresh`运行`npm run release:refresh-derived -- --check` （严格来看，永远不会打开基红色） |
 | 发布（`/generate-release`阶段 0a 和 1；技能连接是单独的所有者批准的更改）      | `npm run release:refresh-derived`写入派生文件；发布PR自己的检查然后在`release`模式下运行                                                                                 |
-| `nightly-derived-refresh.yml` （每日，最高`release/vX.Y.Z`，在释放冻结下跳过） | `npm run release:refresh-derived -- --profile=nightly`;在差异上，它使ONE PR从`chore/derived-refresh`保持打开状态；从不合并                                               |
+| `nightly-derived-refresh.yml` （每日，最高`release/vX.Y.Z`，在发布冻结下跳过） | `npm run release:refresh-derived -- --profile=nightly`;在差异上，它使ONE PR从`chore/derived-refresh`保持打开状态；从不合并                                               |
 
 其背后的命令：
 
-- `npm run facts`将每个派生数字打印为JSON (`scripts/release/facts.mjs`)。 `--key=code.mcpTools`打印一个值， `--snapshot`读取已提交的快照而不是实时树。当无法收集到事实时，退出2。
+- `npm run facts`每个派生数字打印为JSON (`scripts/release/facts.mjs`)。 `--key=code.mcpTools`打印一个值， `--snapshot`读取已提交的快照而不是实时树。当无法收集到事实时，退出2。
 - `npm run release:refresh-derived` (`scripts/release/refresh-derived.mjs`) 一次性重新计算派生文件，按以下顺序（ `--only=`的步骤 ID）： `provider-reference` (`docs/reference/PROVIDER_REFERENCE.md`)、 `facts` （快照）、 `docker-pulls`、 `numbers` （应用于文档的计数门重写计划，然后传送到它们的`docs/i18n/`镜像）、 `readme-diagrams`、 `skills` （生成`SKILL.md`）、 `e2e-timings` （跳过，直到树发送`syncE2eTimings`）、 `ui-keys` （修剪`en.json`删除的键，并且使用`--rewritten-since=<ref>` —默认`origin/main` —重新排队自上次发布以来重写的英文值；这些值由环境中或`.env` （`OMNIROUTE_TRANSLATION_*`，仅读取这些键）或Google引擎中配置的后端在同一运行中进行转换。如果没有后端，它永远不会写入`__MISSING__`标记：发布配置文件失败，夜间跳过键， `--allow-untranslated`将它们写入目的）、 `llm-mirrors`和`verify-generated` （写入后，发布模式下的`check:generated-artifacts`和`check:agent-skills-sync`必须通过；在`--check`中跳过，当`--only`忽略它时；失败是退出 2）。 `changelog`步骤是选择加入的（`--with-changelog`，仅发布配置文件）。 `--profile=nightly`从不触及版本声明。使用`-- --check` ，当任何文件发生更改或托管值需要手动编辑（列出两者）时，它不会写入任何内容并退出 1；基础设施故障时退出 2。 `--json`将结果打印为JSON。 `docker-pulls`步骤将Docker Hub 上的`diegosouzapw/omniroute`和`cheaperinference/omniroute`的拉取计数相加，并将格式化的徽章写入`docs/badges/docker-pulls.json`。在`--check`中会跳过该步骤，如果Docker Hub 请求失败，则刷新将继续，并且任何现有徽章文件保持不变。
 - `docs/reference/derived-facts.json`是上次刷新所使用的事实的快照。只有刷新才会写它。 README SVG生成器读取它，PR-time 单元测试将提交的文档和生成的文件与它进行比较— never 与实时代码。该套件的单一实时比较是`tests/unit/check-docs-counts-sync.test.ts`中的“发布刷新关闭循环”：根据实时事实，应用于内存中的刷新重写计划不会留下任何未报告的STRICT漂移，并且重新规划不会改变任何内容。
 
@@ -324,7 +324,7 @@ npm run release:refresh-derived -- --check                       # what the rele
 满足它的方法有两种：
 
 1. 更新受影响的翻译，或
-2. 将它们设置为`__MISSING__:<new english>` —运行时然后提供更正的英语（`src/i18n/request.ts::deepMergeFallback`、 #7258）和用于翻译的密钥队列。
+2. 将它们设置为`__MISSING__:<new english>` —运行时然后提供更正后的英语（`src/i18n/request.ts::deepMergeFallback`、 #7258）和用于翻译的密钥队列。
 
 如果字符串的**意义**改变了，更喜欢**重命名密钥**：新密钥无法继承过时的翻译。这就是#8463使用的模式。
 
@@ -348,20 +348,20 @@ BASE_REF=origin/release/vX.Y.Z npm run i18n:check-value-drift
 
 仅在拉取请求上运行。
 
-| 脚本                   | 验证                                                                                              | 阻塞 |
-| ---------------------- | ------------------------------------------------------------------------------------------------- | ---- |
-| `check:pr-test-policy` | 更改`src/`、 `open-sse/`、 `electron/`或`bin/`中的生产代码的PRs必须包含或更新测试（硬规则#8）     | 是的 |
-| `check:test-masking`   | 更改的测试文件不会减少净断言计数或添加`assert.ok(true)`同义反复                                   | 是的 |
-| `check:pr-evidence`    | PR主体引用了test/VPS变更证据（通过 greping PR散文—脆弱化来机械化 Hard Rule #18 ，请参阅 Backlog） | 是的 |
+| 脚本                   | 验证                                                                                          | 阻塞 |
+| ---------------------- | --------------------------------------------------------------------------------------------- | ---- |
+| `check:pr-test-policy` | 更改`src/`、 `open-sse/`、 `electron/`或`bin/`中的生产代码的PRs必须包含或更新测试（硬规则#8） | 是的 |
+| `check:test-masking`   | 更改的测试文件不会减少净断言计数或添加`assert.ok(true)`同义反复                               | 是的 |
+| `check:pr-evidence`    | PR主体引用了test/VPS变更证据（通过 greping PR散文—脆弱性来机械化硬规则#18 ，请参阅 Backlog）  | 是的 |
 
 ### 职位： `test-vitest`
 
 在`build`之后运行。失败时块合并。
 
-| 套房             | 验证                                                     | 阻塞                                                                        |
-| ---------------- | -------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `test:vitest`    | MCP服务器（110 个工具）、 autoCombo、缓存— vitest runner | 是的                                                                        |
-| `test:vitest:ui` | UI组件测试— vitest runner                                | **阻塞**—预先存在的故障在`vitest.config.ts`中被明确排除；新的失败使工作失败 |
+| 套房             | 验证                                       | 阻塞                                                                        |
+| ---------------- | ------------------------------------------ | --------------------------------------------------------------------------- |
+| `test:vitest`    | MCP服务器、 autoCombo、缓存— vitest 运行器 | 是的                                                                        |
+| `test:vitest:ui` | UI组件测试— vitest runner                  | **阻塞**—预先存在的故障在`vitest.config.ts`中被明确排除；新的失败使工作失败 |
 
 ### 职位： `test-doc-pinned`
 
@@ -378,7 +378,7 @@ BASE_REF=origin/release/vX.Y.Z npm run i18n:check-value-drift
 
 测试通过路径文字、导入（相对或通过`@/`和`@omniroute/open-sse/`别名）或通过插值模板来命名文件，其静态目录计数（`docs/i18n/${locale}/...`名称`docs/i18n`）。遵循一级帮助程序： `tests/`或`scripts/`下的非测试模块，用于命名更改的文件，并固定导入它或命名其路径的每个测试。这种选择在运行测试方面是错误的。此作业没有套件收集的文件（e2e 规范、子包的测试）会在作业摘要中列出，并且不会运行。
 
-空选择会在安装之前结束作业。使用 diff 中的代码，作业会跳过：单元、 Vitest和集成作业运行每个测试。
+空选择会在任何安装之前结束作业。使用 diff 中的代码，作业会跳过：单元、 Vitest和集成作业运行每个测试。
 
 选择仍然看不到什么，因此仍然仅在批处理中运行：
 
@@ -389,14 +389,14 @@ BASE_REF=origin/release/vX.Y.Z npm run i18n:check-value-drift
 
 它们按照 cron 计划（和`workflow_dispatch`）运行，而不是在PRs上运行。一切都是咨询性的。
 
-| 工作流程               | 验证                                                                                                                                                | 阻塞     |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `nightly-property`     | 使用随机种子+高运行次数进行快速检查属性测试                                                                                                         | **咨询** |
-| `nightly-resilience`   | 堆增长门、混沌故障注入、k6 load/soak                                                                                                                | **咨询** |
-| `nightly-llm-security` | Promptfoo 注入防护（块模式） + garak 探针（在没有提供者机密的情况下跳过）                                                                           | **咨询** |
-| `nightly-schemathesis` | OpenAPI contract fuzzing (schemathesis) against a live OmniRoute using `docs/openapi.yaml` — surfaces spec violations / unhandled 500s (Fase 8 B.4) | **咨询** |
-| `nightly-mutation`     | Stryker 突变测试分数超过快速单位通道—幸存突变体表面弱断言                                                                                           | **咨询** |
-| `nightly-compat`       | 支持的`engines.node`范围内的节点引擎兼容性矩阵                                                                                                      | **咨询** |
+| 工作流程               | 验证                                                                                                                | 阻塞     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- | -------- |
+| `nightly-property`     | 使用随机种子+高运行次数进行快速检查属性测试                                                                         | **咨询** |
+| `nightly-resilience`   | 堆增长门、混沌故障注入、k6 load/soak                                                                                | **咨询** |
+| `nightly-llm-security` | Promptfoo 注入防护（块模式） + garak 探针（在没有提供者机密的情况下跳过）                                           | **咨询** |
+| `nightly-schemathesis` | 使用`docs/openapi.yaml` —表面规范违规/未处理的 500 秒（Fase 8 B.4）针对实时OmniRoute进行OpenAPI合约模糊测试（架构） | **咨询** |
+| `nightly-mutation`     | Stryker 突变测试分数超过快速单位通道—幸存突变体表面弱断言                                                           | **咨询** |
+| `nightly-compat`       | 支持的`engines.node`范围内的节点引擎兼容性矩阵                                                                      | **咨询** |
 
 性能基线（堆、 TTFB、构建时间）被记录，而不是门控：请参阅[`PERF_BASELINE.md`](../ops/PERF_BASELINE.md) (`npm run perf:lts-baseline`)。
 

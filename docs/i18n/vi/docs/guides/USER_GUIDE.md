@@ -12,22 +12,22 @@ Hướng dẫn đầy đủ về cách cấu hình nhà cung cấp, tạo tổ h
 
 ## Mục lục
 
-- [Tổng quan về giá](#-pricing-at-a-glance)
-- [Các trường hợp sử dụng](#-use-cases)
+- [Định giá trong nháy mắt](#-pricing-at-a-glance)
+- [Trường hợp sử dụng](#-use-cases)
 - [Thiết lập nhà cung cấp](#-provider-setup)
-- [Tích hợp CLI](#-cli-integration)
+- [tích hợp CLI](#-cli-integration)
 - [Triển khai](#-deployment)
-- [Các mô hình có sẵn](#-available-models)
+- [Các mẫu có sẵn](#-available-models)
 - [Tính năng nâng cao](#-advanced-features)
-- [Tự động định tuyến (Không cần cấu hình)](#-auto-routing-zero-config)
+- [Tự động định tuyến (Zero-config)](#-auto-routing-zero-config)
 - [Tích hợp MCP & A2A](#-mcp--a2a-integration)
 - [Hệ thống kỹ năng](#-skills-system)
 - [Hệ thống bộ nhớ](#-memory-system)
 - [Webhook](#-webhooks)
-- [Tác nhân đám mây](#-cloud-agents)
-- [Quản lý bằng lập trình](#-programmatic-management)
+- [Đại lý đám mây](#️-cloud-agents)
+- [Quản lý có lập trình](#️-programmatic-management)
 - [CLI nội bộ](#-internal-cli)
-- [Ứng dụng máy tính để bàn (Electron)](#-desktop-application-electron)
+- [Ứng dụng máy tính để bàn (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -766,9 +766,9 @@ Chọn một tiền tố riêng biệt (`mygw`, `acme-proxy`). Nếu yêu cầu 
 
 Các khóa này nằm trong `providerSpecificData` của kết nối (ví dụ: qua `PUT /api/providers/{id}`):
 
-- `toolNameMaxLength` (số nguyên, 1–1024) — dành cho các kết nối tương thích với định dạng trò chuyện OpenAI có cổng từ chối tên công cụ dài. Tên dài hơn được gửi dưới dạng bí danh ngắn và được khôi phục trong phản hồi. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go và Muse Code đã có tên bí danh trên 64 ký tự không cần cài đặt. Giá trị kết nối thay thế mặc định của Azure OpenAI / Azure AI Foundry (kết nối Azure phía sau cổng chặt chẽ hơn) và đặt giới hạn cho nút tương thích tùy chỉnh; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go và Muse Code giữ giới hạn đăng ký của họ và bỏ qua nó.
+- `toolNameMaxLength` (số nguyên, 1–1024) — dành cho các kết nối tương thích với định dạng trò chuyện OpenAI có cổng từ chối tên công cụ dài. Tên dài hơn được gửi dưới dạng bí danh ngắn và được khôi phục trong phản hồi. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go và Muse Code đã có tên bí danh trên 64 ký tự không cần cài đặt. Giá trị kết nối thay thế giá trị mặc định của Azure OpenAI / Azure AI Foundry (kết nối Azure phía sau cổng chặt chẽ hơn) và đặt giới hạn cho nút tương thích tùy chỉnh; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go và Muse Code giữ giới hạn đăng ký của họ và bỏ qua nó.
 - `quotaEndpoint` — điểm cuối quota/credits của cổng, đọc dải hạn ngạch trang tổng quan và định tuyến nhận biết hạn ngạch. Hoạt động trên cả kết nối tương thích với OpenAI và Anthropic; hình dạng đầy đủ được ghi lại trong `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: đặt thành `"openai-format"` để giữ các điểm đánh dấu `cache_control` của khách hàng trong các yêu cầu định dạng OpenAI, dành cho các tuyến thượng nguồn chấp nhận chúng như LiteLLM hoặc proxy tương thích với Anthropic. Nó được tắt theo mặc định. Các kết nối tương thích với OpenAI cũng có nó trong bảng điều khiển, như** Thông qua kiểm soát bộ đệm** trong hộp thoại Thêm và Chỉnh sửa kết nối. Tùy chọn đó tự nó không đủ. Với** Kiểm soát bộ nhớ đệm của máy khách** ở chế độ tự động (mặc định), các điểm đánh dấu chỉ được giữ lại cho các yêu cầu Mã Claude và chỉ khi kết nối cũng đặt `cache.supportsPromptCaching` thành `true`, như trong ví dụ bên dưới. Để giữ chúng cho mọi khách hàng, hãy chọn** Luôn bảo tồn** thay vì. `PUT` thay thế toàn bộ đối tượng `cache`, vì vậy hãy gửi cả hai khóa.
+- `cache.cacheControlPassthrough`: đặt thành `"openai-format"` để giữ các điểm đánh dấu `cache_control` của khách hàng trong các yêu cầu định dạng OpenAI, dành cho các tuyến thượng nguồn chấp nhận chúng như LiteLLM hoặc proxy tương thích với Anthropic. Nó được tắt theo mặc định. Các kết nối tương thích với OpenAI cũng có nó trong bảng điều khiển, như** Thông qua kiểm soát bộ đệm** trong hộp thoại Thêm và Chỉnh sửa kết nối. Tùy chọn đó tự nó không đủ. Với** Kiểm soát bộ nhớ đệm của máy khách** ở chế độ tự động (mặc định), các điểm đánh dấu chỉ được giữ lại cho các yêu cầu Mã Claude và chỉ khi kết nối cũng đặt `cache.supportsPromptCaching` thành `true`, như trong ví dụ bên dưới. Để giữ chúng cho mọi khách hàng, hãy bật chế độ chuyển qua và đặt** Kiểm soát bộ nhớ đệm của máy khách** ĐẾN** Luôn bảo tồn** . `PUT` thay thế toàn bộ đối tượng `cache`, vì vậy hãy gửi cả hai khóa.
 
 ```json
 {
@@ -965,7 +965,7 @@ Dưới đây là các mẫu ví dụ để kết hợp nhiều nhà cung cấp 
 
 #### 1. Combo tác nhân mã hóa: Lý luận cao cấp với dự phòng Cost/Speed
 
-Lý tưởng cho các tác nhân mã hóa (OpenCode, Claude Code, Cursor, Cline). Ban đầu hướng đến các mô hình lý luận biên giới, sau đó quay trở lại các mô hình mã hóa nhanh khi cạn kiệt hạn mức hoặc có lỗi.
+Lý tưởng cho các tác nhân mã hóa (OpenCode, Claude Code, Cursor, Cline). Ban đầu hướng đến các mô hình suy luận biên giới, sau đó quay trở lại các mô hình mã hóa nhanh khi cạn kiệt hạn mức hoặc có lỗi.
 
 - **Trang tổng quan** : Combos → Combo mới → Tên: `agent-coding` → lược: `Priority`
 - **Người mẫu** :
@@ -1030,7 +1030,7 @@ OmniRoute triển khai khả năng phục hồi cấp nhà cung cấp với năm
    - **Số yêu cầu đồng thời tối đa** — Số yêu cầu đồng thời tối đa cho mỗi tài khoản
 
 2. **Thời gian hồi chiêu kết nối** Cấu hình — Per-auth-type cho một kết nối sau các lỗi có thể thử lại:
-   - **Thời gian hồi chiêu cơ bản** — Cửa sổ thời gian hồi chiêu mặc định cho các lỗi ngược dòng có thể thử lại
+   - **Thời gian hồi chiêu cơ bản** — Cửa sổ hồi chiêu mặc định cho các lỗi ngược dòng có thể thử lại
    - **Sử dụng gợi ý thử lại ngược dòng** — Tôn vinh `Retry-After` có thẩm quyền hoặc đặt lại gợi ý khi được cung cấp
    - **Các bước lùi tối đa** — Mức độ lùi theo cấp số nhân tối đa cho các lỗi lặp lại
 3. **Bộ ngắt mạch của nhà cung cấp** — Theo dõi lỗi của nhà cung cấp đầu cuối, đánh dấu nhà cung cấp đã xuống cấp ở ngưỡng cảnh báo đã định cấu hình và mở bộ ngắt khi đạt đến ngưỡng lỗi đã định cấu hình:
@@ -1131,7 +1131,7 @@ curl http://localhost:20128/api/usage/budget
 
 ### Phiên âm âm thanh
 
-OmniRoute hỗ trợ phiên âm âm thanh thông qua điểm cuối tương thích với OpenAI:
+OmniRoute hỗ trợ sao chép âm thanh thông qua điểm cuối tương thích với OpenAI:
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` là tuyến Deepgram gốc và cần có khóa API Deepgram. Nếu chỉ cấu hình OpenRouter, hãy sử dụng `openrouter/deepgram/nova-3`.
+Tiền tố chọn nhà cung cấp. Khi nhà cung cấp đó không có khóa, yêu cầu sẽ chuyển đến nhà cung cấp được kết nối đầu tiên liệt kê cùng một mô hình, vì vậy `deepgram/nova-3` sẽ chuyển qua OpenRouter nếu chỉ OpenRouter có khóa.
 
 **Chuyển giọng nói thành văn bản (phiên âm)** nhà cung cấp:
 
@@ -1247,19 +1247,19 @@ Bộ định tuyến tự động được mô tả đầy đủ trong [AUTO-COM
 
 ---
 
-## 🔌 Tích hợp MCP & A2A
+## Tích hợp 🔌 MCP & A2A
 
-OmniRoute vừa là một **máy chủ MCP** (Giao thức Ngữ cảnh Mô hình), vừa là một **máy chủ A2A** (JSON-RPC 2.0 từ tác nhân đến tác nhân). Mọi IDE hoặc máy chủ tác nhân tương thích với MCP đều có thể gọi trực tiếp các công cụ OmniRoute — không cần lớp bao bọc bổ sung.
+OmniRoute vừa là một** máy chủ MCP** (Giao thức bối cảnh mô hình) và** máy chủ A2A** (Tác nhân với tác nhân JSON-RPC 2.0). Bất kỳ máy chủ IDE hoặc đại lý tương thích MCP nào cũng có thể gọi trực tiếp các công cụ OmniRoute — mà không cần thêm trình bao bọc.
 
-### Các phương thức truyền tải MCP
+### vận chuyển MCP
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **HTTP có thể phát luồng**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (dành cho các plugin IDE ưu tiên stdio)
+- **HTTP có thể phát trực tuyến** : `http://localhost:20128/api/mcp/stream`
+- **phòng thu âm** : `omniroute --mcp` (đối với các plugin IDE thích stdio)
 
-### Kết nối Claude Desktop
+### Kết nối máy tính để bàn Claude
 
-Chỉnh sửa `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) hoặc tệp tương đương trên Windows/Linux:
+Chỉnh sửa `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) hoặc tương đương trên Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1272,13 @@ Chỉnh sửa `~/Library/Application Support/Claude/claude_desktop_config.json` 
 }
 ```
 
-### Kết nối Cursor / Continue / VS Code MCP
+### Kết nối Cursor / Tiếp tục / VS Mã MCP
 
-Sử dụng URL SSE `http://localhost:20128/api/mcp/sse` và khóa API Bearer được tạo trong **Bảng điều khiển → Khóa API**.
+Sử dụng SSE URL `http://localhost:20128/api/mcp/sse` và khóa API Bearer được tạo trong** Bảng điều khiển → API Phím** .
 
 ### Phạm vi
 
-MCP hiện định nghĩa 32 phạm vi có tên. Mỗi khóa Bearer có thể được giới hạn ở các phạm vi cụ thể — xem [MCP-SERVER.md](../frameworks/MCP-SERVER.md) để biết danh sách phạm vi và công cụ chính thức, cũng như [A2A-SERVER.md](../frameworks/A2A-SERVER.md) để biết lược đồ JSON-RPC.
+MCP xác định phạm vi được đặt tên. Mỗi khóa Bearer có thể được giới hạn ở các phạm vi cụ thể — xem [MCP-SERVER.md](../frameworks/MCP-SERVER.md) để biết phạm vi có thẩm quyền và kho công cụ và [A2A-SERVER.md](../frameworks/A2A-SERVER.md) cho lược đồ JSON-RPC.
 
 ---
 

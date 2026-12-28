@@ -104,7 +104,8 @@ Replay huwa attivat meta `requiresReasoningReplay(provider, model)` jirritorna `
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; varjanti `-nothink` jibqgħu esklużi)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -160,8 +161,9 @@ Il-cache jesponi żewġ endpoints taħt `src/app/api/cache/reasoning/route.ts`. 
 - **Irkupru mill-ħabta:** Wara bidu mill-ġdid, il-memorja hija vojta iżda ż- DB għadu jżomm entrati mhux skaduti. L-ewwel tfittxija għal `tool_call_id` partikolari hija hit DB ; lookups sussegwenti huma hits memorja.
 - **Nota ta' aġġornament:** l-entrati baqgħu jippersistu qabel il-bidla tal-ispazju tal-isem provider/model jużaw id-diġest preċedenti u m'għadhomx jaqblu; jibqgħu SQLite sakemm jiskadu s-2 h TTL tagħhom u mbagħad jitnaddfu.
 - **L-ebda raġunament, l-ebda cache:** `cacheReasoningFromAssistantMessage` jirritorna `0` meta l-messaġġ tal-assistent ma jkollu l-ebda qasam `reasoning_content` / `reasoning`, għalhekk tweġibiet li ma jaħsbux ma jiswew xejn.
-- **Write huwa gated ukoll:** iż-żewġ siti tas-sejħiet `chatCore.ts` (non-streaming u streaming) sejħa biss `cacheReasoningFromAssistantMessage()` meta `requiresReasoningReplay(provider, model)` huwa `true` — l-istess predicat il-read side checks. Installazzjonijiet li qatt ma jmissu fornitur ta 'replay jieqfu jħallsu għall-kitba, l-aġġornament tal-indiċi, u l- try/catch fuq kull rispons li jġorr ir-raġunament.
+- **Write huwa gated ukoll:** iż-żewġ siti ta' sejħa `chatCore.ts` (non-streaming u streaming) sejħa biss `cacheReasoningFromAssistantMessage()` meta `requiresReasoningReplay(provider, model)` huwa `true` — l-istess predicat il-read side checks. Installazzjonijiet li qatt ma jmissu fornitur ta 'replay jieqfu jħallsu għall-kitba, l-aġġornament tal-indiċi, u l- try/catch fuq kull rispons li jġorr ir-raġunament.
 - **Fornituri mhux stretti:** Meta `requiresReasoningReplay` huwa `false` u l-format fil-mira huwa OpenAI, it-traduttur** strixxi** kwalunkwe qasam `reasoning_content` minn messaġġi ħerġin — OpenAI Chat Completions ma jaċċettahx.
+- **Qwen4 preservazzjoni opportunistika:** Qwen4's `preserve_thinking` default huwa fuq, u NVIDIA/Inferway jaċċetta `reasoning_content` echoed lura fuq dawriet għodda ta 'segwitu. Dawn il-mudelli jżommu client/translated reali jew raġunament maqbud fuq l-istorja tal-għodda tal-format OpenAI u replay cached thinking fuq l-istorja tal-għodda Claude-target, filwaqt li l-varjanti `-nothink` jibqgħu esklużi u hosts mhux stretti ma jirċievu l-ebda placeholder sintetiku fuq cache miss għal kwalunkwe format mira.
 
 ## Muse Opak-Reasoning Sjieda
 

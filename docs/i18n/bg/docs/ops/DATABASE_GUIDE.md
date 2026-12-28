@@ -4,16 +4,16 @@
 
 ---
 
-> **Накратко**: OmniRoute използва **SQLite с WAL журнал** като основно хранилище и **AES-256-GCM** криптиране на съхранените чувствителни полета. Това ръководство обхваща схемата, миграциите, архивирането/възстановяването и оперативните процедури.
+> **TL;DR** : OmniRoute използва**SQLite с WAL журналиране** като основен магазин, с**AES-256-GCM** криптиране в покой за чувствителни полета. Това ръководство обхваща схемата, миграциите, backup/recovery и оперативните runbooks.
 
-**Източници:**
+**източници:**
 
-- `src/lib/db/core.ts` — единичен екземпляр + SCHEMA_SQL (17 основни таблици)
-- `src/lib/db/migrationRunner.ts` — версионирани миграции
-- `src/lib/db/migrations/` — 167 версионирани SQL файла
-- `src/lib/db/encryption.ts` — помощни функции за криптиране
-- `src/lib/db/backup.ts` — експортиране/импортиране на архиви
-- `src/lib/db/healthCheck.ts` — диагностика на изправността
+- `src/lib/db/core.ts` — единичен + SCHEMA_SQL (базови таблици)
+- `src/lib/db/migrationRunner.ts` — версионни миграции
+- `src/lib/db/migrations/` — версии SQL файлове
+- `src/lib/db/encryption.ts` — помощници за криптиране
+- `src/lib/db/backup.ts` — архивиране export/import
+- `src/lib/db/healthCheck.ts` — здравна диагностика
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Архитектура на модулите по домейни
+## Архитектура на домейн модул
 
-Базата данни на OmniRoute има **110 TypeScript модула от най-високо ниво** в `src/lib/db/`. Всеки модул по домейн:
+Кодът на базата данни на OmniRoute се намира в TypeScript модули от най-високо ниво в `src/lib/db/`. Всеки домейн модул:
 
 - Притежава една или повече конкретни таблици
-- Експортира типизирани CRUD функции
-- Никога не взаимодейства с таблиците на друг модул
-- Използва `getDbInstance()` от `core.ts` за достъп до базата данни
+- Експортира въведени CRUD функции
+- Никога не докосва масите на друг модул
+- Използва `getDbInstance()` от `core.ts` за достъп до DB
 
-### 110-те DB модула от най-високо ниво
+### DB модули от най-високо ниво
 
-OmniRoute има **110 TypeScript файла от най-високо ниво** в `src/lib/db/`. По-долу е представена извадка от основните модули; вижте съдържанието на директорията за пълния списък:
+По-долу е извадка от основните модули; вижте директорията `src/lib/db/` за пълния списък:
 
-| Модул                   | Таблици                                                        | Отговорност                                                                       |
+| Модул                   | Маси                                                           | Отговорност                                                                       |
 | ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Регистриране на доставчици и идентификационни данни чрез OAuth/API ключ           |
-| `models.ts`             | `key_value` (данни за модели)                                  | Дефиниции на модели, възможности, ценообразуване                                  |
-| `combos.ts`             | `combos`                                                       | Конфигурации и подреждане на комбинираното маршрутизиране                         |
-| `apiKeys.ts`            | `api_keys`                                                     | Жизнен цикъл на API ключовете, обхвати, проследяване на квоти                     |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API регистрация на доставчик на ключове и идентификационни данни            |
+| `models.ts`             | `key_value` (данни за модела)                                  | Дефиниции на модела, възможности, ценообразуване                                  |
+| `combos.ts`             | `combos`                                                       | Конфигурации и подреждане на комбинирано маршрутизиране                           |
+| `apiKeys.ts`            | `api_keys`                                                     | жизнен цикъл API ключ, обхвати, проследяване на квоти                             |
 | `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Системна конфигурация и споделено KV хранилище                                    |
-| `backup.ts`             | —                                                              | Операции за експортиране/импортиране на резервни копия                            |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Конфигурации на проксита и правила за маршрутизиране                              |
-| `prompts.ts`            | `prompt_templates`                                             | Шаблони за многократна употреба на подкани, управление на версии                  |
-| `webhooks.ts`           | `webhooks`                                                     | Абонаменти и регистрационни файлове за webhook-и, задействани от събития          |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Одитно регистриране за всяка заявка (незадължително, голям обем)                  |
-| `domainState.ts`        | `domain_*` (5 таблици)                                         | Бюджети на домейни, прекъсвачи, блокировки, резервни вериги, история на разходите |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API ключове в списък с разрешени ключове за MCP/A2A                               |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Хронология на използването на квотите                                             |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Съпоставяне на модели с комбинации по подразбиране                                |
+| `backup.ts`             | —                                                              | Архивиране export/import операции                                                 |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Прокси конфигурации и правила за маршрутизиране                                   |
+| `prompts.ts`            | `prompt_templates`                                             | Шаблони за подкана за многократна употреба, създаване на версии                   |
+| `webhooks.ts`           | `webhooks`                                                     | Управлявани от събития уебкукички абонаменти и регистрационни файлове             |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Регистриране на одит на заявка (по избор, голям обем)                             |
+| `domainState.ts`        | `domain_*`                                                     | Бюджети на домейни, прекъсвачи, блокировки, резервни вериги, история на разходите |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API ключове за MCP/A2A в белия списък                                             |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Историческо използване на квотата                                                 |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Картирайте моделите към комбо по подразбиране                                     |
 | `cliToolState.ts`       | `cli_tool_state`                                               | Постоянно състояние, специфично за CLI                                            |
-| `encryption.ts`         | —                                                              | Помощни функции за шифроване/дешифроване на полета                                |
-| `readCache.ts`          | —                                                              | Кеш в паметта за операции с интензивно четене                                     |
-| `secrets.ts`            | `key_value` (шифровани записи)                                 | Съхранение на шифровани тайни                                                     |
-| `stateReset.ts`         | —                                                              | Изтриване/нулиране на състоянието на базата данни за тестване                     |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Контекст на сесията за предаване между агенти                                     |
+| `encryption.ts`         | —                                                              | Помощници за encrypting/decrypting полета                                         |
+| `readCache.ts`          | —                                                              | Кеш в паметта за тежки операции за четене                                         |
+| `secrets.ts`            | `key_value` (криптирани записи)                                | Криптирано тайно хранилище                                                        |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB състояние за тестване                                               |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Контекст на сесията за предаване на агент                                         |
 | `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Проследяване на използването                                                      |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Конфигурация на компресирането                                                    |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Конфигурация на компресия                                                         |
 
-### Граници между модулите
+### Граници на модула
 
-Основно архитектурно правило: **модулите не осъществяват директен достъп до таблиците на други модули**. За да работите с данните на друг модул, импортирайте функцията от съответния модул.
+Основно архитектурно правило:** модулите нямат директен достъп до таблиците на другия** . За да работите с данни на друг модул, импортирайте функцията от този модул.
 
 ```ts
-// ❌ ГРЕШНО: директен SQL от друг модул
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ ПРАВИЛНО: използвайте функцията на модула providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Това правило се налага чрез преглед на кода — няма статична проверка, но нарушенията се отбелязват.
+Това правило се прилага чрез преглед на код — няма статична проверка, но нарушенията се маркират.
 
 ---
 
-## Базова схема (17 таблици)
+## Базова схема
 
-`core.ts` дефинира 17-те базови таблици в `SCHEMA_SQL`. Те се създават от миграцията `001_initial_schema.sql` и формират основната схема.
+`core.ts` дефинира базовите таблици в `SCHEMA_SQL` и ги създава, когато отвори базата данни, преди миграцията да започне. Следователно мигрирането `001_initial_schema.sql` се записва като вече приложено.
 
-### Основни таблици (създадени при първоначалната миграция)
+### Основни таблици
 
-| Таблица                    | Предназначение                                      | Ключови колони                                                          |
-| -------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Идентификационни данни за доставчици (криптирани)   | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Информация за маршрутизиране на възли на доставчици | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Общо хранилище за двойки ключ-стойност              | `namespace`, `key`, `value`                                             |
-| `combos`                   | Дефиниции на комбинации за маршрутизиране           | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | API ключове за шлюза                                | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Метаданни на базата данни                           | `key`, `value`                                                          |
-| `usage_history`            | Записи за използването на заявки                    | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Данни на заявките и отговорите                      | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Регистрационни записи на прокси заявки              | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Вериги от модели към доставчици                     | `model`, `chain`                                                        |
-| `domain_budgets`           | Бюджети за разходи по домейни                       | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | История на нулирането на бюджетите                  | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Проследяване на разходите по домейни                | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Състояние на ограничението на честотата за домейна  | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Състояние на прекъсвача за всеки домейн             | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Кеш за отговори на LLM                              | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Исторически моментни снимки на квотите              | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Таблица                    | Цел                                                  | Ключови колони                                                          |
+| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Идентификационни данни на доставчик (криптирани)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Информация за маршрутизиране на възела на доставчика | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Общ KV магазин                                       | `namespace`, `key`, `value`                                             |
+| `combos`                   | Комбинирани дефиниции за маршрутизиране              | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API ключове за шлюза                                 | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Метаданни на базата данни                            | `key`, `value`                                                          |
+| `usage_history`            | Поискайте записи за използване                       | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Поискайте полезни товари и отговори                  | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Дневници на заявки за прокси                         | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Вериги от модел до доставчик                         | `model`, `chain`                                                        |
+| `domain_budgets`           | Разходни бюджети за домейн                           | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | История за нулиране на бюджета                       | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Проследяване на разходите за домейн                  | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Състояние на ограничение на скоростта на домейна     | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Състояние на прекъсвача за домейн                    | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM кеш за отговор                                   | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Моментни снимки на исторически квоти                 | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API ключови шаблони                                  | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Допълнителни таблици (добавени от последващи миграции)
+### Допълнителни таблици (добавени от по-късни миграции)
 
 Последващите миграции добавят таблици като:
 
-- `cli_tool_state` (миграция 011) — състояние на CLI инструмента
-- Таблици `mcp_*` — одит на MCP сървъра
-- Таблици `a2a_*` — състояние на A2A задачите
-- Таблици `usage_*` — проследяване на използването
-- Таблици `plugin_*` — система за плъгини
-- `skill_executions` — история на изпълненията на умения
-- Таблици `memory_*` — система за памет
-- Таблици `compression_*` — система за компресиране
-- Таблици `webhook_*` — журнал за доставяне на webhook известия
-- Таблици `acp_*` — протокол за агентски клиенти
-- Таблици `oneproxy_*` — пазар на 1proxy
-- `proxy_assignments` — обвързвания на обхвати за проксита
-- `detailed_call_artifacts` — метаданни за артефактите от журналите на извикванията
-- `quota_alert_history` — одит на предупрежденията за квоти
-- `command_code_auth_sessions` — OAuth сесии на Command Code
+- `cli_tool_state` (миграция 011) — CLI състояние на инструмента
+- `mcp_*` таблици — MCP сървър одит
+- `a2a_*` таблици — A2A състояние на задача
+- `usage_*` таблици — проследяване на използването
+- `plugin_*` таблици — плъгин система
+- `skill_executions` — история на изпълнение на умения
+- `memory_*` таблици — система с памет
+- `compression_*` таблици — система за компресия
+- `webhook_*` таблици — webhook дневник за доставка
+- `acp_*` таблици — Агент клиентски протокол
+- `oneproxy_*` таблици — 1прокси пазар
+- `proxy_assignments` — прокси обхват обвързване
+- `detailed_call_artifacts` — метаданни за артефакти на регистъра на повикванията
+- `quota_alert_history` — одит за предупреждение за квота
+- `command_code_auth_sessions` — команден код OAuth сесии
 
-Пълният списък с над 30 таблици се намира в `src/lib/db/migrations/`.
+Пълният списък с таблици е в `src/lib/db/migrations/`.
 
 ---
 
@@ -577,18 +578,18 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ---
 
-## Възстановяване след авария
+## Възстановяване след бедствие
 
-### Сценарий 1: Загубен WAL файл
+### Сценарий 1: WAL файлът е изгубен
 
-Файлът `-wal` липсва, но `-shm` и основната база данни са непокътнати:
+Файлът `-wal` липсва, но `-shm` и основният DB са непокътнати:
 
 ```bash
-# Възстановява се автоматично при следващото отваряне
+# Recovers automatically on next open
 omniroute
 ```
 
-Ако SQLite не може да се възстанови автоматично:
+Ако SQLite не може да възстанови автоматично:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Сценарий 2: Повреден файл на основната база данни
+### Сценарий 2: Основният DB файл е повреден
 
-Възстановете от резервно копие:
+Възстановяване от резервно копие:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` само изтегля пълен `.tar.gz` архив от работещ сървър
-(`GET /api/db-backups/exportAll`, изискват се идентификационни данни на оператор); командата не възстановява нищо.
+`omniroute sync pull [outPath]` изтегля само пълен `.tar.gz` архив от работещ сървър (`GET /api/db-backups/exportAll`, необходими са идентификационни данни на оператор); не възстановява нищо.
 
-### Сценарий 3: Загубен ключ за криптиране
+### Сценарий 3: Загубен ключ за шифроване
 
-**Възстановяването е невъзможно** без ключа. Криптираните полета не могат да бъдат прочетени. Добавете отново ръчно всички доставчици с нови идентификационни данни.
+**Не е възможно възстановяване** без ключа. Шифрованите полета са нечетими. Добавете отново всички доставчици ръчно с нови идентификационни данни.
 
-> **Превантивна мярка**: Винаги архивирайте ключа за криптиране отделно, за предпочитане в мениджър на пароли или KMS.
+> **Смекчаване** : Винаги архивирайте ключа за криптиране отделно, в идеалния случай в мениджър на пароли или KMS.
 
-### Сценарий 4: Пълен диск
+### Сценарий 4: Дискът е пълен
 
-SQLite ще върне грешки `SQLITE_FULL`. Освободете дисково пространство, след което изпълнете:
+SQLite ще върне `SQLITE_FULL` грешки. Освободете дисково пространство, след това:
 
 ```bash
-# Създаване на контролна точка на WAL за освобождаване на място
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,7 +722,7 @@ PRAGMA mmap_size = 0;
 
 ## Вижте също
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — таблици за използването
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — наблюдение на състоянието
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — процес на издаване
-- Изходен код: `src/lib/db/` (80+ файла, ~25K реда код)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — таблици за използване
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — мониторинг на здравето
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — освобождаване поток
+- Източник: `src/lib/db/`

@@ -12,22 +12,22 @@ Išsamus paslaugų teikėjų konfigūravimo, derinių kūrimo, CLI įrankių int
 
 ## Turinys
 
-- [Trumpa kainų apžvalga](#-pricing-at-a-glance)
+- [Kainos iš pirmo žvilgsnio](#-pricing-at-a-glance)
 - [Naudojimo atvejai](#-use-cases)
-- [Teikėjų sąranka](#-provider-setup)
-- [CLI integravimas](#-cli-integration)
+- [Teikėjo sąranka](#-provider-setup)
+- [CLI integracija](#-cli-integration)
 - [Diegimas](#-deployment)
-- [Prieinami modeliai](#-available-models)
+- [Galimi modeliai](#-available-models)
 - [Išplėstinės funkcijos](#-advanced-features)
-- [Automatinis nukreipimas (be konfigūracijos)](#-auto-routing-zero-config)
-- [MCP ir A2A integravimas](#-mcp--a2a-integration)
+- [Automatinis maršruto parinkimas (nulinės konfigūracijos)](#-auto-routing-zero-config)
+- [MCP ir A2A integracija](#-mcp--a2a-integration)
 - [Įgūdžių sistema](#-skills-system)
 - [Atminties sistema](#-memory-system)
-- [Žiniatinklio sąsajos](#-webhooks)
-- [Debesijos agentai](#-cloud-agents)
-- [Programinis valdymas](#-programmatic-management)
-- [Vidinė CLI](#-internal-cli)
-- [Darbalaukio programa („Electron“)](#-desktop-application-electron)
+- [Webhooks](#-webhooks)
+- [Debesų agentai](#️-cloud-agents)
+- [Programinis valdymas](#️-programmatic-management)
+- [Vidinis CLI](#-internal-cli)
+- [Darbalaukio programa (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -768,7 +768,7 @@ Pasirinkite atskirą priešdėlį (`mygw`, `acme-proxy`). Jei užklausos tinkint
 
 - `toolNameMaxLength` (sveikasis skaičius, 1–1024) — skirtas su OpenAI pokalbių formatu suderinamoms jungtims, kurių šliuzas atmeta ilgus įrankių pavadinimus. Ilgesni vardai siunčiami kaip trumpi slapyvardžiai ir atkuriami atsakyme. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go ir Muse Code jau yra daugiau nei 64 simbolių slapyvardžiai be jokio nustatymo. Ryšio reikšmė pakeičia Azure OpenAI / Azure AI Foundry numatytąjį nustatymą (Azure ryšį už griežtesnio šliuzo) ir nustato tinkinto suderinamo mazgo ribą; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go ir Muse Code laikosi savo registro limito ir jo nepaiso.
 - `quotaEndpoint` — šliuzo quota/credits galinis taškas, skaitykite prietaisų skydelio kvotų juostą ir kvotą žinantį maršrutą. Veikia su OpenAI ir Anthropic suderinamomis jungtimis; visa forma yra dokumentuota `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: nustatykite jį į `"openai-format"`, kad klientų `cache_control` žymekliai liktų OpenAI formato užklausose, juos priimančiose aukštesnėse srovėse, pvz. LiteLLM arba su Anthropic suderinamuose tarpiniuose serveriuose. Pagal numatytuosius nustatymus jis išjungtas. Su OpenAI suderinamos jungtys taip pat yra prietaisų skydelyje, kaip** Talpyklos valdymo perėjimas** dialogo lange Pridėti ir redaguoti ryšį. Vien šios galimybės neužtenka. Su** Kliento talpyklos valdymas** automatiškai (numatytasis), žymekliai saugomi tik Claude kodo užklausoms ir tik tada, kai ryšys taip pat nustato `cache.supportsPromptCaching` į `true`, kaip toliau pateiktame pavyzdyje. Norėdami, kad jie liktų kiekvienam klientui, pasirinkite** Visada Išsaugoti** vietoj to. `PUT` pakeičia visą `cache` objektą, todėl siųskite abu raktus.
+- `cache.cacheControlPassthrough`: nustatykite jį į `"openai-format"`, kad klientų `cache_control` žymekliai liktų OpenAI formato užklausose, juos priimančiose aukštesnėse srovėse, pvz. LiteLLM arba su Anthropic suderinamuose tarpiniuose serveriuose. Pagal numatytuosius nustatymus jis išjungtas. Su OpenAI suderinamos jungtys taip pat yra prietaisų skydelyje, kaip** Talpyklos valdymo perėjimas** dialogo lange Pridėti ir redaguoti ryšį. Vien šios galimybės neužtenka. Su** Kliento talpyklos valdymas** automatiškai (numatytasis), žymekliai saugomi tik Claude kodo užklausoms ir tik tada, kai ryšys taip pat nustato `cache.supportsPromptCaching` į `true`, kaip toliau pateiktame pavyzdyje. Kad jie liktų kiekvienam klientui, palikite perėjimą įjungtą ir nustatykite** Kliento talpyklos valdymas** į** Visada Išsaugoti** . `PUT` pakeičia visą `cache` objektą, todėl siųskite abu raktus.
 
 ```json
 {
@@ -904,7 +904,7 @@ Konfigūruoti per** Prietaisų skydelis → Nustatymai → Maršrutas** . Prieta
 | **P2C (dviejų pasirinkimų galia)** | Pasirenka 2 — paskyras ir maršrutus į sveikesnę                                                             |
 | **Atsitiktinis**                   | Atsitiktinai pasirenka paskyrą kiekvienai užklausai naudodamas Fisher-Yates shuffle                         |
 | **Mažiausiai naudotas**            | Maršrutai į paskyrą su seniausia `lastUsedAt` laiko žyma, tolygiai paskirstant srautą                       |
-| **Optimizuotos išlaidos**          | Maršrutai į paskyrą, kurios prioriteto vertė yra mažiausia, optimizuojama mažiausios kainos teikėjams       |
+| **Optimizuotos išlaidos**          | Maršrutai į paskyrą, kurios prioriteto vertė yra mažiausia, optimizuojama pigiausių paslaugų teikėjams      |
 
 **Išplėstinės kombinuotos ir automatinės strategijos** (konfigūruojama kombinacijoje arba naudojant `auto/*` priešdėlius — žr. [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -921,7 +921,7 @@ Konfigūruoti per** Prietaisų skydelis → Nustatymai → Maršrutas** . Prieta
 
 #### Išorinė lipni seanso antraštė
 
-Jei norite sužinoti apie išorinius seansus (pvz., Claude Code/Codex agentai už atvirkštinių tarpinių serverių), atsiųskite:
+Dėl išorinių seansų giminingumo (pvz., Claude Code/Codex agentai už atvirkštinių tarpinių serverių), atsiųskite:
 
 ```http
 X-Session-Id: your-session-key
@@ -1008,7 +1008,7 @@ omniroute combo create free-stack \
 
 #### 3. Multimodalinis / Vision & Text Pipeline
 
-Specializuotų regėjimo modelių susiejimas su greitu teksto generavimu darbo eigoms, apimančioms vaizdo supratimą ir kodo generavimą.
+Specializuotų regėjimo modelių susiejimas su didelės spartos teksto generavimu darbo eigoms, apimančioms vaizdo supratimą ir kodo generavimą.
 
 - **Šablonas** : `Priority` derinys, kuriame pirmiausia pateikiami regėjimą turintys modeliai, o paskutinis – didelio našumo text/code modelis.
 - **Modeliai** :
@@ -1096,7 +1096,7 @@ Nustatymų puslapis suskirstytas į** 7 skirtukai** kad būtų lengviau naršyti
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Generolas**  | Sistemos saugojimo įrankiai, numatytasis elgesys, galutinio taško tunelio matomumas                                                                                                                                                   |
 | **Išvaizda**   | Temos valdikliai (light/dark/system), šoninės juostos matomumas, skydelio perjungimai Cloudflare/Tailscale/ngrok tunelinėms kortelėms                                                                                                 |
-| **AI**         | Mąstomas biudžetas (pereinamoji / automatinė juostelė / tinkintas / adaptyvus — žr. [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), pasaulinė sistemos raginimas, greita talpyklos statistika                                           |
+| **AI**         | Mąstomas biudžetas (perėjimas / automatinis iškarpymas / tinkintas / adaptyvus — žr. [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), pasaulinė sistemos raginimas, greita talpyklos statistika                                          |
 | **Saugumas**   | Login/Password nustatymai, IP prieigos valdymas, API autentifikavimas `/models`, teikėjo blokavimas, greito įpurškimo apsauga                                                                                                         |
 | **Maršrutas**  | Visuotinė maršruto parinkimo strategija (Fill First / Round Robin / P2C / Atsitiktinis / Mažiausiai naudojamas / Optimizuota kaina), pakaitos simbolių modelio slapyvardžiai, atsarginės grandinės, kombinuoti numatytieji nustatymai |
 | **Atsparumas** | Prašyti eilės, ryšio atvėsimo, teikėjo pertraukiklio konfigūracijos ir laukimo, kol atvėsimas                                                                                                                                         |
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` yra vietinis Deepgram maršrutas ir jam reikia Deepgram API rakto. Jei sukonfigūruotas tik OpenRouter, naudokite `openrouter/deepgram/nova-3`.
+Priešdėlis pasirenka teikėją. Kai tas teikėjas neturi rakto, užklausa siunčiama pirmam prijungtam tiekėjui, kuriame pateikiamas tas pats modelis, todėl `deepgram/nova-3` pereina per OpenRouter, jei tik OpenRouter turi raktą.
 
 **Kalbos keitimas į tekstą (transkripcija)** teikėjai:
 
@@ -1212,7 +1212,7 @@ Prieiga per** Prietaisų skydelis → Health** . Sistemos būklės apžvalga rea
 | **Parašo talpykla**        | Dubliavimo talpyklos statistika (aktyvūs raktai, pataikymo rodiklis) |
 | **Latencijos telemetrija** | p50/p95/p99 delsos agregacija vienam teikėjui                        |
 
-**Pro patarimas:** Sveikatos puslapis automatiškai atnaujinamas kas 10 sekundžių. Naudokite grandinės pertraukiklio kortelę, kad nustatytumėte, kurie teikėjai susiduria su problemomis.
+**Pro patarimas:** Sveikatos puslapis automatiškai atnaujinamas kas 10 sekundžių. Naudokite grandinės pertraukiklio kortelę, kad nustatytumėte, kurie paslaugų teikėjai susiduria su problemomis.
 
 ---
 
@@ -1249,17 +1249,17 @@ Automatinis maršruto parinktuvas yra visiškai aprašytas [AUTO-COMBO.md](../ro
 
 ## 🔌 MCP ir A2A integracija
 
-„OmniRoute“ yra ir **MCP serveris** („Model Context Protocol“), ir **A2A serveris** („Agent-to-Agent JSON-RPC 2.0“). Bet kuri su MCP suderinama IDE ar agentų prieglobos sistema gali tiesiogiai iškviesti „OmniRoute“ įrankius — papildomas tarpinis komponentas nereikalingas.
+OmniRoute yra tiek an**MCP serveris** (Model Context Protocol) ir an**A2A serveris** (Agent-to-Agent JSON-RPC 2.0). Bet kuris su MCP suderinamas IDE arba agento pagrindinis kompiuteris gali tiesiogiai iškviesti OmniRoute įrankius — nereikia jokio papildomo įpakavimo.
 
-### MCP perdavimo būdai
+### MCP transportas
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Srautinis HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (IDE papildiniams, kurie pirmenybę teikia stdio)
+- **Srautinis HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (skirta IDE papildiniams, kurie teikia pirmenybę stdio)
 
-### „Claude Desktop“ prijungimas
+### Prijunkite Claude Desktop“.
 
-Redaguokite `~/Library/Application Support/Claude/claude_desktop_config.json` („macOS“) arba atitinkamą failą „Windows“ / „Linux“ sistemoje:
+Redaguoti `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) arba lygiavertį Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1272,13 @@ Redaguokite `~/Library/Application Support/Claude/claude_desktop_config.json` (�
 }
 ```
 
-### „Cursor“ / „Continue“ / „VS Code MCP“ prijungimas
+### Prijunkite Cursor / Tęsti / VS Kodas MCP
 
-Naudokite SSE URL `http://localhost:20128/api/mcp/sse` ir „Bearer“ API raktą, sugeneruotą skiltyje **Valdymo skydelis → API raktai**.
+Naudokite SSE URL `http://localhost:20128/api/mcp/sse` ir nešiklio API raktą, sugeneruotą** Prietaisų skydelio → API klavišai** .
 
-### Aprėptys
+### Taikymo sritis
 
-Šiuo metu MCP apibrėžia 32 įvardytas aprėptis. Kiekvieną „Bearer“ raktą galima apriboti konkrečiomis aprėptimis — autoritetingą aprėpčių ir įrankių sąrašą rasite dokumente [MCP-SERVER.md](../frameworks/MCP-SERVER.md), o JSON-RPC schemą — dokumente [A2A-SERVER.md](../frameworks/A2A-SERVER.md).
+MCP apibrėžia pavadintas sritis. Kiekvienas nešiklio raktas gali būti apribotas konkrečiomis apimtimis — žr. [MCP-SERVER.md](../frameworks/MCP-SERVER.md) autoritetingą apimtį ir įrankių inventorių ir [A2A-SERVER.md](../frameworks/A2A-SERVER.md) JSON-RPC schemą.
 
 ---
 

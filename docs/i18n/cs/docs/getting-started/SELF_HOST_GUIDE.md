@@ -10,7 +10,7 @@
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +47,11 @@ Není vyžadován žádný řetězec nástrojů pro sestavení, žádný uzel, �
 
 ## Krok 1 — Konfigurace (1 min)
 
-Stáhněte si dva soubory vlastního hostitele do prázdného adresáře, připněte k značce vydání a vytvořte si `.env` ze šablony:
+Stáhněte si dva soubory vlastního hostitele do prázdného adresáře a vytvořte si `.env` ze šablony. Pobočka `main` obsahuje nejnovější verzi:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -68,7 +68,7 @@ REQUIRE_API_KEY=true          # was false — lock the endpoint down
 APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 ```
 
-`REQUIRE_API_KEY=true` způsobí, že požadavky `/v1` vyžadují klíč API (funguje také relace řídicího panelu přihlášeného uživatele) a řídicí panel vyžaduje přihlášení, jakmile existuje heslo. Při první návštěvě vytvoříte přihlašovací heslo v průvodci onboarding na dashboardu; přeskočení tohoto kroku vypne přihlášení k řídicímu panelu, a to i se `REQUIRE_API_KEY=true`. Docker port-forwarding způsobí, že váš prohlížeč nebude pro kontejner vypadat lokálně, takže po odeslání hesla vás průvodce požádá o jednorázový bootstrap token, který kontejner v tu chvíli vytiskne do svého protokolu:
+`REQUIRE_API_KEY=true` vyžaduje, aby požadavky `/v1` vyžadovaly klíč API (funguje také relace řídicího panelu přihlášeného uživatele) a řídicí panel vyžaduje přihlášení, jakmile existuje heslo. Při první návštěvě vytvoříte přihlašovací heslo v průvodci onboarding na dashboardu; přeskočení tohoto kroku vypne přihlášení k řídicímu panelu, a to i se `REQUIRE_API_KEY=true`. Docker port-forwarding způsobí, že váš prohlížeč nebude pro kontejner vypadat lokálně, takže po odeslání hesla vás průvodce požádá o jednorázový bootstrap token, který kontejner v tu chvíli vytiskne do svého protokolu:
 
 ```bash
 docker logs omniroute | grep BOOTSTRAP
@@ -84,7 +84,7 @@ Ostatní proměnné (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_ME
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Stáhne `cheaperinference/omniroute:latest` (multi-oblouk AMD64 + ARM64, ~ 530 MB komprimovaný) a `redis:8.8.5-alpine`, spustí obě a před spuštěním aplikace čeká, až bude Redis v pořádku.
+Stáhne `cheaperinference/omniroute:latest` (multi-oblouk AMD64 + ARM64, ~ 530 MB komprimovaný) a `redis:8.8.6-alpine`, spustí obě a před spuštěním aplikace čeká, až bude Redis v pořádku.
 
 ### Krok 3 — ověřit (30 s)
 
@@ -204,7 +204,7 @@ Pro TLS / doménu spusťte Caddy nebo Traefik vpředu a `APP_BIND_HOST` ponechte
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Soubory vlastního hostitele nejsou ve vašem aktuálním adresáři. Nejprve si je stáhněte (viz [krok 1](#step-1--configure-1-min) ); dodávají se od verze 3.8.51, takže URLs připnuté tagem pro verzi 3.8.50 nebo starší neexistují. Ve verzi 3.8.50 použijte [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Soubory vlastního hostitele nejsou ve vašem aktuálním adresáři. Nejprve si je stáhněte (viz [krok 1](#step-1--configure-1-min) ). Jsou pro verzi 3.8.51 a novější. Ve verzi 3.8.50 použijte [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

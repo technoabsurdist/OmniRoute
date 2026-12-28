@@ -272,47 +272,36 @@ codex -p chat     # cx/gpt-5.5, hakuna kiwango kilichowekwa (chaguo-msingi la se
 
 ---
 
-## Kutengeneza profaili kiotomatiki kwa `omniroute setup-codex`
+## Inazalisha wasifu kiotomatiki na `omniroute setup-codex`
 
-Ukiendesha OmniRoute kwenye VPS, unaweza kutengeneza faili za profaili kiotomatiki kutoka kwenye katalogi ya sasa ya modeli:
+Ukiendesha OmniRoute kwenye VPS, unaweza kutengeneza faili za wasifu kiotomatiki kutoka kwa orodha ya mifano ya moja kwa moja:
 
 ```bash
-# Kutoka kwenye VPS (hutumia OmniRoute ya ndani kwenye porti 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Kutoka kwenye mashine yoyote — elekeza kwenye VPS yako
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Hakiki bila kuandika faili
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Tengeneza profaili za GLM na Kimi pekee
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Andika kwenye saraka maalum
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Amri hiyo huchukua `/v1/models`, hutumia profaili zilizoboreshwa kwa modeli zinazojulikana, hutumia metadata ya katalogi kama mbadala kwa modeli nyingine za maandishi zinazooana, na huandika `~/.codex/<name>.config.toml` kwa kila moja. Ni idempotenti — ni salama kuiendesha tena.
+Amri huleta `/v1/models`, hutumia wasifu ulioratibiwa kwa miundo inayojulikana, hurudi nyuma kwenye metadata ya katalogi kwa miundo mingine ya maandishi inayooana, na huandika `~/.codex/<name>.config.toml` kwa kila moja. Idempotent — ni salama kwa kukimbia tena.
 
-Ikiwa `config.toml` ya msingi haina ufafanuzi wa `model_providers.omniroute`, matumizi ya moja kwa moja ya
-`setup-codex` hujumuisha ufafanuzi huo katika kila faili saidizi inayotengenezwa, kwa kutumia endpointi ya
-ndani au ya mbali iliyochaguliwa. Huacha faili ya msingi bila kubadilishwa. Ufafanuzi uliopo wa mtoa huduma
-hurithiwa, ikiwa ni pamoja na endpointi na mipangilio yake ya uthibitishaji. TOML batili ya msingi
-husimamisha utengenezaji kabla ya profaili kuandikwa.
+Ikiwa msingi `config.toml` hauna ufafanuzi `model_providers.omniroute`, `setup-codex` wazi inajumuisha ufafanuzi huo katika kila safu inayotolewa, kwa kutumia ncha ya ndani au ya mbali iliyochaguliwa. Inaacha faili ya msingi bila kubadilika. Ufafanuzi uliopo wa mtoa huduma umerithiwa, ikijumuisha sehemu yake ya mwisho na mipangilio ya uthibitishaji. TOML ya msingi batili inasimamisha uundaji kabla ya kuandika wasifu.
 
-Unapotoa `--api-key` au `OMNIROUTE_API_KEY`, mtoa huduma anayefafanuliwa upya hurejelea
-`env_key = "OMNIROUTE_API_KEY"`; ufunguo wenyewe kamwe hauhifadhiwi wala kuchapishwa katika
-hakikisho. Weka kigezo hicho katika mazingira ambako unaanzisha Codex. Bila ufunguo
-uliotolewa, ufafanuzi mpya hauna sharti la ufunguo, kwa ajili ya instansi ya OmniRoute
-iliyosanidiwa kukubali maombi yasiyo na uthibitishaji.
+Unaposambaza `--api-key` au `OMNIROUTE_API_KEY`, mtoa huduma mpya anarejelea `env_key = "OMNIROUTE_API_KEY"`; ufunguo wenyewe hauhifadhiwi kamwe au kuchapishwa katika onyesho la kukagua. Weka utofauti huo katika mazingira ambayo unazindua Codex. Bila ufunguo uliotolewa, ufafanuzi mpya hauna mahitaji muhimu, kwa mfano wa OmniRoute uliosanidiwa kukubali maombi ambayo hayajaidhinishwa.
 
-Usawazishaji otomatiki wa katalogi wa hiari uliofafanuliwa hapa chini huhifadhi ufafanuzi wa watoa huduma ambao tayari
-upo katika faili saidizi lakini hauanzishi mipangilio mipya ya watoa huduma; sanidi mtoa huduma
-kwanza kwa usanidi wa moja kwa moja au dashibodi. Mipangilio iliyopo ya mtoa huduma huondolewa
-kwenye hakikisho za `--dry-run` kwa sababu inaweza kuwa na vitambulisho vinavyosimamiwa na mwendeshaji.
+Katalogi ya kusawazisha kiotomatiki iliyofafanuliwa hapa chini huhifadhi ufafanuzi wa watoa huduma tayari katika wekeleo lakini haibandui mipangilio mipya ya mtoa huduma; sanidi mtoa huduma kwanza kwa usanidi wazi au dashibodi. Mipangilio iliyopo ya mtoa huduma imeachwa kwenye uhakiki wa programu-jalizi kwa sababu inaweza kuwa na vitambulisho vinavyodhibitiwa na opereta.
 
-OmniRoute pia inaweza **kusawazisha kiotomatiki** faili hizi hizi za profaili baada ya ugunduzi/uletaji uliofanikiwa wa modeli za mtoa huduma kubadilisha katalogi ya sasa. Kipengele hiki ni **cha hiari na kimezimwa kwa chaguo-msingi**: kiwashe kutoka kwenye **dashibodi ya CLI Code** ("CLI profile auto-sync" → Codex), au weka `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (pia huzingatia `CLI_ALLOW_CONFIG_WRITES`, ambacho kimewashwa kwa chaguo-msingi). Kikiwashwa, huandika tu faili tofauti za profaili za `~/.codex/*.config.toml`; kamwe hakibadilishi `~/.codex/config.toml` inayotumika/ya chaguo-msingi, mipangilio ya Codex-lb, uthibitishaji, au uteuzi wa mtoa huduma.
+OmniRoute pia inaweza** kusawazisha kiotomatiki** faili hizi za wasifu baada ya mfano wa mtoaji aliyefaulu discovery/import kubadilisha katalogi ya moja kwa moja. Hii ni** chagua kuingia na uzime kwa chaguo-msingi** : kuigeuza kutoka kwa**CLI Code dashibodi** ("CLI profile auto-sync" → Codex), au weka `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (pia inaheshimu `CLI_ALLOW_CONFIG_WRITES`, iwashwe kwa chaguo-msingi). Ikiwezeshwa huandika tu faili tofauti za wasifu `~/.codex/*.config.toml` ; haibadilishi kamwe mipangilio ya active/default `~/.codex/config.toml`, Codex-lb, auth, au uteuzi wa mtoaji.
 
 ---
 

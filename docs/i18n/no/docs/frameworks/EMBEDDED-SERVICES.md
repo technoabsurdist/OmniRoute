@@ -236,7 +236,7 @@ Installer 9Router fra npm. Oppretter `DATA_DIR/services/9router/` med sin egen `
 | `409`  | Installerer allerede (lås holdt)                           |
 | `500`  | npm installasjon mislyktes — se `message` for vennlig feil |
 
-**Merknader:** Bruker `execFile('npm', [...])` — uten skall, ingen interpolasjon (hard regel #13). EACCES feil vises som vennlige meldinger.
+**Merknader:** Bruker `execFile('npm', [...])` — ingen skall, ingen interpolasjon (hard regel #13). EACCES feil vises som vennlige meldinger.
 
 ---
 
@@ -470,6 +470,16 @@ Bifrost er en Go AI-gateway relay backend (`@maximhq/bifrost`). Den bruker samme
 
 **Ruting av ledninger:** Når `BIFROST_BASE_URL` er deaktivert og den overvåkede Bifrost-forekomsten kjører, bruker `getBifrostRoutingConfig()` (i `routingBackend.ts`) automatisk `http://127.0.0.1:{port}` som relébasen URL. Eksplisitt `BIFROST_BASE_URL` env har alltid forrang.
 
+**Forespørsler som forblir på den opprinnelige rørledningen:** Bifrost velger sin egen leverandørkonto. Forespørslene som trenger kontoen eller postene til OmniRoute betjenes av OmniRoute selv. På `/v1/chat/completions` og `/v1/messages` bærer de overskriften `X-Routing-Fallback: bifrost-ineligible`, også når `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- en redaksjonsbryter er på (forespørsel PII, svar PII eller legitimasjon);
+- en global pre-request hook eller en plugin er aktiv;
+- nøkkelen logger av, eller forespørselen bærer `x-omniroute-no-log`;
+- modellen er en kombinasjon eller en `auto` -rute, eller nøkkelen eller forespørselen fikser en annen modell;
+- API nøkkelen har tillatte eller foretrukne kontoer, en utgående proxy, kvotepooler, en grense for samtidige økter, et budsjett (sitt eget, for gruppen eller teamet), en symbolgrense eller en per minutt eller månedlig nøkkelkvote.
+
+En slik forespørsel trenger en leverandørkonto i OmniRoute; en konto som bare eksisterer i Bifrost-konfigurasjonen tjener ikke den. Modeller, endepunkter, tidsplan og forespørselsgrensene for en nøkkel kontrolleres før sidevognen kalles opp.
+
 ---
 
 ### 4.5 Dario-endepunkter (12 ruter)
@@ -484,7 +494,7 @@ open-wa (`@open-wa/wa-automate`) driver en hodeløs Chromium-forekomst (via Pupp
 | ------ | --------------------------------- | --------------------------------------------------- |
 | `POST` | `/api/services/openwa/install`    | Installer open-wa fra npm (`@open-wa/wa-automate`)  |
 | `POST` | `/api/services/openwa/start`      | Start open-wa på port 8323 (standard)               |
-| `POST` | `/api/services/openwa/stop`       | Stopp åpen-wa                                       |
+| `POST` | `/api/services/openwa/stop`       | Stopp åpent                                         |
 | `POST` | `/api/services/openwa/restart`    | Start open-wa på nytt                               |
 | `POST` | `/api/services/openwa/update`     | Oppdater til nyere versjon                          |
 | `GET`  | `/api/services/openwa/status`     | Live + DB -status                                   |
@@ -493,7 +503,7 @@ open-wa (`@open-wa/wa-automate`) driver en hodeløs Chromium-forekomst (via Pupp
 
 **API nøkkel:** injisert som `WA_KEY` — open-was generiske `WA_*` -prefixed env-overstyring kartlegger den til `--key`/`-k` CLI alternativet (`dist/cli/setup.js::envArgs()`, verifisert mot den installerte 4.76.0-pakken). Prefiks `ow_` når generert av `generateServiceApiKey()`. open-wa leser nøkkelen tilbake fra en `key`/`api_key` HTTP header (ikke `Authorization: Bearer`); `/api-docs*` er eksplisitt unntatt fra kontrollen (`setupAuthenticationLayer` in `dist/cli/server.js`), så helseproben trenger ingen auth-header.
 
-**Sammenkobling:** open-wa er uoffisielt og ikke tilknyttet WhatsApp — det tilkoblede nummeret medfører en forbudsrisiko fra WhatsApp sin egen automatiseringsdeteksjon. Ved første start blir sammenkoblings- QR koden skrevet ut til stdout og dukket opp gjennom den eksisterende Logs panel/SSE strømmen — det er ikke noe dedikert QR-bildeendepunkt i denne integrasjonen ennå.
+**Paring:** open-wa er uoffisielt og ikke tilknyttet WhatsApp — det tilkoblede nummeret medfører en forbudsrisiko fra WhatsApp sin egen automatiseringsdeteksjon. Ved første start blir sammenkoblings- QR koden skrevet ut til stdout og dukket opp gjennom den eksisterende Logs panel/SSE strømmen — det er ikke noe dedikert QR-bildeendepunkt i denne integrasjonen ennå.
 
 ---
 
@@ -525,7 +535,7 @@ sing-box har samme endepunktform som Mux — no `rotate-key` rute, ingen API -n�
 
 | Metode | Sti                                          | Beskrivelse                                                  |
 | ------ | -------------------------------------------- | ------------------------------------------------------------ |
-| `POST` | `/api/services/singbox/install`              | Last ned + bekreft den festede sing-box-utgivelsen           |
+| `POST` | `/api/services/singbox/install`              | Last ned + verifiser den festede sing-box-utgivelsen         |
 | `POST` | `/api/services/singbox/start`                | Start sing-box (`sing-box run -c config.json`)               |
 | `POST` | `/api/services/singbox/stop`                 | Stopp synge-boks                                             |
 | `POST` | `/api/services/singbox/restart`              | Start sing-box på nytt                                       |
@@ -552,12 +562,10 @@ Denne proxyen:
 - Videresender forespørselen til `http://127.0.0.1:{port}/{path}` (kun loopback)
 - Striper innkommende `cookie` og `authorization` overskrifter (ingen lekkasje av OmniRoute økt)
 - Injiserer `Authorization: Bearer {apiKey}` for 9Router-autentisering
-- Striper `set-cookie`, `content-security-policy`, `x-frame-options`, `cross-origin-*` fra svaret
+- Fjerner `set-cookie`, `content-security-policy`, `x-frame-options`, `cross-origin-*` fra svaret
 - Omskriver HTML svar for å injisere `<base href>` og normalisere absolutte baner (`/foo` → `/dashboard/.../embed/foo`)
 
-WebSocket oppgraderinger for det innebygde dashbordet håndteres av en følgeserver på en dedikert port (se `src/lib/services/embedWsProxy.ts`).
-
-Hver oppgradering er autorisert før tunnelen åpnes, med de samme reglene som HTTP innbyggingsruten: peeren må være loopback uten omvendt proxy-videresendingsoverskrift, en nettleser `Origin` må være en dashboard-opprinnelse (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` extend the loopback standards), og den som ringer trenger en dashbord-økt eller en API -påloggingsnøkkel med administrasjonsomfang med mindre dashboard kan deaktiveres.
+WebSocket oppgraderinger for det innebygde dashbordet håndteres av en følgeserver på en dedikert port (se `src/lib/services/embedWsProxy.ts`). Hver oppgradering er autorisert før tunnelen åpner, med de samme reglene som HTTP innbyggingsruten: peeren må være loopback uten omvendt proxy-videresendingsoverskrift, en nettleser `Origin` må være en dashboard-opprinnelse (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` utvide tilbakesløyfestandardene), og den som ringer trenger en dashboard-økt eller en API -nøkkel med administrasjonsomfang med mindre dashboard kan deaktiveres.
 
 **Sikkerhet:** Embed proxy-rutene er klassifisert under `LOCAL_ONLY_API_PREFIXES` og kan bare nås fra loopback. En angriper som skaffer seg en JWT via en Cloudflare/Ngrok tunnel kan ikke proxy til innebygde tjenester.
 

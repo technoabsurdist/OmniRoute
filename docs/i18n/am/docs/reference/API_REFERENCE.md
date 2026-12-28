@@ -634,7 +634,7 @@ curl --fail-with-body "$OMNIROUTE_BASE_URL/v1/music/generations" \
 | GET  | `/api/v1/vscode/{token}/`                 | OpenAI ካታሎግ ተለዋጭ ስም           |
 | GET  | `/api/v1/vscode/{token}/models`           | OpenAI ሞዴሎች ተለዋጭ ስም           |
 | POST | `/api/v1/vscode/{token}/chat/completions` | OpenAI tokenized ተለዋጭ ስም      |
-| POST | `/api/v1/vscode/{token}/responses`        | OpenAI ምላሽ ተለዋጭ ስም            |
+| POST | `/api/v1/vscode/{token}/responses`        | OpenAI ምላሾች ተለዋጭ ስም           |
 | POST | `/api/v1/vscode/{token}/api/chat`         | Ollama tokenized ተለዋጭ ስም      |
 | GET  | `/api/v1/vscode/{token}/api/tags`         | Ollama tags ተለዋጭ ስም           |
 
@@ -685,7 +685,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **የአቅራቢ አንጓዎችን ደረጃ ይስጡ፡** `POST /v1/rerank` ወደ OpenAI-ተኳሃኝ የአቅራቢ አንጓዎች (oMLX፣ vLLM፣ Infinity፣ TEI ከጌትዌይ ጀርባ፣…) እንደ `<node-prefix>/<model>` ይመራሉ። Loopback nodes (`localhost`፣ `127.0.0.1`፣ `172.16.0.0/12`) ሁል ጊዜ ብቁ ናቸው፣ እና የአስተናጋጅ ስሞችም እንዲሁ ኦፕሬተሩ በ `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` ውስጥ ይዘረዝራል (ለምሳሌ Docker/Compose አገልግሎት ስም እንደ `http://reranker:8080/v1`፣ እነዚህ በቀጥታ በ `HTTP(S)_PROXY` ወይም በግንኙነት በተሰካ ፕሮክሲ በኩል አይጠሩም)። አንጓዎች በማንኛውም ሌላ አስተናጋጅ — a LAN box ወይም Tailscale peer — ብቁ የሚሆኑት ኦፕሬተሩ የ `RERANK_REMOTE_PROVIDER_NODES` ባህሪ ባንዲራ ሲያነቃ ብቻ ነው።** እና** የመስቀለኛ መንገድ URL አቅራቢውን ወደ ውጪ URL ፖሊሲ (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`) ያልፋል። የማህደረ ትውስታ ኢንጂን ሪራንክ እርምጃ ይህን መንገድ በ loopback ላይ ይጠራዋል፣ ስለዚህ በማስታወሻ ቅንጅቶች ውስጥ `rerankProviderModel` የሚገዛው ተመሳሳይ ህግ ነው።
 >
-> **የአካባቢ አገልጋይ ቅርጾች፡-** መስቀለኛ መንገድ በ `<base>/v1/rerank` እና በ 404, በ `<base>/rerank` (Infinity, TEI) ይባላል. ወደ ላይ ያለው አካል ሁለቱንም የ Cohere/OpenAI ሆሄያት (`documents`, `return_documents`) እና TEI ሆሄ (`texts`, `return_text`) ይሸከማል, እና የላይኛው ምላሽ ወደ Cohere ኤንቨሎፕ የተለመደ ነው: TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` ከቀጭን መግቢያ መንገዶች, እና Voyage-style `{data: [...]}` ሁሉም በ `{results: [{index, relevance_score, document?}]}` እና በ `top_n` ተደርድረው ወደ ደንበኛ ይመለሳሉ።
+> **የአካባቢ አገልጋይ ቅርጾች፡-** መስቀለኛ መንገድ በ `<base>/v1/rerank` እና በ 404, በ `<base>/rerank` (Infinity, TEI) ይባላል. መንገዱ አስቀድሞ በ `/rerank` ወይም `/reranks` የሚያልቅ መሰረታዊ URL እንደ-is — appending `/v1/rerank` ተብሎ የሚጠራው ሁለት እጥፍ የሆነ መንገድ (`…/v1/reranks/v1/rerank`) ያመነጫል 404s። ወደ ላይ ያለው አካል ሁለቱንም Cohere/OpenAI ሆሄያት (`documents`፣ `return_documents`) እና TEI አጻጻፍ (`texts`፣ `return_text`) ይይዛል፣ እና ወደ ላይ ያለው ምላሽ ወደ Cohere ኤንቨሎፕ የተለመደ ነው TEI's bare `[{index, score, text}]`፣ `{results: [{index, score}]}` ከቀጭን መግቢያ መንገዶች፣ እና Voyage-style `{data: [...]}` ሁሉም በ `{results: [{index, relevance_score, document?}]}` ደርድር ወደ ደንበኛ ይመለሳሉ `top_n`
 
 > **የአቅራቢ-መስቀለኛ መንገድ ግኝት፡-** በOpenAI-ተኳሃኝ የአቅራቢ መስቀለኛ መንገድ ላይ ያሉ ሞዴሎች በ `GET /v1/models` ውስጥ በመስቀለኛ ቅድመ ቅጥያ ስር ይታያሉ። ምንም የማለቂያ ነጥብ ሜታዳታ የሌላቸው ረድፎች (ለአካባቢው `/v1/models` ዝርዝሮች የተለመደ) የመስቀለኛ መንገድን `apiType` ይወርሳሉ፣ ስለዚህ የ `embeddings` node ሞዴሎች `type: "embedding"` ናቸው እና የ `rerank` መስቀለኛ መንገድ ሞዴሎች ለመወያየት ከመፍታት ይልቅ `type: "rerank"` ናቸው። በተመሳሰለ ወይም በእጅ በተጨመረው ረድፍ ላይ ግልጽ የሆነ `supportedEndpoints` አሁንም ቅድሚያ ይሰጣል።
 
@@ -709,7 +709,7 @@ POST /v1/decisions {
 }
 ```
 
-በ `/v1/decisions` የ API ቁልፍ የሞዴል ፍቃድ ዝርዝር፣ የ `decisions` የመጨረሻ ነጥብ ምድብ፣ በጀት እና የግንኙነት ወሰን ማንኛውም ምስክርነት ከመነበቡ በፊት ተረጋግጧል። ማረጋገጫው የተከማቸ `openai` ግንኙነት በቁልፍ ወሰን ውስጥ ነው (በፍፁም የአካባቢ ቁልፍ አይደለም)። የግንኙነት መሠረት URL የሚከበረው እዚህ OmniRoute ላይ የማይጠቁም ማስረጃዎች ፣ጥያቄ ወይም ቁርጥራጮች ሳይኖር `http(s)` URL ሲሆን ብቻ ነው። ጥሪው የሚሄደው ልክ እንደ `decision` አውቶ ራውተር ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ) ባለበት ተመሳሳይ የጥበቃ ትራንስፖርት ነው፡ አቅራቢው ወደ ውጭ የሚሄድ ጠባቂ፣ ዳግም ሙከራዎች የሉም፣ አቅጣጫ መቀየር የለም፣ የ 5 ሰአታት ጊዜ ማብቂያ እና 64 KB የመልስ ካፕ (ትልቁ መልስ 502 ነው)። የጥያቄ አካላት በ 4 MiB የተገደቡ ናቸው። እያንዳንዱ ጥሪ አዲስ `Idempotency-Key` ይልካል። ስህተቶቹ የሚሸከሙት ወደ ላይ ያለውን ሁኔታ ብቻ ነው፣ በጭራሽ አካሉ፣ URL፣ ቁልፉ ወይም መጠየቂያው።
+በ `/v1/decisions` የ API ቁልፍ የሞዴል ፍቃድ ዝርዝር፣ የ `decisions` የመጨረሻ ነጥብ ምድብ፣ በጀት እና የግንኙነት ወሰን ማንኛውም ምስክርነት ከመነበቡ በፊት ተረጋግጧል። ማረጋገጫው የተከማቸ `openai` ግንኙነት በቁልፍ ወሰን ውስጥ ነው (በፍፁም የአካባቢ ቁልፍ አይደለም)። የግንኙነት መሠረት URL የሚከበረው እዚህ OmniRoute ላይ የማይጠቁም ማስረጃዎች ፣ጥያቄ ወይም ቁርጥራጮች ሳይኖሩበት `http(s)` URL ሲሆን ብቻ ነው። ጥሪው የሚሄደው ልክ እንደ `decision` አውቶ ራውተር ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ) ባለበት ተመሳሳይ የጥበቃ ትራንስፖርት ነው፡ አቅራቢው ወደ ውጭ የሚሄድ ጠባቂ፣ ዳግም ሙከራዎች የሉም፣ አቅጣጫ መቀየር የለም፣ የ 5 ሰአታት ጊዜ ማብቂያ እና 64 KB የመልስ ካፕ (ትልቁ መልስ 502 ነው)። የጥያቄ አካላት በ 4 MiB የተገደቡ ናቸው። እያንዳንዱ ጥሪ አዲስ `Idempotency-Key` ይልካል። ስህተቶቹ የሚሸከሙት ወደ ላይ ያለውን ሁኔታ ብቻ ነው፣ በጭራሽ አካሉን፣ URL፣ ቁልፉን ወይም መጠየቂያውን ብቻ ነው።
 
 ### ዳራ እና የማያቋርጥ ምላሾች
 
@@ -1508,7 +1508,7 @@ Loopback-ብቻ አስተዳደር መንገድ (አስተዳዳሪ auth)። የ
 
 ---
 
-## የድምጽ ቅጂ ወደ ጽሑፍ መቀየር
+## የድምጽ ቅጂ
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1516,64 +1516,39 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-የተዋቀረ ማንኛውንም STT አቅራቢ በመጠቀም የድምጽ ፋይሎችን ወደ ጽሑፍ ይቀይሩ። የመጀመሪያው የመንገድ
-ክፍል ቤተኛውን አቅራቢ ይመርጣል (`openai/…`, `deepgram/…`)። የሌላ አቅራቢን ሞዴል
-እንደገና የሚያቀርቡ ጌትዌዮች ብቁ መለያ ይጠቀማሉ
-(`openrouter/deepgram/nova-3`)።
+ማንኛውንም የተዋቀሩ STT አቅራቢን በመጠቀም የድምጽ ፋይሎችን ገልብጥ። የመጀመሪያው መንገድ ክፍል ቤተኛ አቅራቢውን ይመርጣል (`openai/…`, `deepgram/…`). የሌላ ሻጭ ሞዴልን እንደገና ወደ ውጭ የሚልኩ መግቢያ መንገዶች ብቁ የሆነ መታወቂያ (`openrouter/deepgram/nova-3`) ይጠቀማሉ።
 
-በ**Speech to Text** ትር ውስጥ **Codex Transcribe (OAuth)** ይምረጡ፣ ወይም
-`model=cx/transcribe` ይላኩ (`codex/transcribe` እንዲሁ ይሰራል)። OmniRoute
-ነባር የCodex OAuth ግንኙነትን እንደገና ይጠቀማል እና ቀረጻውን ወደ ChatGPT የውስጥ
-የቅጂ መቀየሪያ መጨረሻ ነጥብ ይልካል።
+ይምረጡ**Codex ግልባጭ (OAuth)** በውስጡ** ለጽሑፍ ንግግር** ትር፣ ወይም `model=cx/transcribe` ላክ (`codex/transcribe` እንዲሁ ይሰራል)። OmniRoute ያለውን Codex OAuth ግንኙነት እንደገና ይጠቀማል እና ቅጂውን ወደ ChatGPT ውስጣዊ ግልባጭ የመጨረሻ ነጥብ ይልካል።
 
-> **ይፋዊ ያልሆነ መጨረሻ ነጥብ።** ይህ በOpenAI የተመዘገበ API አይደለም። ድምጹ ወደ
-> OpenAI የሚላከው በCodex OAuth መለያ ስር ነው (በግንኙነቱ በተዋቀረው ፕሮክሲ በኩል)፣ እና
-> መጨረሻ ነጥቡ ያለ ማስታወቂያ ሊቀየር ወይም መስራቱን ሊያቆም ይችላል። ይህ በሞዴል ብቻ
-> የሚነቃ አማራጭ ነው፦ `cx/transcribe` በራስ-ሰር በጭራሽ አይመረጥም። ወደ OpenAI
-> ለመላክ ፈቃድ ላላችሁባቸው ድምጾች ብቻ ይጠቀሙበት።
+> **ኦፊሴላዊ ያልሆነ የመጨረሻ ነጥብ።** ይህ የተመዘገበ OpenAI API አይደለም። ኦዲዮው ወደ OpenAI በ Codex OAuth መለያ (በግንኙነቱ የተዋቀረ ፕሮክሲ በኩል) ይላካል፣ እና የመጨረሻው ነጥብ ያለማሳወቂያ ሊቀየር ወይም መስራት ሊያቆም ይችላል። መርጦ መግባቱ በሞዴል ብቻ ነው `cx/transcribe` በጭራሽ በራስ አልተመረጠም። ወደ OpenAI ለመላክ ስልጣን ለተሰጠው ድምጽ ብቻ ይጠቀሙበት።
 
-ይህ ሞዴል እስከ 25 MiB እና 120 ሰከንድ የሚደርስ multipart `file` ይቀበላል። አማራጩ
-`response_format` `json` (ነባሪ፣ `text` መስክ ያለው) ወይም `text` ነው። ቋንቋ፣
-ጥያቄዎች፣ የጊዜ ማህተሞች እና የንዑስ ርዕስ ቅርጸቶች አይደገፉም። FFmpeg ድምጹን
-በአካባቢው ወደ mono 16 kHz PCM16 WAV ይቀይራል። FFmpeg በ`PATH` ላይ መኖር አለበት፦ ነባሪው Docker
-ምስል ይህን አያካትትም፣ ስለዚህ በ`--build-arg OMNIROUTE_INSTALL_FFMPEG=1` ይገንቡ።
-FFmpeg ከሌለ ጥያቄው በ503 ይከሽፋል።
+ይህ ሞዴል ባለብዙ ክፍል `file` እስከ 25 MiB እና 120 ሰከንድ ይቀበላል። የአማራጭ `response_format` `json` (ነባሪ፣ ከ `text` መስክ ጋር) ወይም `text` ነው። ቋንቋ፣ መጠየቂያዎች፣ የጊዜ ማህተሞች እና የትርጉም ጽሑፎች አይደገፉም። FFmpeg ኦዲዮውን በአካባቢው ወደ ሞኖ 16 kHz PCM16 WAV ይለውጠዋል። FFmpeg በ `PATH` ላይ መሆን አለበት፡ ነባሪ Docker ምስል አያካትትም ስለዚህ በ `--build-arg OMNIROUTE_INSTALL_FFMPEG=1` ይገንቡ። ያለ FFmpeg ጥያቄው በ 503 አይሳካም.
 
-**ጥያቄ፦**
+**ጥያቄ፡-**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**ምላሽ፦**
+**ምላሽ፡-**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**የሞዴል መለያ ምሳሌዎች፦** `openai/whisper-1` (የOpenAI ቁልፍ ያስፈልጋል)፣
-`openrouter/deepgram/nova-3` (የOpenRouter ቁልፍ ያስፈልጋል)፣
-`deepgram/nova-3` (ቤተኛ የDeepgram ቁልፍ ያስፈልጋል)። ብቻውን የሚጠቀም
-`deepgram/nova-3` ጥያቄ **OpenRouterን አይጠቀምም**።
+**ምሳሌ መታወቂያዎች፡-** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. ቅድመ ቅጥያው አቅራቢውን ይመርጣል. ያ አገልግሎት አቅራቢ ቁልፍ ከሌለው ጥያቄው ተመሳሳዩን ሞዴል ወደ ሚዘረዘረው እና የእርስዎ API ቁልፍ የማይዘጋው ወደ መጀመሪያው የተገናኘው አቅራቢ ይሄዳል፣ ስለዚህ `deepgram/nova-3` ቁልፍ ካለው ብቻ OpenRouter በኩል ያልፋል OpenRouter ለብጁ አቅራቢ የሚሆን ኦዲዮ ከዚያ አቅራቢ ጋር ይቆያል።
 
-**የሚደገፉ ቅርጸቶች፦** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
+**የሚደገፉ ቅርጸቶች፡** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`)፦** በGemini Live
-WebSocket ላይ የፋይል-ሁነታ የቅጂ መቀየር (የGemini API ቁልፍ ያስፈልጋል)። ሰቀላው በ`ffmpeg`
-ወደ 16 kHz mono PCM ይቀየራል (`PATH` ላይ መኖር አለበት፣ ፋይሉ ቀድሞውኑ 16 kHz mono PCM WAV ካልሆነ በስተቀር)፣
-ወደ ክፍለ ጊዜው ይለቀቃል እና የመጨረሻው ጽሑፍ እንደ `{ "text": "..." }` ይመለሳል። አማራጭ
-`language` እና `prompt` የቅጽ መስኮች ወደ ፊት ይተላለፋሉ። ገደቦች፦ ከ25 MiB በላይ የሆኑ ሰቀላዎች ወይም
-ከ10 ደቂቃ በላይ የሚረዝም የተፈታ ድምጽ በ`413` ምላሽ ይሰጣሉ፤ ከ60 ሰከንድ በላይ የሚሰራ
-ልወጣ ይቋረጣል እና በ`504` ምላሽ ይሰጣል። የAPI ቁልፉ የሚላከው በ`x-goog-api-key` ራስጌ
-ብቻ ነው፣ በWebSocket URL ውስጥ በጭራሽ አይላክም።
+**OpenAI (`openai/gpt-transcribe`፣ `openai/whisper-1`):** የ `json` ቅርጸትን በ `gpt-transcribe` ተጠቀም። ተደጋጋሚ `languages[]` እና `keywords[]` ቅጽ መስኮች ይወስዳል; አንድ ነጠላ `language` እንደ `languages[]` ይተላለፋል። ለጊዜ ማህተሞች፣ `verbose_json`፣ `srt` ወይም `vtt`፣ `whisper-1` ይጠቀሙ፣ OpenAI በ2027-02-26 ከ `/v1/audio/translations` ጋር ይዘጋል።
+
+**Gemini ቀጥታ (`gemini/gemini-3.5-transcribe-live`):** የፋይል-ሞድ ግልባጭ በ Gemini ቀጥታ WebSocket (የ Gemini API ቁልፍ ያስፈልገዋል)። ሰቀላው ወደ 16 kHz ሞኖ PCM በ `ffmpeg` (በ `PATH` ላይ መሆን አለበት፣ ፋይሉ ቀድሞውኑ 16 kHz ሞኖ PCM WAV ካልሆነ በስተቀር) ወደ ክፍለ-ጊዜው ይለቀቃል እና የተጠናቀቀው ጽሑፍ `{ "text": "..." }` ሆኖ ይመለሳል። አማራጭ `language` እና `prompt` ቅጽ መስኮች ተላልፈዋል። ገደቦች፡ ከ25 MiB በላይ የሚሰቀሉ ወይም ከ10 ደቂቃ በላይ የሚረዝሙ ዲኮድ የተደረገ ኦዲዮ `413` መልስ; ከ60 ሰከንድ በላይ የሚፈጅ ልወጣ ተገድሎ `504` ይመልሳል። የ API ቁልፉ የሚላከው በ `x-goog-api-key` ራስጌ ብቻ ነው፣ በጭራሽ በ WebSocket URL ውስጥ።
 
 ---
 
@@ -1675,7 +1650,7 @@ Content-Type: application/json
 
 > **የመርሃግብር ማስታወሻዎች** (`setBudgetSchema`): `apiKeyId` ያስፈልጋል; ቢያንስ አንዱ `dailyLimitUsd`፣ `weeklyLimitUsd` ወይም `monthlyLimitUsd` ከዜሮ በላይ መሆን አለበት። አማራጭ መስኮች `warningThreshold` (0–1)፣ `resetInterval` (`daily` | `weekly` | `monthly`)፣ `resetTime` (`HH:MM`)። የቅርስ `{keyId, limit, period}` ቅርፅ `400 Bad Request` ይመልሳል።
 
-> ከዜሮ በላይ ያለው እያንዳንዱ ገደብ በራሱ ጊዜ (ቀን፣ ሳምንት ከሰኞ ጀምሮ፣ የቀን መቁጠሪያ ወር፣ UTC፣ በ `resetTime` የተለወጠ) ተፈጻሚ ይሆናል። `resetInterval` ማጠቃለያው እና የማስጠንቀቂያው ሪፖርት የተደረገበትን ጊዜ ይመርጣል። አንድ የቆየ ህግ አሁንም ከላይ ይተገበራል `resetInterval` `weekly` ወይም `monthly` ሲሆን እና የወቅቱ ገደብ ዜሮ ሲሆን `dailyLimitUsd` እንዲሁ ከጠቅላላው የወር አበባ ወጪ ጋር ይጣራል። ውድቅ የተደረገ ጥያቄ `Retry-After` እምቢ ያለውን ገደብ ዳግም ማስጀመር ነው። ብዙ ሲያደርጉ, የቅርብ ጊዜ.
+> ከዜሮ በላይ ያለው እያንዳንዱ ገደብ በራሱ ጊዜ (ቀን፣ ሳምንት ከሰኞ ጀምሮ፣ የቀን መቁጠሪያ ወር፣ UTC፣ በ `resetTime` የተለወጠ) ተፈጻሚ ነው። `resetInterval` ማጠቃለያው እና የማስጠንቀቂያው ሪፖርት የተደረገበትን ጊዜ ይመርጣል። አንድ የቆየ ህግ አሁንም ከላይ ይተገበራል `resetInterval` `weekly` ወይም `monthly` ሲሆን እና የወቅቱ ገደብ ዜሮ ሲሆን `dailyLimitUsd` እንዲሁ ከጠቅላላው የወር አበባ ወጪ ጋር ይጣራል። ውድቅ የተደረገ ጥያቄ `Retry-After` እምቢ ያለውን ገደብ ዳግም ማስጀመር ነው። ብዙ ሲያደርጉ, የቅርብ ጊዜ.
 
 ## የቶከን ገደቦች
 

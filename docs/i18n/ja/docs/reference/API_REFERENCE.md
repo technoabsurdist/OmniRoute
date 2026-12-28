@@ -760,38 +760,19 @@ POST /v1/videos/generations { "model": "runway/gen-3", "prompt": "..." }
 POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 ```
 
-> **プロバイダー ノードを再ランク付けします。** `POST /v1/rerank` OpenAI 互換のプロバイダー ノードにもルーティングします
-> (oMLX、 vLLM、 Infinity 、ゲートウェイの背後にあるTEI ) は`<node-prefix>/<model>`としてアドレス指定されます。ループバック
-> ノード (`localhost`、 `127.0.0.1`、 `172.16.0.0/12`) は常に適格であり、ホスト名も同様です。
-> `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS`の演算子リスト (たとえば、次のようなDocker/Composeサービス名)
-> `http://reranker:8080/v1`として;これらは直接呼び出され、 `HTTP(S)_PROXY`や a
-> 接続の固定されたプロキシ）。他のノード
-> ホスト— LANボックス、またはTailscaleピア— 、オペレーターが有効にした場合にのみ適格です。
-> `RERANK_REMOTE_PROVIDER_NODES`機能フラグ**そして**ノードのベースURLがプロバイダーを渡す
-> アウトバウンドURLポリシー (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`)。
-> メモリ エンジンの再ランク ステップでは、このルートが呼び出されます。
-> ループバックなので、同じルールがメモリ設定の`rerankProviderModel`に適用されます。
+> **プロバイダー ノードを再ランク付けします。** `POST /v1/rerank` 、 `<node-prefix>/<model>`としてアドレス指定される OpenAI 互換プロバイダー ノード (oMLX、 vLLM、 Infinity、ゲートウェイの背後にあるTEI ) にもルーティングします。ループバック ノード (`localhost`、 `127.0.0.1`、 `172.16.0.0/12`) は常に適格であり、オペレーターが`OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS`にリストするホスト名も同様です (たとえば、 `http://reranker:8080/v1`などのDocker/Composeサービス名。これらは、 `HTTP(S)_PROXY`や接続の固定プロキシを介さずに直接呼び出されます)。他のホスト— LANボックス、またはTailscaleピア—上のノードは、オペレータが`RERANK_REMOTE_PROVIDER_NODES`機能フラグを有効にした場合にのみ適格です。**そして**ノードのベースURLは、プロバイダーのアウトバウンドURLポリシー (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`) を渡します。メモリ エンジンの再ランク ステップはループバック経由でこのルートを呼び出すため、同じルールがメモリ設定の`rerankProviderModel`に適用されます。
 >
-> **ローカルサーバーの形状:**ノードは`<base>/v1/rerank`で呼び出され、404 では`<base>/rerank`で呼び出されます。
-> (無限大、 TEI)。上流の本文には、両方のCohere/OpenAIスペル (`documents`、
-> `return_documents`) とTEIスペル (`texts`、 `return_text`)、およびアップストリーム応答は次のようになります。
-> Cohereエンベロープに正規化: TEIの裸の`[{index, score, text}]`、 `{results: [{index, score}]}`
-> from thin gateways, and Voyage-style `{data: [...]}` all come back to the client as
-> `{results: [{index, relevance_score, document?}]}`、スコア順に並べ替えられ、 `top_n`で上限が設定されます。
+> **ローカルサーバーの形状:**ノードは`<base>/v1/rerank`で呼び出され、404 では`<base>/rerank` (Infinity、 TEI) で呼び出されます。パスがすでに`/rerank`または`/reranks`で終わっているベースURL 、そのまま—と呼ばれ、そこに`/v1/rerank`追加すると、404 秒の 2 倍のパス (`…/v1/reranks/v1/rerank`) が生成されます。アップストリームの本文にはCohere/OpenAIスペル (`documents`、 `return_documents`) とTEIスペル (`texts`、 `return_text`) の両方が含まれ、アップストリームの応答はCohereエンベロープに正規化されます。 TEIのベア`[{index, score, text}]`、シン ゲートウェイからの`{results: [{index, score}]}` 、および Voyage スタイルの`{data: [...]}`すべて`{results: [{index, relevance_score, document?}]}`としてクライアントに返され、スコアによってソートされ、 `top_n`でキャップされます。 。
 
-> **プロバイダーノードの検出:** OpenAI 互換プロバイダー ノード上のモデルは`GET /v1/models`に表示されます
-> ノードプレフィックスの下にあります。エンドポイントメタデータを持たない行 (ローカル`/v1/models`リストに典型的)
-> ノードの`apiType`継承するため、 `embeddings`ノードのモデルは`type: "embedding"`および
-> `rerank`ノードのモデルは、デフォルトではチャットではなく`type: "rerank"`です。明示的な
-> 同期された行または手動で追加された行の`supportedEndpoints`が引き続き優先されます。
+> **プロバイダーノードの検出:** OpenAI 互換プロバイダー ノード上のモデルは`GET /v1/models`のノード プレフィックスの下に表示されます。エンドポイント メタデータを持たない行 (ローカル`/v1/models`リストに典型的) はノードの`apiType`を継承するため、デフォルトでチャットするのではなく、 `embeddings`ノードのモデルは`type: "embedding"`なり、 `rerank`ノードのモデルは`type: "rerank"`になります。同期された行または手動で追加された行の明示的な`supportedEndpoints`引き続き優先されます。
 
-### 型付き判定
+### 型付きの決定
 
-判定モデルは、テキストを生成する代わりに、較正された確率を用いて型付きの質問に回答します。これらは決してチャットモデルではなく、2 つのワイヤー形式が相互に変換されることもありません。
+意思決定モデルは、テキストを生成するのではなく、調整された確率で入力された質問に回答します。これらは決してチャット モデルではなく、2 つのワイヤ形式が相互に変換されることはありません。
 
 - `POST /v1/systemone` —システム 1 `{ model, state, questions: { <id>: … } }` (TypeSafe Jev、 OpenRouter Decision、 Cloudflare Workers AI、ローカルOllama、Nace、Liquid AI、 LunaRoute)。 Nace は`nace/drex-max-v1.2`と`nace/drex-max-finance`を提供します。液体AI決定モデルは`liquid/`プレフィックス (たとえば`liquid/d1.2`) を使用し、 LunaRoute `lunaroute/clef-flash`と`lunaroute/djev`を提供します (`lr/`も機能します)。それぞれが独自の接続のAPIキーを使用します。
-- `POST /v1/decisions` — `openai` 接続によって提供されるネイティブ OpenAI Decisions `{ model, input, questions: [...] }`。モデルは `openai/gpt-6-luna` です（裸の `gpt-6-luna` も使用できます）。回答は質問の順序で返され、変更されません。
-- `GET /v1/systemone/models` — 両方の種類を含む 1 つのカタログです。各行には `api_format`（`systemone` または `decisions`）が示されます。`limit` / `after` によって最終リストをページングします。`X-OmniRoute-Catalog-Status` ヘッダーには `complete`、`partial`、または `unavailable`（503）が設定されます。
+- `POST /v1/decisions` —ネイティブOpenAI決定`{ model, input, questions: [...] }`、 `openai`接続によって提供されます。モデルは`openai/gpt-6-luna` (素の`gpt-6-luna`も動作します)。回答は質問順にそのまま返されます。
+- `GET /v1/systemone/models` —両方の種類の 1 つのカタログ。各行はその`api_format` (`systemone`または`decisions`) に名前を付けます。 `limit` / `after`ページの最終リスト。 `X-OmniRoute-Catalog-Status`ヘッダーは、 `complete`、 `partial`または`unavailable`を読み取ります (503)。
 
 ```bash
 POST /v1/decisions {
@@ -805,11 +786,11 @@ POST /v1/decisions {
 }
 ```
 
-`/v1/decisions` では、認証情報が読み取られる前に、API キーのモデル許可リスト、`decisions` エンドポイントカテゴリ、予算、接続スコープが確認されます。認証情報には、キーのスコープ内に保存された `openai` 接続が使用されます（環境キーは決して使用されません）。接続のベース URL は、認証情報、クエリ、フラグメントを含まず、この OmniRoute を指していない `http(s)` URL である場合にのみ尊重されます。呼び出しは、`decision` 自動ルーター（[AUTO-COMBO](../routing/AUTO-COMBO.md)）と同じ保護されたトランスポートを通過します。リトライは行わず、リダイレクトもせず、タイムアウトは 5 秒、回答の上限は 64 KB です（これを超える回答は 502 になります）。リクエストボディの上限は 4 MiB です。各呼び出しでは新しい `Idempotency-Key` が送信されます。エラーにはアップストリームのステータスのみが含まれ、アップストリームのボディ、URL、キー、プロンプトは決して含まれません。
+`/v1/decisions`では、認証情報が読み取られる前に、 APIキーのモデル ホワイトリスト、 `decisions`エンドポイント カテゴリ、バジェット、および接続スコープがチェックされます。資格情報は、キーのスコープ内に保存された`openai`接続です (環境キーではありません)。接続ベースURL 、資格情報、クエリ、またはこのOmniRouteを指さないフラグメントのない`http(s)` URLである場合にのみ受け入れられます。コールは、 `decision`自動ルーター ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ) と同じ保護されたトランスポートを介して発信されます。プロバイダーのアウトバウンド ガード、再試行なし、リダイレクトなし、タイムアウトは 5 秒、 KB応答上限は 64 (より大きな応答は 502) です。リクエストボディは 4 MiBに制限されます。呼び出しごとに新しい`Idempotency-Key`が送信されます。エラーはアップストリームのステータスのみを伝え、その本体、 URL、キー、またはプロンプトは伝えません。
 
 ### バックグラウンド応答と永続的な応答
 
-永続モードでは、サポートされているモデルが 1 つの応答リクエストを最大 24 時間推論し続けることができます。リクエストがない限りオフになっており、使用率が高くなる可能性があります。これは、 `openai`接続および[Codexアプリサーバー プロバイダー](../guides/CODEX-APP-SERVER-PROVIDER.md#persistent-mode)で動作します。
+永続モードでは、サポートされているモデルが 1 つの応答リクエストを最大 24 時間推論し続けることができます。リクエストがない限りオフになり、使用率が高くなる可能性があります。これは、 `openai`接続および[Codexアプリサーバー プロバイダー](../guides/CODEX-APP-SERVER-PROVIDER.md#persistent-mode)で動作します。
 
 ```bash
 POST /v1/responses {
@@ -820,9 +801,9 @@ POST /v1/responses {
 }
 ```
 
-OpenAI接続の場合、 OmniRoute `persistent_mode: true` `reasoning.experimental.persistent.deadline: "24h"`に変換し、 `clock`ツールが存在しない場合は追加します。自分で`reasoning.experimental.persistent`送信することもできます。 `"24h"`のみが受け入れられる期限です。 `reasoning.effort: "persistent"` 、 Codexアプリサーバー上でのみ動作します。同じリクエスト内の固定`reasoning.effort`、 `truncation`または`conversation`は 400 を返します。また、そのモードをサポートしていないプロバイダーも同様です。
+OpenAI接続の場合、 OmniRoute `persistent_mode: true` `reasoning.experimental.persistent.deadline: "24h"`に変換し、 `clock`ツールが存在しない場合は追加します。自分で`reasoning.experimental.persistent`送信することもできます。 `"24h"`のみが受け入れられる期限です。 `reasoning.effort: "persistent"` 、 Codexアプリサーバー上でのみ動作します。同じリクエスト内の固定`reasoning.effort`、 `truncation` 、または`conversation`は 400 を返します。また、そのモードをサポートしていないプロバイダーも同様です。
 
-ID で応答を追跡するには、ストリーミングを使用せずに`background: true`を使用して応答を作成します。 Codexアプリサーバーでは、これには永続モードも必要です。 ストリーミングされた応答は追跡されないため、これらのルートはそれらに対して 404 を返します。 On OpenAI, use a connection with the default base URL and a catalog model that supports the Responses API: a request that OmniRoute has to send through Chat Completions loses `background` and completes in the original call.
+To follow a response by its id, create it with `background: true` and without streaming. On the Codex app-server this also requires Persistent mode. Streamed responses are not tracked, so these routes return 404 for them. On OpenAI, use a connection with the default base URL and a catalog model that supports the Responses API: a request that OmniRoute has to send through Chat Completions loses `background` and completes in the original call.
 
 - `GET /v1/responses/{id}`現在のステータスを返します。 Codexアプリサーバー ターンの出力は、それを開始したOmniRouteプロセスがターン終了後最大 24 時間保持している間のみ利用できます。再起動後、ステータスは空の出力で戻ります。 APIキーの要求ログがオフになっている場合、 `output`は常に空になります。
 - `POST /v1/responses/{id}/cancel`それをキャンセルします。
@@ -1694,63 +1675,39 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-設定されている任意の STT プロバイダーを使用して音声ファイルを文字起こしします。パスの最初の
-セグメントでネイティブプロバイダーを選択します（`openai/…`、`deepgram/…`）。別のベンダーのモデルを
-再エクスポートするゲートウェイでは、修飾済み ID を使用します
-（`openrouter/deepgram/nova-3`）。
+構成されたSTTプロバイダーを使用して音声ファイルを文字起こしします。最初のパス セグメントでは、ネイティブ プロバイダー (`openai/…`、 `deepgram/…`) が選択されます。別のベンダーのモデルを再エクスポートするゲートウェイは、修飾 ID (`openrouter/deepgram/nova-3`) を使用します。
 
-**Speech to Text** タブで **Codex Transcribe (OAuth)** を選択するか、
-`model=cx/transcribe`（`codex/transcribe` も使用可能）を送信します。OmniRoute は既存の Codex OAuth
-接続を再利用し、録音を ChatGPT の内部文字起こしエンドポイントに送信します。
+選択**Codex転記 (OAuth)**で**音声からテキストへ**タブをクリックするか、 `model=cx/transcribe`を送信します (`codex/transcribe`も機能します)。 OmniRoute既存のCodex OAuth接続を再利用し、録音をChatGPTの内部転写エンドポイントに送信します。
 
-> **非公式のエンドポイントです。** これは OpenAI の文書化された API ではありません。音声は
-> 接続に設定されたプロキシを経由し、Codex OAuth アカウントで OpenAI に送信されます。また、
-> エンドポイントは予告なく変更されたり、動作しなくなったりする可能性があります。これはモデルによる
-> オプトイン方式のみで、`cx/transcribe` が自動選択されることはありません。OpenAI への送信が許可されている
-> 音声に対してのみ使用してください。
+> **Unofficial endpoint.** This is not a documented OpenAI API. The audio is sent to OpenAI under the Codex OAuth account (through the connection's configured proxy), and the endpoint can change or stop working without notice. It is opt-in by model only: `cx/transcribe` is never auto-selected. Use it only for audio you are authorized to send to OpenAI.
 
-このモデルは、最大 25 MiB、120 秒の multipart `file` を受け付けます。オプションの
-`response_format` は `json`（デフォルト。`text` フィールドを含む）または `text` です。言語、
-プロンプト、タイムスタンプ、字幕形式はサポートされていません。FFmpeg は音声をローカルで
-モノラル 16 kHz PCM16 WAV に変換します。FFmpeg は `PATH` 上に存在する必要があります。デフォルトの Docker
-イメージには含まれていないため、`--build-arg OMNIROUTE_INSTALL_FFMPEG=1` を指定してビルドしてください。
-FFmpeg がない場合、リクエストは 503 で失敗します。
+このモデルは、最大 25 MiBおよび 120 秒のマルチパート`file`を受け入れます。オプションの`response_format`は、 `json` (デフォルト、 `text`フィールド付き) または`text`です。言語、プロンプト、タイムスタンプ、および字幕の形式はサポートされていません。 FFmpegオーディオをローカルでモノラル 16 kHz PCM16 WAVに変換します。 FFmpeg `PATH`上に存在する必要があります。デフォルトのDockerイメージにはこれが含まれていないため、 `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`を使用してビルドします。 FFmpegがないと、リクエストは 503 で失敗します。
 
-**リクエスト:**
+**リクエスト：**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**レスポンス:**
+**応答：**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**モデル ID の例:** `openai/whisper-1`（OpenAI キーが必要）、
-`openrouter/deepgram/nova-3`（OpenRouter キーが必要）、
-`deepgram/nova-3`（ネイティブの Deepgram キーが必要）。単独の
-`deepgram/nova-3` リクエストでは、OpenRouter は使用されません。
+**モデル ID の例:** `openai/gpt-transcribe`、 `deepgram/nova-3`、 `openrouter/deepgram/nova-3`。プレフィックスによってプロバイダーが選択されます。そのプロバイダーにキーがない場合、リクエストは同じモデルをリストし、 APIキーがブロックしない最初に接続されたプロバイダーに送信されます。そのため、 OpenRouterのみにキーがある場合、 `deepgram/nova-3`はOpenRouterを経由します。カスタム プロバイダーの音声はそのプロバイダーに残ります。
 
-**サポートされている形式:** `mp3`、`wav`、`m4a`、`flac`、`ogg`、`webm`。
+**サポートされている形式:** `mp3`、 `wav`、 `m4a`、 `flac`、 `ogg`、 `webm`。
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** Gemini Live
-WebSocket 経由のファイルモード文字起こし（Gemini API キーが必要）です。アップロードされたファイルは
-`ffmpeg` で 16 kHz モノラル PCM に変換され（ファイルがすでに 16 kHz モノラル PCM WAV の場合を除き、
-`PATH` 上に存在する必要があります）、セッションにストリーミングされ、確定したテキストが
-`{ "text": "..." }` として返されます。オプションの `language` および `prompt` フォームフィールドは転送されます。
-制限事項: 25 MiB を超えるアップロード、またはデコード後の音声が 10 分を超える場合は
-`413` が返されます。変換に 60 秒を超えてかかる場合は強制終了され、`504` が返されます。API キーは
-`x-goog-api-key` ヘッダーでのみ送信され、WebSocket URL に含まれることはありません。
+**OpenAI (`openai/gpt-transcribe`、 `openai/whisper-1`):** `gpt-transcribe`では`json`形式を使用します。 `languages[]`および`keywords[]`フォーム フィールドを繰り返し使用します。単一の`language`は`languages[]`として転送されます。タイムスタンプ`verbose_json`、 `srt`または`vtt`には、 `whisper-1`使用します。これは、 OpenAI `/v1/audio/translations`とともに 2027-02-26 にシャットダウンします。
+
+**Geminiライブ (`gemini/gemini-3.5-transcribe-live`):** Gemini Live WebSocketを介したファイルモードの転写 ( Gemini APIキーが必要)。アップロードは`ffmpeg`を使用して 16 kHzモノラルPCMに変換され (ファイルが既に 16 kHzモノラルPCM WAVでない限り、 `PATH`上にある必要があります)、セッションにストリーミングされ、最終的なテキストが`{ "text": "..." }`として返されます。オプションの`language`および`prompt`フォーム フィールドが転送されます。制限: 25 MiBを超えるアップロード、または 10 分を超えるデコードされた音声は`413`応答します。 60 秒を超えて実行される変換は強制終了され、 `504`と応答します。 APIキーは`x-goog-api-key`ヘッダーでのみ送信され、 WebSocket URLでは送信されません。
 
 ---
 

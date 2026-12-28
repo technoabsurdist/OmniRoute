@@ -104,11 +104,12 @@ Opakované prehrávanie je povolené, keď `requiresReasoningReplay(provider, mo
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 keep_thinking; varianty `-nothink` zostávajú vylúčené)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
-Pridanie nového prísneho provider/model znamená pripojenie k jednému z týchto zoznamov a napísanie testu jednotky, ktorý potvrdzuje injekciu opakovaného prehrávania. V popise PR by sa mal uviesť presný reťazec 400 na začiatku, ktorý motivoval zmenu.
+Pridanie nového prísneho provider/model znamená pripojenie k jednému z týchto zoznamov a napísanie testu jednotky, ktorý potvrdzuje injekciu opakovaného prehrávania. Opis PR by mal uvádzať presný reťazec 400 v smere toku, ktorý motivoval zmenu.
 
 ## REST API
 
@@ -157,11 +158,12 @@ Cache odhaľuje dva koncové body pod `src/app/api/cache/reasoning/route.ts`. Ob
 ## Prevádzkové poznámky
 
 - **Upratovanie:** `cleanupReasoningCache()` vyčistí položky pamäte s vypršanou platnosťou a spustí `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Pravidelne to volajú pracovníci zdravotnej kontroly.
-- **Obnova po havárii:** Po reštarte je pamäť prázdna, ale DB stále obsahuje položky, ktorým uplynula platnosť. Prvé vyhľadávanie pre daný `tool_call_id` je DB hit; následné vyhľadávania sú zásahy do pamäte.
+- **Obnova po havárii:** Po reštarte je pamäť prázdna, ale DB stále obsahuje neukončené záznamy. Prvé vyhľadávanie pre daný `tool_call_id` je DB hit; následné vyhľadávania sú zásahy do pamäte.
 - **Poznámka k inovácii:** záznamy pretrvávali pred zmenou menného priestoru provider/model používajú predchádzajúci súhrn a už sa nezhodujú; zostávajú v SQLite, kým nevypršia ich 2 h TTL a potom sa vyčistia.
 - **Bez uvažovania, bez vyrovnávacej pamäte:** `cacheReasoningFromAssistantMessage` vráti `0` keď správa asistenta nemá pole `reasoning_content` / `reasoning`, takže odpovede bez premýšľania nič nestoja.
-- **Zápis je tiež chránený:** obe volacie stránky v `chatCore.ts` (nestreamingové a streamingové) volajú `cacheReasoningFromAssistantMessage()` iba vtedy, keď `requiresReasoningReplay(provider, model)` je `true` — rovnaký predikát kontroly na strane čítania. Inštalácie, ktoré sa nikdy nedotknú poskytovateľa prehrávania, prestanú platiť za zápis, aktualizáciu indexu a try/catch pri každej odpovedi nesúcej dôvod.
+- **Zápis je tiež chránený:** obe volacie stránky v `chatCore.ts` (nestreamingové a streamingové) volajú `cacheReasoningFromAssistantMessage()` len vtedy, keď `requiresReasoningReplay(provider, model)` je `true` — rovnaký predikát kontroly na strane čítania. Inštalácie, ktoré sa nikdy nedotknú poskytovateľa prehrávania, prestanú platiť za zápis, aktualizáciu indexu a try/catch pri každej odpovedi nesúcej dôvod.
 - **Neprísni poskytovatelia:** Keď `requiresReasoningReplay` je `false` a cieľový formát je OpenAI, prekladateľ** prúžky** akékoľvek pole `reasoning_content` z odchádzajúcich správ — OpenAI Chat Completions to neakceptuje.
+- **Oportunistické uchovávanie Qwen4:** Predvolená hodnota `preserve_thinking` Qwen4 je zapnutá a NVIDIA/Inferway akceptuje `reasoning_content` ozvenu pri následných otáčkach nástroja. Tieto modely uchovávajú skutočné client/translated alebo zachytené uvažovanie v histórii nástroja vo formáte OpenAI a prehrávajú myslenie uložené vo vyrovnávacej pamäti v histórii nástroja Claude-target, zatiaľ čo varianty `-nothink` zostávajú vylúčené a nestriktní hostitelia nedostávajú žiadny syntetický zástupný symbol pre chýbajúcu vyrovnávaciu pamäť pre žiadny cieľový formát.
 
 ## Vlastníctvo Múzy Nepriehľadné-uvažujúce
 

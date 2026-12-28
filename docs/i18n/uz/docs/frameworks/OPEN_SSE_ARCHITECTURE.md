@@ -407,22 +407,24 @@ Keng tarqalgan tarjimalar:
 
 ## MCP serveri
 
-`open-sse/mcp-server/` **Model Context Protocol** serverini amalga oshiradi:
+`open-sse/mcp-server/` amalga oshiradi** Model kontekst protokoli** server:
 
-- **110 ta vosita** (provayderlarni boshqarish, kombinatsiyalar, xotira, kesh, siqish, proksi, ko‘nikmalar, geymifikatsiya, plaginlar, Notion, Obsidian, mahalliy korpus)
-- **3 ta transport**: stdio, SSE, Streamable HTTP
-- Batafsil avtorizatsiya uchun **33 ta doira**
+- **Asboblar** (provayder boshqaruvi, kombinatsiyalar, xotira, kesh, siqish, proksi-server, ko'nikmalar, o'yinlashtirish, plaginlar, Notion, Obsidian, mahalliy korpus)
+- **3 ta transport** : stdio, SSE, Streamable HTTP
+- **Qo'llash sohalari** nozik ruxsatnoma uchun
 
-### Vositalarni ro‘yxatdan o‘tkazish
+[MCP-SERVER.md](MCP-SERVER.md) joriy asboblar soniga ega.
 
-Vositalar `open-sse/mcp-server/tools/` ichida alohida fayllar sifatida ro‘yxatdan o‘tkaziladi, ularning har biri nom, sxema, ishlov beruvchi va doirani eksport qiladi:
+### Asbobni ro'yxatdan o'tkazish
+
+Asboblar `open-sse/mcp-server/tools/` da mustaqil fayllar sifatida roʻyxatga olingan, ularning har biri nom, sxema, ishlov beruvchi va qamrovni eksport qiladi:
 
 ```ts
 // open-sse/mcp-server/tools/getHealth.ts
 import { z } from "zod";
 export default {
   name: "omniroute_get_health",
-  description: "Tizim holatining joriy tasvirini olish",
+  description: "Get system health snapshot",
   scope: "read:health",
   inputSchema: z.object({}),
   handler: async (_args, ctx) => {
@@ -434,23 +436,23 @@ export default {
 ### Transportlar
 
 ```ts
-// stdio (CLI orqali foydalanish)
+// stdio (CLI usage)
 startMcpStdio(server);
 
-// SSE (HTTP asosidagi oqimli uzatish)
+// SSE (HTTP-based streaming)
 startMcpSse(server, port);
 
-// Streamable HTTP (zamonaviy MCP)
+// Streamable HTTP (modern MCP)
 startMcpStreamable(server, port);
 ```
 
 ### Avtorizatsiya
 
-Har bir vosita chaqiruvi doira tekshiruvlaridan o‘tadi (`open-sse/mcp-server/auth/`):
+Har bir asbob chaqiruvi qamrovni tekshirishdan o'tadi (`open-sse/mcp-server/auth/`):
 
 ```ts
 if (!hasScope(apiKey, "providers:read")) {
-  throw new Error("Doira yetarli emas");
+  throw new Error("Insufficient scope");
 }
 ```
 

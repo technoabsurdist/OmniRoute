@@ -75,6 +75,8 @@ export function register(program, ctx) {
 }
 ```
 
+`--base-url`, `--context` u `--api-key` huma għażliet ta ' `omniroute`. Terġax tiddikjarahom fil-kmand tiegħek: aqrahom minn `cmd.optsWithGlobals()`, bħal hawn fuq.
+
 ## API tal-kuntest tal-plugin
 
 L-oġġett `ctx` mgħoddi lil `register(program, ctx)`:

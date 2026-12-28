@@ -84,7 +84,7 @@ OmniRouteは、3 つの異なる、しかし関連した復元メカニズムが
 
 - OAuthベース: 5秒
 - APIキーベース: 3秒
-- API キー 429: アップストリームの`Retry-After`/reset headers/parseableリセット テキストを優先します
+- API キー 429: アップストリーム`Retry-After` /reset headers/parseableリセット テキストを優先します
 - バックオフ: `baseCooldownMs * 2 ** failureIndex`
 
 **プロバイダーごとの再試行遅延。**プロバイダーの詳細ページには、**再試行の遅延**(自動、15 秒から最大 1 時間) を選択します。 `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1 ～ 21600、 `PATCH /api/resilience`まで) を保存します。レート制限エラーによってアップストリームの再試行ヒントが伝えられない場合、その値がプロバイダーのスケーリングされたバックオフを置き換え、 `backoffLevel`を 0 (`open-sse/services/rotationConfig.ts::overrideFor`) にリセットします。レート制限エラーの優先順位、最も高い順: アップストリーム再試行ヒント、次に接続ごとの`providerSpecificData.rotationOverrides.rateLimitResetSeconds`、次にプロバイダーごとの再試行遅延、次に env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`、次にスケーリングされたバックオフ。フィールドは自動で削除されます。これはレート制限の理由にのみ影響し、最終状態には影響しません。
@@ -107,7 +107,7 @@ OmniRouteは、3 つの異なる、しかし関連した復元メカニズムが
 
 **Reasoning frames restart the content-stall budget.** A reasoning model can think for minutes before its first visible token: Claude streams `thinking_delta` frames whose thinking text may be empty, and the Responses API streams one reasoning item after another. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) recognises these frames, and the watchdog restarts its budget on each one instead of cancelling the turn. They are still not model output, so a turn that ends with reasoning only is still reported as empty, and a turn that stops reasoning and only sends heartbeats still trips the watchdog.
 
-空ではない署名を持つKiroのバイナリ`reasoningContentEvent`フレームは、エグゼキュータを通じてこの推論アクティビティを空の`reasoning_content`デルタとして保存します。署名は転送されません。メタデータ、不完全なフレーム、空の署名によってコンテンツ予算が再開されることはありません。独立したアクティブ ストリーム タイムアウトとクライアント キャンセルは引き続き適用されます (`open-sse/executors/kiro/reasoning.ts`)。
+空ではない署名を持つKiroのバイナリ`reasoningContentEvent`フレームは、エグゼキューターを通じてこの推論アクティビティを空の`reasoning_content`デルタとして保存します。署名は転送されません。メタデータ、不完全なフレーム、空の署名によってコンテンツ予算が再開されることはありません。独立したアクティブ ストリーム タイムアウトとクライアント キャンセルは引き続き適用されます (`open-sse/executors/kiro/reasoning.ts`)。
 
 **ターミナル状態 (NOTクールダウン):**
 
@@ -123,7 +123,7 @@ OmniRouteは、3 つの異なる、しかし関連した復元メカニズムが
 
 `providerSpecificData.disableCooling === true` 、あらゆる一時的な障害があっても接続をルーティング可能に保ちます。エラーは引き続き記録されますが (`lastError`、 `errorCode`)、次のようになります。
 
-- 持続的な冷却は決して固着しません: `src/lib/db/providers.ts`内の`buildMergedConnectionUpdate()` 、将来の`rateLimitedUntil`、一時的な`testStatus` (`unavailable` / `rate_limited`)、および`backoffLevel`から`stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`) を、作成者が作成したものであればドロップします。 `setConnectionRateLimitUntil()`は何も行いません。
+- persisted cooling never sticks: `buildMergedConnectionUpdate()` in `src/lib/db/providers.ts` drops a future `rateLimitedUntil`, a transient `testStatus` (`unavailable` / `rate_limited`) and `backoffLevel` through `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`), whichever writer produced them; `setConnectionRateLimitUntil()` is a no-op;
 - フラグを有効にすると、すでに永続化されていたものがクリアされ、 `clearCoolingForOptedOutConnections()`起動時にそのような行をスイープします。
 - モデル ロックアウト (`lockModel`、 `lockExactModel`、 `recordModelLockoutFailure`、 `isModelLocked`)、 Codex子 (codex/spark) クールダウン、接続スコープのサーキット ブレーカー、コンボ接続ごとのクールダウン トラッカー、アカウント セマフォ ブロック、およびレート制限マネージャーのアップストリームは、すべての読み取り`isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`、2s キャッシュ) を一時停止します。
 
@@ -131,7 +131,7 @@ OmniRouteは、3 つの異なる、しかし関連した復元メカニズムが
 
 ### Claude OAuth使用量の壁: 低優先レーン+セッション制限のリセット
 
-**範囲：** 1 つのClaudeサブスクリプション (OAuth) 接続。どちらの特徴も**接続ごとのオプトイン**( `providerSpecificData`接続→ Claudeセクション→ `lowPriorityMode` / `autoLimitReset`を編集、両方ともデフォルトでオフ)、 Claudeコードの`/low-priority`および`/limit-reset`コマンド ( Claudeコード 2.1.263 からキャプチャされたワイヤ コントラクト) をミラーリングします。
+**範囲：** 1 つのClaudeサブスクリプション (OAuth) 接続。どちらの特徴も**接続ごとのオプトイン**( `providerSpecificData`接続→ Claudeセクション→ `lowPriorityMode` / `autoLimitReset`を編集、どちらもデフォルトでオフ)、 Claudeコードの`/low-priority`および`/limit-reset`コマンド ( Claudeコード 2.1.263 からキャプチャされたワイヤ コントラクト) をミラーリングします。
 
 **実装：**
 
@@ -146,7 +146,7 @@ OmniRouteは、3 つの異なる、しかし関連した復元メカニズムが
 
 - ウォール 429 では、執行者は申し出を受け入れ、すぐに再試行します。**同じ**`anthropic-usage-limit: slow`のアカウント。レーンは、アナウンスされた`anthropic-ratelimit-unified-reset` (+ 60s 猶予) までアクティブのままであり、そのウィンドウ内のすべてのリクエストにはヘッダーが含まれます。傍受された 429 は`handleChatCore`に到達しないため、接続は**ない**クールダウンに入り、回転されません。
 - 後の応答では`anthropic-ratelimit-unified-slow-status` : `active` / `not_needed`車線を維持します。 `slot_busy` (429) または`529` 、サーバーの`anthropic-ratelimit-unified-slow-retry-after` (デフォルト 20 秒、クランプ 5 ～ 600 秒、 ± 30% ジッター) を待ってから、 `anthropic-ratelimit-unified-slow-max-wait` (デフォルト 20 分、クランプ 1 分～6 時間) —を超えてレーンが終了し、10 分間の冷却により再受け入れがブロックされるまで待って再試行します。さらに、待機時間は、リクエスト自体のアップストリーム開始タイムアウト (`resolveFetchStartTimeout`、デフォルトでは 10 分) から 5 秒のマージンを差し引いた残り時間によって制限されます。この制限がないと、デフォルトの 20 分の max-wait がリクエストを超えて存続し、スリープが待機中に中止され、正常な`max_wait`終了+クールオフの代わりに`TimeoutError`が表示されます。
-- `weekly_limit` / `budget_exhausted` / `off` / `ineligible`、5時間ウィンドウロールオーバー、または`ineligible` + `anthropic-ratelimit-unified-overage-in-use: true` (支払われた超過料金が壁を覆うため、どのステータスでも`extra_usage`として終了します) レーンを終了します。その後、応答は通常のクールダウン パスに流れます。 `budget_exhausted` 、発表された予算リセット (≤ 8 日間) まで記憶されます。
+- `weekly_limit` / `budget_exhausted` / `off` / `ineligible`、5時間ウィンドウロールオーバー、または`ineligible` + `anthropic-ratelimit-unified-overage-in-use: true` (支払われた超過料金が壁を覆うため、どのステータスでも`extra_usage`として終了します) レーンを終了します。その後、応答は通常のクールダウン パスに流れます。 `budget_exhausted` 、発表された予算リセットまで記憶されます (≤ 8 日間)。
 - ウォール チェックは、実行者自身の 400 回の試行内再試行 (コンテキスト編集、 thinking/effortクランプ、パラメータの自動学習) の後に実行されるため、これらの再試行の 1 回でのみ表面化したウォール 429 は、クールダウン パスに到達せずにインターセプトされたままになります。
 - 状態は接続ごとにメモリ内にあります (再起動には、再受け入れに 1 つの追加ウォール 429 がかかります)。
 
@@ -206,9 +206,9 @@ OmniRouteは、3 つの異なる、しかし関連した復元メカニズムが
 
 - TTL解像度: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - ピンselection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- 新しいピン: `fill-first`、 `priority`および`cost-optimized`新しいセッションを優先順位で最初の適格なアカウントに固定します (同時実行上限に達したアカウントをスキップします)。そのため、低い優先順位はフェイルオーバーのみのままです。他のアカウント戦略では、最も最近使用されていないアカウント (`startsNewSessionsOnLru()`) に固定されます。
+- 新しいピン: `fill-first`、 `priority`および`cost-optimized`新しいセッションを優先順位で最初の適格なアカウントに固定します (同時実行上限に達したアカウントをスキップします)。そのため、低い優先順位はフェイルオーバーのみのままです。 `expiry-first`と`expiryFirstOrder: "deadline"`は、クォータが最初にリセットされるアカウントに固定します。他のアカウント戦略、およびデフォルトの`rate`順序の`expiry-first` 、最も最近使用されていないアカウント (`startsNewSessionsOnLru()`) に固定します。
 - ヘッダー抽出 (汎用、任意のプロバイダー): `src/sse/services/auth.ts::extractSessionAffinityKey()`
-- 永続化ピンテーブル: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
+- 永続ピンテーブル: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - 設定: `sessionAffinityTtlMs` (ミリ秒単位のグローバルTTL 、 `0`無効化) — `src/lib/db/settings.ts`。移行`124_generic_session_affinity_ttl.sql`によって Codex 専用`codexSessionAffinityTtlMs`から名前が変更され、以前に構成されたCodex TTLが新しいデフォルトとして引き継がれます。
 
 #7274登場する前は、 `resolveSessionAffinityTtlMs()` `codex`除くすべてのプロバイダーの`0`にハード ベイルされていたため、固定メカニズムとヘッダー抽出がすでにプロバイダーに依存しなかったとしても、 TTL設定 (およびセッション ヘッダー) は他の場所には影響を与えませんでした。この修正により、早期復帰が削除されました。 TTL 、 `0`より上にグローバルに設定されると、すべてのプロバイダーに均一に適用されるようになりました。

@@ -4,16 +4,16 @@
 
 ---
 
-> **TL;DR**: OmniRoute používa ako primárne úložisko **SQLite so žurnálovaním WAL** a pre citlivé polia používa **AES-256-GCM** šifrovanie uložených údajov. Táto príručka sa zaoberá schémou, migráciami, zálohovaním/obnovou a prevádzkovými postupmi.
+> **TL;DR** : OmniRoute používa**SQLite s žurnálovaním WAL** ako jeho primárny obchod, s**AES-256-GCM** pokojové šifrovanie pre citlivé polia. Táto príručka sa zaoberá schémou, migráciami, backup/recovery a prevádzkovými runbookmi.
 
 **Zdroje:**
 
-- `src/lib/db/core.ts` — jediná inštancia + SCHEMA_SQL (17 základných tabuliek)
-- `src/lib/db/migrationRunner.ts` — verzované migrácie
-- `src/lib/db/migrations/` — 167 verzovaných súborov SQL
-- `src/lib/db/encryption.ts` — pomocné funkcie na šifrovanie
-- `src/lib/db/backup.ts` — export/import záloh
-- `src/lib/db/healthCheck.ts` — diagnostika stavu
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (základné tabuľky)
+- migrácie verzie `src/lib/db/migrationRunner.ts` —
+- `src/lib/db/migrations/` — verzie SQL súborov
+- pomocníci šifrovania `src/lib/db/encryption.ts` —
+- `src/lib/db/backup.ts` — zálohovanie export/import
+- `src/lib/db/healthCheck.ts` — diagnostika zdravia
 
 ---
 
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## Architektúra doménových modulov
 
-Databáza OmniRoute má v adresári `src/lib/db/` **110 TypeScript modulov najvyššej úrovne**. Každý doménový modul:
+Databázový kód OmniRoute žije v moduloch TypeScript najvyššej úrovne v `src/lib/db/`. Každý modul domény:
 
-- Spravuje jednu alebo viac konkrétnych tabuliek
-- Exportuje typované CRUD funkcie
-- Nikdy nepristupuje k tabuľkám iného modulu
+- Vlastní jednu alebo viac konkrétnych tabuliek
+- Exportuje zadané funkcie CRUD
+- Nikdy sa nedotýka stolov iného modulu
 - Používa `getDbInstance()` z `core.ts` na prístup k DB
 
-### 110 DB modulov najvyššej úrovne
+### Moduly DB najvyššej úrovne
 
-OmniRoute má v adresári `src/lib/db/` **110 TypeScript súborov najvyššej úrovne**. Nižšie je uvedená ukážka základných modulov; úplný zoznam nájdete vo výpise adresára:
+Nižšie je vzorka základných modulov; úplný zoznam nájdete v adresári `src/lib/db/` :
 
-| Modul                   | Tabuľky                                                        | Zodpovednosť                                                                          |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Registrácia poskytovateľov prostredníctvom OAuth/API kľúča a prihlasovacie údaje      |
-| `models.ts`             | `key_value` (údaje modelov)                                    | Definície modelov, možnosti, ceny                                                     |
-| `combos.ts`             | `combos`                                                       | Konfigurácie kombinovaného smerovania a poradie                                       |
-| `apiKeys.ts`            | `api_keys`                                                     | Životný cyklus API kľúčov, rozsahy oprávnení, sledovanie kvót                         |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfigurácia systému a zdieľané úložisko KV                                           |
-| `backup.ts`             | —                                                              | Operácie exportu/importu záloh                                                        |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurácie proxy serverov a pravidlá smerovania                                     |
-| `prompts.ts`            | `prompt_templates`                                             | Opakovane použiteľné šablóny promptov, správa verzií                                  |
-| `webhooks.ts`           | `webhooks`                                                     | Odbery webhookov riadené udalosťami a protokoly                                       |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Protokolovanie auditu jednotlivých požiadaviek (voliteľné, veľký objem)               |
-| `domainState.ts`        | `domain_*` (5 tabuliek)                                        | Doménové rozpočty, ističe, blokovania, reťazce náhradných možností, história nákladov |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Povolené API kľúče pre MCP/A2A                                                        |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historické využitie kvót                                                              |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapovanie modelov na predvolené kombinácie                                            |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Trvalý stav špecifický pre CLI                                                        |
-| `encryption.ts`         | —                                                              | Pomocné funkcie na šifrovanie/dešifrovanie polí                                       |
-| `readCache.ts`          | —                                                              | Vyrovnávacia pamäť v pamäti pre operácie s častým čítaním                             |
-| `secrets.ts`            | `key_value` (šifrované záznamy)                                | Úložisko šifrovaných tajných údajov                                                   |
-| `stateReset.ts`         | —                                                              | Vymazanie/resetovanie stavu DB na testovanie                                          |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Kontext relácie na odovzdanie medzi agentmi                                           |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Sledovanie využitia                                                                   |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfigurácia kompresie                                                                |
+| modul                   | Tabuľky                                                        | Zodpovednosť                                                       |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `providers.ts`          | `provider_connections`                                         | registrácia a poverenia poskytovateľa kľúčov OAuth/API             |
+| `models.ts`             | `key_value` (údaje modelu)                                     | Definície modelov, možnosti, ceny                                  |
+| `combos.ts`             | `combos`                                                       | Kombinované konfigurácie smerovania a objednávanie                 |
+| `apiKeys.ts`            | `api_keys`                                                     | životný cyklus kľúča API, rozsahy, sledovanie kvót                 |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfigurácia systému a zdieľaný obchod KV                          |
+| `backup.ts`             | —                                                              | Zálohovanie operácií export/import                                 |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurácie proxy a pravidlá smerovania                           |
+| `prompts.ts`            | `prompt_templates`                                             | Opätovne použiteľné šablóny výziev, verzovanie                     |
+| `webhooks.ts`           | `webhooks`                                                     | Predplatné a denníky webhooku riadené udalosťami                   |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Protokolovanie auditu podľa požiadavky (voliteľné, veľký objem)    |
+| `domainState.ts`        | `domain_*`                                                     | Rozpočty domén, ističe, výluky, záložné reťazce, história nákladov |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Klávesy API na bielej listine pre MCP/A2A                          |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historické využitie kvóty                                          |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapovať modely na kombinované predvolené hodnoty                   |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Trvalý stav špecifický pre CLI                                     |
+| `encryption.ts`         | —                                                              | Pomocníci pre polia encrypting/decrypting                          |
+| `readCache.ts`          | —                                                              | Vyrovnávacia pamäť v pamäti pre operácie náročné na čítanie        |
+| `secrets.ts`            | `key_value` (šifrované záznamy)                                | Šifrované tajné úložisko                                           |
+| `stateReset.ts`         | —                                                              | stav Wipe/reset DB na testovanie                                   |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Kontext relácie pre odovzdanie agenta                              |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Sledovanie používania                                              |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfigurácia kompresie                                             |
 
-### Hranice modulov
+### Hranice modulu
 
-Základné architektonické pravidlo: **moduly nepristupujú priamo k tabuľkám iných modulov**. Ak chcete pracovať s údajmi iného modulu, importujte funkciu z daného modulu.
+Základné architektonické pravidlo:** moduly nepristupujú priamo k svojim tabuľkám** . Ak chcete pracovať s údajmi iného modulu, importujte funkciu z tohto modulu.
 
 ```ts
-// ❌ NESPRÁVNE: priamy SQL prístup z iného modulu
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ SPRÁVNE: použite funkciu modulu providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Dodržiavanie tohto pravidla sa kontroluje pri revízii kódu — neexistuje žiadna statická kontrola, no porušenia sú označené.
+Toto pravidlo je vynútené kontrolou kódu — neexistuje žiadna statická kontrola, ale porušenia sú označené.
 
 ---
 
-## Základná schéma (17 tabuliek)
+## Základná schéma
 
-`core.ts` definuje 17 základných tabuliek v `SCHEMA_SQL`. Vytvára ich migrácia `001_initial_schema.sql` a tvoria jadro schémy.
+`core.ts` definuje základné tabuľky v `SCHEMA_SQL` a vytvára ich pri otvorení databázy, pred spustením migrácií. Migrácia `001_initial_schema.sql` je preto zaznamenaná ako už použitá.
 
-### Základné tabuľky (vytvorené v úvodnej migrácii)
+### Základné tabuľky
 
-| Tabuľka                    | Účel                                          | Kľúčové stĺpce                                                          |
-| -------------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Prihlasovacie údaje poskytovateľa (šifrované) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Informácie o smerovaní uzlov poskytovateľa    | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Všeobecné úložisko KV                         | `namespace`, `key`, `value`                                             |
-| `combos`                   | Definície kombinácií smerovania               | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Kľúče API pre bránu                           | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Metadáta databázy                             | `key`, `value`                                                          |
-| `usage_history`            | Záznamy o využití požiadaviek                 | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Dáta požiadaviek a odpovede                   | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Záznamy požiadaviek proxy                     | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Reťazce modelov a poskytovateľov              | `model`, `chain`                                                        |
-| `domain_budgets`           | Rozpočty výdavkov pre jednotlivé domény       | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | História obnovení rozpočtov                   | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Sledovanie nákladov podľa domény              | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Stav obmedzenia frekvencie pre doménu         | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Stav ističa pre jednotlivé domény             | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Vyrovnávacia pamäť odpovedí LLM               | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Historické snímky kvót                        | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Tabuľka                    | Účel                                        | Kľúčové stĺpce                                                          |
+| -------------------------- | ------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Poverenia poskytovateľa (šifrované)         | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Informácie o smerovaní uzla poskytovateľa   | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Obchod General KV                           | `namespace`, `key`, `value`                                             |
+| `combos`                   | Definície kombinácií smerovania             | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API kľúče pre bránu                         | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Metadáta databázy                           | `key`, `value`                                                          |
+| `usage_history`            | Vyžiadajte si záznamy o používaní           | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Vyžiadajte si užitočné zaťaženie a odpovede | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Protokoly žiadostí proxy                    | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Reťazce medzi modelmi a poskytovateľmi      | `model`, `chain`                                                        |
+| `domain_budgets`           | Rozpočty výdavkov na jednotlivé domény      | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | História resetovania rozpočtu               | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Sledovanie nákladov na doménu               | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Stav obmedzenia sadzby domény               | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Stav ističa na doménu                       | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | vyrovnávacia pamäť odpovedí LLM             | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Historické snímky kvót                      | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | šablóny kľúčov API                          | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
 ### Ďalšie tabuľky (pridané neskoršími migráciami)
 
-Nasledujúce migrácie pridávajú tabuľky, ako napríklad:
+Následné migrácie pridávajú tabuľky, ako napríklad:
 
-- `cli_tool_state` (migrácia 011) — stav nástroja CLI
-- tabuľky `mcp_*` — audit servera MCP
-- tabuľky `a2a_*` — stav úloh A2A
-- tabuľky `usage_*` — sledovanie využitia
-- tabuľky `plugin_*` — systém doplnkov
-- `skill_executions` — história vykonávania zručností
-- tabuľky `memory_*` — pamäťový systém
-- tabuľky `compression_*` — systém kompresie
-- tabuľky `webhook_*` — záznam doručovania webhookov
-- tabuľky `acp_*` — Agent Client Protocol
-- tabuľky `oneproxy_*` — trhovisko 1proxy
-- `proxy_assignments` — väzby rozsahov proxy
-- `detailed_call_artifacts` — metadáta artefaktov záznamov volaní
+- stav nástroja `cli_tool_state` (migrácia 011) — CLI
+- `mcp_*` tabuľky — MCP audit servera
+- `a2a_*` tabuľky — A2A stav úlohy
+- `usage_*` tabuľky sledovanie používania —
+- `plugin_*` tables — plugin system
+- História vykonávania zručností `skill_executions` —
+- `memory_*` tabuľky — pamäťový systém
+- `compression_*` tabuľky — kompresný systém
+- `webhook_*` tabuľky — webhook denník doručenia
+- `acp_*` tabuľky — Agent Client Protocol
+- `oneproxy_*` tables — 1proxy marketplace
+- `proxy_assignments` — proxy rozsah väzby
+- `detailed_call_artifacts` — metadáta artefaktov protokolu hovorov
 - `quota_alert_history` — audit upozornení na kvóty
-- `command_code_auth_sessions` — relácie OAuth pre Command Code
+- `command_code_auth_sessions` — príkazový kód OAuth relácie
 
-Úplný zoznam viac ako 30 tabuliek sa nachádza v `src/lib/db/migrations/`.
+Úplný zoznam stolov je v `src/lib/db/migrations/`.
 
 ---
 
@@ -577,18 +578,18 @@ Ak príkaz vráti čokoľvek iné ako `ok`, **okamžite prestaňte databázu pou
 
 ---
 
-## Obnova po havárii
+## Obnova po katastrofe
 
-### Scenár 1: Strata súboru WAL
+### Scenár 1: Stratený súbor WAL
 
-Súbor `-wal` chýba, ale súbor `-shm` a hlavná databáza sú neporušené:
+Súbor `-wal` chýba, ale `-shm` a hlavný DB sú nedotknuté:
 
 ```bash
-# Automaticky sa obnoví pri ďalšom otvorení
+# Recovers automatically on next open
 omniroute
 ```
 
-Ak SQLite nedokáže vykonať automatickú obnovu:
+Ak sa SQLite nemôže automaticky obnoviť:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Scenár 2: Poškodenie súboru hlavnej databázy
+### Scenár 2: Hlavný súbor DB je poškodený
 
-Obnovte ju zo zálohy:
+Obnoviť zo zálohy:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` iba stiahne úplný archív `.tar.gz` zo spusteného servera
-(`GET /api/db-backups/exportAll`, vyžadujú sa prihlasovacie údaje operátora); nevykoná žiadnu obnovu.
+`omniroute sync pull [outPath]` stiahne iba celý archív `.tar.gz` zo spusteného servera (`GET /api/db-backups/exportAll`, vyžaduje sa poverenie operátora); nič neobnovuje.
 
-### Scenár 3: Strata šifrovacieho kľúča
+### Scenár 3: Stratený šifrovací kľúč
 
-Bez kľúča **nie je možná žiadna obnova**. Zašifrované polia sú nečitateľné. Znova manuálne pridajte všetkých poskytovateľov s novými prihlasovacími údajmi.
+**Nie je možné zotavenie** bez kľúča. Zašifrované polia sú nečitateľné. Znova pridajte všetkých poskytovateľov manuálne s novými povereniami.
 
-> **Preventívne opatrenie**: Šifrovací kľúč vždy zálohujte samostatne, ideálne v správcovi hesiel alebo v KMS.
+> **Zmiernenie** : Vždy zálohujte šifrovací kľúč samostatne, ideálne v správcovi hesiel alebo KMS.
 
-### Scenár 4: Plný disk
+### Scenár 4: Disk je plný
 
-SQLite bude vracať chyby `SQLITE_FULL`. Uvoľnite miesto na disku a potom vykonajte:
+SQLite vráti chyby `SQLITE_FULL`. Uvoľnite miesto na disku, potom:
 
 ```bash
-# Vykonajte kontrolný bod WAL na uvoľnenie miesta
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -720,9 +720,9 @@ Aby ste tomu predišli, migrácie vždy najprv otestujte na kópii.
 
 ---
 
-## Pozrite tiež
+## Pozri tiež
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — tabuľky používania
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — monitorovanie stavu
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — proces vydania
-- Zdroj: `src/lib/db/` (viac ako 80 súborov, približne 25-tisíc riadkov kódu)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) tabuľky použitia —
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — monitorovanie zdravia
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — uvoľňovací tok
+- Zdroj: `src/lib/db/`

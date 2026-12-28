@@ -29,11 +29,13 @@ Nu este necesară crearea de combo. Utilizați `auto` sau o variantă `auto/` di
 
 Variantele de greutate păstrează lipiciitatea LKGP, astfel încât `fast` și `cheap` exprimă preferințe mai degrabă decât să garanteze cea mai mică latență sau preț la fiecare solicitare. `auto/chaos` efectuează mai multe apeluri în amonte. `auto/thrifty` poate folosi capacitatea plătită; revenirea la cota planului depinde de eligibilitatea reînnoită și de timpul de răcire a conexiunii, nu doar de timpul de resetare. Consultați [rutarea abonamentului mai întâi](./SUBSCRIPTION_LADDER.md).
 
+Codul Claude are propria sa comandă pe `auto` simplu: Claude Sonnet primește până la două încercări, al doilea pe alt cont dacă există unul, iar apoi cererea continuă în ordinea obișnuită, începând cu un alt furnizor dacă unul se potrivește cererii. Un model Sonnet care este prea mic pentru cerere, sau nu se știe să-și citească imaginile, nu merge primul. O conversație păstrează același model Sonnet în timp ce răspunde. Alegerea unui** Varianta automată implicită** altul decât „Ultimul furnizor bun cunoscut” (Settings → Routing) dezactivează acest lucru, dar implicit se aplică `auto` simplu de la fiecare client. Alți clienți și rutele `auto/…` își păstrează comanda. Când Vision Bridge mută o solicitare de imagine la un model de viziune, aceasta este totuși primul.
+
 ### Categoria × Compoziția nivelului (`auto/<category>:<tier>`)
 
 Sufixele în stil OpenRouter sunt separate** ce fel de traseu** (categorie) din** cum să-l optimizezi** (nivel), astfel încât să le puteți compune liber (#4235 Faza B, `open-sse/services/autoCombo/suffixComposition.ts`):
 
-- **Categorii** : `coding` · `reasoning` · `vision` · `chat` · `multimodal`. `vision`/`multimodal` păstrează modelele capabile de vedere; `reasoning` păstrează modelele reasoning/thinking. `coding` și `chat` nu adaugă un filtru de capacitate. Categoriile care nu fac parte din chat selectează ponderea pe primul loc la calitate înainte de orice modificare a nivelului.
+- **Categorii** : `coding` · `reasoning` · `vision` · `chat` · `multimodal`. `vision`/`multimodal` păstrează modelele capabile de viziune; `reasoning` păstrează modelele reasoning/thinking. `coding` și `chat` nu adaugă un filtru de capacitate. Categoriile care nu fac parte din chat selectează ponderea pe primul loc la calitate înainte de orice modificare a nivelului.
 - **Niveluri** (alegeți greutățile de punctare / filtrul de grup): `fast` (rapid de navă) · `cheap` (alias `floor`, economisitor de costuri) · `reliable` (sănătate întrerupător + stabilitatea latenței) · `free` / `pro` (filtrați pool-ul după nivelul de model prin `classifyTier` — free-tier vs. premium). `subscription` și `thrifty` aplică [scara de abonament](./SUBSCRIPTION_LADDER.md) bazată pe conexiune .
 
 | Exemplu                | Se rezolvă să                                                               |
@@ -44,9 +46,9 @@ Sufixele în stil OpenRouter sunt separate** ce fel de traseu** (categorie) din*
 | `auto/vision`          | modele capabile de viziune cu greutăți de calitate pe primul loc            |
 | `auto/multimodal:free` | modele cu capacitate multimodală, numai nivel gratuit                       |
 
-Orice `auto/<category>[:<tier>]` valid se rezolvă la cerere; un subset organizat este anunțat în `/v1/models` și tabloul de bord (`AUTO_SUFFIX_VARIANTS` în `open-sse/services/autoCombo/builtinCatalog.ts`). filtrarea Category/tier este** fail-closed implicit** : dacă niciun model eligibil nu se potrivește, combinația virtuală are un pool gol și soluția de chat returnează HTTP 503 (`src/sse/handlers/chatHelpers.ts`). Filtrul este `narrowPoolByCategoryTier` în `open-sse/services/autoCombo/virtualFactory.ts`.
+Orice `auto/<category>[:<tier>]` valid se rezolvă la cerere; un subset organizat este anunțat în `/v1/models` și tabloul de bord (`AUTO_SUFFIX_VARIANTS` în `open-sse/services/autoCombo/builtinCatalog.ts`). filtrarea Category/tier este** fail-closed implicit** : dacă nu se potrivește modele eligibile, traseul este [refuzat cu HTTP 503](#when-an-auto-route-is-refused-http-503). Filtrul este `narrowPoolByCategoryTier` în `open-sse/services/autoCombo/virtualFactory.ts`.
 
-`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` restabilește moștenirea category/tier fallback la pool-ul complet atunci când filtrul nu corespunde cu nimic; aceasta poate elimina nivelul solicitat sau constrângerea de capacitate. Filtrele din familia de modele nu folosesc niciodată această alternativă, iar rutarea numai cu abonament necesită încă o capacitate verificată inclusă în plan.
+`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` restabilește moștenirea category/tier de rezervă la pool-ul complet atunci când filtrul nu se potrivește cu nimic; aceasta poate elimina nivelul solicitat sau constrângerea de capacitate. Filtrele din familia de modele nu folosesc niciodată această alternativă, rutarea doar cu abonament necesită încă o capacitate verificată inclusă în plan, iar o rută închisă de o setare a operatorului sau de excluderea contului a cheii API rămâne închisă.
 
 > **Inteligența modelului în direct:** fitness-ul de rutare automată este informat prin live** Arena ELO** clasamente +** modele.dev** date de nivel atunci când indicatorul `ARENA_ELO_SYNC_ENABLED` este activat (în caz contrar, revine la harta statică de fitness).
 
@@ -73,6 +75,8 @@ model: "auto/cheap"           # favor lower catalog cost
 5. Construiește a** combinație virtuală** în memorie (nu este stocat în DB)
 6. Rute utilizând strategia + LKGP a profilului de greutate al variantei selectate
 
+Modelele OpenRouter cunoscute doar cu apelare instrumente (ScaleDown Toolcall și Toolcall Fast) sunt excluse din candidații descoperiți automat, inclusiv din catalogul alternativ: nu pot produce un răspuns final text. Solicitările directe de model și ținte combinate configurate în mod explicit rămân disponibile.
+
 **Proprietăți cheie:**
 
 - ✅** Întotdeauna activat:** Fără comutare, fără creare de combo, fără configurare necesară
@@ -81,15 +85,46 @@ model: "auto/cheap"           # favor lower catalog cost
 - ✅** Conștient de mai multe conturi:** Candidații logici provider/model păstrează listele permise pentru conturi eligibile
 - ✅** Nu este necesară o combinație salvată:** Configurația virtuală rămâne în memorie; valorile normale de rutare și starea de rulare pot persista
 
+### Când o rută `auto` este refuzată (HTTP 503)
+
+Unele rute `auto` sunt** închis** : când nimeni nu le poate servi, OmniRoute răspunde HTTP 503 în loc să completeze traseul din restul catalogului activ. Solicitarea nu ajunge la niciun furnizor, iar modelul global de rezervă nu răspunde nici pentru aceasta. Un traseu gol este închis atunci când:
+
+- filtrează după familia de modele (`auto/glm`), după capacitate (`auto/vision`) sau după nivelul `free`/`pro` (`auto/coding:free`), sau este `auto/subscription`;
+- o setare de operator decide cine poate servi: `freeAccessPolicy: "strict"` face întotdeauna, iar `hidePaidModels`, o listă de vizibilitate a modelului și `excludeTosAvoid` fac atunci când omit un model al unui cont conectat, chiar și unul care este întrerupt sau pe care `auto` îl omite;
+- tasta API exclude un cont pe acel canal (vezi secțiunea următoare).
+
+Orice altă rută goală se extinde în continuare la conexiunile active.
+
+Când doar o citire a cotei lipsă lasă o rută închisă goală, solicitarea solicită mai întâi cota, reînnoind conectarea expirată a contului dacă este necesar. Așteaptă până la 2,5 secunde, apoi verifică din nou ruta înainte de a fi refuzată.
+
+O rută închisă doar de o setare sau de cheie, fără filtru propriu, așteaptă, de asemenea, ca un model blocat să revină, până la 90 de secunde în mod implicit, dar numai pentru încuietorile [pe care le așteaptă un combo](../architecture/RESILIENCE_GUIDE.md#combo-cooldown-aware-retry). Blocarea lăsată de un 429 de la un furnizor fără limite per model în OmniRoute (OpenAI sau Mistral, de exemplu) nu este una dintre ele. Pentru o astfel de blocare, și pentru un cont întrerupt, refuzul este imediat și poartă timpul rămas.
+
+Mesajul oferă motivul fără a denumi conturile. Motivul se uită numai la conturile pe care cheia le poate folosi:
+
+| Motiv                                                           | Ce ajută                                                                                                    |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Cota rămasă nu este încă cunoscută                              | Încercați din nou în scurt timp; dacă continuă, conectați-vă din nou la cont                                |
+| Conturile care se potrivesc sunt întrerupte                     | Încercați din nou când se termină pauza                                                                     |
+| Conturile care se potrivesc nu mai au nicio cotă                | Încercați din nou după resetare                                                                             |
+| Conturile conectate aparțin furnizorilor marcați cu ToS „avoid” | Activați „Include furnizorii marcați ToS: evitați în automat” pe pagina Combo sau solicitați direct modelul |
+| Setările curente de rutare sau cheia nu lasă pe nimeni          | Schimbați-le sau conectați alt cont                                                                         |
+| Niciun furnizor conectat nu se potrivește                       | Conectați unul sau utilizați un alt traseu                                                                  |
+
+Când așteptarea este cunoscută, răspunsul poartă `Retry-After`. `x-should-retry: false` îi spune clientului să nu repete cererea, deoarece așteptarea este necunoscută sau mai mare de 60 de secunde. O solicitare de streaming care a așteptat poate avea deja conexiunea deschisă: primește același motiv ca un eveniment de eroare, fără aceste anteturi.
+
+Un alias model al unei rute `auto` primește același refuz, aceeași așteptare pentru cotă și aceleași conturi excluse. Poate fi refuzat imediat acolo unde traseul în sine ar aștepta un model blocat.
+
+Un pas dintr-un combo stocat nu este refuzat: atunci când traseul său este gol, următorul pas răspunde, iar dacă nici un pas nu poate, modelul global de rezervă încă poate. Un pas simplu `auto` așteaptă mai întâi cota; un pas `auto/…` nu. Conturile cheie excluse dintr-o rută rămân în afara acesteia și ca pas și ca model de rezervă global.
+
 ### Control candidat pentru fiecare cheie (#7819, Nivel 1 + 2)
 
 `GET /v1/auto-combo/{channel}/candidates` (`{channel}` = sufixul după `auto/`, sau `auto` literal pentru canalul de bază) este un** numai pentru citire** Punct final care listează pool-ul de candidați curent al unui canal `auto/*` decorat cu accesibilitate live, reutilizand citirile de reziliență existente (niciodată raw breaker `state`):
 
 - furnizor întrerupător — `getCircuitBreaker(provider).getStatus()` / `.canExecute()`
-- cooldown conexiune — `rateLimitedUntil` / `testStatus` pe rândul `provider_connections` rezolvat
+- cooldown conexiune — `rateLimitedUntil` / `testStatus` pe rândul `provider_connections` rezolvat (starea `unavailable` poate rezista pauzei cu aproximativ un minut, în timp ce rutele folosesc deja contul)
 - blocare model — `isModelLocked(provider, connectionId, model)`
 
-Fiecare candidat poartă și steagul `excluded` al acestei chei API. Excluderile sunt stocate pe cheie API ( tabel `auto_candidate_overrides`, migrare `128`) — OmniRoute este un singur chiriaș fără tabel `users`, deci `apiKeyId` este cea mai apropiată identitate reală per apelant — și aplicată la punctul de sufocare al grupului de candidat în `open-sse/services/autoCombo/virtualFactory.ts` prin intermediul `filterExcludedCandidates()` pur, testat în unitate (`open-sse/services/autoCombo/candidateOverrides.ts`). Filtrul este** fail-deschide** : un apiKeyId/channel nesetat sau o eșec de căutare DB lasă ambele pool nefiltrat, astfel încât un operator fără suprascrieri configurate vede rutarea octet-identică cu cea dinaintea acestei caracteristici.
+Fiecare candidat poartă și steagul `excluded` al acestei chei API. Excluderile sunt stocate pe cheie API ( tabel `auto_candidate_overrides`, migrare `128`) — OmniRoute este un singur chiriaș fără tabel `users`, deci `apiKeyId` este cea mai apropiată identitate reală per apelant — și aplicată la punctul de sufocare al grupului de candidat în `open-sse/services/autoCombo/virtualFactory.ts` prin intermediul `filterExcludedCandidates()` pur, testat în unitate (`open-sse/services/autoCombo/candidateOverrides.ts`). Filtrul este** fail-deschide** : un apiKeyId/channel nesetat sau o eșec de căutare DB lasă ambele pool nefiltrat, astfel încât un operator fără suprascrieri configurate vede rutarea octet-identică cu cea dinaintea acestei caracteristici. Odată ce o cheie exclude un cont pe un canal, un pool gol rămâne acolo: cererea este [refuzată](#when-an-auto-route-is-refused-http-503) în loc să ajungă la contul exclus.
 
 **Amânat pentru o problemă ulterioară:** pondere pentru fiecare candidat + ordonare explicită (Nivelul 3 — alimentează căile existente ale strategiei weighted/priority ) și fixarea unei anumite strategii `combo.ts` pe canal `auto/*` (Nivelul 4). Consultați planul #7819 pentru întrebarea deschisă dacă înlocuirile ar trebui să rămână pe cheie API sau să devină globale, având în vedere modelul cu un singur locatar.
 
@@ -275,7 +310,7 @@ Suportă motorul combo al lui OmniRoute** 22 de strategii de rutare** (declarat 
 | `priority`          | Lista ordonată pentru prima țintă cu prioritate explicită                                                                                                                                                                                                                                                                                                                                                           |
 | `weighted`          | Extragere aleatorie proporțională per cerere în funcție de greutatea țintă; celelalte ținte devin alternative (vezi mai jos)                                                                                                                                                                                                                                                                                        |
 | `round-robin`       | Parcurgeți ținte în ordine, în loturi sticky (3 succese per țintă în mod implicit; vezi mai jos)                                                                                                                                                                                                                                                                                                                    |
-| `context-relay`     | Ordinea de prioritate plus un rezumat de transfer atunci când conversația se mută într-un alt cont                                                                                                                                                                                                                                                                                                                  |
+| `context-relay`     | Ordine de prioritate plus un rezumat de transfer atunci când conversația se mută într-un alt cont                                                                                                                                                                                                                                                                                                                   |
 | `fill-first`        | Completați cota fiecărei ținte înainte de a trece la următoarea                                                                                                                                                                                                                                                                                                                                                     |
 | `p2c`               | Eșantionați două ținte și preferați-o pe cea mai sănătoasă, mai rapidă                                                                                                                                                                                                                                                                                                                                              |
 | `random`            | Fisher-Yates proaspăt amestecat la cerere; cererile consecutive pot începe pe aceeași țintă                                                                                                                                                                                                                                                                                                                         |
@@ -283,7 +318,7 @@ Suportă motorul combo al lui OmniRoute** 22 de strategii de rutare** (declarat 
 | `cost-optimized`    | Încercați mai întâi cel mai mic preț al jetonului de intrare de catalog; prețurile necunoscute merg ultimele (nu costul final al cererii)                                                                                                                                                                                                                                                                           |
 | `reset-aware` ⭐    | Scoateți sesiunea rămasă și cota săptămânală plus urgența de resetare; aproape legăturile se rotesc                                                                                                                                                                                                                                                                                                                 |
 | `reset-window`      | Preferați ținte a căror fereastră de cotă se resetează cel mai curând                                                                                                                                                                                                                                                                                                                                               |
-| `expiry-first`      | Cheltuiește contul a cărui cotă ar expira altfel nefolosit mai întâi — cea mai mare rămasă cu cel mai apropiat termen de resetare este primul                                                                                                                                                                                                                                                                       |
+| `expiry-first`      | Cheltuiește contul a cărui cotă ar expira altfel neutilizată mai întâi — cea mai mare rămasă cu cel mai apropiat termen de resetare este primul                                                                                                                                                                                                                                                                     |
 | `headroom`          | Alegeți ținta cu cel mai mare spațiu de cotă rămas                                                                                                                                                                                                                                                                                                                                                                  |
 | `quota-weighted`    | Distribuiți cererile în funcție de disponibilitatea cotei și încărcarea în zbor; păstrează afinitatea sesiunii                                                                                                                                                                                                                                                                                                      |
 | `strict-random`     | Punctul amestecat per combo: fiecare țintă este folosită o dată înainte de remaniere; ultimul dintr-un ciclu nu începe niciodată următorul                                                                                                                                                                                                                                                                          |
@@ -297,7 +332,7 @@ Suportă motorul combo al lui OmniRoute** 22 de strategii de rutare** (declarat 
 
 ⭐ = Nou în v3.8.0 · 🧬 = Nou în v3.8.36
 
-Strategia `jev` efectuează apeluri TypeSafe plătite numai când `COMBO_JEV_STRATEGY_ENABLED` este activat. Numai o cheie TypeSafe stocată nu o activează. Cu indicatorul dezactivat, combo-ul păstrează comanda operatorului fără a efectua acel apel (`open-sse/services/combo/jevAsk.ts`).
+Strategia `jev` efectuează apeluri TypeSafe plătite numai când `COMBO_JEV_STRATEGY_ENABLED` este activat. Numai o cheie TypeSafe stocată nu o activează. Cu indicatorul dezactivat, combo-ul păstrează comanda operatorului fără a efectua acel apel (`open-sse/services/combo/jevAsk.ts`). Când OmniRoute nu găsește niciun text utilizator de trimis, combo-ul păstrează, de asemenea, această ordine fără un apel. Citește doar `messages`, `input` și `prompt`, așa că aceasta acoperă o căutare, o preluare a paginii, o reclasificare, o solicitare de încorporare a cărei `input` este o listă și o imagine într-o conversație fără text.
 
 ### Ordine prioritară și compatibilitate cerere
 
@@ -312,14 +347,15 @@ Opțiunea modifică doar ordinea. Nu crește niciodată `max_tokens` clientului,
 - O solicitare în format OpenAI merge către o țintă în format Claude cu un buget de gândire numerică. Traducătorul adaugă acel buget la `max_tokens`, până la plafonul țintei (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` este setat deasupra valorii solicitate. OmniRoute ridică apoi `max_tokens` la acel etaj, până la plafonul țintei.
 
-Patru lucruri limitează schimbarea:
+Cinci lucruri limitează schimbarea:
 
 - O țintă setată să avanseze numai la epuizarea cotei își păstrează locul și nicio țintă ulterioară nu se deplasează înaintea acesteia.
 - Într-un combo `weighted`, o țintă al cărei pas are greutate `0` nu avansează niciodată. Rămâne o rezervă.
 - O țintă cu o fereastră de context necunoscută nu trece niciodată de una despre care se știe că se potrivește.
+- Nicio țintă nu se mută de la un grup de context la altul. Când se estimează că cererea depășește limita de context cunoscută a unei ținte, țintele de potrivire cu o modificare a contextului stocat formează un grup care rămâne înaintea celor din catalog, chiar și fără încăpere de ieșire. `priority` și `auto` împart grupurile numai atunci când estimarea este peste o modificare manuală a contextului, dar nu mai mult de cinci ori (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` păstrează ordinea salvată.
 
-Opțiunea nu are efect în combinațiile `round-robin`, `jev`, `fusion` și `pipeline`. De asemenea, nu reordonează intrările unui combo care rulează un combo imbricat cu `nestedComboMode: "execute"`; combo imbricat își urmează propria setare. În strategii precum `cost-optimized`, `least-used` și `random`, afinitatea prompt-cache rulează mai târziu și poate reordona țintele din nou.
+Opțiunea nu are efect în combinațiile `round-robin`, `jev`, `fusion` și `pipeline`. De asemenea, nu reordonează intrările unui combo care rulează un combo imbricat cu `nestedComboMode: "execute"`; combo imbricat își urmează propria setare. În strategii precum `cost-optimized`, `least-used` și `random`, afinitatea prompt-cache rulează mai târziu și poate reordona țintele din nou. În `context-relay` asta se întâmplă doar atunci când clientul trimite un `prompt_cache_key`, la nivelul superior sau în `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Separat, dacă `evalRouting` este activat, rezultatele evaluărilor recente eligibile pot reordona ținte înainte de rularea filtrului de compatibilitate.
 
@@ -408,7 +444,7 @@ Reținerea de mai sus se ocupă de o tăietură în timpul raționamentului. O t
 
 - Are nevoie de indicatorul caracteristicii `COMBO_STREAM_CHECKPOINT_ENABLED` (implicit** oprit** ), `resumeStreamFromCheckpoint: true` în combo-uri** proprii** config și un `reasoningCheckpointProviders` nevid; doar o țintă ulterioară a unui furnizor listat poate prelua. Nu are nevoie `retainReasoningBeforeAnswer`.
 - Domeniul de aplicare este același cu reținerea (streaming, finalizări de chat cu alegere unică, istoric de text simplu, fără sesiune legată sau model fixat, trimitere secvențială).
-- O singură înlocuire per tăietură, admisă de porțile normale, folosind un slot de `maxGlobalAttempts`. Trebuie să ecou o ancoră exactă din textul livrat; clientul primeşte atunci doar ceea ce urmează. Fără o ancoră de potrivire, sau la orice eșec, clientul își păstrează prefixul și primește eșecul original.
+- O înlocuire pe tăietură, admisă de porțile normale, folosind un slot de `maxGlobalAttempts`. Trebuie să ecou o ancoră exactă din textul livrat; clientul primește atunci doar ceea ce urmează. Fără o ancoră de potrivire sau la orice eșec, clientul își păstrează prefixul și primește eșecul original.
 
 Detalii, limite și prioritate față de continuarea aceeași țintă: [`REASONING_REPLAY.md`](REASONING_REPLAY.md#resuming-a-cut-stream-at-the-next-target-opt-in).
 
@@ -522,9 +558,11 @@ Generatorul candidat reutiliza rândurile de catalog decodificate, sincronizate 
 - **Mod incident**: >50% OPEN → dezactivează explorarea, maximizează stabilitatea
 - **Recuperare după perioada de așteptare**: După excludere, prima solicitare este una de „testare”, cu un timeout redus
 
-## Explorare de tip bandit
+## Explorarea banditilor
 
-5% dintre solicitări (procent configurabil) sunt direcționate către furnizori aleatori în scop de explorare. Aceasta este dezactivată în modul incident.
+5% dintre cereri (configurabile) sunt direcționate către furnizori aleatori pentru explorare. Dezactivat în modul incident.
+
+O conversație care are deja un cont utilizabil nu participă la extrageri aleatoare: nici explorarea, nici rotația între scorurile apropiate nu o mută, deoarece o mutare costă memoria cache a promptului din amonte. Schimbă modelul atunci când scorul altui candidat este cu cel puțin 0,1 mai mare, sau când contul său este întrerupt, în afara cotei sau în afara listei cheii API. Încă participă conversații noi, la fel și fiecare solicitare când `disableSessionStickiness` este activat. Acest lucru se aplică ruterelor `rules` și `score`.
 
 ## API
 
@@ -553,10 +591,10 @@ curl -X POST http://localhost:20128/api/combos \
 
 ### Strategii de ruter automat
 
-Combinările `strategy: "auto"` persistente pot seta `config.routerStrategy` (sau `config.auto.routerStrategy` moștenit) la una dintre:
+Combo-urile `strategy: "auto"` persistente pot seta `config.routerStrategy` (sau `config.auto.routerStrategy` moștenit) la unul dintre:
 
 - `rules` — punctaj ponderat implicit
-- `score` — selectează cel mai mare scor ponderat configurat. Legăturile exacte păstrează ordinea configurată a candidaților; mostrele `explorationRate` existente din grupul complet clasat.
+- `score` — selectează cel mai mare scor ponderat configurat. Legăturile exacte păstrează ordinea configurată a candidaților; mostrele `explorationRate` existente din grupul complet clasat. O conversație în desfășurare rămâne pe modelul său, cu excepția cazului în care altul obține un scor cu cel puțin 0,1 mai mare.
 - `cost` / `eco` — cel mai ieftin furnizor sănătos
 - `latency` / `fast` — cea mai mică latență p95 cu penalizare de fiabilitate
 - `sla-aware` / `sla` — preferă candidații care satisfac latența p95, rata de eroare și costul opțional SLOs
@@ -619,9 +657,9 @@ class CostStrategyImpl implements RouterStrategy {
 
 ---
 
-#### 3. `latency` / `fast` — cea mai mică latență p95 cu penalizare pentru fiabilitate
+#### 3. `latency` / `fast` — cea mai mică latență p95 cu penalizare de fiabilitate
 
-Sortează după `p95LatencyMs + (errorRate * 1000)`. Penalizarea ratei de eroare asigură că furnizorii de încredere sunt clasați mai jos, chiar dacă latența lor nominală este scăzută.
+Sortează după `p95LatencyMs + (errorRate * 1000)`. Penalizarea ratei de eroare asigură că furnizorii nesiguri sunt clasați mai jos, chiar dacă latența lor nominală este scăzută.
 
 ```ts
 class LatencyStrategyImpl implements RouterStrategy {
@@ -638,7 +676,7 @@ class LatencyStrategyImpl implements RouterStrategy {
 }
 ```
 
-**Când să utilizați** : sarcinile de lucru sensibile la latență, cum ar fi chatul în timp real, completarea automată sau asistenții de codare interactiv.
+**Când să utilizați** : sarcini de lucru sensibile la latență, cum ar fi chat în timp real, completare automată sau asistenți de codare interactiv.
 
 **Aliasuri** : `latency`, `fast`
 
@@ -798,7 +836,7 @@ Câmpuri (validate printr-o schemă strictă la salvare și din nou la momentul 
 
 **Pavilion.** `COMBO_DECISION_ROUTER_ENABLED` (implicit `false`) pornește fiecare decident. În timp ce este dezactivat, un combo `decision` nu citește nicio acreditare, nu efectuează apeluri și rutează cu `rules`; jurnalul spune `fallback (disabled)`. O cheie stocată singură nu o pornește niciodată. Combo-urile fără bloc de decizie nu sunt afectate deloc.
 
-**Ce părăsește cutia.** Doar textul ultimului mesaj utilizator (până la 8000 de caractere; chat/Claude `messages` sau Responses `input`) și meniul de ID-uri de model cu descrierile acestora. Niciodată mesajul de sistem, răspunsurile `instructions`, instrumentele, istoricul, anteturile sau datele contului. Apelurile în rețea trec prin gardul de ieșire al furnizorului fără reîncercări, fără redirecționări și cu un plafon de răspuns de 64 KB. Apelul `combo-model` este non-streaming, fără instrumente, `temperature: 0`, cu un buget de 256 de jetoane; o decizie începută în cadrul unui apel de decizie este refuzată.
+**Ce părăsește cutia.** Doar textul ultimului mesaj utilizator (până la 8000 de caractere; chat/Claude `messages` sau Responses `input`) și meniul de ID-uri de model cu descrierile acestora. Niciodată mesajul de sistem, răspunsurile `instructions`, instrumentele, istoricul, anteturile sau datele contului. Apelurile în rețea trec prin gardul de ieșire al furnizorului fără reîncercări, fără redirecționări și cu o limită de răspuns de 64 KB. Apelul `combo-model` este non-streaming, fără instrumente, `temperature: 0`, cu un buget de 256 de jetoane; o decizie începută în cadrul unui apel de decizie este refuzată.
 
 **Comportament de eșec** este fail-open: orice eșec se rezolvă la decizia `rules`, iar motivul este `decision(<decider>): fallback (<reason>)`, cu `<reason>` unul dintre `disabled`, `not_configured`, `missing_credential`, `timeout`, `http_error`, `invalid_response`, `out_of_menu`, `refused`, `cooldown`, `network_error`, `recursion` sau `low_confidence`, `single_option` `no_user_text` După un timeout, o eroare HTTP sau o eroare de rețea, punctul final este omis timp de 30 de secunde. O alegere reușită citește `decision(<decider>): selected <model> from <n>; confidence <c> (<rules reason>)`. Niciun URL, cheie, prompt sau corp din amonte nu ajunge în jurnal.
 

@@ -84,7 +84,7 @@ Pod prahovou hodnotou je poskytovatel** ne** považováno za chlazení; úspěch
 
 - základna OAuth : 5s
 - Základní API klíč: 3s
-- Klíč API 429: preferuje text `Retry-After`/reset headers/parseable reset
+- Klíč API 429: preferuje text resetování `Retry-After` /reset headers/parseable proudu
 - Ústup: `baseCooldownMs * 2 ** failureIndex`
 
 **Zpoždění opakování podle poskytovatele.** Stránka s podrobnostmi o poskytovateli má a** Zpoždění opakování** vyberte (Auto, 15s až 1h). Ušetří `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, až `PATCH /api/resilience`). Když chyba limitu rychlosti nenese žádnou nápovědu pro opakování proti proudu, tato hodnota nahradí škálované stažení pro poskytovatele a resetuje `backoffLevel` na 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Priorita pro chybu s omezenou rychlostí, nejprve nejvyšší: nápověda k opakování upstreamu, poté `providerSpecificData.rotationOverrides.rateLimitResetSeconds` pro každé připojení, poté zpoždění opakování podle poskytovatele, poté env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS` a poté škálované stažení. Auto odstraní pole. Ovlivňuje pouze důvod omezení rychlosti, nikoli koncové stavy.
@@ -129,9 +129,9 @@ Ty přetrvávají, dokud se nezmění pověření nebo je operátor neobnoví. N
 
 Terminálové stavy (`banned`, `expired`, `credits_exhausted`, `deactivated`) stále odpojují připojení, stejně jako Claude „blokovat extra využití“ hlídač výdajů (`lastErrorSource: "extra_usage"`), což je spíše politika operátora než chlazení. Mechanismy na úrovni poskytovatele (jistič poskytovatele, chladící okno poskytovatele) nejsou ovlivněny.
 
-### Claude OAuth use wall: + relace limitu s nižší prioritou reset
+### Claude OAuth use wall: + relace limit relace s nižší prioritou
 
-**Rozsah:** jedno připojení Claude předplatného (OAuth). Obě funkce jsou** přihlášení za připojení** (Upravit sekci připojení → Claude → `lowPriorityMode` / `autoLimitReset` v `providerSpecificData`, oba jsou standardně vypnuty) a zrcadlit příkazy `/low-priority` a `/limit-reset` kódu Claude (smlouva po drátě zachycená z kódu Claude 2.1.263).
+**Rozsah:** jedno připojení předplatného Claude (OAuth). Obě funkce jsou** přihlášení za připojení** (Upravit sekci připojení → Claude → `lowPriorityMode` / `autoLimitReset` v `providerSpecificData`, oba jsou standardně vypnuty) a zrcadlit příkazy `/low-priority` a `/limit-reset` kódu Claude (smlouva po drátě zachycená z kódu Claude 2.1.263).
 
 **Implementace:**
 
@@ -144,7 +144,7 @@ Terminálové stavy (`banned`, `expired`, `credits_exhausted`, `deactivated`) st
 
 **Pruh s nižší prioritou** (`lowPriorityMode`):
 
-- Na stěně 429 vykonavatel přijme nabídku a okamžitě to zopakuje** stejný** účet se `anthropic-usage-limit: slow`; pruh zůstane aktivní, dokud nebude oznámeno `anthropic-ratelimit-unified-reset` (+ 60s milost) a každý požadavek v tomto okně nese záhlaví. Zachycená 429 nikdy nedosáhne `handleChatCore`, takže spojení je** ne** uvést do cooldownu a neotáčet se.
+- Na zdi 429 exekutor nabídku přijme a okamžitě to zopakuje** stejný** účet se `anthropic-usage-limit: slow`; pruh zůstane aktivní, dokud nebude oznámeno `anthropic-ratelimit-unified-reset` (+ 60s milost) a každý požadavek v tomto okně nese záhlaví. Zachycená 429 nikdy nedosáhne `handleChatCore`, takže spojení je** ne** uvést do cooldownu a neotáčet se.
 - `anthropic-ratelimit-unified-slow-status` on later responses: `active` / `not_needed` keep the lane; `slot_busy` (429) or a `529` wait the server's `anthropic-ratelimit-unified-slow-retry-after` (default 20s, clamp 5–600s, ±30% jitter) and retry, bounded by `anthropic-ratelimit-unified-slow-max-wait` (default 20 min, clamp 1 min–6 h) — past that the lane ends and a 10-minute cool-off blocks re-acceptance. The wait is additionally capped by what is left of the request's own upstream-start timeout (`resolveFetchStartTimeout`, 10 min by default) minus a 5 s margin: without that cap the 20-minute default max-wait would outlive the request and the sleep would be aborted mid-wait, surfacing a `TimeoutError` instead of the graceful `max_wait` end + cool-off.
 - `weekly_limit` / `budget_exhausted` / `off` / `ineligible`, převrácení okna o 5h nebo `ineligible` + `anthropic-ratelimit-unified-overage-in-use: true` (které to ukončí jako `extra_usage` v jakémkoli stavu, protože zaplacený přebytek nyní pokrývá zeď) ukončí jízdní pruh; odezva pak proudí do normální dráhy ochlazování. `budget_exhausted` je zapamatováno až do ohlášeného resetování rozpočtu (≤ 8 dní).
 - Kontrola zdi probíhá po 400 vlastních pokusech provedených vykonavatelem (úpravy kontextu, svorky thinking/effort, automatické učení parametrů), takže zeď 429, která se vynoří pouze na jeden z těchto pokusů, je stále zachycena místo toho, aby dosáhla chladící cesty.
@@ -206,12 +206,12 @@ Regresní stráže: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banked
 
 - rozlišení TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Nové piny: `fill-first`, `priority` a `cost-optimized` připnou novou relaci k prvnímu způsobilému účtu v pořadí priority (přeskočení účtů při jejich omezení souběžnosti), takže nižší priority zůstanou pouze při selhání. Ostatní strategie účtu jej připnou k nejméně nedávno používanému účtu (`startsNewSessionsOnLru()`).
+- Nové piny: `fill-first`, `priority` a `cost-optimized` připnou novou relaci k prvnímu způsobilému účtu v pořadí priority (přeskočení účtů při jejich omezení souběžnosti), takže nižší priority zůstanou pouze při selhání. `expiry-first` s `expiryFirstOrder: "deadline"` jej připojí k účtu, jehož kvóta se resetuje jako první. Ostatní strategie účtu a `expiry-first` ve výchozím pořadí `rate` jej připnou k nejméně nedávno používanému účtu (`startsNewSessionsOnLru()`).
 - Extrakce záhlaví (obecné, jakýkoli poskytovatel): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Přetrvávající pin tabulka: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Nastavení: `sessionAffinityTtlMs` (globální TTL v ms, `0` deaktivuje) — `src/lib/db/settings.ts`. Přejmenováno z Codex-only `codexSessionAffinityTtlMs` migrací `124_generic_session_affinity_ttl.sql`, která přenáší jakékoli dříve nakonfigurované Codex TTL jako nové výchozí nastavení.
 
-Před #7274 bylo `resolveSessionAffinityTtlMs()` tvrdě zálohováno na `0` pro každého poskytovatele kromě `codex`, takže nastavení TTL (a hlavičky relací) nemělo žádný účinek nikde jinde, i když mechanismus připínání a extrakce hlaviček již byly bez ohledu na poskytovatele. Oprava odstranila předčasný návrat; TTL se nyní jednotně vztahuje na každého poskytovatele, který byl globálně nastaven nad `0`.
+Před #7274 bylo `resolveSessionAffinityTtlMs()` tvrdě zálohováno na `0` pro každého poskytovatele kromě `codex`, takže nastavení TTL (a hlavičky relací) nemělo žádný účinek nikde jinde, i když mechanismus připínání a extrakce hlaviček již byly bez ohledu na poskytovatele. Oprava odstranila předčasný návrat; TTL nyní platí jednotně pro každého poskytovatele, jakmile je globálně nastaven nad `0`.
 
 Tyto tři hlavičky s afinitou k relaci nejsou nikdy předávány upstream — exekutorům, kteří vytvářejí své vlastní upstream hlavičky od nuly, místo aby procházeli klientskými hlavičkami, takže toto zůstává pouze interním korelačním id.
 
@@ -227,19 +227,19 @@ Tyto tři hlavičky s afinitou k relaci nejsou nikdy předávány upstream — e
 
 Regresní stráž: `tests/unit/revoked-credential-failover.test.ts`.
 
-### Exkluzivní zapůjčení připojení ke spravované relaci
+### Exkluzivní pronájmy spravovaných relací
 
 **Rozsah:** jeden aktivní spravovaný HTTP client/session vlastní jedno způsobilé připojení OmniRoute.
 
 **Účel:** poskytovat trvalé výhradní vlastnictví připojení pro klienty, kteří potřebují pevný směrovací plot napříč požadavky. To se liší od afinity relace, což je mírná preference kontinuity: exkluzivní pronájem přetrvává ve stavu životního cyklu v SQLite, vynucuje si globální jedinečnost aktivního vlastníka a aktivního připojení a odmítá zastaralé generování před odesláním poskytovatele.
 
-Tato funkce je volitelná pomocí klíče API. Spravovaný klíč musí mít rozsah `lease:exclusive` a explicitní neprázdný seznam `allowedConnections`. Jakýkoli klient HTTP může používat koncový bod životního cyklu; není vyžadován žádný název klienta, uživatelský agent, poskytovatel, metoda OAuth ani model. Pronájem vlastní připojení, nikoli model, takže změna modelu zachovává vazbu, zatímco připojení zůstává běžně způsobilé. Pravidla normálního modelu, kvóty, zdraví, cooldownu a seznamu povolených zůstávají směrodatná a mohou převést stejnou generaci na jiné bezplatné způsobilé připojení.
+Funkce se přihlásí pomocí klíče API. Spravovaný klíč musí mít rozsah `lease:exclusive` a explicitní neprázdný seznam `allowedConnections`. Jakýkoli klient HTTP může používat koncový bod životního cyklu; není vyžadován žádný název klienta, uživatelský agent, poskytovatel, metoda OAuth ani model. Pronájem vlastní připojení, nikoli model, takže změna modelu zachovává vazbu, zatímco připojení zůstává běžně způsobilé. Pravidla normálního modelu, kvóty, zdraví, cooldownu a seznamu povolených zůstávají směrodatná a mohou převést stejnou generaci na jiné bezplatné způsobilé připojení.
 
-Životní cyklus je `POST /api/v1/session-leases` s akcemi JSON `acquire`, `renew` a `release`. Spravované požadavky na odvození představují neprůhlednou hodnotu `X-OmniRoute-Lease-Owner` a přesnou `X-OmniRoute-Lease-Generation`. Vlastník používá `vlo_` následované 43 znaky base64url; je uložen pouze její hash SHA-256. Každý konečný expediční plot také váže ověřený klíč API ID a aktivní připojení ID. Záhlaví řízení zapůjčení jsou odstraněna z protokolů, uložených snímků požadavků a hlaviček prováděcího programu.
+Životní cyklus je `POST /api/v1/session-leases` s akcemi JSON `acquire`, `renew` a `release`. Spravované požadavky na odvození představují neprůhlednou hodnotu `X-OmniRoute-Lease-Owner` a přesnou `X-OmniRoute-Lease-Generation`. Vlastník používá `vlo_` následované 43 znaky base64url; je uložen pouze její hash SHA-256. Každý konečný expediční plot také váže ověřený klíč API ID a aktivní připojení ID. Hlavičky řízení zapůjčení jsou odstraněny z protokolů, uložených snímků požadavků a hlaviček prováděcího programu.
 
 Pokud má běžné směrování způsobilé spravované kandidáty, ale každý volný kandidát je obsazený zahraničním aktivním pronájmem, OmniRoute vrátí HTTP `429`, kód pro pronájem-kapacita-nedostupný, stav čekání na kapacitu a ohraničený `Retry-After` odvozený od nejbližšího relevantního vypršení platnosti. Obyčejná prázdná způsobilost není sporem o pronájmu a zachovává si svou stávající sémantiku chyby směrování.
 
-Související mechanismy zůstávají samostatné:
+Související mechanismy zůstávají oddělené:
 
 - Obsazenost relace OAuth je procesně lokální soft distribuce pro účty OAuth.
 - Semafory účtů udělují povolení souběžnosti požadavků a končí, když je požadavek dokončen.

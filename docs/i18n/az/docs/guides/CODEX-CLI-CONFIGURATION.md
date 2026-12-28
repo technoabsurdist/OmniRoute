@@ -272,47 +272,36 @@ codex -p chat     # cx/gpt-5.5, səy təyin edilməyib (server standartı)
 
 ---
 
-## `omniroute setup-codex` ilə profillərin avtomatik yaradılması
+## `omniroute setup-codex` ilə avtomatik profillər yaratmaq
 
-OmniRoute-u VPS-də işlədirsinizsə, aktiv model kataloqundan profil fayllarını avtomatik yarada bilərsiniz:
+OmniRoute VPS üzərində işlədirsinizsə, canlı model kataloqundan profil fayllarını avtomatik yarada bilərsiniz:
 
 ```bash
-# VPS-dən (20128 portunda lokal OmniRoute istifadə edir)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# İstənilən cihazdan — VPS ünvanınızı göstərin
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Faylları yazmadan önizləyin
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Yalnız GLM və Kimi profillərini yaradın
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Fərdi qovluğa yazın
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Əmr `/v1/models` ünvanından məlumatları əldə edir, məlum modellər üçün optimallaşdırılmış profillərdən istifadə edir, digər uyğun mətn modelləri üçün kataloq metadatasına müraciət edir və hər biri üçün `~/.codex/<name>.config.toml` faylını yazır. İdempotentdir — təkrar icra etmək təhlükəsizdir.
+Komanda `/v1/models` alır, məlum modellər üçün tənzimlənmiş profillərdən istifadə edir, digər uyğun mətn modelləri üçün kataloq metadatasına qayıdır və hər biri üçün `~/.codex/<name>.config.toml` yazır. Idempotent — yenidən işə salına bilər.
 
-Əsas `config.toml` faylında `model_providers.omniroute` tərifi yoxdursa, açıq şəkildə icra edilən
-`setup-codex` seçilmiş lokal və ya uzaq son nöqtədən istifadə edərək həmin tərifi yaradılan hər bir üst qat faylına daxil edir.
-Əsas fayl dəyişdirilmir. Mövcud provayder tərifi, onun son nöqtəsi və autentifikasiya
-parametrləri də daxil olmaqla, miras alınır. Etibarsız əsas TOML profillər yazılmadan əvvəl
-yaradılma prosesini dayandırır.
+Baza `config.toml` `model_providers.omniroute` tərifi yoxdursa, seçilmiş yerli və ya uzaq son nöqtədən istifadə edərək açıq `setup-codex` həmin tərifi hər bir yaradılan üst-üstə düşür. Əsas faylı dəyişməz olaraq buraxır. Mövcud provayder tərifi onun son nöqtəsi və autentifikasiya parametrləri daxil olmaqla miras alınır. Yanlış baza TOML profillər yazmadan əvvəl generasiyanı dayandırır.
 
-`--api-key` və ya `OMNIROUTE_API_KEY` təqdim etdikdə, yeni təyin edilmiş provayder
-`env_key = "OMNIROUTE_API_KEY"`-ə istinad edir; açarın özü heç vaxt saxlanılmır və ya
-önizləmədə göstərilmir. Həmin dəyişəni Codex-i işə saldığınız mühitdə təyin edin. Açar
-təqdim edilmədikdə, autentifikasiya olunmamış sorğuları qəbul etmək üçün konfiqurasiya edilmiş
-OmniRoute instansiyasına uyğun olaraq yeni tərifdə açar tələbi olmur.
+Siz `--api-key` və ya `OMNIROUTE_API_KEY` təmin edərkən, yeni təyin edilmiş provayder `env_key = "OMNIROUTE_API_KEY"`-ə istinad edir; açarın özü heç vaxt saxlanmır və ya önizləmədə çap edilmir. Həmin dəyişəni Codex işə saldığınız mühitdə təyin edin. Təchiz edilmiş açar olmadan yeni tərifin təsdiqlənməmiş sorğuları qəbul etmək üçün konfiqurasiya edilmiş OmniRoute nümunəsi üçün heç bir əsas tələbi yoxdur.
 
-Aşağıda təsvir edilən, ayrıca aktivləşdirilən kataloq avtomatik sinxronizasiyası üst qat faylında artıq mövcud olan
-provayder təriflərini qoruyur, lakin yeni provayder parametrlərini ilkin olaraq yaratmır; əvvəlcə provayderi
-açıq quraşdırma və ya idarəetmə paneli vasitəsilə konfiqurasiya edin. Mövcud provayder parametrləri
-operator tərəfindən idarə olunan giriş məlumatlarını ehtiva edə biləcəyinə görə sınaq icrası önizləmələrində göstərilmir.
+Aşağıda təsvir edilən qoşulma kataloqu avtomatik sinxronizasiya artıq üst-üstə düşən provayder təriflərini saxlayır, lakin yeni provayder parametrlərini işə salmır; provayderi əvvəlcə açıq quraşdırma və ya idarə paneli ilə konfiqurasiya edin. Mövcud provayder parametrləri operator tərəfindən idarə olunan etimadnamələri ehtiva edə bildiyinə görə quru işlənmiş önizləmələrdən çıxarılıb.
 
-OmniRoute həmçinin provayder modelinin uğurlu aşkarlanması/idxalından sonra aktiv kataloq dəyişdikdə eyni profil fayllarını **avtomatik sinxronlaşdıra** bilər. Bu funksiya **ayrıca aktivləşdirilməlidir və standart olaraq deaktivdir**: onu **CLI Code idarəetmə panelindən** ("CLI profile auto-sync" → Codex) aktivləşdirin və ya `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` təyin edin (standart olaraq aktiv olan `CLI_ALLOW_CONFIG_WRITES` dəyişənini də nəzərə alır). Aktivləşdirildikdə yalnız ayrıca `~/.codex/*.config.toml` profil fayllarını yazır; aktiv/standart `~/.codex/config.toml` faylını, Codex-lb parametrlərini, autentifikasiyanı və ya provayder seçimini heç vaxt dəyişdirmir.
+OmniRoute da olar** avtomatik sinxronizasiya** bu eyni profil faylları müvəffəqiyyətli provayder modelindən sonra discovery/import canlı kataloqu dəyişir. bu** defolt olaraq daxil olun və söndürün** : onu dəyişdirin**CLI Kodu idarə paneli** ("CLI profilinin avtomatik sinxronizasiyası" → Codex) və ya `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` təyin edin (o, həmçinin `CLI_ALLOW_CONFIG_WRITES` hörmət edir, standart olaraq aktivdir). Aktiv olduqda o, yalnız ayrıca `~/.codex/*.config.toml` profil fayllarını yazır; o, heç vaxt active/default `~/.codex/config.toml`, Codex-lb parametrlərini, auth və ya provayder seçimini dəyişmir.
 
 ---
 

@@ -35,9 +35,9 @@ Buradaki iki profil, **SQLite sınırına ulaşan dağıtımlar için ölçek b�
 
 | Hizmet   | Resim                   | Limanlar    | Notlar                                             |
 | -------- | ----------------------- | ----------- | -------------------------------------------------- |
-| `qdrant` | `qdrant/qdrant:v1.17.1` | `6333` HTTP | HNSW endeksi; kalıcı birim `omniroute_qdrant_data` |
+| `qdrant` | `qdrant/qdrant:v1.20.4` | `6333` HTTP | HNSW endeksi; kalıcı birim `omniroute-qdrant-data` |
 
-**Etkinleştirme:** Ayarlar UI `qdrantEnabled = true` çevirin** veya** `QDRANT_HOST=qdrant` env'yi ayarlayın. Öncelik kuralları için [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) bakın (ayarlar tablosu → env var → varsayılan).
+**Aktivasyon:** Ayarlar UI `qdrantEnabled = true` çevirin** veya** `QDRANT_HOST=qdrant` env'yi ayarlayın. Öncelik kuralları için [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) bakın (ayarlar tablosu → env var → varsayılan).
 
 **Ortam değişkenleri:** `QDRANT_HOST`, `QDRANT_PORT`, `QDRANT_API_KEY`, `QDRANT_COLLECTION`, `QDRANT_VECTOR_SIZE`, `QDRANT_HNSW_EF_CONSTRUCT` (bkz. `.env.example` satırları 1672-1683).
 
@@ -55,7 +55,7 @@ Buradaki iki profil, **SQLite sınırına ulaşan dağıtımlar için ölçek b�
 | --------- | --------------------------------- | -------- | ----------------------------------------------------------------------------- |
 | `bifrost` | `ghcr.io/maximhq/bifrost:v1.6.11` | `8080`   | Go tabanlı Tier-1 yönlendirici; kalıcı günlük birimi `omniroute_bifrost_logs` |
 
-**Etkinleştirme:** `BIFROST_BASE_URL=http://bifrost:8080` `.env.example` ayarlayın. [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) adresindeki mevcut yardımcı proxy rotası ( PR #4381 eklenmiştir) bunu otomatik olarak alacaktır.
+**Aktivasyon:** `BIFROST_BASE_URL=http://bifrost:8080` `.env.example` ayarlayın. [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) adresindeki mevcut yardımcı proxy rotası ( PR #4381 eklenmiştir) bunu otomatik olarak alacaktır.
 
 **Ortam değişkenleri:** `BIFROST_BASE_URL`, `BIFROST_API_KEY`, `BIFROST_STREAMING_ENABLED`, `BIFROST_TIMEOUT_MS` (bkz. `.env.example` satırları 1685-1695).
 

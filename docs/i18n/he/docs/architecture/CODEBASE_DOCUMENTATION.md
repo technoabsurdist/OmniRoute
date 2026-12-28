@@ -249,7 +249,7 @@ Route → CORS preflight → Zod body validation → optional auth
 
 ### 3.2 `src/lib/` — ספריות ליבה
 
-תמיד ייבא נתונים, סנכרון, OAuth, מיומנות, זיכרון וכו' דרך המודולים הללו. הטבלה מקבצת את הספריות בפועל וקבצים בולטים ברמה העליונה.
+תמיד ייבא נתונים, סנכרון, OAuth, מיומנות, זיכרון וכו' דרך המודולים האלה. הטבלה מקבצת את הספריות בפועל וקבצים בולטים ברמה העליונה.
 
 | מודול             | מַטָרָה                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -316,17 +316,17 @@ Route → CORS preflight → Zod body validation → optional auth
 
 Domain modules (each owns one or more tables): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`, `readCache.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`, `webhooks.ts`.
 
-`migrations/` מכיל 281 קבצי `.sql` בגרסה (אימפוטנטית, טרנזקציונלית) ומבוצע על ידי `migrationRunner.ts` באתחול.
+`migrations/` מחזיק 281 קבצי `.sql` בגרסה (אימפוטנטית, טרנזקציונלית) ומבוצע על ידי `migrationRunner.ts` באתחול.
 
-טבלאות שנוצרו על פני ההגירות (סה"כ 123):
+חלק מהטבלאות שההגירות יוצרות:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`. , `mcp_tool_audit` `quota_snapshots` `memories`, `key_value`, `provider_key_limits`, `model_combo_mappings`, `provider_connections`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `reasoning_cache` `registered_keys` `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens` `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (בתוספת טבלאות FTS5 וירטואליות לחיפוש זיכרון).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`. , `memories` `reasoning_cache` `model_combo_mappings`, `mcp_tool_audit`, `provider_nodes`, `provider_connections`, `provider_key_limits`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `registered_keys` `request_detail_logs` `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments` `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (בתוספת טבלאות FTS5 וירטואליות לחיפוש זיכרון).
 
 ### שכבת דומיין 3.3 `src/domain/` —
 
 שירותי תחום וחוזי הערכה. מודולים מסוימים נקראים על ידי נתיב הבקשה החיה; אחרים נשארים חוזים עצמאיים. אל תניח שכל הספרייה הזו נקייה מ- I/O או ששינוי כל מודול משפיע על ניתוב הייצור.
 
-משטחי המדיניות החיים הם `src/shared/utils/apiKeyPolicy.ts` ו- `src/sse/handlers/chat/resolvedModelPolicy.ts`. טיפול משולב חי ורזולוציית יעד השתמש `open-sse/services/combo.ts`. חוזי `policyEngine.ts` ו- `comboResolver.ts` שנבדקו, יחד עם `src/lib/container.ts`, אינם החיווט של נתיב בקשת הצ'אט הנבדק. שמור אותם בנפרד מאותם משטחים פעילים בעת תכנון שינוי ניתוב.
+משטחי המדיניות החיים הם `src/shared/utils/apiKeyPolicy.ts` ו- `src/sse/handlers/chat/resolvedModelPolicy.ts`. טיפול משולב חי ורזולוציית יעד השתמש `open-sse/services/combo.ts`. חוזי `policyEngine.ts` ו- `comboResolver.ts` שנבדקו, יחד עם `src/lib/container.ts`, אינם החיווט של נתיב בקשת הצ'אט הנבדק. שמור אותם נפרדים מאותם משטחים פעילים בעת תכנון שינוי ניתוב.
 
 | קוֹבֶץ                                       | מַטָרָה                            |
 | ------------------------------------------ | ------------------------------- |
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| ספרייה                                               | סוג                                                                                                        |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | בדיקות יחידה באמצעות מריץ הבדיקות המובנה של Node‏ (1821 קבצים, וכן תיקיות המשנה `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | בדיקות חוצות-מודולים ומצב מסד נתונים                                                                       |
-| `tests/e2e/`                                         | בדיקות ממשק משתמש של Playwright                                                                            |
-| `tests/e2e/protocol-clients.test.ts`                 | בדיקות מקצה לקצה של פרוטוקולי MCP/A2A                                                                      |
-| `tests/translator/`                                  | בדיקות ייעודיות למתרגם                                                                                     |
-| `tests/security/`                                    | בדיקות רגרסיה לאבטחה                                                                                       |
-| `tests/load/`                                        | בדיקות עומס / מאמץ                                                                                         |
-| `tests/golden-set/`                                  | פלטי ייחוס לבדיקות רגרסיה של המתרגם                                                                        |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | תמיכה                                                                                                      |
+| מַדרִיך                                                | סוּג                                                                                                 |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | בדיקות יחידות באמצעות רץ בדיקה מקורי של צומת (1821 קבצים, בתוספת `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | בדיקות מצב DB חוצה מודול +                                                                          |
+| `tests/e2e/`                                         | בדיקות Playwright UI                                                                                |
+| `tests/e2e/protocol-clients.test.ts`                 | פרוטוקול MCP/A2A e2e                                                                                |
+| `tests/translator/`                                  | מבחנים ספציפיים למתרגם                                                                              |
+| `tests/security/`                                    | רגרסיות ביטחוניות                                                                                   |
+| `tests/load/`                                        | מבחני עומס / מאמץ                                                                                   |
+| `tests/golden-set/`                                  | פלטי הפניה עבור רגרסיות מתרגמים                                                                     |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | תְמִיכָה                                                                                               |
 
 פקודות נפוצות:
 
-| פקודה                                                    | מה היא מריצה                                                                |
-| -------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | כל קובצי `tests/unit/*.test.ts` באמצעות מריץ הבדיקות של Node‏ (מקביליות 10) |
-| `npm run test:vitest`                                    | חבילת הבדיקות של Vitest‏ (MCP, autoCombo, cache)                            |
-| `npm run test:e2e`                                       | חבילת בדיקות ממשק המשתמש של Playwright                                      |
-| `npm run test:protocols:e2e`                             | בדיקות מקצה לקצה של פרוטוקולי MCP + A2A                                     |
-| `npm run test:coverage`                                  | סף כיסוי (≥60% שורות/פקודות/פונקציות/ענפים)                                 |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | הרצה של קובץ יחיד                                                           |
+| פְּקוּדָה                                                                                                                                         | מה זה פועל                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | כל `tests/unit/*.test.ts` דרך רץ מבחן צומת (במקבילות 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP, autoCombo, cache)                     |
+| `npm run test:e2e`                                                                                                                            | סוויטת Playwright UI                                     |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A e2e                                            |
+| `npm run test:coverage`                                                                                                                       | שער כיסוי (≥ 60% lines/statements/functions/branches)    |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | הפעלת קובץ בודד                                          |
 
 ---
 

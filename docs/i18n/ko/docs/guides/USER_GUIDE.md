@@ -12,22 +12,22 @@
 
 ## 목차
 
-- [요금 한눈에 보기](#-pricing-at-a-glance)
+- [가격 개요](#-pricing-at-a-glance)
 - [사용 사례](#-use-cases)
-- [제공업체 설정](#-provider-setup)
+- [공급자 설정](#-provider-setup)
 - [CLI 통합](#-cli-integration)
-- [배포](#-deployment)
+- [전개](#-deployment)
 - [사용 가능한 모델](#-available-models)
 - [고급 기능](#-advanced-features)
-- [자동 라우팅(설정 불필요)](#-auto-routing-zero-config)
+- [자동 라우팅(제로 구성)](#-auto-routing-zero-config)
 - [MCP 및 A2A 통합](#-mcp--a2a-integration)
 - [스킬 시스템](#-skills-system)
 - [메모리 시스템](#-memory-system)
 - [웹훅](#-webhooks)
-- [클라우드 에이전트](#-cloud-agents)
-- [프로그래밍 방식 관리](#-programmatic-management)
+- [클라우드 에이전트](#️-cloud-agents)
+- [프로그래밍 방식의 관리](#️-programmatic-management)
 - [내부 CLI](#-internal-cli)
-- [데스크톱 애플리케이션(Electron)](#-desktop-application-electron)
+- [데스크탑 애플리케이션(Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -732,7 +732,7 @@ OpenAI API (자체 호스팅 프록시, vLLM, 타사 수집기)를 사용하는 
 
 1. **공급자 → OpenAI 호환 추가** .
 2. **이름** : 노드의 표시 레이블입니다.
-3. **접두사** : 라우팅 이름입니다. 클라이언트는 모델을 `<prefix>/<model>` 로 호출하므로 접두사가 `mygw` 인 노드는 `mygw/gpt-4o-mini` 제공합니다. 필수의; 문자 제한은 없습니다.
+3. **접두사** : 라우팅 이름입니다. 클라이언트는 모델을 `<prefix>/<model>` 로 호출하므로 접두사 `mygw` 가 있는 노드는 `mygw/gpt-4o-mini` 제공합니다. 필수의; 문자 제한은 없습니다.
 4. **API 유형** : 게이트웨이가 제공하는 엔드포인트 제품군(채팅 완료, 응답, 임베딩, 오디오, 이미지)입니다.
 5. **베이스 URL** : 전체 `/chat/completions` 경로가 아닌 `/v1` 까지의 API 루트(예: `https://gateway.example.com/v1`). 비표준 경로가 있는 게이트웨이는 다음과 같이 설정됩니다.** 고급 설정** (채팅 경로, 모델 경로).
 6. 그만큼**API 키(확인용)** 필드는 연결만 테스트합니다. 노드를 생성한 후 열어서 사용하세요.** 연결 추가** 요청에 사용할 키를 저장합니다.
@@ -753,9 +753,9 @@ prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (
 
 이러한 키는 연결의 `providerSpecificData` 에 들어갑니다(예: `PUT /api/providers/{id}` 통해).
 
-- `toolNameMaxLength` (정수, 1–1024) — - 게이트웨이가 긴 도구 이름을 거부하는 OpenAI 채팅 형식 호환 연결용. 더 긴 이름은 짧은 별칭으로 전송되고 응답으로 복원됩니다. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go 및 Muse Code는 이미 설정 없이 64자 이상의 별칭 이름을 지정했습니다. 연결 값은 Azure OpenAI / Azure AI Foundry 기본값(더 엄격한 게이트웨이 뒤의 Azure 연결)을 대체하고 사용자 지정 호환 노드에 대한 제한을 설정합니다. OpenAI, Mistral, NVIDIA, OpenCode Zen/Go 및 Muse Code는 레지스트리 제한을 유지하고 이를 무시합니다.
+- `toolNameMaxLength` (정수, 1–1024) — - 게이트웨이가 긴 도구 이름을 거부하는 OpenAI 채팅 형식 호환 연결용. 더 긴 이름은 짧은 별칭으로 전송되고 응답으로 복원됩니다. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go 및 Muse Code는 이미 설정 없이 64자 이상의 별칭 이름을 지정했습니다. 연결 값은 Azure OpenAI / Azure AI Foundry 기본값(더 엄격한 게이트웨이 뒤에 있는 Azure 연결)을 대체하고 사용자 지정 호환 노드에 대한 제한을 설정합니다. OpenAI, Mistral, NVIDIA, OpenCode Zen/Go 및 Muse Code는 레지스트리 제한을 유지하고 이를 무시합니다.
 - `quotaEndpoint` — 게이트웨이의 quota/credits 엔드포인트, 대시보드 할당량 스트립 및 할당량 인식 라우팅을 읽어보세요. OpenAI 및 Anthropic 호환 연결 모두에서 작동합니다. 전체 모양은 `open-sse/services/usage/openaiCompatible.ts` 에 문서화되어 있습니다.
-- `cache.cacheControlPassthrough`: set it to `"openai-format"` to keep client `cache_control` markers in OpenAI-format requests, for upstreams that accept them such as LiteLLM or Anthropic-compatible proxies. It is off by default. OpenAI-compatible connections also have it in the dashboard, as **Cache control passthrough** in the Add and Edit connection dialogs. That option is not enough on its own. With **Client Cache Control** on automatic (the default), markers are kept only for Claude Code requests, and only when the connection also sets `cache.supportsPromptCaching` to `true`, as in the example below. To keep them for every client, choose **Always Preserve** instead. `PUT` replaces the whole `cache` object, so send both keys.
+- `cache.cacheControlPassthrough`: set it to `"openai-format"` to keep client `cache_control` markers in OpenAI-format requests, for upstreams that accept them such as LiteLLM or Anthropic-compatible proxies. It is off by default. OpenAI-compatible connections also have it in the dashboard, as **Cache control passthrough** in the Add and Edit connection dialogs. That option is not enough on its own. With **Client Cache Control** on automatic (the default), markers are kept only for Claude Code requests, and only when the connection also sets `cache.supportsPromptCaching` to `true`, as in the example below. To keep them for every client, leave the passthrough on and set **Client Cache Control** to **Always Preserve**. `PUT` replaces the whole `cache` object, so send both keys.
 
 ```json
 {
@@ -1129,10 +1129,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` 는 기본 Deepgram 경로이며 Deepgram API 키가 필요합니다. OpenRouter 만 구성된 경우 `openrouter/deepgram/nova-3` 사용하세요.
+접두사는 공급자를 선택합니다. 해당 공급자에 키가 없으면 요청은 동일한 모델을 나열하는 첫 번째 연결된 공급자로 이동하므로 OpenRouter 에만 키가 있는 경우 `deepgram/nova-3` OpenRouter 거칩니다.
 
 **음성-텍스트(녹화)** 공급자:
 
@@ -1236,17 +1236,17 @@ curl -X POST http://localhost:20128/v1/chat/completions \
 
 ## 🔌 MCP 및 A2A 통합
 
-OmniRoute는 **MCP 서버**(Model Context Protocol)이자 **A2A 서버**(Agent-to-Agent JSON-RPC 2.0)입니다. MCP 호환 IDE 또는 에이전트 호스트에서 추가 래퍼 없이 OmniRoute 도구를 직접 호출할 수 있습니다.
+OmniRoute 는 둘 다**MCP 서버** (모델 컨텍스트 프로토콜) 및**A2A 서버** (에이전트 간 JSON-RPC 2.0). 모든 MCP 호환 IDE 또는 에이전트 호스트는 추가 래퍼가 필요 없이 OmniRoute 도구를 직접 — 호출할 수 있습니다.
 
-### MCP 전송 방식
+### MCP 수송
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **스트리밍 가능 HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp`(stdio를 선호하는 IDE 플러그인용)
+- **스트리밍 가능한 HTTP** : `http://localhost:20128/api/mcp/stream`
+- **스튜디오** : `omniroute --mcp` (stdio를 선호하는 IDE 플러그인용)
 
-### Claude Desktop 연결
+### Claude 데스크탑 연결
 
-`~/Library/Application Support/Claude/claude_desktop_config.json`(macOS) 또는 Windows/Linux의 해당 파일을 편집합니다.
+`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) 또는 Windows/Linux 에서 이에 상응하는 내용을 편집합니다.
 
 ```json
 {
@@ -1259,13 +1259,13 @@ OmniRoute는 **MCP 서버**(Model Context Protocol)이자 **A2A 서버**(Agent-t
 }
 ```
 
-### Cursor / Continue / VS Code MCP 연결
+### Cursor 연결 / 계속 / VS 코드 MCP
 
-SSE URL `http://localhost:20128/api/mcp/sse`과 **Dashboard → API Keys**에서 생성한 Bearer API 키를 사용합니다.
+다음에서 생성된 SSE URL `http://localhost:20128/api/mcp/sse` 및 Bearer API 키를 사용하세요.** 대시보드 → API 키** .
 
 ### 범위
 
-MCP는 현재 이름이 지정된 32개의 범위를 정의합니다. 각 Bearer 키를 특정 범위로 제한할 수 있습니다. 공식 범위 및 도구 목록은 [MCP-SERVER.md](../frameworks/MCP-SERVER.md)를, JSON-RPC 스키마는 [A2A-SERVER.md](../frameworks/A2A-SERVER.md)를 참조하세요.
+MCP 명명된 범위를 정의합니다. 각 Bearer 키는 특정 범위 — 로 제한될 수 있습니다. 권위 있는 범위 및 도구 인벤토리는 [MCP-SERVER.md](../frameworks/MCP-SERVER.md) 참조하고 JSON-RPC 스키마는 [A2A-SERVER.md](../frameworks/A2A-SERVER.md) 참조하세요.
 
 ---
 

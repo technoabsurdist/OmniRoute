@@ -255,7 +255,7 @@ Ang balanse ng SenseNova Token Plan ay inilalantad lamang ng SenseNova console, 
 
 **Aling mga koneksyon:** ang built-in na `sensenova` provider, at ang OpenAI- o Anthropic-compatible na custom na koneksyon na ang `providerSpecificData.baseUrl` host ay `token.sensenova.cn` (`open-sse/services/usage/sensenovaTokenPlan.ts`).
 
-**Pag-iimbak ng token:** walang field ng dashboard para dito. Isulat ito sa pamamagitan ng koneksyon ng provider API, na nangangailangan ng management auth ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) at pinagsasama ang `providerSpecificData` sa mga key na nakaimbak na:
+**Pag-iimbak ng token:** walang field ng dashboard para dito. Isulat ito sa pamamagitan ng koneksyon ng provider API, na nangangailangan ng management auth ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) at pinagsama ang `providerSpecificData` sa mga key na nakaimbak na:
 
 ```bash
 curl -X PUT http://localhost:20128/api/providers/<connection-id> \
@@ -382,7 +382,7 @@ Ang pagpapanatili ng kasaysayan ng paggamit ay na-configure sa pamamagitan ng Mg
 
 Bilang default, ang kasaysayan ng paggamit ay pinapanatili para sa** 90 araw** .
 
-Ang mga snapshot ng quota ng provider ay hiwalay na winalis, na may built-in na cutoff na 90 araw. Pinapalitan ito ng naka-save na halaga:** Quota Snapshots (mga araw)** sa Mga Setting ng Database ay tumatanggap ng 1 hanggang 365, at `retention.quotaSnapshots` sa API ay tumatanggap ng 1 hanggang 3650. Ang anumang pag-save sa pahina ng dashboard na iyon ay nag-iimbak din ng halaga na ipinapakita sa field.
+Ang mga snapshot ng quota ng provider ay hiwalay na winalis, na may built-in na cutoff na 90 araw. Pinapalitan ito ng naka-save na halaga:** Quota Snapshots (mga araw)** sa Mga Setting ng Database ay tumatanggap ng 1 hanggang 365, at `retention.quotaSnapshots` sa API ay tumatanggap ng 1 hanggang 3650. Ang pag-save ng Mga Setting ng Database sa dashboard ay nag-iimbak din ng value na ipinapakita sa field na iyon.
 
 ### Paglilinis
 
@@ -474,9 +474,9 @@ GET /api/usage/analytics?groupBy=apiKey
 
 ### "Nawawala ang mga rekord"
 
-- Suriin ang mga setting ng pagpapanatili DB sa ilalim ng Dashboard → Database → Cleanup — lumang mga tala ay tinatanggal ng panaka-nakang gawain sa paglilinis (`src/lib/db/cleanup.ts`)
+- Suriin ang mga setting ng pagpapanatili DB sa ilalim ng Dashboard → Database → Cleanup — lumang mga tala ay tinanggal ng pana-panahong gawain sa paglilinis (`src/lib/db/cleanup.ts`)
 - Suriin kung may mga error sa `src/lib/db/usage*.ts` — DB write failures ay naka-log ngunit hindi lumalabas
-- I-verify na aktwal na naabot ng kahilingan ang `chatCore` — check combo routing
+- I-verify na ang kahilingan ay aktwal na nakarating sa `chatCore` — check combo routing
 
 ### "Hindi nagpapatupad ng quota"
 

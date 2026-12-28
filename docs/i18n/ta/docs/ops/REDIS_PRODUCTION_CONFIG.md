@@ -8,12 +8,12 @@
 
 Redis என்பது ஒரு** விருப்பமான, மென்மையான சார்பு** OmniRoute — இல், Redis கிடைக்காதபோது, பயன்பாடு அழகாக (நினைவகத்தில் குறைகிறது). உற்பத்தியில், டியூனிங் Redis நான்கு வெவ்வேறு பணிச்சுமைகளுக்கான தாமதத்தை குறைக்கிறது:
 
-| பணிச்சுமை                    | டிரைவர்                       | கிளையண்ட் தொழிற்சாலை                                  | முக்கிய முறை                                   |
-| ---------------------------- | ----------------------------- | ----------------------------------------------------- | ---------------------------------------------- |
-| விகித வரம்பு                 | `rateLimiter.ts`              | `getRedisClient()` — சோம்பேறி `ioredis` சிங்கிள்டன்   | `<prefix>rl:*` Lua-அணு வீத வரம்பு சாளரங்கள்    |
-| அங்கீகார கேச்                | `apiKeys.ts`                  | `rateLimiter` இன் கிளையண்டை மீண்டும் பயன்படுத்துகிறது | `<prefix>auth:api_key:<sha256>` உடன் TTL       |
-| ஒதுக்கீட்டு கடை              | `redisQuotaStore.ts`          | தனி `getRedisClient(url)` singleton                   | `<prefix>quota:*` கட்டமைக்கக்கூடிய ஒரு நிகழ்வு |
-| வார்ம்ப் சர்க்யூட் பிரேக்கர் | `redisCircuitBreakerStore.ts` | `circuitBreakerFactory.ts` இல் தனி கிளையன்ட்          | `<prefix>warmup:cb:<connectionId>`             |
+| பணிச்சுமை             | டிரைவர்                        | கிளையண்ட் தொழிற்சாலை                               | முக்கிய முறை                                |
+| -------------------- | ----------------------------- | ----------------------------------------------- | ------------------------------------------ |
+| விகித வரம்பு          | `rateLimiter.ts`              | `getRedisClient()` — சோம்பேறி `ioredis` சிங்கிள்டன் | `<prefix>rl:*` Lua-அணு வீத வரம்பு சாளரங்கள்    |
+| அங்கீகார கேச்           | `apiKeys.ts`                  | `rateLimiter` இன் கிளையண்டை மீண்டும் பயன்படுத்துகிறது  | `<prefix>auth:api_key:<sha256>` உடன் TTL    |
+| ஒதுக்கீட்டு கடை         | `redisQuotaStore.ts`          | தனி `getRedisClient(url)` singleton             | `<prefix>quota:*` கட்டமைக்கக்கூடிய ஒரு நிகழ்வு |
+| வார்ம்ப் சர்க்யூட் பிரேக்கர் | `redisCircuitBreakerStore.ts` | `circuitBreakerFactory.ts` இல் தனி கிளையன்ட்       | `<prefix>warmup:cb:<connectionId>`         |
 
 நான்கு பணிச்சுமைகளும் ஒரு பெயர்வெளி முன்னொட்டைப் பகிர்ந்துகொள்கின்றன, எனவே OmniRoute மற்ற பயன்பாடுகளுடன் ஒரே Redis நிகழ்வில் (எ.கா. `127.0.0.1:6379`) இணைந்திருக்கும். [முக்கிய பெயர் இடைவெளியைப்](#key-namespacing) பார்க்கவும்.
 
@@ -21,18 +21,18 @@ Redis என்பது ஒரு** விருப்பமான, மென�
 
 ## தற்போதைய கட்டமைப்பு (குறியீடு இயல்புநிலை)
 
-| அமைத்தல்                        | மதிப்பு                                                       | எங்கே                                                                                 |
-| ------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `REDIS_URL` env var             | `redis://redis:6379` (இயக்க), விருப்பமானது                    | `rateLimiter.ts:5`, `.env.example`                                                    |
-| `REDIS_KEY_PREFIX` env var      | `omniroute:` (இயல்புநிலை)                                     | `rateLimiter.ts`, `redisQuotaStore.ts`, `redisCircuitBreakerStore.ts`, `.env.example` |
-| `QUOTA_STORE_REDIS_URL` env var | தனி, `REDIS_URL` இலிருந்து வேறுபடலாம்                         | `quota/storeFactory.ts`                                                               |
-| `QUOTA_STORE_DRIVER`            | `"sqlite"` (இயல்புநிலை), `"redis"` விருப்பமானது               | `quota/storeFactory.ts`                                                               |
-| ioredis `maxRetriesPerRequest`  | `3`                                                           | `rateLimiter.ts` கிளையண்ட் உருவாக்கம்                                                 |
-| `enableReadyCheck`              | அமைக்கப்படவில்லை (ioredis default: `true`)                    | —                                                                                     |
-| `lazyConnect`                   | அமைக்கப்படவில்லை (ioredis default: `false`)                   | —                                                                                     |
+| அமைத்தல்                          | மதிப்பு                                                   | எங்கே                                                                                  |
+| ------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `REDIS_URL` env var             | `redis://redis:6379` (இயக்க), விருப்பமானது                 | `rateLimiter.ts:5`, `.env.example`                                                    |
+| `REDIS_KEY_PREFIX` env var      | `omniroute:` (இயல்புநிலை)                                 | `rateLimiter.ts`, `redisQuotaStore.ts`, `redisCircuitBreakerStore.ts`, `.env.example` |
+| `QUOTA_STORE_REDIS_URL` env var | தனி, `REDIS_URL` இலிருந்து வேறுபடலாம்                      | `quota/storeFactory.ts`                                                               |
+| `QUOTA_STORE_DRIVER`            | `"sqlite"` (இயல்புநிலை), `"redis"` விருப்பமானது            | `quota/storeFactory.ts`                                                               |
+| ioredis `maxRetriesPerRequest`  | `3`                                                      | `rateLimiter.ts` கிளையண்ட் உருவாக்கம்                                                     |
+| `enableReadyCheck`              | அமைக்கப்படவில்லை (ioredis default: `true`)                  | —                                                                                     |
+| `lazyConnect`                   | அமைக்கப்படவில்லை (ioredis default: `false`)                 | —                                                                                     |
 | `retryStrategy`                 | அமைக்கப்படவில்லை (ioredis இயல்புநிலை: 200ms அடிப்படை, அதிவேக) | —                                                                                     |
-| TLS / கடவுச்சொல் / DB இன்டெக்ஸ் | **கட்டமைக்கப்படவில்லை**                                       | —                                                                                     |
-| சென்டினல் / கிளஸ்டர்            | **கட்டமைக்கப்படவில்லை** — தனித்த ஒற்றை முனை மட்டும்           | —                                                                                     |
+| TLS / கடவுச்சொல் / DB இன்டெக்ஸ்      | **கட்டமைக்கப்படவில்லை**                                      | —                                                                                     |
+| சென்டினல் / கிளஸ்டர்                | **கட்டமைக்கப்படவில்லை** — தனித்த ஒற்றை முனை மட்டும்              | —                                                                                     |
 
 ---
 
@@ -106,11 +106,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker கம்போஸ் செட்டிங்ஸ்
 
-ப்ராட் கம்போஸ் (`docker-compose.prod.yml`) `redis:8.8.5-alpine` ஐப் பயன்படுத்துகிறது. சேர்:
+ப்ராட் கம்போஸ் (`docker-compose.prod.yml`) `redis:8.8.6-alpine` ஐப் பயன்படுத்துகிறது. சேர்:
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -135,7 +135,7 @@ redis:
 
 **அனைத்து பிரதிகளுக்கும் ஒற்றை Redis** — விகிதம்-வரம்பு லுவா ஸ்கிரிப்ட் ஒரு அதிகாரப்பூர்வ விசை இடத்தைப் பொறுத்தது. பிரதிகளுக்குப் பின்னால் உள்ள பல Redis நிகழ்வுகள் அணுசக்தியை இழந்து பட்ஜெட்டை இரட்டிப்பாக்கும். அனைத்து பயன்பாட்டு பிரதிகளுக்கும் ஒற்றை Redis (அல்லது தோல்வியுடன் கூடிய Redis சென்டினல் கிளஸ்டர்) பயன்படுத்தவும்.
 
-**இணைப்பு எண்ணிக்கை:** ஒவ்வொரு பயன்பாட்டின் பிரதியும் திறக்கும்** 2 TCP இணைப்புகள்** Redis க்கு (ரேட் லிமிட்டர் கிளையன்ட் + கோட்டா ஸ்டோர் கிளையன்ட்). 10 பிரதிகள் → 20 இணைப்புகளில், இயல்புநிலை Redis நிகழ்வின் 10k இணைப்பு உச்சவரம்புக்குள்.
+**இணைப்பு எண்ணிக்கை:** ஒவ்வொரு பயன்பாட்டின் பிரதியும் திறக்கும்** 2 TCP இணைப்புகள்** Redis க்கு (விகித வரம்பு கிளையன்ட் + கோட்டா ஸ்டோர் கிளையன்ட்). 10 பிரதிகள் → 20 இணைப்புகளில், இயல்புநிலை Redis நிகழ்வின் 10k இணைப்பு உச்சவரம்புக்குள்.
 
 ### 5. கண்காணிப்பு
 
@@ -183,13 +183,13 @@ flowchart LR
 
 ## குறிப்புகள்
 
-| கோப்பு                             | நோக்கம்                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------- |
+| கோப்பு                              | நோக்கம்                                                          |
+| ---------------------------------- | -------------------------------------------------------------- |
 | `src/shared/utils/rateLimiter.ts`  | முதன்மை Redis கிளையன்ட், லுவா ரேட்-லிமிட் ஸ்கிரிப்ட், இன்-மெமரி ஃபால்பேக் |
-| `src/lib/db/apiKeys.ts`            | அங்கீகார கேச் — Redis→SQLite ஃபால்பேக்                                    |
-| `src/lib/quota/redisQuotaStore.ts` | விருப்ப ஒதுக்கீட்டு கடைக்கு தனி Redis கிளையன்ட்                           |
-| `src/lib/quota/storeFactory.ts`    | `sqlite` மற்றும் `redis` ஒதுக்கீடு இயக்கிகளுக்கு இடையில் மாறுகிறது        |
-| `docker-compose.prod.yml`          | Prod Redis கொள்கலன் (படம் `redis:8.8.5-alpine`)                           |
-| `.env.example`                     | Redis env vars ஆவணங்கள்                                                   |
-| `src/app/api/local/redis/`         | தேவ் கொள்கலன் ஆர்கெஸ்ட்ரேஷனுக்கான API வழிகள்                              |
-| `bin/cli/commands/redis.mjs`       | dev கண்டெய்னர் ஆர்கெஸ்ட்ரேஷனுக்கான CLI கட்டளைகள்                          |
+| `src/lib/db/apiKeys.ts`            | அங்கீகார கேச் — Redis→SQLite ஃபால்பேக்                              |
+| `src/lib/quota/redisQuotaStore.ts` | விருப்ப ஒதுக்கீட்டு கடைக்கு தனி Redis கிளையன்ட்                       |
+| `src/lib/quota/storeFactory.ts`    | `sqlite` மற்றும் `redis` ஒதுக்கீடு இயக்கிகளுக்கு இடையில் மாறுகிறது    |
+| `docker-compose.prod.yml`          | Prod Redis கொள்கலன் (படம் `redis:8.8.6-alpine`)                   |
+| `.env.example`                     | Redis env vars ஆவணங்கள்                                          |
+| `src/app/api/local/redis/`         | தேவ் கொள்கலன் ஆர்கெஸ்ட்ரேஷனுக்கான API வழிகள்                           |
+| `bin/cli/commands/redis.mjs`       | dev கண்டெய்னர் ஆர்கெஸ்ட்ரேஷனுக்கான CLI கட்டளைகள்                        |

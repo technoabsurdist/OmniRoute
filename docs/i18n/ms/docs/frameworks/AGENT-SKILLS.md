@@ -147,30 +147,30 @@ Lihat [A2A-SERVER.md](./A2A-SERVER.md) untuk butiran protokol.
 
 ### Kemahiran API (23)
 
-| ID                     | Kawasan          | Titik Kemasukan                          |
-| :--------------------- | :--------------- | :--------------------------------------- |
-| `omni-auth`            | auth             | Auth + pengurusan sesi                   |
-| `omni-providers`       | pembekal         | Pengurusan sambungan pembekal            |
-| `omni-models`          | model            | Katalog model dan keupayaan              |
-| `omni-combos-routing`  | penghalaan kombo | Strategi penghalaan kombo                |
-| `omni-api-keys`        | kekunci api      | pengurusan kunci API                     |
-| `omni-usage-logs`      | log penggunaan   | Log penggunaan dan kos                   |
-| `omni-budget`          | bajet            | Pengawal bajet                           |
-| `omni-settings`        | tetapan          | Tetapan global                           |
-| `omni-proxies`         | proksi           | Pengurusan kolam proksi                  |
-| `omni-cache`           | cache            | Cache gesaan + semantik                  |
-| `omni-compression`     | pemampatan       | Enjin mampatan konteks                   |
-| `omni-context-rtk`     | konteks-rtk      | pemampatan RTK                           |
-| `omni-resilience`      | daya tahan       | Pemutus litar + cooldowns                |
-| `omni-cli-tools`       | cli-tools        | alat CLI proksi REST                     |
-| `omni-tunnels`         | terowong         | Pengurusan terowong                      |
-| `omni-sync-cloud`      | sync-cloud       | Penyegerakan awan                        |
-| `omni-db-backups`      | db-sandaran      | Sandaran pangkalan data                  |
-| `omni-webhooks`        | webhooks         | Penghantar acara Webhook                 |
-| `omni-mcp`             | mcp              | pelayan MCP (110 alatan, 3 pengangkutan) |
-| `omni-agents-a2a`      | agents-a2a       | protokol ejen A2A                        |
-| `omni-version-manager` | pengurus versi   | Pengurusan versi dan kemas kini          |
-| `omni-inference`       | inferens         | Inferens langsung / penyiapan            |
+| ID                     | Kawasan          | Titik Kemasukan                 |
+| :--------------------- | :--------------- | :------------------------------ |
+| `omni-auth`            | auth             | Auth + pengurusan sesi          |
+| `omni-providers`       | pembekal         | Pengurusan sambungan pembekal   |
+| `omni-models`          | model            | Katalog model dan keupayaan     |
+| `omni-combos-routing`  | penghalaan kombo | Strategi penghalaan kombo       |
+| `omni-api-keys`        | kekunci api      | pengurusan kunci API            |
+| `omni-usage-logs`      | log penggunaan   | Log penggunaan dan kos          |
+| `omni-budget`          | bajet            | Pengawal bajet                  |
+| `omni-settings`        | tetapan          | Tetapan global                  |
+| `omni-proxies`         | proksi           | Pengurusan kolam proksi         |
+| `omni-cache`           | cache            | Cache gesaan + semantik         |
+| `omni-compression`     | pemampatan       | Enjin mampatan konteks          |
+| `omni-context-rtk`     | konteks-rtk      | pemampatan RTK                  |
+| `omni-resilience`      | daya tahan       | Pemutus litar + cooldowns       |
+| `omni-cli-tools`       | cli-tools        | alat CLI proksi REST            |
+| `omni-tunnels`         | terowong         | Pengurusan terowong             |
+| `omni-sync-cloud`      | sync-cloud       | Penyegerakan awan               |
+| `omni-db-backups`      | db-sandaran      | Sandaran pangkalan data         |
+| `omni-webhooks`        | webhooks         | Penghantar acara Webhook        |
+| `omni-mcp`             | mcp              | pelayan MCP (stdio, SSE, HTTP ) |
+| `omni-agents-a2a`      | agents-a2a       | protokol ejen A2A               |
+| `omni-version-manager` | pengurus versi   | Pengurusan versi dan kemas kini |
+| `omni-inference`       | inferens         | Inferens langsung / penyiapan   |
 
 ### Kemahiran CLI (21)
 

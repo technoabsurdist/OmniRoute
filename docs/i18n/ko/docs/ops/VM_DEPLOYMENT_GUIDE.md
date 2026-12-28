@@ -29,14 +29,14 @@ Cloudflare를 통해 관리되는 도메인을 사용하여 VM(VPS)에 OmniRoute
 
 ### 1.1 인스턴스 생성
 
-선호하는 VPS 제공업체에서 다음을 수행합니다.
+선호하는 VPS 제공업체에서:
 
-- Ubuntu 24.04 LTS 선택
-- 최소 플랜(1 vCPU / 1 GB RAM) 선택
-- 강력한 root 비밀번호를 설정하거나 SSH 키 구성
-- **공인 IP** 기록(예: `203.0.113.10`)
+- 우분투 24.04 LTS 선택하세요
+- 최소 플랜 선택(1 vCPU / 1 GB RAM)
+- 강력한 루트 비밀번호를 설정하거나 SSH 키를 구성하세요
+- 참고하세요** 공개 IP** (예: `203.0.113.10`)
 
-### 1.2 SSH를 통해 연결
+### 1.2 SSH 를 통해 연결
 
 ```bash
 ssh root@203.0.113.10
@@ -51,10 +51,10 @@ apt update && apt upgrade -y
 ### 1.4 Docker 설치
 
 ```bash
-# 종속성 설치
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# 공식 Docker 저장소 추가
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -69,18 +69,18 @@ apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 apt install -y nginx
 ```
 
-### 1.6 방화벽(UFW) 구성
+### 1.6 방화벽 구성(UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP(리디렉션)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **팁**: 보안을 극대화하려면 포트 80과 443을 Cloudflare IP로만 제한하세요. [고급 보안](#advanced-security) 섹션을 참조하세요.
+> **팁** : 보안을 극대화하려면 포트 80 및 443을 Cloudflare IPs 로만 제한하세요. [고급 보안](#6-advanced-security) 섹션은 nginx에서 신뢰할 수 있는 프록시 주소를 구성하지만 이러한 포트에 대한 액세스를 제한하지는 않습니다. 해당 방화벽 제한을 별도로 적용하십시오.
 
 ---
 
@@ -295,7 +295,7 @@ curl -sI https://llms.seudominio.com/health
 
 ---
 
-## 5. 운영 및 유지 관리
+## 5. 운영 및 유지보수
 
 ### 새 버전으로 업그레이드
 
@@ -312,17 +312,17 @@ docker run -d --name omniroute --restart unless-stopped \
 ### 로그 보기
 
 ```bash
-docker logs -f omniroute          # 실시간 스트림
-docker logs omniroute --tail 50   # 최근 50줄
+docker logs -f omniroute          # Real-time stream
+docker logs omniroute --tail 50   # Last 50 lines
 ```
 
 ### 수동 데이터베이스 백업
 
 ```bash
-# 볼륨의 데이터를 호스트로 복사
+# Copy data from the volume to the host
 docker cp omniroute:/app/data ./backup-$(date +%F)
 
-# 또는 전체 볼륨 압축
+# Or compress the entire volume
 docker run --rm -v omniroute-data:/data -v $(pwd):/backup \
   alpine tar czf /backup/omniroute-data-$(date +%F).tar.gz /data
 ```
@@ -340,11 +340,11 @@ docker start omniroute
 
 ## 6. 고급 보안
 
-### nginx를 Cloudflare IP로 제한
+### nginx를 Cloudflare IPs 로 제한
 
 ```bash
 cat > /etc/nginx/cloudflare-ips.conf << 'CF'
-# Cloudflare IPv4 범위 — 주기적으로 업데이트
+# Cloudflare IPv4 ranges — update periodically
 # https://www.cloudflare.com/ips-v4/
 set_real_ip_from 173.245.48.0/20;
 set_real_ip_from 103.21.244.0/22;
@@ -365,31 +365,31 @@ real_ip_header CF-Connecting-IP;
 CF
 ```
 
-`nginx.conf`의 `http {}` 블록 안에 다음을 추가합니다:
+`http {}` 블록 내부의 `nginx.conf` 에 다음을 추가합니다.
 
 ```nginx
 include /etc/nginx/cloudflare-ips.conf;
 ```
 
-### fail2ban 설치
+### Fail2ban 설치
 
 ```bash
 apt install -y fail2ban
 systemctl enable fail2ban
 systemctl start fail2ban
 
-# 상태 확인
+# Check status
 fail2ban-client status sshd
 ```
 
-### Docker 포트에 대한 직접 접근 차단
+### Docker 포트에 대한 직접 액세스 차단
 
 ```bash
-# 포트 20128에 대한 외부 직접 접근 방지
+# Prevent direct external access to port 20128
 iptables -I DOCKER-USER -p tcp --dport 20128 -j DROP
 iptables -I DOCKER-USER -i lo -p tcp --dport 20128 -j ACCEPT
 
-# 규칙 영구 저장
+# Persist the rules
 apt install -y iptables-persistent
 netfilter-persistent save
 ```

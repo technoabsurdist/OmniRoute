@@ -75,7 +75,7 @@
 
 ## باطن مسیریابی رله — محور B (سمت اعزام)
 
-فقط مسیر پراکسی رله `/api/v1/relay/chat/completions` یک باطن اعزام را انتخاب می کند. سطح اصلی `/api/v1/chat/completions` هرگز با `routingBackend.ts` مشورت نمی کند.
+مسیر پراکسی رله `/api/v1/relay/chat/completions` یک باطن اعزام را انتخاب می کند. `/v1/chat/completions` و `/v1/messages` همان تنظیمات را از طریق `src/shared/services/bifrost/bifrostRouting.ts` میخوانند و برخی از درخواستها را در خط لوله اصلی نگه میدارند: [نقاط پایانی Bifrost را](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes) ببینید.
 
 - **انتخاب** (`resolveRelayRoutingBackend`): یک ضامن env سراسری — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. اگر تنظیم نشده `auto` ، زمانی که Bifrost پیکربندی شده است + فعال باشد، در غیر این صورت `ts`.
 - **رفتار:**

@@ -75,18 +75,20 @@ export function register(program, ctx) {
 }
 ```
 
+`--base-url`, `--context` සහ `--api-key` `omniroute` හි විකල්ප වේ. ඔබේ විධානය තුළ ඒවා නැවත ප්‍රකාශ නොකරන්න: ඉහත පරිදි `cmd.optsWithGlobals()` වෙතින් ඒවා කියවන්න.
+
 ## Plugin context API
 
 `register(program, ctx)` වෙත යවනු ලබන `ctx` object එක:
 
-| ගුණාංගය                      | වර්ගය            | විස්තරය                                                              |
-| ---------------------------- | ---------------- | -------------------------------------------------------------------- |
-| `ctx.apiFetch(path, opts)`   | `async function` | OmniRoute server එක වෙත සත්යාපිත fetch එකක්                          |
+| ගුණාංගය                       | වර්ගය             | විස්තරය                                                           |
+| ---------------------------- | ---------------- | --------------------------------------------------------------- |
+| `ctx.apiFetch(path, opts)`   | `async function` | OmniRoute server එක වෙත සත්යාපිත fetch එකක්                        |
 | `ctx.emit(data, opts)`       | `function`       | `--output` flag එක අනුව table/json/jsonl/csv ආකාරයෙන් ප්රතිදානය කරයි |
-| `ctx.t(key)`                 | `async function` | i18n පරිවර්තන සෙවීම                                                  |
-| `ctx.withSpinner(label, fn)` | `async function` | async fn එක ora spinner එකකින් ආවරණය කරයි                            |
-| `ctx.baseUrl`                | `string`         | නිරාකරණය කළ මූලික URL එක                                             |
-| `ctx.apiKey`                 | `string \| null` | ලබා දී ඇත්නම් API key එක                                             |
+| `ctx.t(key)`                 | `async function` | i18n පරිවර්තන සෙවීම                                                |
+| `ctx.withSpinner(label, fn)` | `async function` | async fn එක ora spinner එකකින් ආවරණය කරයි                          |
+| `ctx.baseUrl`                | `string`         | නිරාකරණය කළ මූලික URL එක                                           |
+| `ctx.apiKey`                 | `string \| null` | ලබා දී ඇත්නම් API key එක                                           |
 
 ## සොයාගැනීම
 

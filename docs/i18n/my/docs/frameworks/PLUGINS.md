@@ -75,18 +75,20 @@ export function register(program, ctx) {
 }
 ```
 
+`--base-url`၊ `--context` နှင့် `--api-key` သည် `omniroute`၏ရွေးချယ်မှုများဖြစ်သည်။ အထက်ဖော်ပြပါအတိုင်း `cmd.optsWithGlobals()` မှ၎င်းတို့ကိုဖတ်ပါ။
+
 ## Plugin context API
 
 `register(program, ctx)` ထံ ပေးပို့သော `ctx` object-
 
-| Property                     | Type             | Description                                                        |
-| ---------------------------- | ---------------- | ------------------------------------------------------------------ |
-| `ctx.apiFetch(path, opts)`   | `async function` | OmniRoute server သို့ အထောက်အထားစိစစ်ပြီး fetch လုပ်ခြင်း          |
+| Property                     | Type             | Description                                                |
+| ---------------------------- | ---------------- | ---------------------------------------------------------- |
+| `ctx.apiFetch(path, opts)`   | `async function` | OmniRoute server သို့ အထောက်အထားစိစစ်ပြီး fetch လုပ်ခြင်း            |
 | `ctx.emit(data, opts)`       | `function`       | `--output` flag အလိုက် table/json/jsonl/csv ဖြင့် output ထုတ်ခြင်း |
-| `ctx.t(key)`                 | `async function` | i18n ဘာသာပြန်ဆိုမှုကို ရှာဖွေခြင်း                                 |
-| `ctx.withSpinner(label, fn)` | `async function` | async fn ကို ora spinner ဖြင့် ပတ်ခြင်း                            |
-| `ctx.baseUrl`                | `string`         | ဖြေရှင်းသတ်မှတ်ထားသော base URL                                     |
-| `ctx.apiKey`                 | `string \| null` | ပေးထားပါက API key                                                  |
+| `ctx.t(key)`                 | `async function` | i18n ဘာသာပြန်ဆိုမှုကို ရှာဖွေခြင်း                                   |
+| `ctx.withSpinner(label, fn)` | `async function` | async fn ကို ora spinner ဖြင့် ပတ်ခြင်း                          |
+| `ctx.baseUrl`                | `string`         | ဖြေရှင်းသတ်မှတ်ထားသော base URL                                  |
+| `ctx.apiKey`                 | `string \| null` | ပေးထားပါက API key                                          |
 
 ## ရှာဖွေတွေ့ရှိမှု
 

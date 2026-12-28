@@ -316,11 +316,11 @@ Route → CORS preflight → Zod body validation → optional auth
 
 ડોમેન મોડ્યુલ્સ (દરેક પાસે એક અથવા વધુ કોષ્ટકો છે): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts` `quotaSnapshots.ts` `creditBalance.ts` `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts` `webhooks.ts` `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts` `readCache.ts` `proxies.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`
 
-`migrations/` પાસે 281 વર્ઝનવાળી `.sql` ફાઈલો છે (આધારિત, વ્યવહારિક) અને બુટ વખતે `migrationRunner.ts` દ્વારા એક્ઝિક્યુટ કરવામાં આવે છે.
+`migrations/` પાસે 281 વર્ઝનવાળી `.sql` ફાઈલો છે (આધારિત, વ્યવહારિક) અને બુટ વખતે `migrationRunner.ts` દ્વારા ચલાવવામાં આવે છે.
 
-સમગ્ર સ્થળાંતર પર બનાવેલ કોષ્ટકો (કુલ 123):
+સ્થળાંતર દ્વારા બનાવેલ કેટલાક કોષ્ટકો:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state` `version_manager` `eval_cases` `tier_config` `eval_runs` `memories` `eval_suites` `upstream_proxy_config` `files`, `hourly_usage_summary` `request_detail_logs` `provider_connections` `routing_decisions` `provider_key_limits` `semantic_cache` `provider_nodes` `session_account_affinity` `proxy_assignments` `skill_executions` `proxy_logs` `skills` `proxy_registry` FTS5 `quota_snapshots` `webhooks` `reasoning_cache` `registered_keys` `tier_assignments` `mcp_tool_audit` `sync_tokens` `key_value` `usage_history` `model_combo_mappings`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes` `webhooks` `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `mcp_tool_audit`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`(વત્તા મેમરી શોધ માટે FTS5 વર્ચ્યુઅલ કોષ્ટકો) `tier_assignments`
 
 ### 3.3 `src/domain/` — ડોમેન લેયર
 
@@ -339,11 +339,11 @@ Route → CORS preflight → Zod body validation → optional auth
 | `connectionModelRules.ts`                  | પ્રતિ-કનેક્શન મોડેલ ફિલ્ટર્સ                       |
 | `modelAvailability.ts`                     | મોડલ ઉપલબ્ધતા તપાસો                           |
 | `degradation.ts`                           | ડિગ્રેડેડ-મોડ સંક્રમણો                            |
-| `providerExpiration.ts`                    | સમયસીમા સમાપ્ત થયેલ account/key શોધ            |
-| `quotaCache.ts`                            | કૅશ્ડ ક્વોટા નિર્ણયો                             |
+| `providerExpiration.ts`                    | સમાપ્ત થયેલ account/key શોધ                    |
+| `quotaCache.ts`                            | કેશ્ડ ક્વોટા નિર્ણયો                             |
 | `responses.ts`, `omnirouteResponseMeta.ts` | પ્રતિભાવ આકાર સહાયકો                          |
 | `configAudit.ts`                           | રૂપરેખા ફેરફાર ઓડિટ                             |
-| `assessment/`                              | મોડલ આકારણી ( RFC દીઠ, આંશિક રીતે અમલમાં મૂકાયેલ) |
+| `assessment/`                              | મોડલ આકારણી ( RFC દીઠ, આંશિક રીતે અમલમાં મુકાયેલ) |
 | `types.ts`                                 | શેર કરેલ ડોમેન પ્રકારો                           |
 
 ### 3.4 `src/server/` — સર્વર-માત્ર
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| ડિરેક્ટરી                                              | પ્રકાર                                                                                      |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `tests/unit/`                                        | Node નેટિવ ટેસ્ટ રનર દ્વારા યુનિટ ટેસ્ટ્સ (1821 ફાઇલો, ઉપરાંત `api/`, `auth/`, `authz/` સબડિરેક્ટરીઝ) |
-| `tests/integration/`                                 | ક્રોસ-મોડ્યુલ + DB-સ્ટેટ ટેસ્ટ્સ                                                                   |
-| `tests/e2e/`                                         | Playwright UI ટેસ્ટ્સ                                                                         |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A પ્રોટોકૉલ e2e                                                                       |
-| `tests/translator/`                                  | અનુવાદક-વિશિષ્ટ ટેસ્ટ્સ                                                                         |
-| `tests/security/`                                    | સુરક્ષા રિગ્રેશન્સ                                                                              |
-| `tests/load/`                                        | લોડ / સ્ટ્રેસ ટેસ્ટ્સ                                                                            |
-| `tests/golden-set/`                                  | અનુવાદક રિગ્રેશન્સ માટે સંદર્ભ આઉટપુટ્સ                                                             |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | સહાયક સામગ્રી                                                                               |
+| ડિરેક્ટરી                                              | પ્રકાર                                                                                   |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | નોડ નેટિવ ટેસ્ટ રનર (1821 ફાઇલો, વત્તા `api/`, `auth/`, `authz/` સબડાયર્સ) દ્વારા એકમ પરીક્ષણો |
+| `tests/integration/`                                 | ક્રોસ મોડ્યુલ + DB-સ્ટેટ ટેસ્ટ                                                                 |
+| `tests/e2e/`                                         | Playwright UI પરીક્ષણો                                                                   |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A પ્રોટોકોલ e2e                                                                    |
+| `tests/translator/`                                  | અનુવાદક-વિશિષ્ટ પરીક્ષણો                                                                   |
+| `tests/security/`                                    | સુરક્ષા રીગ્રેસન                                                                            |
+| `tests/load/`                                        | લોડ / તણાવ પરીક્ષણો                                                                      |
+| `tests/golden-set/`                                  | અનુવાદક રીગ્રેસન માટે સંદર્ભ આઉટપુટ                                                            |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | આધાર                                                                                    |
 
-સામાન્ય કમાન્ડ્સ:
+સામાન્ય આદેશો:
 
-| કમાન્ડ                                                    | તે શું ચલાવે છે                                                  |
-| -------------------------------------------------------- | ----------------------------------------------------------- |
-| `npm run test:unit`                                      | Node ટેસ્ટ રનર દ્વારા બધા `tests/unit/*.test.ts` (સમવર્તિતા 10) |
-| `npm run test:vitest`                                    | Vitest સ્યુટ (MCP, autoCombo, cache)                          |
-| `npm run test:e2e`                                       | Playwright UI સ્યુટ                                           |
-| `npm run test:protocols:e2e`                             | MCP + A2A પ્રોટોકૉલ e2e                                      |
-| `npm run test:coverage`                                  | કવરેજ ગેટ (≥60% લાઇન્સ/સ્ટેટમેન્ટ્સ/ફંક્શન્સ/બ્રાન્ચિસ)                  |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | એક ફાઇલનું રન                                                 |
+| આદેશ                                                                                                                                           | તે શું ચાલે છે                                              |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `npm run test:unit`                                                                                                                           | નોડ ટેસ્ટ રનર દ્વારા તમામ `tests/unit/*.test.ts` (સમય 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest સ્યુટ (MCP, autoCombo, કેશ)                        |
+| `npm run test:e2e`                                                                                                                            | Playwright UI સ્યુટ                                      |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A પ્રોટોકોલ e2e                                 |
+| `npm run test:coverage`                                                                                                                       | કવરેજ ગેટ (≥ 60% lines/statements/functions/branches)    |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | સિંગલ ફાઇલ રન                                           |
 
 ---
 

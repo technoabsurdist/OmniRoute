@@ -75,7 +75,7 @@ Faịlụ niile echekwara na mgbọrọgwụ nchekwa (`git ls-files | grep -v /`
 | Faịlụ       | Ebumnuche                                                                                   |
 | ----------- | ------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Otu isi iyi nke eziokwu maka onye inyeaka AI ọ bụla: mgbakọ, ọnụ ụzọ mara mma, Iwu siri ike |
-| `CLAUDE.md` | Koodu Claude – deltas akọwapụtara; mbubata `AGENTS.md`                                      |
+| `CLAUDE.md` | Claude Koodu–kpọmkwem deltas; mbubata `AGENTS.md`                                           |
 | `GEMINI.md` | Gemini-kpọmkwem deltas; na-atụ aka azụ `AGENTS.md`                                          |
 
 Ntụziaka akwụkwụ dịkwa n'akụkụ koodu ha kọwara: `open-sse/services/AGENTS.md` na `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Ntụziaka akwụkwụ dịkwa n'akụkụ koodu ha kọwara: `open-sse/services
 | `eslint.complexity.config.mjs`            | Nhazi standalone nwere naanị isi `complexity` + `max-lines-per-function` (nnwale ejiri ya)   |
 | `prettier.config.mjs` / `.prettierignore` | Prettier iwu na mwepu                                                                        |
 | `.editorconfig`                           | Ederede ndị editọ (ntinye oghere 2)                                                          |
-| `.markdownlint.json`                      | Ndụmọdụ markdown lint (`npm run lint:md`)                                                    |
+| `.markdownlint.json`                      | Ndụmọdụ markdown lint (`npm run lint:md`), faịlụ ọ na-amafe na `.markdownlint-cli2.jsonc`    |
 | `.vale.ini`                               | Ndụmọdụ prose lint (`npm run lint:prose`), okwu na `.vale/`                                  |
 
 ### Nnwale, nyocha na mkpuchi
@@ -164,14 +164,14 @@ Ntụziaka akwụkwụ dịkwa n'akụkụ koodu ha kọwara: `open-sse/services
 
 ### Ndebiri gburugburu, steeti na ndepụta
 
-| Faịlụ                       | Ebumnuche                                                             |
-| --------------------------- | --------------------------------------------------------------------- |
-| `.env.example`              | Eṅomiri ya na `.env` na ntinye nke mbụ; ndepụta ntụaka nke env vars   |
-| `.env.selfhost.example`     | Ụdị maka `docker-compose.selfhost.yml`                                |
-| `.env.homolog.example`      | Template maka onye na-agba ọsọ homologation (`npm run homolog`)       |
-| `.env.devin-bridge.example` | Ihe atụ env faịlụ maka nhazi akwa akwa Devin                          |
-| `.i18n-state.json`          | Ọnọdụ ntụgharị asụsụ na-abawanye (hashes isi kwa akwụkwọ na mpaghara) |
-| `news.json`                 | Nri ọkwa ọkwa mpaghara (schema v2) nke dashboard na-agụ               |
+| Faịlụ                       | Ebumnuche                                                                  |
+| --------------------------- | -------------------------------------------------------------------------- |
+| `.env.example`              | Eṅomiri ya na `.env` na ntinye nke mbụ; ndepụta ntụaka nke env vars        |
+| `.env.selfhost.example`     | Ụdị maka `docker-compose.selfhost.yml`                                     |
+| `.env.homolog.example`      | Template maka onye na-agba ọsọ homologation (`npm run homolog`)            |
+| `.env.devin-bridge.example` | Ihe atụ env faịlụ maka nhazi akwa akwa Devin                               |
+| `.i18n-state.json`          | Steeti ntụgharị asụsụ na-abawanye (hashes isi mmalite kwa doc na mpaghara) |
+| `news.json`                 | Nri ọkwa ọkwa mpaghara (schema v2) nke dashboard na-agụ                    |
 
 ---
 

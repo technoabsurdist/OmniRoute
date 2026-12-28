@@ -36,7 +36,7 @@ Turn N+1 (client sends follow-up):
   → upstream sees consistent history → no 400
 ```
 
-A captura acontece em `open-sse/handlers/chatCore.ts` (dois sites, nos dois sites de chamada `cacheReasoningFromAssistantMessage` ). A reprodução acontece no `open-sse/translator/index.ts` após a coerção do esquema, mas antes do envio.
+A captura acontece em `open-sse/handlers/chatCore.ts` (dois sites, nos dois sites de chamada `cacheReasoningFromAssistantMessage` ). A repetição acontece no `open-sse/translator/index.ts` após a coerção do esquema, mas antes do envio.
 
 As entradas de chamada de ferramenta são armazenadas em `buildToolCallCacheKey()`, um resumo do âmbito do pedido, do fornecedor e do modelo e do ID de chamada de ferramenta, pelo que o mesmo ID utilizado por outra chave, sessão ou destino API não seleciona nem substitui a entrada. O âmbito vem de `buildReasoningCacheScope()`: o ID da chave API, mais a chave da sessão quando o pedido tem uma. A coluna `tool_call_id` e o painel mostram, portanto, este resumo para estas entradas. A captura e a reprodução utilizam a identidade provider/model solicitada, antes que os alias do ciclo de vida ou a normalização da variante de esforço alterem o modelo upstream, pelo que ambos os lados codificam e validam a mesma entrada.
 
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 
 Índices: `expires_at`, `provider`, `model`, `created_at`. `expires_at` é armazenado como segundos da época Unix; a camada SELECT normaliza os valores de texto legados através do `EXPIRES_AT_EPOCH_SQL`.
 
-## Detecção de fornecedor/modelo
+## Provider / Model Detection
 
 A reprodução é ativada quando `requiresReasoningReplay(provider, model)` retorna `true`. A função verifica duas listas em `open-sse/services/reasoningCache.ts`.
 
@@ -100,11 +100,12 @@ A reprodução é ativada quando `requiresReasoningReplay(provider, model)` reto
 - `/deepseek-r1/i`
 - `/deepseek-reasoner/i`
 - `/deepseek-chat/i`
-- `/deepseek[-/]?v4[-.]flash/i` e `/deepseek[-/]?v4[-.]pro/i` (V4 Flash/Pro, sufixo `-free` opcional)
+- `/deepseek[-/]?v4[-.]flash/i` and `/deepseek[-/]?v4[-.]pro/i` (V4 Flash / Pro, optional `-free` suffix)
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; as variantes `-nothink` permanecem excluídas)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -159,9 +160,10 @@ A cache expõe dois endpoints em `src/app/api/cache/reasoning/route.ts`. Ambos r
 - **Limpar:** `cleanupReasoningCache()` limpa as entradas de memória expiradas e executa `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Os profissionais de saúde ligam para isso periodicamente.
 - **Recuperação de avarias:** Após o reinício, a memória fica vazia, mas o DB ainda contém entradas não expiradas. A primeira pesquisa para um determinado `tool_call_id` é um hit DB ; pesquisas subsequentes são ocorrências de memória.
 - **Nota de atualização:** as entradas persistidas antes da alteração do namespace provider/model utilizam o resumo anterior e já não correspondem; permanecem em SQLite até que as suas 2 h TTL expirem e depois são limpos.
-- **Sem raciocínio, sem cache:** `cacheReasoningFromAssistantMessage` devolve `0` quando a mensagem do assistente não tem campo `reasoning_content` / `reasoning`, pelo que as respostas sem pensamento não custam nada.
-- **A gravação também está bloqueada:** ambos os sites de chamada em `chatCore.ts` (sem streaming e streaming) apenas chamam `cacheReasoningFromAssistantMessage()` quando `requiresReasoningReplay(provider, model)` é `true` — o mesmo predicado que o lado de leitura verifica. As instalações que nunca tocam num fornecedor de reprodução deixam de pagar pela gravação, pela actualização do índice e pelo try/catch em cada resposta com raciocínio.
-- **Prestadores não estritos:** Quando `requiresReasoningReplay` é `false` e o formato de destino é OpenAI, o tradutor** tiras** qualquer campo `reasoning_content` de mensagens de saída — OpenAI Chat Completions não o aceita.
+- **No reasoning, no cache:** `cacheReasoningFromAssistantMessage` devolve `0` quando a mensagem do assistente não tem campo `reasoning_content` / `reasoning`, pelo que as respostas sem pensamento não custam nada.
+- **Write is gated too:** ambos os sites de chamada em `chatCore.ts` (sem streaming e streaming) apenas chamam `cacheReasoningFromAssistantMessage()` quando `requiresReasoningReplay(provider, model)` é `true` — o mesmo predicado que o lado de leitura verifica. As instalações que nunca tocam num fornecedor de reprodução deixam de pagar pela gravação, pela actualização do índice e pelo try/catch em cada resposta com raciocínio.
+- **Non-strict providers:** Quando `requiresReasoningReplay` é `false` e o formato de destino é OpenAI, o tradutor** tiras** qualquer campo `reasoning_content` de mensagens de saída — OpenAI Chat Completions não o aceita.
+- **Qwen4 opportunistic preservation:** O padrão `preserve_thinking` do Qwen4 está ativado e NVIDIA/Inferway aceita `reasoning_content` ecoado nas curvas da ferramenta de acompanhamento. Estes modelos mantêm client/translated real ou o raciocínio capturado no histórico da ferramenta no formato OpenAI e reproduzem o pensamento em cache no histórico da ferramenta alvo Claude, enquanto as variantes `-nothink` permanecem excluídas e os hosts não estritos não recebem qualquer espaço reservado sintético numa falha de cache para qualquer formato de destino.
 
 ## Propriedade do raciocínio opaco da Muse
 

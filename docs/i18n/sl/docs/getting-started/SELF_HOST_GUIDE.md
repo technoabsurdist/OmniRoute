@@ -10,7 +10,7 @@
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +47,11 @@ Ni potrebna veriga orodij za gradnjo, vozlišče ali klon git: prenesete dve dat
 
 ## 1. korak Konfiguracija — (1 min)
 
-Prenesite dve samogostiteljski datoteki v prazen imenik, pripeti na oznako izdaje, in ustvarite svoj `.env` iz predloge:
+Prenesite dve samogostiteljski datoteki v prazen imenik in ustvarite svoj `.env` iz predloge. Podružnica `main` ima najnovejšo izdajo:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +84,7 @@ Druge spremenljivke (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_ME
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Potegne `cheaperinference/omniroute:latest` (več-arch AMD64 + ARM64, ~ 530 MB stisnjen) in `redis:8.8.5-alpine`, zažene oba in počaka, da je Redis zdrav, preden se aplikacija zažene.
+Potegne `cheaperinference/omniroute:latest` (več-arch AMD64 + ARM64, ~ 530 MB stisnjen) in `redis:8.8.6-alpine`, zažene oba in počaka, da je Redis zdrav, preden se aplikacija zažene.
 
 ### 3. korak — Verify (30 s)
 
@@ -204,7 +204,7 @@ Za domeno TLS /a zaženite Caddy ali Traefik spredaj in pustite `APP_BIND_HOST` 
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Datoteke samogostitelja niso v vašem trenutnem imeniku. Najprej jih prenesite (glejte [1. korak](#step-1--configure-1-min) ); pošiljajo se od v3.8.51 naprej, tako da z oznako pripeti URLs ne obstaja za v3.8.50 ali starejše. Na različici 3.8.50 uporabite [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Datoteke samogostitelja niso v vašem trenutnem imeniku. Najprej jih prenesite (glejte [1. korak](#step-1--configure-1-min) ). So za v3.8.51 in novejše. Na različici 3.8.50 uporabite [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -243,7 +243,7 @@ Dvignite `OMNIROUTE_MEMORY_MB` v `.env` (npr. `4096`), nato `docker compose -f d
 <details>
 <summary><code>EACCES: permission denied</code> piše v <code>/app/data</code></summary>
 
-`docker-compose.selfhost.yml` bind-montira `./data:/app/data` privzeto, tako da vsebnik podeduje lastništvo gostiteljskega imenika. Nekatere platforme za upravljano uvajanje izvajajo demon Docker kot root, medtem ko se vsebniški proces izvaja kot neprivilegirani uporabnik, kar lahko povzroči `EACCES` pri prvem pisanju.
+`docker-compose.selfhost.yml` bind-montira `./data:/app/data` privzeto, tako da vsebnik podeduje lastništvo gostiteljskega imenika. Nekatere platforme za upravljano uvajanje izvajajo demon Docker kot root, medtem ko se vsebniški proces izvaja kot uporabnik brez pravic, kar lahko povzroči `EACCES` pri prvem pisanju.
 
 Dva načina za popravilo, ne da bi spremenili dokumentirano privzeto vrednost:
 
@@ -263,7 +263,7 @@ Dva načina za popravilo, ne da bi spremenili dokumentirano privzeto vrednost:
 <summary>Ponudniki spletnih piškotkov (Gemini Web, Claude Turnstile) ne uspejo
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-Slika `base` je dobavljena brez Chromiuma. Samostojno sestavljanje uporablja objavljeno sliko `base`. Za ponudnike spletnih piškotkov preklopite na polno sestavljanje s profilom `web` (ki združuje Playwright/Chromium):
+Slika `base` je dobavljena brez Chromiuma. Samostojno sestavljanje uporablja objavljeno sliko `base`. Za ponudnike spletnih piškotkov preklopite na popolno sestavljanje s profilom `web` (ki združuje Playwright/Chromium):
 
 ```bash
 docker compose --profile web up -d

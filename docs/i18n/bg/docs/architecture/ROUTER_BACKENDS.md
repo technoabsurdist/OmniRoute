@@ -74,9 +74,9 @@
 
 ## Backend за маршрутизиране на реле за ос B — (страна на изпращане)
 
-Само релейният прокси път `/api/v1/relay/chat/completions` избира бекенд за изпращане; основната повърхност `/api/v1/chat/completions` никога не се консултира `routingBackend.ts`.
+Релейният прокси път `/api/v1/relay/chat/completions` избира бекенд за изпращане. `/v1/chat/completions` и `/v1/messages` четат една и съща настройка през `src/shared/services/bifrost/bifrostRouting.ts` и запазват някои заявки в родния конвейер: вижте [крайните точки на Bifrost](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
-- **Избор** (`resolveRelayRoutingBackend`): едно глобално превключване на env — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Ако не е зададено, `auto` когато Bifrost е конфигуриран + активиран, в противен случай `ts`.
+- **Избор** (`resolveRelayRoutingBackend`): единично глобално превключване на env — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Ако не е зададено, `auto` когато Bifrost е конфигуриран + активиран, в противен случай `ts`.
 - **Поведение:**
   - `bifrost` (принудително): отказ на Bifrost → твърд `502`, без резервен вариант.
   - `auto`: опитайте Bifrost, на failure/cooldown безшумно преминава към родния.

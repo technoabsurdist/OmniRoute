@@ -43,22 +43,22 @@ npm run test:integration
 
 વિકાસ માટેના મુખ્ય ચલો:
 
-| ચલ                     | વિકાસ મૂળભૂત                | વર્ણન                                                                                                              |
-| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `PORT`                 | `20128`                     | સર્વર પોર્ટ                                                                                                        |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | અગ્ર માટે આધાર URL                                                                                                 |
-| `JWT_SECRET`           | (સ્ટાર્ટઅપ સમયે જનરેટ થયેલ) | JWT હસ્તાક્ષર ગુપ્ત                                                                                                |
-| `INITIAL_PASSWORD`     | _(અનસેટ)_                   | વૈકલ્પિક પ્રથમ-બૂટ પાસવર્ડ; ઑનબોર્ડિંગ વિઝાર્ડ માટે સેટ કર્યા વિના છોડો (લૉગ ઑફ-લૂપબૅકમાં વન-ટાઇમ બૂટસ્ટ્રેપ ટોકન) |
-| `APP_LOG_LEVEL`        | `info`                      | લૉગ વર્બોસિટી લેવલ                                                                                                 |
+| ચલ                     | વિકાસ મૂળભૂત               | વર્ણન                                                                                             |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------------------------------------ |
+| `PORT`                 | `20128`                  | સર્વર પોર્ટ                                                                                        |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | અગ્ર માટે આધાર URL                                                                                 |
+| `JWT_SECRET`           | (સ્ટાર્ટઅપ સમયે જનરેટ થયેલ)   | JWT હસ્તાક્ષર ગુપ્ત                                                                                  |
+| `INITIAL_PASSWORD`     | _(અનસેટ)_                 | વૈકલ્પિક પ્રથમ-બૂટ પાસવર્ડ; ઑનબોર્ડિંગ વિઝાર્ડ માટે સેટ કર્યા વિના છોડો (લૉગ ઑફ-લૂપબૅકમાં વન-ટાઇમ બૂટસ્ટ્રેપ ટોકન) |
+| `APP_LOG_LEVEL`        | `info`                   | લૉગ વર્બોસિટી લેવલ                                                                                 |
 
 ### ડેશબોર્ડ સેટિંગ્સ
 
 ડેશબોર્ડ એ સુવિધાઓ માટે UI ટૉગલ પ્રદાન કરે છે જે પર્યાવરણ ચલો દ્વારા પણ ગોઠવી શકાય છે:
 
-| સ્થાન સેટ કરી રહ્યું છે | ટૉગલ કરો        | વર્ણન                            |
-| ----------------------- | --------------- | -------------------------------- |
-| સેટિંગ્સ → અદ્યતન       | ડીબગ મોડ        | ડીબગ વિનંતી લૉગ્સ સક્ષમ કરો (UI) |
-| સેટિંગ્સ → સામાન્ય      | સાઇડબાર દૃશ્યતા | Show/hide સાઇડબાર વિભાગો         |
+| સ્થાન સેટ કરી રહ્યું છે | ટૉગલ કરો      | વર્ણન                          |
+| ----------------- | ------------- | ----------------------------- |
+| સેટિંગ્સ → અદ્યતન     | ડીબગ મોડ      | ડીબગ વિનંતી લૉગ્સ સક્ષમ કરો (UI) |
+| સેટિંગ્સ → સામાન્ય    | સાઇડબાર દૃશ્યતા | Show/hide સાઇડબાર વિભાગો      |
 
 આ સેટિંગ્સ ડેટાબેઝમાં સંગ્રહિત થાય છે અને પુનઃપ્રારંભમાં ચાલુ રહે છે, જ્યારે સેટ કરવામાં આવે ત્યારે env var ડિફોલ્ટ્સને ઓવરરાઇડ કરે છે.
 
@@ -86,11 +86,11 @@ PORT=20128 NEXT_PUBLIC_BASE_URL=http://localhost:20128 npm run dev
 
 ### આઉટપુટ લેઆઉટ બનાવો
 
-| ડિરેક્ટરી | સામગ્રી                                                                  | ટ્રેક કરેલ |
-| --------- | ------------------------------------------------------------------------ | ---------- |
-| `src/`    | એપ્લિકેશન સ્ત્રોત (TypeScript / TSX)                                     | હા         |
-| `.build/` | મધ્યવર્તી — `next build` આઉટપુટ (gitignored, `distDir = .build/next`)    | ના         |
-| `dist/`   | `assembleStandalone` દ્વારા એસેમ્બલ કરેલ શિપેબલ બંડલ — (ગીટ ઇગ્નોર કરેલ) | ના         |
+| ડિરેક્ટરી   | સામગ્રી                                                             | ટ્રેક કરેલ |
+| --------- | ------------------------------------------------------------------ | ------- |
+| `src/`    | એપ્લિકેશન સ્ત્રોત (TypeScript / TSX)                                   | હા      |
+| `.build/` | મધ્યવર્તી — `next build` આઉટપુટ (gitignored, `distDir = .build/next`) | ના      |
+| `dist/`   | `assembleStandalone` દ્વારા એસેમ્બલ કરેલ શિપેબલ બંડલ — (ગીટ ઇગ્નોર કરેલ)   | ના      |
 
 બિલ્ડ પાઇપલાઇન એક પાસ છે:
 
@@ -133,13 +133,13 @@ git push -u origin feat/your-feature-name
 
 ### Branch નામકરણ
 
-| Prefix      | હેતુ                      |
+| Prefix      | હેતુ                        |
 | ----------- | ------------------------- |
-| `feat/`     | નવી સુવિધાઓ               |
-| `fix/`      | Bug સુધારાઓ               |
-| `refactor/` | Code નું પુનર્ગઠન         |
-| `docs/`     | Documentation માં ફેરફારો |
-| `test/`     | Test ઉમેરાઓ/સુધારાઓ       |
+| `feat/`     | નવી સુવિધાઓ                |
+| `fix/`      | Bug સુધારાઓ                |
+| `refactor/` | Code નું પુનર્ગઠન             |
+| `docs/`     | Documentation માં ફેરફારો   |
+| `test/`     | Test ઉમેરાઓ/સુધારાઓ         |
 | `chore/`    | Tooling, CI, dependencies |
 
 ### Commit સંદેશાઓ
@@ -165,7 +165,7 @@ Scopes (v3.8): `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `ci`, 
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -223,7 +223,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 
 PR ખોલતા પહેલા, તમે જે બદલ્યું છે તેના માટે ધ્યાન કેન્દ્રિત લૂપ ચલાવવા માટે [યોગદાન ગોલ્ડન પાથનો](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) ઉપયોગ કરો. સંપૂર્ણ યુનિટ સ્યુટ ( CI માં શાર્ડેડ, [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) જુઓ), Vitest, કવરેજ ફ્લોર અને રેચેટ (ઉપર "કવરેજ નોટ્સ" જુઓ), અને પ્રોડક્શન બિલ્ડ CI ની જવાબદારી છે — તેને સ્થાનિક રીતે ચલાવવું એ કોઈ સિગ્નલ ઉમેરતું નથી PR ચેક તમને પહેલાથી આપશે નહીં, અને નાના મશીનો પર તે હોસ્ટ કરી શકે છે (ઉપર "#8084 નોટ્સ").
 
-- તમારા ફેરફારને આવરી લેતી પરીક્ષણ ફાઇલો ચલાવો: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- તમારા ફેરફારને આવરી લેતી પરીક્ષણ ફાઇલો ચલાવો: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - `npm run lint` ચલાવો
 - જ્યારે પણ ઉત્પાદન કોડ બદલાય ત્યારે સમાન PR માં સ્વચાલિત પરીક્ષણો શામેલ કરો અથવા અપડેટ કરો
 - `node:test` ફાઇલોમાં, દરેક ઉચ્ચ-સ્તરના `await` (જેમ કે `await import(...)`) ને પ્રથમ `test()` / `describe()` પહેલાં મૂકો: `--test-force-exit` હેઠળ, તે પછી નોંધાયેલ પરીક્ષણો ચૂપચાપ ક્યારેય ચાલશે નહીં (#18045; `npm run check:test-tla-order` દ્વારા લાગુ )
@@ -235,7 +235,7 @@ PR ખોલતા પહેલા, તમે જે બદલ્યું છ�
 - પ્રદાતા અનુવાદકો અને ફોર્મેટ રૂપાંતર
 - દર મર્યાદા, સર્કિટ બ્રેકર અને સ્થિતિસ્થાપકતા
 - સિમેન્ટીક કેશ, આઇડમ્પોટેન્સી, પ્રોગ્રેસ ટ્રેકિંગ
-- ડેટાબેઝ ઓપરેશન્સ અને સ્કીમા (21 DB મોડ્યુલ્સ)
+- ડેટાબેઝ કામગીરી અને સ્કીમા
 - OAuth પ્રવાહ અને પ્રમાણીકરણ
 - API એન્ડપોઇન્ટ માન્યતા (Zod v4)
 - MCP સર્વર સાધનો અને અવકાશ અમલીકરણ
@@ -292,7 +292,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -310,7 +310,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -395,14 +395,14 @@ docs/
    npm run quality:evidence-stub -- --provider '<id>' --model '<id>' --url '<url>' --source-type public-page
    ```
 
-   તે પંક્તિ માટે કોઈપણ એન્ટ્રીને બદલીને, `config/quality/free-catalog-evidence.json` માં `evidence` એરેમાં JSON ઉમેરો. જો વિનંતી કરવામાં આવી હોય, તો સારાંશ, મર્યાદાઓ અને તમારું નામ અથવા GitHub હેન્ડલ સાથે દરેક `TODO` ભરો. જો હાજર હોય તો `debt` માંથી પંક્તિની જૂની કી દૂર કરો. મોડલ IDs માટેના જૂના રેકોર્ડ્સ દૂર કરો કે જેને દૂર કરવામાં આવ્યા હતા, તેનું નામ બદલ્યું હતું અથવા `discontinued` ચિહ્નિત કરવામાં આવ્યું હતું.
+   તે પંક્તિ માટે કોઈપણ એન્ટ્રીને બદલીને, `config/quality/free-catalog-evidence.json` માં `evidence` એરેમાં JSON ઉમેરો. જો વિનંતી કરવામાં આવી હોય, તો સાર, મર્યાદાઓ અને તમારું નામ અથવા GitHub હેન્ડલ સાથે દરેક `TODO` ભરો. જો હાજર હોય તો `debt` માંથી પંક્તિની જૂની કી દૂર કરો. મોડેલ IDs માટેના જૂના રેકોર્ડ્સ દૂર કરો કે જે દૂર કરવામાં આવ્યા હતા, નામ બદલ્યા હતા અથવા `discontinued` ચિહ્નિત કરવામાં આવ્યા હતા.
 
-4. સમાન PR માં, `scripts/quality/catalog-drift/manifest.json` માં પ્રદાતાની ચકાસણીને અપડેટ કરો. અપેક્ષિત શબ્દસમૂહ અથવા JSON નિવેદન, `excerpt.sha256_16`, અને `backs` લાગુ પડે તે પ્રમાણે અપડેટ કરો. જો પ્રદાતા પાસે કોઈ ન હોય તો ચકાસણી ઉમેરો. પ્રદાતાના પોતાના ડોમેન પર પૃષ્ઠ અથવા API પર સાર્વજનિક GET ઉપયોગ કરો. જો આજના સ્ત્રોત સૂચિનો વિરોધાભાસ કરે છે અને ફિક્સ માટે રાહ જોવી પડશે, તો તેને છુપાવવા માટે `backs` બદલશો નહીં. અંકમાં અને PR વર્ણનમાં આવું કહો. જો પ્રોબ હજુ પણ એ જ ફેરફાર શોધી કાઢે છે જ્યારે સમસ્યા પૂર્ણ થાય તેમ બંધ થઈ જાય, તો ડિટેક્ટર ટિપ્પણી કરે છે કે ચકાસણી હજુ પણ જૂની આધારરેખા જુએ છે.
+4. સમાન PR માં, `scripts/quality/catalog-drift/manifest.json` માં પ્રદાતાની ચકાસણીને અપડેટ કરો. અપેક્ષિત શબ્દસમૂહ અથવા JSON નિવેદન, `excerpt.sha256_16`, અને `backs` લાગુ પડે તે પ્રમાણે અપડેટ કરો. જો પ્રદાતા પાસે કોઈ ન હોય તો ચકાસણી ઉમેરો. પ્રદાતાના પોતાના ડોમેન પર પૃષ્ઠ અથવા API પર સાર્વજનિક GET ઉપયોગ કરો. જો આજના સ્ત્રોત સૂચિ સાથે વિરોધાભાસી છે અને ફિક્સ માટે રાહ જોવી પડશે, તો તેને છુપાવવા માટે `backs` બદલશો નહીં. અંકમાં અને PR વર્ણનમાં આવું કહો. જો પ્રોબ હજુ પણ એ જ ફેરફાર શોધી કાઢે છે જ્યારે સમસ્યા પૂર્ણ થાય તેમ બંધ થઈ જાય, તો ડિટેક્ટર ટિપ્પણી કરે છે કે ચકાસણી હજુ પણ જૂની આધારરેખા જુએ છે.
 5. બંને તપાસ ચલાવો.
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. PR ખોલો અને તેના વર્ણનમાં `Closes #<issue>` ઉમેરો.

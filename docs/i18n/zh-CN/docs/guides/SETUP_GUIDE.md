@@ -140,58 +140,60 @@ omniroute providers validate
 
 ---
 
-## CLI 工具配置
+## CLI工具配置
 
-### 1) 连接提供者并创建 API 密钥
+### 1) 连接提供者并创建API密钥
 
-1. 打开仪表板 → `Providers`，并连接至少一个提供者（OAuth 或 API 密钥）。
-2. 打开仪表板 → `Endpoints`，并创建一个 API 密钥。
-3. （可选）打开仪表板 → `Combos`，并设置你的回退链。
+1. 打开仪表板→ `Providers`并连接至少一个提供者（OAuth或API密钥）。
+2. 打开仪表板→ `Endpoints`并创建API密钥。
+3. （可选）打开仪表板→ `Combos`并设置后备链。
 
-### 2) 配置你的编码工具
-
-```txt
-基础 URL: http://localhost:20128/v1
-API 密钥:  [从 Endpoint 页面复制]
-模型:      if/qwen3.8-max-preview（或任意提供者/模型前缀）
-```
-
-如果你的编辑器无法发送 `Authorization: Bearer ...`，请改用包含令牌的兼容基础地址：
+### 2) 指出你的编码工具
 
 ```txt
-基础 URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-模型 URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-聊天 URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-Ollama 标签 URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-适用于 Claude Code、Codex CLI、Cursor、Cline、OpenClaw、OpenCode 和兼容 OpenAI 的 SDK。
+如果您的编辑器无法发送`Authorization: Bearer ...`，请改用标记化的兼容性基础：
 
-#### 使用 `setup-*` 自动配置
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
 
-无需手动粘贴基础 URL 和密钥，可让 OmniRoute 根据实时模型目录写入每个工具自己的配置。每个工具使用一条命令：
+请求日志和使用历史记录使用`[redacted]`代替密钥存储这些路径。 OmniRoute前面的反向代理或访问日志仍然可以看到完整的URL，因此只要编辑器可以发送它，就更喜欢`Authorization`标头。
+
+适用于Claude Code、 Codex CLI、 Cursor、 Cline、 OpenClaw、 OpenCode和 OpenAI 兼容的SDKs。
+
+#### 使用`setup-*`自动配置
+
+让OmniRoute从实时模型目录中编写每个工具自己的配置，而不是手动粘贴基本URL和密钥。每个工具一个命令：
 
 ```bash
-omniroute setup-codex        # ~/.codex/<name>.config.toml 配置文件
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json（兼容 OpenAI）
-omniroute setup-cline        # Cline CLI + VS Code 扩展设置
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
-omniroute setup-continue     # ~/.continue/config.yaml（Continue / cn）
-omniroute setup-cursor       # 输出 Cursor 的应用内操作步骤
-omniroute setup-roo          # Roo Code 导入 + autoImport 指针
+omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
-omniroute setup-zed          # ~/.config/zed/settings.json（openai_compatible）
+omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
 omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-每条命令都接受 `--remote <url> --api-key <key>`，用于配置本地工具以连接**远程** OmniRoute；还支持使用 `--dry-run` 进行预览。若要在注入正确环境变量的情况下启动 CLI，同时完全不写入任何配置，请使用通用启动器 `omniroute run <target>`（claude、codex、aider、goose、opencode、qwen、gemini）；旧版的各工具专用启动器 `omniroute launch`（Claude Code）和 `omniroute launch-codex`（Codex）仍然可用。
+每个都接受`--remote <url> --api-key <key>`来配置本地工具**偏僻的**OmniRoute，加上`--dry-run`进行预览。要启动注入正确环境且根本不编写配置的CLI ，请使用通用启动器`omniroute run <target>` （claude、codex、aider、goose、opencode、qwen、gemini）；旧的每个工具启动器`omniroute launch` （Claude代码）和`omniroute launch-codex` （Codex）仍然可用。
 
-有关完整表格（每条命令写入的内容、所有标志、本地与远程模式、基础 URL 的 `/v1` 约定），请参阅 **[CLI 集成](./CLI-INTEGRATIONS.md)**。
+有关完整表格（每个命令写入的内容、每个标志、本地与远程、基本 URL `/v1`约定），请参阅**[CLI集成](./CLI-INTEGRATIONS.md)**。
 
-有关各工具的详细配置（Claude Code、Codex CLI、Cursor、Cline、OpenClaw、Kilo Code、Copilot 等），请参阅专门的 **[CLI 工具指南](../reference/CLI-TOOLS.md)**。
+有关每个工具的详细配置（Claude Code、 Codex CLI、 Cursor、 Cline、 OpenClaw、 Kilo Code 、 Copilot等），请参阅专用的**[CLI工具指南](../reference/CLI-TOOLS.md)**。
 
 ---
 
@@ -223,7 +225,7 @@ npm run test:protocols:e2e
 
 **Claude代码：**
 
-Claude代码通过HTTP连接， `omniroute --mcp` (stdio) 不会启动。 HTTP传输默认处于关闭状态：首先在正在运行的服务器上启用它。当启用仪表板登录时，没有凭据的请求会获取`401`，因此传递包含`mcp:connect` （或`manage`）的API密钥；没有`manage`/`admin`密钥也需要每个工具的范围（请参阅[MCP服务器→ MCP工具范围](../frameworks/MCP-SERVER.md#mcp-tool-scopes)）。
+Claude代码通过HTTP连接， `omniroute --mcp` (stdio) 不会启动。 HTTP传输默认处于关闭状态：首先在正在运行的服务器上启用它。当启用仪表板登录时，没有凭证的请求会获取`401`，因此传递一个包含`mcp:connect` （或`manage`）的API密钥；没有`manage`/`admin`密钥也需要每个工具的范围（请参阅[MCP服务器→ MCP工具范围](../frameworks/MCP-SERVER.md#mcp-tool-scopes)）。
 
 ```bash
 omniroute mcp enable --transport streamable-http
@@ -254,7 +256,7 @@ claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream 
 
 密钥作为`Authorization: Bearer <api-key>`传输（请参阅[MCP服务器→远程主机的远程访问](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass)；远程密钥需要`mcp:connect`及其read/write范围）。
 
-**完整的MCP文档：** [MCP服务器README](../../open-sse/mcp-server/README.md) — 110 工具、 IDE配置、 Python/TS/Go客户端。压缩CCR/dedup工具的操作员参考（标记、先决条件、每个工具范围、检索分页、诊断）：[压缩引擎→先决条件/操作员指南](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup)。
+**完整的MCP文档：** [MCP服务器README](../../open-sse/mcp-server/README.md) —工具、 IDE配置、 Python/TS/Go客户端。压缩CCR/dedup工具的操作员参考（标记、先决条件、每个工具范围、检索分页、诊断）：[压缩引擎→先决条件/操作员指南](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup)。
 
 ### A2A设置（代理到代理协议）
 

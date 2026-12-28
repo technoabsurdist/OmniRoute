@@ -188,13 +188,9 @@ Ikkopja l-id miċ-ċippa `xxxxxxxx…` fuq ir-ringiela tal-konnessjoni tal-paġn
 
 ## Profili (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **m’għandux fajls tal-profili nattivi** (għall-kuntrarju ta’ `~/.codex/<name>.config.toml` ta’ Codex).
-Il-mekkaniżmu idjomatiku huwa `CLAUDE_CONFIG_DIR` — direttorju tal-konfigurazzjoni separat għal kull
-profil, kull wieħed bis-`settings.json`, bil-kredenzjali, bl-istorja u bil-cache tiegħu stess.
+Claude Code has** l-ebda fajls tal-profil indiġeni** (b'differenza minn Codex's `~/.codex/<name>.config.toml`). Il-mekkaniżmu idjomatiku huwa `CLAUDE_CONFIG_DIR` — direttorju tal-konfigurazzjoni separat għal kull profil, kull wieħed bl `settings.json`, il-kredenzjali, l-istorja u l-cache tiegħu stess.
 
-`omniroute setup-claude` jikseb il-katalgu attiv ta’ `/v1/models` u jikteb
-profil wieħed għal kull mudell f’`~/.claude/profiles/<name>/settings.json`, billi jerġa’ juża
-**l-istess ismijiet bħal `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` jġib il-katalgu `/v1/models` ħaj u jikteb profil wieħed għal kull mudell `~/.claude/profiles/<name>/settings.json`, billi jerġa' juża l-** istess ismijiet bħal `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -211,39 +207,30 @@ profil wieħed għal kull mudell f’`~/.claude/profiles/<name>/settings.json`, 
 }
 ```
 
-> **It-token tal-awtentikazzjoni qatt ma jinkiteb fil-profil.** Ħaddem permezz ta’
-> `omniroute launch --profile <name>` (dan jinjetta `ANTHROPIC_AUTH_TOKEN` mill-kuntest
-> attiv), jew esporta `ANTHROPIC_AUTH_TOKEN` int stess u ħaddem
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **It-token ta' awtorizzazzjoni qatt ma jinkiteb fil-profil.** Tnedija bi `omniroute launch --profile <name>` (jinjetta `ANTHROPIC_AUTH_TOKEN` mill-kuntest attiv), jew esporta `ANTHROPIC_AUTH_TOKEN` lilek innifsek u mexxi `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Sinkronizzazzjoni awtomatika wara l-iskoperta tal-mudelli (fuq għażla).** OmniRoute jista’ jerġa’ jiġġenera dawn l-istess
-fajls `~/.claude/profiles/<name>/settings.json` awtomatikament kull meta sinkronizzazzjoni tal-mudelli
-ta’ fornitur tibdel il-katalgu attiv — sabiex mudelli ġodda jew b’isem mibdul jiksbu profili mingħajr ma jerġa’ jitħaddem il-
-kmand. Din hija **diżattivata b’mod predefinit**: aqleb l-għażla mid-**dashboard ta’ CLI Code** ("Sinkronizzazzjoni
-awtomatika tal-profili CLI" → Claude Code), jew issettja `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (tirrispetta wkoll
-`CLI_ALLOW_CONFIG_WRITES`, attivata b’mod predefinit). Meta tkun attivata, tikteb biss il-fajls tal-profili; qatt ma
-tbiddel il-konfigurazzjoni Claude attiva/predefinita tiegħek, l-awtentikazzjoni, jew `~/.claude/settings.json`.
+**Is-sinkronizzazzjoni awtomatika wara l-iskoperta tal-mudell (opt-in).** OmniRoute jista' jirriġenera dawn l-istess fajls `~/.claude/profiles/<name>/settings.json` awtomatikament kull meta sinkronizzazzjoni tal-mudell tal-fornitur ibiddel il-katalgu live — sabiex il-mudelli new/renamed jiksbu profili mingħajr ma jerġgħu jmexxu l-kmand. Huwa** mitfi awtomatikament** : taqlebha mill-** dashboard tal-kodiċi CLI** ("CLI profile auto-sync " → Claude Code), jew issettja `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (tkun jonora wkoll `CLI_ALLOW_CONFIG_WRITES`, fuq awtomatikament). Meta tkun attivata tikteb biss fajls tal-profil; qatt ma tbiddel active/default Claude config, awth, jew `~/.claude/settings.json` tiegħek.
 
-### Ġenerazzjoni + użu tal-profili
+### Ġenerazzjoni ta + bl-użu ta’ profili
 
 ```bash
-# OmniRoute lokali
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS remot (jinkludi l-URL tal-VPS f’kull profil)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# Xi fornituri biss
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Ikteb ukoll profili għal fornituri lokali tas-CLI (zcode, auggie, devin-cli-agentic,
-# codex-app-server) li ma ġewx identifikati fuq dan il-host (maqbuża b’mod predefinit għal mira lokali)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Uri previżjoni mingħajr ma tikteb
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Ħaddem profil
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

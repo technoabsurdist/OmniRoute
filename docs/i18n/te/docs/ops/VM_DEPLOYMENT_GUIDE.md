@@ -12,49 +12,49 @@ Cloudflare ద్వారా నిర్వహించబడే డొమై�
 
 ## ముందస్తు అవసరాలు
 
-| అంశం       | కనిష్ఠం                      | సిఫార్సు చేయబడినది |
-| ---------- | ---------------------------- | ------------------ |
-| **CPU**    | 1 vCPU                       | 2 vCPU             |
-| **RAM**    | 1 GB                         | 2 GB               |
-| **డిస్క్** | 10 GB SSD                    | 25 GB SSD          |
-| **OS**     | Ubuntu 22.04 LTS             | Ubuntu 24.04 LTS   |
-| **డొమైన్** | Cloudflareలో నమోదు చేయబడినది | —                  |
-| **Docker** | Docker Engine 24+            | Docker 27+         |
+| అంశం       | కనిష్ఠం                   | సిఫార్సు చేయబడినది     |
+| ---------- | ----------------------- | ---------------- |
+| **CPU**    | 1 vCPU                  | 2 vCPU           |
+| **RAM**    | 1 GB                    | 2 GB             |
+| **డిస్క్**    | 10 GB SSD               | 25 GB SSD        |
+| **OS**     | Ubuntu 22.04 LTS        | Ubuntu 24.04 LTS |
+| **డొమైన్**    | Cloudflareలో నమోదు చేయబడినది | —                |
+| **Docker** | Docker Engine 24+       | Docker 27+       |
 
 **పరీక్షించిన ప్రొవైడర్లు**: Akamai (Linode), DigitalOcean, Vultr, Hetzner, AWS Lightsail.
 
 ---
 
-## 1. VMను కాన్ఫిగర్ చేయండి
+## 1. VM ని కాన్ఫిగర్ చేయండి
 
-### 1.1 ఇన్స్టాన్స్ను సృష్టించండి
+### 1.1 ఉదాహరణను సృష్టించండి
 
 మీరు ఇష్టపడే VPS ప్రొవైడర్లో:
 
-- Ubuntu 24.04 LTSను ఎంచుకోండి
-- కనిష్ఠ ప్లాన్ను ఎంచుకోండి (1 vCPU / 1 GB RAM)
-- బలమైన root పాస్వర్డ్ను సెట్ చేయండి లేదా SSH కీని కాన్ఫిగర్ చేయండి
-- **పబ్లిక్ IP**ని నమోదు చేసుకోండి (ఉదా., `203.0.113.10`)
+- ఉబుంటు 24.04 LTS ఎంచుకోండి
+- కనీస ప్లాన్ను ఎంచుకోండి (1 vCPU / 1 GB RAM)
+- బలమైన రూట్ పాస్వర్డ్ను సెట్ చేయండి లేదా SSH కీని కాన్ఫిగర్ చేయండి
+- గమనించండి** పబ్లిక్ IP** (ఉదా, `203.0.113.10`)
 
-### 1.2 SSH ద్వారా కనెక్ట్ అవ్వండి
+### 1.2 SSH ద్వారా కనెక్ట్ చేయండి
 
 ```bash
 ssh root@203.0.113.10
 ```
 
-### 1.3 సిస్టమ్ను అప్డేట్ చేయండి
+### 1.3 సిస్టమ్ను నవీకరించండి
 
 ```bash
 apt update && apt upgrade -y
 ```
 
-### 1.4 Dockerను ఇన్స్టాల్ చేయండి
+### 1.4 Docker ని ఇన్స్టాల్ చేయండి
 
 ```bash
-# డిపెండెన్సీలను ఇన్స్టాల్ చేయండి
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# అధికారిక Docker రిపోజిటరీని జోడించండి
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -63,7 +63,7 @@ apt update
 apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 ```
 
-### 1.5 nginxను ఇన్స్టాల్ చేయండి
+### 1.5 nginxని ఇన్స్టాల్ చేయండి
 
 ```bash
 apt install -y nginx
@@ -75,12 +75,12 @@ apt install -y nginx
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (దారి మళ్లింపు)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **చిట్కా**: గరిష్ఠ భద్రత కోసం, 80 మరియు 443 పోర్టులను Cloudflare IPలకు మాత్రమే పరిమితం చేయండి. [అధునాతన భద్రత](#advanced-security) విభాగాన్ని చూడండి.
+> **చిట్కా** : గరిష్ట భద్రత కోసం, పోర్ట్లు 80 మరియు 443ని Cloudflare IPs కి మాత్రమే పరిమితం చేయండి. [అధునాతన భద్రతా](#6-advanced-security) విభాగం nginxలో విశ్వసనీయ ప్రాక్సీ చిరునామాలను కాన్ఫిగర్ చేస్తుంది, కానీ ఈ పోర్ట్లకు ప్రాప్యతను పరిమితం చేయదు. ఆ ఫైర్వాల్ పరిమితిని విడిగా వర్తించండి.
 
 ---
 
@@ -264,8 +264,8 @@ nginx -t && systemctl reload nginx
 
 Cloudflare డ్యాష్బోర్డ్ → DNSలో:
 
-| రకం | పేరు   | కంటెంట్                | ప్రాక్సీ              |
-| --- | ------ | ---------------------- | --------------------- |
+| రకం | పేరు    | కంటెంట్                  | ప్రాక్సీ           |
+| --- | ------ | ---------------------- | -------------- |
 | A   | `llms` | `203.0.113.10` (VM IP) | ✅ ప్రాక్సీ చేయబడింది |
 
 ### 4.2 SSLను కాన్ఫిగర్ చేయండి
@@ -408,12 +408,12 @@ npx wrangler deploy
 
 ## పోర్ట్ సారాంశం
 
-| పోర్ట్ | సేవ         | యాక్సెస్                         |
-| ------ | ----------- | -------------------------------- |
-| 22     | SSH         | పబ్లిక్ (`fail2ban`తో)           |
-| 80     | nginx HTTP  | దారి మళ్లింపు → HTTPS            |
-| 443    | nginx HTTPS | Cloudflare Proxy ద్వారా          |
-| 20128  | OmniRoute   | Localhost మాత్రమే (nginx ద్వారా) |
+| పోర్ట్   | సేవ          | యాక్సెస్                       |
+| ----- | ----------- | -------------------------- |
+| 22    | SSH         | పబ్లిక్ (`fail2ban`తో)         |
+| 80    | nginx HTTP  | దారి మళ్లింపు → HTTPS          |
+| 443   | nginx HTTPS | Cloudflare Proxy ద్వారా       |
+| 20128 | OmniRoute   | Localhost మాత్రమే (nginx ద్వారా) |
 
 ## తక్కువ-మెమరీ / చిన్న VPS ఆప్టిమైజేషన్
 

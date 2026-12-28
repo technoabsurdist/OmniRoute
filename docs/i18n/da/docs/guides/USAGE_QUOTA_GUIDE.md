@@ -251,7 +251,7 @@ Snapshots tages** på hver anmodning** der bruger > 0 omkostninger og bruges til
 
 ## SenseNova Token Plan-kvote
 
-SenseNova Token Plan-balancen er kun eksponeret af SenseNova konsollen, som afviser slutningen API -nøglen. For at læse den skal OmniRoute have et opdateringstoken fra konsollogonet (`signin.sensecore.cn`), der er gemt på forbindelsen. Uden en sådan vises ingen kvote for forbindelsen.
+SenseNova Token Plan-balancen er kun eksponeret af SenseNova konsollen, som afviser inferens API -nøglen. For at læse den skal OmniRoute have et opdateringstoken fra konsollogonet (`signin.sensecore.cn`), der er gemt på forbindelsen. Uden en sådan vises ingen kvote for forbindelsen.
 
 **Hvilke forbindelser:** den indbyggede `sensenova` udbyder og OpenAI- eller Anthropic-kompatible brugerdefinerede forbindelser, hvis `providerSpecificData.baseUrl` vært er `token.sensenova.cn` (`open-sse/services/usage/sensenovaTokenPlan.ts`).
 
@@ -276,7 +276,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 ## OpenAdapter plan kvote
 
-OpenAdapter -forbindelser viser deres plankvote i** Brug → udbydergrænser** , læs fra `https://api.openadapter.in/v1/usage` med den samme API nøgle som chat (`open-sse/services/usage/openadapter.ts`). OpenAdapter rapporterer procenter, ikke antal anmodninger, for fire vinduer: 5-timers, dagligt, ugentligt og månedligt. Det daglige vindue vises kun og tager aldrig hensyn til routing. En forbindelse med en brugerdefineret base URL på en anden vært viser ingen kvote, fordi dens nøgle aldrig sendes til OpenAdapter.
+OpenAdapter -forbindelser viser deres plankvote i** Brug → udbydergrænser** , læs fra `https://api.openadapter.in/v1/usage` med den samme API nøgle som chat (`open-sse/services/usage/openadapter.ts`). OpenAdapter rapporterer procenter, ikke antal anmodninger, for fire vinduer: 5-timers, dagligt, ugentligt og månedligt. Det daglige vindue vises kun og tager aldrig en konto ud af routing. En forbindelse med en brugerdefineret base URL på en anden vært viser ingen kvote, fordi dens nøgle aldrig sendes til OpenAdapter.
 
 ---
 
@@ -344,7 +344,7 @@ Svar:
 
 ### Forespørgselsbrugsanalyse
 
-Brugsdata tilgås via dashboardet eller MCP -værktøjerne, ikke direkte REST eksportslutpunkter. Tilgængelige analyser:
+Brugsdata tilgås via dashboardet eller MCP -værktøjer, ikke direkte REST eksportslutpunkter. Tilgængelige analyser:
 
 - **`/api/usage/analytics`** — aggregerede brugsmetrics (grupper efter model, udbyder, nøgle)
 - **`/api/usage/quota`** — nuværende kvotestatus pr. API nøgle
@@ -382,14 +382,14 @@ Opbevaring af brugshistorik konfigureres via databaseindstillingerne i UI eller 
 
 Som standard bevares brugshistorik for** 90 dage** .
 
-Udbyderkvote-øjebliksbilleder fejes separat med en indbygget cut-off på 90 dage. En gemt værdi erstatter den:** Kvote-øjebliksbilleder (dage)** i Databaseindstillinger accepterer 1 til 365, og `retention.quotaSnapshots` i API accepterer 1 til 3650. Enhver lagring på denne dashboard-side gemmer også værdien vist i feltet.
+Udbyderkvote-øjebliksbilleder fejes separat med en indbygget cut-off på 90 dage. En gemt værdi erstatter den:** Kvote-øjebliksbilleder (dage)** i databaseindstillingerne accepterer 1 til 365, og `retention.quotaSnapshots` i API accepterer 1 til 3650. Hvis du gemmer databaseindstillingerne i dashboardet, gemmes også værdien vist i det felt.
 
 ### Oprydning
 
 Gamle poster ryddes op af `src/lib/db/cleanup.ts`:
 
 - Udløst af baggrunds cron-processen
-- Sletter poster fra `usage_history` ældre end den konfigurerede `usageHistory` retentionsindstilling
+- Sletter poster fra `usage_history` der er ældre end den konfigurerede `usageHistory` retentionsindstilling
 - Holder rækkerne en kørende ugentlig USD grænse eller input/output -token-grænse, der stadig tæller, selv når tilbageholdelsesindstillingen er kortere end den pågældende grænses vindue
 
 ### Opbevaringsvurdering

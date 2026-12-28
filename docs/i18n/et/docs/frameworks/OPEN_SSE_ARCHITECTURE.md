@@ -405,24 +405,26 @@ Levinud teisendused:
 
 ---
 
-## MCP-server
+## MCP server
 
-`open-sse/mcp-server/` teostab **Model Context Protocoli** serveri:
+`open-sse/mcp-server/` rakendab** Mudeli konteksti protokoll** server:
 
-- **110 tööriista** (teenusepakkujate haldus, kombinatsioonid, mälu, vahemälu, tihendamine, puhverserver, oskused, mängustamine, pistikprogrammid, Notion, Obsidian, kohalik korpus)
-- **3 transpordiviisi**: stdio, SSE, voogedastatav HTTP
-- **33 ulatust** detailseks autoriseerimiseks
+- **Tööriistad** (pakkuja haldamine, kombinatsioonid, mälu, vahemälu, tihendamine, puhverserver, oskused, mängimine, pistikprogrammid, Notion, Obsidian, kohalik korpus)
+- **3 transporti** : stdio, SSE, voogedastav HTTP
+- **Ulatused** peeneteralise loa saamiseks
 
-### Tööriistade registreerimine
+[MCP-SERVER.md](MCP-SERVER.md) on praegune tööriistade arv.
 
-Tööriistad registreeritakse eraldiseisvate failidena kataloogis `open-sse/mcp-server/tools/`, millest igaüks ekspordib nime, skeemi, töötleja ja ulatuse:
+### Tööriista registreerimine
+
+Tööriistad registreeritakse `open-sse/mcp-server/tools/` eraldiseisvate failidena, millest igaüks ekspordib nime, skeemi, töötleja ja ulatuse:
 
 ```ts
 // open-sse/mcp-server/tools/getHealth.ts
 import { z } from "zod";
 export default {
   name: "omniroute_get_health",
-  description: "Süsteemi seisundi hetktõmmise hankimine",
+  description: "Get system health snapshot",
   scope: "read:health",
   inputSchema: z.object({}),
   handler: async (_args, ctx) => {
@@ -431,26 +433,26 @@ export default {
 };
 ```
 
-### Transpordiviisid
+### Transpordid
 
 ```ts
-// stdio (CLI-s kasutamine)
+// stdio (CLI usage)
 startMcpStdio(server);
 
-// SSE (HTTP-põhine voogedastus)
+// SSE (HTTP-based streaming)
 startMcpSse(server, port);
 
-// Voogedastatav HTTP (tänapäevane MCP)
+// Streamable HTTP (modern MCP)
 startMcpStreamable(server, port);
 ```
 
 ### Autoriseerimine
 
-Iga tööriistakutse läbib ulatusekontrolli (`open-sse/mcp-server/auth/`):
+Iga tööriistakutse läbib ulatuse kontrolli (`open-sse/mcp-server/auth/`):
 
 ```ts
 if (!hasScope(apiKey, "providers:read")) {
-  throw new Error("Ebapiisav ulatus");
+  throw new Error("Insufficient scope");
 }
 ```
 

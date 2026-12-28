@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | ఫైల్          | ప్రయోజనం                                                          |
 | ----------- | --------------------------------------------------------------- |
 | `AGENTS.md` | ప్రతి AI సహాయకుడికి సత్యం యొక్క ఒకే మూలం: సమావేశాలు, నాణ్యత గేట్లు, కఠినమైన నియమాలు |
-| `CLAUDE.md` | క్లాడ్ కోడ్-నిర్దిష్ట డెల్టాలు; `AGENTS.md` దిగుమతి చేస్తుంది                    |
+| `CLAUDE.md` | Claude కోడ్-నిర్దిష్ట డెల్టాలు; `AGENTS.md` దిగుమతి చేస్తుంది                 |
 | `GEMINI.md` | జెమిని-నిర్దిష్ట డెల్టాలు; `AGENTS.md` కి తిరిగి పాయింట్లు                       |
 
 నెస్టెడ్ గైడ్లు వారు వివరించే కోడ్ పక్కన కూడా ఉన్నాయి: `open-sse/services/AGENTS.md` మరియు `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | కేవలం కోర్ `complexity` + `max-lines-per-function` తో స్వతంత్ర కాన్ఫిగరేషన్ (పరీక్షల ద్వారా ఉపయోగించబడుతుంది) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier నియమాలు మరియు మినహాయింపులు                                                              |
 | `.editorconfig`                           | ఎడిటర్ డిఫాల్ట్లు (2-స్పేస్ ఇండెంటేషన్)                                                                |
-| `.markdownlint.json`                      | అడ్వైజరీ మార్క్డౌన్ లింట్ (`npm run lint:md`)                                                        |
+| `.markdownlint.json`                      | అడ్వైజరీ మార్క్డౌన్ లింట్ (`npm run lint:md`), `.markdownlint-cli2.jsonc` లో దాటవేసే ఫైల్లు                |
 | `.vale.ini`                               | సలహా గద్య లింట్ (`npm run lint:prose`), `.vale/` లో పదజాలం                                       |
 
 ### పరీక్షలు, మూల్యాంకనం మరియు కవరేజ్
@@ -153,7 +153,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `.gitleaks.toml`                             | gitleaks రహస్య-స్కాన్ నియమాలు మరియు అనుమతి జాబితాలు                                |
 | `.trivyignore`                               | కంటైనర్ ఇమేజ్ స్కాన్ కోసం ఆమోదించబడిన-రిస్క్ సప్రెషన్లు                                  |
 | `.zizmor.yml`                                | zizmor GitHub చర్యలు భద్రత-ఆడిట్ కాన్ఫిగర్                                      |
-| `socket.yml`                                 | Socket.dev యాప్ కాన్ఫిగర్ (మార్గం విస్మరిస్తుంది; CI గేట్ కాదు)                         |
+| `socket.yml`                                 | Socket.dev యాప్ కాన్ఫిగరేషన్ (మార్గం విస్మరిస్తుంది; CI గేట్ కాదు)                       |
 | `sonar-project.properties`                   | SonarQube/SonarCloud ప్రాజెక్ట్ కాన్ఫిగర్                                        |
 | `knip.json`                                  | Knip ఉపయోగించని files/exports/deps config (ఫీడ్లు `npm run check:dead-code`) |
 | `.size-limit.json`                           | బండిల్-సైజ్ బడ్జెట్లు                                                          |
@@ -171,7 +171,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `.env.homolog.example`      | హోమోలోగేషన్ రన్నర్ (`npm run homolog`) కోసం టెంప్లేట్                  |
 | `.env.devin-bridge.example` | Devin వంతెన సెటప్ కోసం ఉదాహరణ env ఫైల్                            |
 | `.i18n-state.json`          | పెరుగుతున్న అనువాద స్థితి (పత్రం మరియు లొకేల్కు మూలం హాష్లు)            |
-| `news.json`                 | స్థానికీకరించిన ప్రకటన ఫీడ్ (స్కీమా v2) డాష్బోర్డ్ ద్వారా చదవబడుతుంది           |
+| `news.json`                 | డ్యాష్బోర్డ్ ద్వారా చదవబడిన స్థానికీకరించిన ప్రకటన ఫీడ్ (స్కీమా v2).             |
 
 ---
 

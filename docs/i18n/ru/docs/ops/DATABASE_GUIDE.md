@@ -4,16 +4,16 @@
 
 ---
 
-> **Кратко**: OmniRoute использует **SQLite с журналированием WAL** в качестве основного хранилища и шифрование **AES-256-GCM** для конфиденциальных полей при хранении. В этом руководстве рассматриваются схема, миграции, резервное копирование/восстановление и эксплуатационные инструкции.
+> **TL;DR** : OmniRoute использует**SQLite с журналированием WAL** в качестве основного магазина, с**AES-256-GCM** шифрование в состоянии покоя для конфиденциальных полей. В этом руководстве рассматриваются схема, миграции, backup/recovery и рабочие книги Runbook.
 
 **Источники:**
 
-- `src/lib/db/core.ts` — синглтон + SCHEMA_SQL (17 базовых таблиц)
-- `src/lib/db/migrationRunner.ts` — версионированные миграции
-- `src/lib/db/migrations/` — 167 версионированных SQL-файлов
-- `src/lib/db/encryption.ts` — вспомогательные функции шифрования
-- `src/lib/db/backup.ts` — экспорт/импорт резервных копий
-- `src/lib/db/healthCheck.ts` — диагностика состояния
+- `src/lib/db/core.ts` — синглтон + SCHEMA_SQL (базовые таблицы)
+- `src/lib/db/migrationRunner.ts` — версионные миграции
+- `src/lib/db/migrations/` — файлы SQL с поддержкой версий
+- `src/lib/db/encryption.ts` помощники шифрования —
+- `src/lib/db/backup.ts` — резервное копирование export/import
+- `src/lib/db/healthCheck.ts` — диагностика здоровья
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Архитектура доменных модулей
+## Архитектура доменного модуля
 
-База данных OmniRoute содержит **110 модулей TypeScript верхнего уровня** в `src/lib/db/`. Каждый доменный модуль:
+Код базы данных OmniRoute находится в модулях TypeScript верхнего уровня в `src/lib/db/`. Каждый доменный модуль:
 
-- Управляет одной или несколькими определёнными таблицами
-- Экспортирует типизированные CRUD-функции
-- Никогда не обращается к таблицам другого модуля
-- Использует `getDbInstance()` из `core.ts` для доступа к БД
+- Владеет одной или несколькими конкретными таблицами
+- Экспортирует типизированные функции CRUD
+- Никогда не касается таблиц другого модуля
+- Использует `getDbInstance()` из `core.ts` для доступа к DB
 
-### 110 модулей БД верхнего уровня
+### Модули DB верхнего уровня
 
-OmniRoute содержит **110 файлов TypeScript верхнего уровня** в `src/lib/db/`. Ниже приведены некоторые из основных модулей; полный список см. в содержимом каталога:
+Ниже приведена выборка основных модулей; полный список см. в каталоге `src/lib/db/` :
 
-| Модуль                  | Таблицы                                                        | Назначение                                                                                      |
-| ----------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Регистрация провайдеров по OAuth/API-ключу и учётные данные                                     |
-| `models.ts`             | `key_value` (данные моделей)                                   | Определения моделей, возможности, цены                                                          |
-| `combos.ts`             | `combos`                                                       | Конфигурации комбинированной маршрутизации и порядок                                            |
-| `apiKeys.ts`            | `api_keys`                                                     | Жизненный цикл API-ключей, области доступа, отслеживание квот                                   |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Системная конфигурация и общее KV-хранилище                                                     |
-| `backup.ts`             | —                                                              | Операции экспорта/импорта резервных копий                                                       |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Конфигурации прокси и правила маршрутизации                                                     |
-| `prompts.ts`            | `prompt_templates`                                             | Многократно используемые шаблоны промптов и управление версиями                                 |
-| `webhooks.ts`           | `webhooks`                                                     | Подписки на вебхуки, управляемые событиями, и журналы                                           |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Журналирование аудита для каждого запроса (необязательно, большой объём)                        |
-| `domainState.ts`        | `domain_*` (5 таблиц)                                          | Бюджеты доменов, автоматические выключатели, блокировки, цепочки резервирования, история затрат |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Разрешённые API-ключи для MCP/A2A                                                               |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | История использования квот                                                                      |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Сопоставление моделей с комбинациями по умолчанию                                               |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Сохраняемое состояние, специфичное для CLI                                                      |
-| `encryption.ts`         | —                                                              | Вспомогательные средства для шифрования/расшифровки полей                                       |
-| `readCache.ts`          | —                                                              | Кеш в памяти для операций с интенсивным чтением                                                 |
-| `secrets.ts`            | `key_value` (зашифрованные записи)                             | Зашифрованное хранилище секретов                                                                |
-| `stateReset.ts`         | —                                                              | Очистка/сброс состояния БД для тестирования                                                     |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Контекст сеанса для передачи управления между агентами                                          |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Отслеживание использования                                                                      |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Конфигурация сжатия                                                                             |
+| Модуль                  | Таблицы                                                        | Ответственность                                                                         |
+| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | Регистрация и учетные данные поставщика ключей OAuth/API                                |
+| `models.ts`             | `key_value` (данные модели)                                    | Определения моделей, возможности, цены                                                  |
+| `combos.ts`             | `combos`                                                       | Конфигурации комбинированной маршрутизации и порядок                                    |
+| `apiKeys.ts`            | `api_keys`                                                     | Жизненный цикл ключа API, области действия, отслеживание квот                           |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Конфигурация системы и общее хранилище KV                                               |
+| `backup.ts`             | —                                                              | Резервное копирование операций export/import                                            |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Конфигурации прокси и правила маршрутизации                                             |
+| `prompts.ts`            | `prompt_templates`                                             | Многоразовые шаблоны подсказок, управление версиями                                     |
+| `webhooks.ts`           | `webhooks`                                                     | Подписки и журналы веб-перехватчиков на основе событий                                  |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Ведение журнала аудита по запросу (необязательно, большой объем)                        |
+| `domainState.ts`        | `domain_*`                                                     | Бюджеты доменов, автоматические выключатели, блокировки, резервные цепи, история затрат |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Ключи API в белом списке для MCP/A2A                                                    |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Историческое использование квоты                                                        |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Сопоставьте модели с комбинированными значениями по умолчанию                           |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Постоянное состояние, специфичное для CLI                                               |
+| `encryption.ts`         | —                                                              | Помощники для полей encrypting/decrypting                                               |
+| `readCache.ts`          | —                                                              | Кэш в памяти для операций с интенсивным чтением                                         |
+| `secrets.ts`            | `key_value` (зашифрованные записи)                             | Зашифрованное секретное хранилище                                                       |
+| `stateReset.ts`         | —                                                              | состояние Wipe/reset DB для тестирования                                                |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Контекст сеанса для передачи обслуживания агента                                        |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Отслеживание использования                                                              |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Конфигурация сжатия                                                                     |
 
-### Границы модулей
+### Границы модуля
 
-Основное архитектурное правило: **модули не обращаются напрямую к таблицам друг друга**. Для работы с данными другого модуля импортируйте функцию из этого модуля.
+Основное архитектурное правило:** модули не имеют прямого доступа к таблицам друг друга** . Чтобы работать с данными другого модуля, импортируйте функцию из этого модуля.
 
 ```ts
-// ❌ НЕПРАВИЛЬНО: прямой SQL-запрос к таблице другого модуля
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ ПРАВИЛЬНО: используйте функцию модуля providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Соблюдение этого правила контролируется при проверке кода — статическая проверка отсутствует, но нарушения отмечаются.
+Это правило обеспечивается проверкой кода. — не проводит статической проверки, но нарушения помечаются.
 
 ---
 
-## Базовая схема (17 таблиц)
+## Базовая схема
 
-`core.ts` определяет 17 базовых таблиц в `SCHEMA_SQL`. Они создаются миграцией `001_initial_schema.sql` и формируют основную схему.
+`core.ts` определяет базовые таблицы в `SCHEMA_SQL` и создает их при открытии базы данных перед запуском миграции. Таким образом, миграция `001_initial_schema.sql` записывается как уже примененная.
 
-### Основные таблицы (создаются при начальной миграции)
+### Основные таблицы
 
-| Таблица                    | Назначение                                    | Ключевые столбцы                                                        |
-| -------------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Учётные данные провайдеров (зашифрованы)      | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Информация о маршрутизации узлов провайдера   | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Универсальное KV-хранилище                    | `namespace`, `key`, `value`                                             |
-| `combos`                   | Определения комбинаций маршрутизации          | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | API-ключи для шлюза                           | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Метаданные базы данных                        | `key`, `value`                                                          |
-| `usage_history`            | Записи об использовании запросов              | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Данные запросов и ответы                      | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Журналы прокси-запросов                       | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Цепочки провайдеров для моделей               | `model`, `chain`                                                        |
-| `domain_budgets`           | Бюджеты расходов для отдельных доменов        | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | История сбросов бюджета                       | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Отслеживание затрат по доменам                | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Состояние ограничения частоты запросов домена | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Состояние предохранителя для каждого домена   | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Кэш ответов LLM                               | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Исторические снимки квот                      | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Стол                       | Цель                                                     | Ключевые столбцы                                                        |
+| -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Учетные данные поставщика (зашифрованные)                | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Информация о маршрутизации узла провайдера               | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Универсальный магазин KV                                 | `namespace`, `key`, `value`                                             |
+| `combos`                   | Определения комбинаций маршрутизации                     | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | ключи API для шлюза                                      | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Метаданные базы данных                                   | `key`, `value`                                                          |
+| `usage_history`            | Запросить записи об использовании                        | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Запросить полезные данные и ответы                       | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Журналы запросов прокси                                  | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Цепочки модель-поставщик                                 | `model`, `chain`                                                        |
+| `domain_budgets`           | Бюджеты расходов для каждого домена                      | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | История сброса бюджета                                   | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Отслеживание затрат на каждый домен                      | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Состояние ограничения скорости домена                    | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Состояние автоматического выключателя для каждого домена | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | кэш ответов LLM                                          | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Исторические снимки квот                                 | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | шаблоны ключей API                                       | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Дополнительные таблицы (добавлены последующими миграциями)
+### Дополнительные таблицы (добавленные в ходе более поздних миграций)
 
 Последующие миграции добавляют такие таблицы, как:
 
 - `cli_tool_state` (миграция 011) — состояние инструмента CLI
 - Таблицы `mcp_*` — аудит сервера MCP
-- Таблицы `a2a_*` — состояние задач A2A
-- Таблицы `usage_*` — отслеживание использования
-- Таблицы `plugin_*` — система плагинов
+- Таблицы `a2a_*` — Состояние задачи A2A
+- Таблицы `usage_*` отслеживание использования —
+- Таблицы `plugin_*` Система плагинов —
 - `skill_executions` — история выполнения навыков
-- Таблицы `memory_*` — система памяти
-- Таблицы `compression_*` — система сжатия
-- Таблицы `webhook_*` — журнал доставки вебхуков
-- Таблицы `acp_*` — Agent Client Protocol
-- Таблицы `oneproxy_*` — маркетплейс 1proxy
-- `proxy_assignments` — привязки областей действия прокси
+- Таблицы `memory_*` Система памяти —
+- Таблицы `compression_*` Система сжатия —
+- Таблицы `webhook_*` Журнал доставки веб-перехватчика —
+- Таблицы `acp_*` Протокол клиента агента —
+- Таблицы `oneproxy_*` Торговая площадка — 1proxy
+- Привязки области действия прокси-сервера `proxy_assignments` —
 - `detailed_call_artifacts` — метаданные артефактов журнала вызовов
-- `quota_alert_history` — аудит оповещений о квотах
-- `command_code_auth_sessions` — сеансы OAuth Command Code
+- аудит оповещений о квотах `quota_alert_history` —
+- `command_code_auth_sessions` Код команды — Сеансы OAuth
 
-Полный список из более чем 30 таблиц находится в `src/lib/db/migrations/`.
+Полный список таблиц находится в `src/lib/db/migrations/`.
 
 ---
 
@@ -581,10 +582,10 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ### Сценарий 1: потерян файл WAL
 
-Файл `-wal` отсутствует, но `-shm` и основная база данных не повреждены:
+Файл `-wal` отсутствует, но `-shm` и основной DB не повреждены:
 
 ```bash
-# Автоматически восстанавливается при следующем открытии
+# Recovers automatically on next open
 omniroute
 ```
 
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Сценарий 2: повреждён основной файл базы данных
+### Сценарий 2: основной файл DB поврежден
 
-Восстановите его из резервной копии:
+Восстановить из резервной копии:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` только загружает полный архив `.tar.gz` с работающего сервера
-(`GET /api/db-backups/exportAll`, требуются учётные данные оператора); эта команда ничего не восстанавливает.
+`omniroute sync pull [outPath]` загружает только полный архив `.tar.gz` с работающего сервера (`GET /api/db-backups/exportAll`, требуются учетные данные оператора); он ничего не восстанавливает.
 
-### Сценарий 3: потерян ключ шифрования
+### Сценарий 3: Потерян ключ шифрования
 
-**Восстановление невозможно** без ключа. Зашифрованные поля невозможно прочитать. Повторно добавьте всех поставщиков вручную с новыми учётными данными.
+**Восстановление невозможно** без ключа. Зашифрованные поля нечитабельны. Повторно добавьте всех поставщиков вручную, используя новые учетные данные.
 
-> **Мера предосторожности**: всегда создавайте отдельную резервную копию ключа шифрования, желательно в менеджере паролей или KMS.
+> **смягчение последствий** : Всегда создавайте резервную копию ключа шифрования отдельно, в идеале — в менеджере паролей или KMS.
 
-### Сценарий 4: диск заполнен
+### Сценарий 4: Диск заполнен
 
-SQLite будет возвращать ошибки `SQLITE_FULL`. Освободите место на диске, затем выполните:
+SQLite вернет ошибки `SQLITE_FULL`. Свободное место на диске, затем:
 
 ```bash
-# Выполнить контрольную точку WAL, чтобы освободить место
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,7 +722,7 @@ PRAGMA mmap_size = 0;
 
 ## См. также
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — таблицы использования
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — мониторинг состояния
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — процесс выпуска
-- Исходный код: `src/lib/db/` (более 80 файлов, около 25 тыс. строк кода)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) таблицы использования —
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) мониторинг работоспособности —
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) порядок выпуска —
+- Источник: `src/lib/db/`

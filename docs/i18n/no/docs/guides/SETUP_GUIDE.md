@@ -140,47 +140,48 @@ omniroute providers validate
 
 ---
 
-## Konfigurasjon av CLI-verktøy
+## CLI Verktøykonfigurasjon
 
-### 1) Koble til leverandører og opprett en API-nøkkel
+### 1) Koble til leverandører og opprett API nøkkel
 
-1. Åpne Dashboard → `Providers` og koble til minst én leverandør (OAuth eller API-nøkkel).
-2. Åpne Dashboard → `Endpoints` og opprett en API-nøkkel.
-3. (Valgfritt) Åpne Dashboard → `Combos` og angi reservekjeden din.
+1. Åpne Dashboard → `Providers` og koble til minst én leverandør (OAuth eller API key).
+2. Åpne Dashboard → `Endpoints` og lag en API nøkkel.
+3. (Valgfritt) Åpne Dashboard → `Combos` og sett reservekjeden.
 
-### 2) Koble kodeverktøyet ditt til tjenesten
-
-```txt
-Basis-URL: http://localhost:20128/v1
-API-nøkkel:  [kopier fra Endpoint-siden]
-Modell:    if/qwen3.8-max-preview (eller et hvilket som helst leverandør-/modellprefiks)
-```
-
-Hvis redigeringsprogrammet ditt ikke kan sende `Authorization: Bearer ...`, kan du i stedet bruke den tokenbaserte kompatibilitetsadressen:
+### 2) Pek på kodeverktøyet ditt
 
 ```txt
-Basis-URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
-Modell-URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-Chat-URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-Ollama Tags-URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Fungerer med Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode og OpenAI-kompatible SDK-er.
+Hvis redaktøren din ikke kan sende `Authorization: Bearer ...`, bruk den tokeniserte kompatibilitetsbasen i stedet:
+
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
+
+Forespørselsloggen og brukshistorikken lagrer disse banene med `[redacted]` i stedet for nøkkelen. En omvendt proxy eller en tilgangslogg foran OmniRoute ser fortsatt hele URL, så foretrekk `Authorization` overskriften når redaktøren kan sende den.
+
+Fungerer med Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode og OpenAI-kompatibel SDKs.
 
 #### Automatisk konfigurering med `setup-*`
 
-I stedet for å lime inn basis-URL-en og nøkkelen manuelt kan du la OmniRoute skrive hvert verktøys
-egen konfigurasjon fra den aktive modellkatalogen. Én kommando per verktøy:
+I stedet for å lime inn basen URL og nøkkel for hånd, la OmniRoute skrive hvert verktøys egen konfigurasjon fra live-modellkatalogen. Én kommando per verktøy:
 
 ```bash
-omniroute setup-codex        # ~/.codex/<name>.config.toml-profiler
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (OpenAI-kompatibel)
-omniroute setup-cline        # Innstillinger for Cline CLI + VS Code-utvidelsen
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # skriver ut trinnene i Cursor-appen
-omniroute setup-roo          # Roo Code-import + autoImport-peker
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -188,17 +189,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Alle godtar `--remote <url> --api-key <key>` for å konfigurere et lokalt verktøy mot en
-**ekstern** OmniRoute, samt `--dry-run` for forhåndsvisning. For å starte en CLI med riktig
-miljø injisert uten å skrive noen konfigurasjon, bruker du den generiske oppstarteren
-`omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini);
-de eldre verktøyspesifikke oppstarterne `omniroute launch` (Claude Code) og
-`omniroute launch-codex` (Codex) er fortsatt tilgjengelige.
+Hver godtar `--remote <url> --api-key <key>` for å konfigurere et lokalt verktøy mot en** fjernkontroll** OmniRoute, pluss `--dry-run` for å forhåndsvise. For å starte en CLI med riktig env injisert og ingen konfigurasjon skrevet i det hele tatt, bruk den generiske lanseringen `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); de eldre lanseringene per verktøy `omniroute launch` (Claude Code) og `omniroute launch-codex` (Codex) forblir tilgjengelige.
 
-For hele tabellen (hva hver kommando skriver, alle flagg, lokal kontra ekstern og basis-URL-
-konvensjoner for `/v1`) kan du se **[CLI-integrasjoner](./CLI-INTEGRATIONS.md)**.
+For den fullstendige tabellen (hva hver kommando skriver, hvert flagg, lokal kontra ekstern, base-URL `/v1` konvensjoner), se** [CLI -integrasjoner](./CLI-INTEGRATIONS.md)** .
 
-For detaljert konfigurasjon av hvert verktøy (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot med flere) kan du se den egne **[veiledningen for CLI-verktøy](../reference/CLI-TOOLS.md)**.
+For detaljert konfigurasjon per verktøy (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot og mer), se dedikerte** [CLI Verktøyveiledning](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -261,7 +256,7 @@ Eller, når `mcpTransport` er `streamable-http` (sett den på `/dashboard/mcp` e
 
 Nøkkelen går som `Authorization: Bearer <api-key>` (se [MCP Server → Fjerntilgang](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) for eksterne verter; en ekstern nøkkel trenger `mcp:connect` pluss read/write omfanget).
 
-**Full MCP -dokumentasjon:** [MCP Server README](../../open-sse/mcp-server/README.md) — 110-verktøy, IDE -konfigurasjoner, Python/TS/Go klienter. Operatørreferanse for kompresjons- CCR/dedup verktøyene (markører, forutsetninger, omfang per verktøy, paginering for henting, diagnostikk): [Kompresjonsmotorer → Forutsetninger / operatørveiledning](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Full MCP -dokumentasjon:** [MCP Server README](../../open-sse/mcp-server/README.md) — verktøy, IDE -konfigurasjoner, Python/TS/Go klienter. Operatørreferanse for kompresjons- CCR/dedup verktøyene (markører, forutsetninger, omfang per verktøy, paginering for gjenfinning, diagnostikk): [Kompresjonsmotorer → Forutsetninger / operatørveiledning](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### A2A -oppsett (Agent-to-Agent Protocol)
 

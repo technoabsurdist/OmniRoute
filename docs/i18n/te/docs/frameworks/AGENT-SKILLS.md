@@ -87,13 +87,13 @@ description: "ప్రొవైడర్ కనెక్షన్లను న�
 
 ## REST API అన్వేషణ
 
-| ఎండ్పాయింట్                  | పద్ధతి | వివరణ                                                                      | ప్రామాణీకరణ |
-| :--------------------------- | :----- | :------------------------------------------------------------------------- | :---------- |
-| `/api/agent-skills`          | GET    | కేటలాగ్ను జాబితా చేయండి (ఐచ్ఛికం `?category=api\|cli\|config&area=<area>`) | ఏదీ లేదు    |
-| `/api/agent-skills/{id}`     | GET    | ఒకే నైపుణ్యానికి సంబంధించిన మెటాడేటాను పొందండి                             | ఏదీ లేదు    |
-| `/api/agent-skills/{id}/raw` | GET    | SKILL.mdను `text/markdown`గా పొందండి                                       | ఏదీ లేదు    |
-| `/api/agent-skills/coverage` | GET    | కవరేజ్ గణాంకాలు (ఎన్ని SKILL.md ఫైళ్లు ఉన్నాయో)                            | ఏదీ లేదు    |
-| `/api/agent-skills/generate` | POST   | జనరేటర్ను ప్రారంభించండి (dryRun/prune/onlyIds)                             | నిర్వహణ     |
+| ఎండ్పాయింట్                      | పద్ధతి | వివరణ                                                             | ప్రామాణీకరణ |
+| :--------------------------- | :--- | :--------------------------------------------------------------- | :------ |
+| `/api/agent-skills`          | GET  | కేటలాగ్ను జాబితా చేయండి (ఐచ్ఛికం `?category=api\|cli\|config&area=<area>`) | ఏదీ లేదు  |
+| `/api/agent-skills/{id}`     | GET  | ఒకే నైపుణ్యానికి సంబంధించిన మెటాడేటాను పొందండి                                 | ఏదీ లేదు  |
+| `/api/agent-skills/{id}/raw` | GET  | SKILL.mdను `text/markdown`గా పొందండి                                | ఏదీ లేదు  |
+| `/api/agent-skills/coverage` | GET  | కవరేజ్ గణాంకాలు (ఎన్ని SKILL.md ఫైళ్లు ఉన్నాయో)                             | ఏదీ లేదు  |
+| `/api/agent-skills/generate` | POST | జనరేటర్ను ప్రారంభించండి (dryRun/prune/onlyIds)                         | నిర్వహణ   |
 
 ఉదాహరణ — అన్ని API నైపుణ్యాలను జాబితా చేయండి:
 
@@ -113,11 +113,11 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 
 `read:catalog` స్కోప్ కింద మూడు MCP సాధనాలు నమోదు చేయబడ్డాయి:
 
-| సాధనం                             | వివరణ                                                                 |
-| :-------------------------------- | :-------------------------------------------------------------------- |
-| `omniroute_agent_skills_list`     | నైపుణ్యాలను జాబితా చేయండి (ఐచ్ఛిక `category` / `area` ఫిల్టర్లు)      |
+| సాధనం                              | వివరణ                                                   |
+| :-------------------------------- | :----------------------------------------------------- |
+| `omniroute_agent_skills_list`     | నైపుణ్యాలను జాబితా చేయండి (ఐచ్ఛిక `category` / `area` ఫిల్టర్లు)    |
 | `omniroute_agent_skills_get`      | `id` ఆధారంగా ఒక నైపుణ్యానికి సంబంధించిన మెటాడేటా + SKILL.mdను పొందండి |
-| `omniroute_agent_skills_coverage` | కవరేజ్ గణాంకాలు (API/CLI అందుబాటులో ఉన్నవి/మొత్తం)                    |
+| `omniroute_agent_skills_coverage` | కవరేజ్ గణాంకాలు (API/CLI అందుబాటులో ఉన్నవి/మొత్తం)               |
 
 స్కోప్ వైరింగ్ మరియు ప్రామాణీకరణ కోసం [MCP-SERVER.md](./MCP-SERVER.md) చూడండి.
 
@@ -147,61 +147,61 @@ A2A నైపుణ్యం `list-capabilities`, మొత్తం 45 నై�
 
 ### API నైపుణ్యాలు (23)
 
-| ID                     | ప్రాంతం         | ఎంట్రీ పాయింట్                      |
-| :--------------------- | :-------------- | :---------------------------------- |
-| `omni-auth`            | auth            | Auth + సెషన్ నిర్వహణ                |
-| `omni-providers`       | ప్రొవైడర్లు     | ప్రొవైడర్ కనెక్షన్ నిర్వహణ          |
-| `omni-models`          | నమూనాలు         | మోడల్ కేటలాగ్ మరియు సామర్థ్యాలు     |
-| `omni-combos-routing`  | కాంబోస్-రౌటింగ్ | కాంబో రూటింగ్ వ్యూహాలు              |
-| `omni-api-keys`        | api-కీలు        | API కీ నిర్వహణ                      |
-| `omni-usage-logs`      | వాడుక-లాగ్లు    | వినియోగం మరియు ఖర్చు లాగ్లు         |
-| `omni-budget`          | బడ్జెట్         | బడ్జెట్ గార్డ్లు                    |
-| `omni-settings`        | సెట్టింగులు     | గ్లోబల్ సెట్టింగ్లు                 |
-| `omni-proxies`         | ప్రాక్సీలు      | ప్రాక్సీ పూల్ నిర్వహణ               |
-| `omni-cache`           | కాష్            | సెమాంటిక్ + ప్రాంప్ట్ కాష్          |
-| `omni-compression`     | కుదింపు         | కాంటెక్స్ట్ కంప్రెషన్ ఇంజన్లు       |
-| `omni-context-rtk`     | సందర్భం-rtk     | RTK కుదింపు                         |
-| `omni-resilience`      | స్థితిస్థాపకత   | సర్క్యూట్ బ్రేకర్లు + కూల్డౌన్లు    |
-| `omni-cli-tools`       | cli-టూల్స్      | CLI సాధనాలు REST ప్రాక్సీ           |
-| `omni-tunnels`         | సొరంగాలు        | టన్నెల్ నిర్వహణ                     |
-| `omni-sync-cloud`      | సమకాలీకరణ-మేఘం  | క్లౌడ్ సమకాలీకరణ                    |
-| `omni-db-backups`      | db-బ్యాకప్లు    | డేటాబేస్ బ్యాకప్లు                  |
-| `omni-webhooks`        | వెబ్హూక్స్      | Webhook ఈవెంట్ డిస్పాచర్            |
-| `omni-mcp`             | mcp             | MCP సర్వర్ (110 సాధనాలు, 3 రవాణాలు) |
-| `omni-agents-a2a`      | agents-a2a      | A2A ఏజెంట్ ప్రోటోకాల్               |
-| `omni-version-manager` | వెర్షన్ మేనేజర్ | సంస్కరణ మరియు నవీకరణ నిర్వహణ        |
-| `omni-inference`       | అనుమితి         | ప్రత్యక్ష అనుమితి / పూర్తిలు        |
+| ID                     | ప్రాంతం       | ఎంట్రీ పాయింట్                        |
+| :--------------------- | :---------- | :------------------------------- |
+| `omni-auth`            | auth        | Auth + సెషన్ నిర్వహణ                 |
+| `omni-providers`       | ప్రొవైడర్లు     | ప్రొవైడర్ కనెక్షన్ నిర్వహణ                |
+| `omni-models`          | నమూనాలు      | మోడల్ కేటలాగ్ మరియు సామర్థ్యాలు            |
+| `omni-combos-routing`  | కాంబోస్-రౌటింగ్   | కాంబో రూటింగ్ వ్యూహాలు                 |
+| `omni-api-keys`        | api-కీలు     | API కీ నిర్వహణ                      |
+| `omni-usage-logs`      | వాడుక-లాగ్లు   | వినియోగం మరియు ఖర్చు లాగ్లు             |
+| `omni-budget`          | బడ్జెట్        | బడ్జెట్ గార్డ్లు                       |
+| `omni-settings`        | సెట్టింగులు    | గ్లోబల్ సెట్టింగ్లు                     |
+| `omni-proxies`         | ప్రాక్సీలు      | ప్రాక్సీ పూల్ నిర్వహణ                   |
+| `omni-cache`           | కాష్          | సెమాంటిక్ + ప్రాంప్ట్ కాష్                 |
+| `omni-compression`     | కుదింపు      | కాంటెక్స్ట్ కంప్రెషన్ ఇంజన్లు             |
+| `omni-context-rtk`     | సందర్భం-rtk  | RTK కుదింపు                       |
+| `omni-resilience`      | స్థితిస్థాపకత    | సర్క్యూట్ బ్రేకర్లు + కూల్డౌన్లు          |
+| `omni-cli-tools`       | cli-టూల్స్    | CLI సాధనాలు REST ప్రాక్సీ              |
+| `omni-tunnels`         | సొరంగాలు      | టన్నెల్ నిర్వహణ                       |
+| `omni-sync-cloud`      | సమకాలీకరణ-మేఘం | క్లౌడ్ సమకాలీకరణ                      |
+| `omni-db-backups`      | db-బ్యాకప్లు   | డేటాబేస్ బ్యాకప్లు                      |
+| `omni-webhooks`        | వెబ్హూక్స్      | Webhook ఈవెంట్ డిస్పాచర్               |
+| `omni-mcp`             | mcp         | MCP సర్వర్ (stdio, SSE, HTTP స్ట్రీమ్) |
+| `omni-agents-a2a`      | agents-a2a  | A2A ఏజెంట్ ప్రోటోకాల్                   |
+| `omni-version-manager` | వెర్షన్ మేనేజర్   | సంస్కరణ మరియు నవీకరణ నిర్వహణ          |
+| `omni-inference`       | అనుమితి       | ప్రత్యక్ష అనుమితి / పూర్తిలు            |
 
 ### CLI నైపుణ్యాలు (21)
 
-| ID                    | ప్రాంతం            | CLI కమాండ్ రూట్         |
+| ID                    | ప్రాంతం              | CLI కమాండ్ రూట్            |
 | :-------------------- | :----------------- | :---------------------- |
-| `cli-serve`           | క్లై-సర్వ్         | `omniroute serve`       |
-| `cli-health`          | క్లి-ఆరోగ్యం       | `omniroute health`      |
-| `cli-providers`       | cli-ప్రొవైడర్లు    | `omniroute providers`   |
-| `cli-keys`            | క్లి-కీలు          | `omniroute keys`        |
-| `cli-models`          | క్లై-మోడల్స్       | `omniroute models`      |
+| `cli-serve`           | క్లై-సర్వ్             | `omniroute serve`       |
+| `cli-health`          | క్లి-ఆరోగ్యం           | `omniroute health`      |
+| `cli-providers`       | cli-ప్రొవైడర్లు        | `omniroute providers`   |
+| `cli-keys`            | క్లి-కీలు             | `omniroute keys`        |
+| `cli-models`          | క్లై-మోడల్స్            | `omniroute models`      |
 | `cli-chat`            | cli-chat           | `omniroute chat`        |
-| `cli-routing`         | క్లై-రూటింగ్       | `omniroute combo`       |
-| `cli-resilience`      | క్లై-రెసిలెన్స్    | `omniroute resilience`  |
-| `cli-compression`     | క్లి-కంప్రెషన్     | `omniroute compression` |
-| `cli-contexts`        | క్లి-సందర్భాలు     | `omniroute contexts`    |
+| `cli-routing`         | క్లై-రూటింగ్           | `omniroute combo`       |
+| `cli-resilience`      | క్లై-రెసిలెన్స్           | `omniroute resilience`  |
+| `cli-compression`     | క్లి-కంప్రెషన్          | `omniroute compression` |
+| `cli-contexts`        | క్లి-సందర్భాలు         | `omniroute contexts`    |
 | `cli-cost-usage`      | cli-cost-usage     | `omniroute cost`        |
 | `cli-mcp`             | cli-mcp            | `omniroute mcp`         |
 | `cli-a2a`             | cli-a2a            | `omniroute a2a`         |
-| `cli-tunnel`          | క్లి-టన్నెల్       | `omniroute tunnel`      |
+| `cli-tunnel`          | క్లి-టన్నెల్            | `omniroute tunnel`      |
 | `cli-backup-sync`     | cli-backup-sync    | `omniroute backup`      |
-| `cli-policy-audit`    | క్లై-పాలసీ-ఆడిట్   | `omniroute policy`      |
-| `cli-batches`         | క్లి-బ్యాచ్లు      | `omniroute batches`     |
+| `cli-policy-audit`    | cli-policy-audit   | `omniroute policy`      |
+| `cli-batches`         | క్లి-బ్యాచ్లు           | `omniroute batches`     |
 | `cli-eval`            | cli-eval           | `omniroute eval`        |
 | `cli-plugins-skills`  | cli-plugins-skills | `omniroute plugin`      |
-| `cli-setup`           | క్లి-సెటప్         | `omniroute setup`       |
-| `cli-skill-collector` | క్లి-సెటప్         | `omniroute skills`      |
+| `cli-setup`           | క్లి-సెటప్             | `omniroute setup`       |
+| `cli-skill-collector` | క్లి-సెటప్             | `omniroute skills`      |
 
 ### కాన్ఫిగరేషన్ వర్క్ఫ్లో (1)
 
-| ID                 | ప్రాంతం          | ఎంట్రీ పాయింట్                   |
-| :----------------- | :--------------- | :------------------------------- |
+| ID                 | ప్రాంతం            | ఎంట్రీ పాయింట్               |
+| :----------------- | :--------------- | :---------------------- |
 | `config-codex-cli` | config-codex-cli | Codex CLI కాన్ఫిగరేషన్ వర్క్ఫ్లో |
 
 ---

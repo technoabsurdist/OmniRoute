@@ -61,7 +61,7 @@ Kirjoitukset menevät molemmille. Lukemat tarkistavat ensin muistin, sitten pala
 
 ## Tietokantakaavio
 
-Muuttoliike: `src/lib/db/migrations/033_create_reasoning_cache.sql`
+Muutto: `src/lib/db/migrations/033_create_reasoning_cache.sql`
 
 ```sql
 CREATE TABLE IF NOT EXISTS reasoning_cache (
@@ -104,11 +104,12 @@ Toisto on käytössä, kun `requiresReasoningReplay(provider, model)` palauttaa 
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 säilyttää_ajattelu; `-nothink` muunnelmat jätetään pois)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
-Uuden tiukan provider/model lisääminen tarkoittaa liittämistä johonkin näistä luetteloista ja yksikkötestin kirjoittamista, jossa vahvistetaan uusinta-injektio. PR kuvauksessa tulee mainita tarkka ylävirran 400 merkkijono, joka motivoi muutosta.
+Uuden tiukan provider/model lisääminen tarkoittaa liittämistä johonkin näistä luetteloista ja yksikkötestin kirjoittamista, jossa vahvistetaan toiston lisääminen. PR kuvauksessa tulee mainita tarkka ylävirran 400 merkkijono, joka motivoi muutosta.
 
 ## REST API
 
@@ -157,11 +158,12 @@ Välimuisti paljastaa kaksi päätepistettä `src/app/api/cache/reasoning/route.
 ## Operatiiviset huomautukset
 
 - **Puhdistus:** `cleanupReasoningCache()` tyhjentää vanhentuneet muistimerkinnät ja suorittaa `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Terveystarkastuksen työntekijät soittavat tälle säännöllisesti.
-- **Vian palautus:** Uudelleenkäynnistyksen jälkeen muisti on tyhjä, mutta DB sisältää edelleen vanhentumattomia merkintöjä. Ensimmäinen haku tietylle `tool_call_id` :lle on DB osuma; myöhemmät haut ovat muistiosumia.
+- **Kaatumisista palautuminen:** Uudelleenkäynnistyksen jälkeen muisti on tyhjä, mutta DB sisältää edelleen vanhentumattomia merkintöjä. Ensimmäinen haku tietylle `tool_call_id` :lle on DB osuma; myöhemmät haut ovat muistiosumia.
 - **Päivityshuomautus:** merkinnät säilyivät ennen provider/model nimitilan muutosta käyttävät edellistä tiivistelmää eivätkä enää täsmää; ne pysyvät SQLite ssä, kunnes niiden 2 h TTL umpeutuu, ja sitten ne puhdistetaan.
 - **Ei perusteluja, ei välimuistia:** `cacheReasoningFromAssistantMessage` palauttaa `0` kun avustajaviestissä ei ole `reasoning_content` / `reasoning` kenttää, joten ajattelemattomat vastaukset eivät maksa mitään.
-- **Myös kirjoitus on aidattu:** molemmat `chatCore.ts` n soittopaikat (ei-suoratoisto ja suoratoisto) kutsuvat vain `cacheReasoningFromAssistantMessage()`, kun `requiresReasoningReplay(provider, model)` on `true` — sama predikaatti lukupuolen tarkistukset. Asennukset, jotka eivät koskaan koske toiston tarjoajaa, lakkaavat maksamasta kirjoittamisesta, indeksin päivityksestä ja try/catch stä jokaisesta päättelyä sisältävästä vastauksesta.
+- **Myös kirjoitus on suljettu:** molemmat `chatCore.ts` n soittopaikat (ei-suoratoisto ja suoratoisto) kutsuvat vain `cacheReasoningFromAssistantMessage()`, kun `requiresReasoningReplay(provider, model)` on `true` — sama predikaatti lukupuolen tarkistukset. Asennukset, jotka eivät koskaan koske toiston tarjoajaa, lakkaavat maksamasta kirjoittamisesta, indeksin päivityksestä ja try/catch stä jokaisesta päättelyä sisältävästä vastauksesta.
 - **Ei-tiukat palveluntarjoajat:** Kun `requiresReasoningReplay` on `false` ja kohdemuoto on OpenAI, kääntäjä** nauhat** kaikki lähtevien viestien `reasoning_content` -kenttä — OpenAI Chat Completions ei hyväksy sitä.
+- **Qwen4 opportunistinen säilytys:** Qwen4:n `preserve_thinking` oletusasetus on päällä, ja NVIDIA/Inferway accept `reasoning_content` toistuu seurantatyökalun käännöksissä. Nämä mallit säilyttävät todellisen client/translated tai kaapatun päättelyn OpenAI-muodon työkaluhistoriassa ja toistavat välimuistissa olevan ajattelun Claude-kohdetyökaluhistoriassa, kun taas `-nothink` muunnelmat jäävät pois ja ei-tiukat isännät eivät saa synteettistä paikkamerkkiä välimuistin puuttuessa kummallekaan kohdemuodolle.
 
 ## Muse Opaque-Reasoning Omistus
 

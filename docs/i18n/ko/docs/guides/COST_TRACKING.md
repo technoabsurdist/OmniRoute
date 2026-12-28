@@ -44,11 +44,12 @@ CLI, CSV/JSON 내보내기, API 키별 예산에 사용됩니다.
 비용은 다음 우선순위에 따라 [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts) 의 병합된 가격표에서 나옵니다(** 가장 높은 것부터** ):
 
 1. **사용자 재정의** — 가격은 대시보드 또는 `PATCH /api/pricing` ( `pricing` 네임스페이스)를 통해 설정됩니다.
-2. **models.dev 동기화** `https://models.dev/api.json` ( `models_dev_pricing` 네임스페이스)에서 가져온 — 가격입니다.
-3. **LiteLLM 동기화** LiteLLM 의 공개 `model_prices_and_context_window.json` ( `pricing_synced` 네임스페이스)에서 가져온 — 가격입니다.
-4. **하드코딩된 기본값** — 요금은 [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) 로 배송됩니다.
+2. **공급자 카탈로그** — 제공자가 자체 모델에 대해 `/v1/models` 에 게시하는 가격으로, 가져오거나 동기화할 때 모델 목록과 함께 저장됩니다. 카탈로그가 단위에 동의하지 않기 때문에 레지스트리 항목이 `catalogPricing` 로 설정된 공급자에게만 해당됩니다. 오늘은 FreeTheAi 입니다. 계정에 모델 가격이 다르게 표시되는 경우 각 종류의 가장 높은 요율이 사용됩니다.
+3. **models.dev 동기화** `https://models.dev/api.json` ( `models_dev_pricing` 네임스페이스)에서 가져온 — 가격입니다.
+4. **LiteLLM 동기화** LiteLLM 의 공개 `model_prices_and_context_window.json` ( `pricing_synced` 네임스페이스)에서 가져온 — 가격입니다.
+5. **하드코딩된 기본값** — 요금은 [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) 로 배송됩니다.
 
-동일한 provider/model 의 경우 우선순위가 더 높은 레이어의 값이 하위 레이어의 일치하는 필드를 덮어씁니다. 상위 레이어에 없는 필드가 하위 레이어에서 나올 수도 있습니다. 두 개의 독립적인 동기화 작업이 동시에 실행되는 경우에도 순서는 고정됩니다. `GET /api/pricing?includeSources=1` `pricing` 및 `sourceMap` 반환하며, 모델별 레이블(`user`, `modelsDev`, `litellm`, `default`)은 해당 모델을 포함하는 우선순위가 가장 높은 레이어를 식별합니다.
+동일한 provider/model 의 경우 우선순위가 더 높은 레이어의 값이 하위 레이어의 일치하는 필드를 덮어씁니다. 상위 레이어에 없는 필드가 하위 레이어에서 나올 수도 있습니다. 두 개의 독립적인 동기화 작업이 동시에 실행되는 경우에도 순서는 고정됩니다. `GET /api/pricing?includeSources=1` `pricing` 및 `sourceMap` 반환하며, 모델별 레이블(`user`, `catalog`, `modelsDev`, `litellm`, `default`)은 해당 모델을 포함하는 우선순위가 가장 높은 레이어를 식별합니다.
 
 **LiteLLM 동기화** 선택되어 있으며 기본적으로 비활성화되어 있습니다. 환경 변수( [`.env.example`](../../.env.example) 참조)는 다음과 같습니다.
 
@@ -109,7 +110,7 @@ CLI, CSV/JSON 내보내기, API 키별 예산에 사용됩니다.
 
 - 성공적인 `/v1/audio/transcriptions`, `/v1/audio/speech` 및 이미지 생성 시도는 수치 계산을 공유합니다. 직접 및 콤보 통화는 발신자의 API 키와 선택한 연결을 전달합니다. 콤보 래퍼는 두 번째 직불금을 추가하지 않습니다.
 - 공급자가 보고한 USD 명시적인 무료 요금을 포함하여 카탈로그 견적을 이겼습니다. OpenRouter 의 JSON `usage.cost` `cost_usd` 로 정규화됩니다. 그렇지 않으면 측정된 토큰은 토큰 가격을 사용하고, 전사 초는 초당 가격을 사용하고, 음성 입력은 유니코드 문자 수를 사용하고, 균일 가격 이미지는 요청된 `n` 아닌 실제로 반환된 숫자를 사용합니다.
-- 바이너리 OpenRouter TTS 에는 JSON 사용 본문이 없습니다. 오디오가 완료되거나 호출자가 취소한 후 OmniRoute 해당 세대 ID 쿼리합니다.** 같은** OpenRouter 출처를 구성했습니다. EU 요청은 결코 전역 원본으로 돌아가지 않습니다. 이는 제한된 읽기 전용 조회입니다. 회계를 위해 합성을 재시도하지 않습니다. 청구 기록은 오디오가 완료된 후에 나타날 수 있습니다. 조회 재시도는 네트워크 기한을 포함하여 최대 약 52초 동안 백그라운드에서 실행됩니다.
+- 바이너리 OpenRouter TTS 에는 JSON 사용 본문이 없습니다. 오디오가 완료되거나 호출자가 취소한 후 OmniRoute 해당 세대 ID 쿼리합니다.** 같은** OpenRouter 출처를 구성했습니다. EU 요청은 결코 전역 원본으로 돌아가지 않습니다. 이는 제한된 읽기 전용 조회입니다. 회계처리를 위해 합성을 재시도하지 않습니다. 청구 기록은 오디오가 완료된 후에 나타날 수 있습니다. 조회 재시도는 네트워크 기한을 포함하여 최대 약 52초 동안 백그라운드에서 실행됩니다.
 - 해당 조회 중에 오디오 응답에는 `X-OmniRoute-Cost-Status: pending` 있고 응답 비용 헤더는 없습니다. 최종 요금은 조정 후 사용 내역, 분석 및 주요 원장에 표시됩니다. 메타데이터를 사용할 수 없는 경우 구성된 관세 스냅샷이 사용됩니다. 그렇지 않으면 비용을 알 수 없습니다.
 - 초, 문자 및 이미지 수에는 별도의 청구 단위 필드가 있으며 가짜 토큰 수는 없습니다. 회계에는 음성 텍스트, 기록 또는 이미지 바이트가 아닌 숫자 사용만 유지됩니다. 기존의 무료 이미지 면제는 변경되지 않습니다. 실제로 누락된 이미지 요금은 제한된 키를 새로 잠그지 않으며 응답은 통화 무료를 선언하는 대신 비용 헤더를 생략합니다. 가격 책정 저장소 오류에도 오류 종료 적용을 위한 사용 증거가 계속 유지됩니다.
 
@@ -119,43 +120,29 @@ CLI, CSV/JSON 내보내기, API 키별 예산에 사용됩니다.
 
 ## 대시보드: 비용 페이지
 
-**비용** 페이지는 `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`)에 있습니다.
-기본 화면은 **비용 개요** 탭
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`)이며,
-`GET /api/usage/analytics`에서 모든 데이터를 불러옵니다.
+그만큼** 소송 비용** 페이지는 `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`)에 있습니다. 그 주요 관점은** 비용 개요** tab(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), 이는 `GET /api/usage/analytics` 에서 모든 것을 로드합니다.
 
-표시되는 내용:
+그것이 보여주는 것:
 
-- **지출 타일** — _오늘(1일)_, _7일_, _30일_ 및 선택한 기간의 예상 지출입니다.
-  기간 선택기: `7d`, `30d`, `90d`, `all`.
-- **주요 지표** — 기간 내 요청 수, 활성 제공자 수, 활성 모델 수, 요청당 평균
-  비용입니다.
-- **비용 탐색기** — **제공자**, **모델**, **API 키**, **계정** 또는 **서비스 티어**별로
-  그룹화된 정렬 및 필터링 가능한 테이블로, 비용, 요청 수, 토큰 수, 요청당 평균
-  비용 및 전체 대비 비율(%)을 표시합니다.
-- **토큰 사용량** — 전체 / 입력 / 출력 토큰 및 입력:출력 비율입니다.
-- **라우팅 효율성** — 폴백 횟수, 폴백 비율 및 요청 모델 적용률입니다.
-- **월간 예측** — 최근 일평균을 기반으로 월말 지출을 예측합니다.
-- **기간 비교** — 기간의 전반부와 후반부 사이의 변화율(%)입니다.
-- **차트** — 일별 비용 추이, 제공자 비중(원형), 상위 제공자, 상위 모델, API 키별
-  비용, 계정별 비용, 주간 사용 패턴 및 활동 히트맵입니다.
-- **내보내기** — 현재 기간의 데이터를 **CSV** 또는 **JSON**으로 다운로드합니다(비용
-  데이터가 0이 아닌 경우 버튼이 표시됨).
+- **타일 사용** _오늘(1일)_, _7일_, _30일_ 및 선택한 기간에 대한 — 예상 지출입니다. 범위 선택기: `7d`, `30d`, `90d`, `all`.
+- **헤드라인 지표** 기간 내 — 요청, 활성 공급자, 활성 모델, 요청당 평균 비용.
+- **비용 탐색기** — 그룹화된 sortable/filterable 테이블** 공급자** ,** 모델** ,**API 키** ,** 계정** , 또는** 서비스 계층** , 비용, 요청, 토큰, 평균 cost/request 및 총 점유율 %가 포함됩니다.
+- **토큰 사용** — 총계/입력/출력 토큰 및 입력:출력 비율.
+- **라우팅 효율성** — 대체 횟수, 대체 비율 및 요청된 모델 적용 범위.
+- **월별 예측** — 이번 달 지금까지의 지출에 이번 달 남은 날짜의 최근 일일 평균을 더한 값입니다.
+- **기간 비교** — % 창의 전반부와 후반부 사이의 변화입니다.
+- **차트** — 일일 비용 추세, 공급자 점유율(파이), 상위 공급자, 상위 모델, API 키별 비용, 계정별 비용, 주간 사용 패턴 및 활동 히트맵.
+- **내보내다** — 현재 창을 다음으로 다운로드**CSV** 또는**JSON** (0이 아닌 비용 데이터가 있으면 버튼이 나타납니다).
 
-가격이 책정된 트래픽이 없는 경우 절감액 추적기 모델을 반영하여 행에 `$0` 대신
-"레거시 / 무료" 레이블이 표시됩니다.
+가격이 책정된 트래픽이 없는 경우 행은 저축 추적 모델을 반영하여 `$0` 대신 "레거시/무료" 라벨로 렌더링됩니다.
 
 ### 관련 비용 하위 페이지
 
-비용 영역에는 다음 페이지도 있습니다(모두 `/dashboard/costs/` 아래에 위치):
+Costs 영역은 또한 다음을 호스팅합니다(모두 `/dashboard/costs/` 아래에 있음):
 
-- **가격** (`/dashboard/costs/pricing`) — 모델별 가격을 확인하고 재정의합니다(공유
-  가격 탭을 렌더링).
-- **예산** (`/dashboard/costs/budget`) — 범위별 지출 한도를 설정합니다(공유
-  예산 탭을 렌더링).
-- **할당량 공유** (`/dashboard/costs/quota-share`) — 공유 할당량 풀 및 소진율
-  보기입니다.
+- **가격** (`/dashboard/costs/pricing`) — 모델별 가격을 보고 재정의합니다(공유 가격 탭 렌더링).
+- **예산** (`/dashboard/costs/budget`) — 범위별 지출 한도를 설정합니다(공유 예산 탭을 렌더링함).
+- **할당량 공유** (`/dashboard/costs/quota-share`) — 공유 할당량 풀 및 연소율 보기.
 
 ---
 
@@ -186,16 +173,16 @@ CLI, CSV/JSON 내보내기, API 키별 예산에 사용됩니다.
 
 ### 가격
 
-| 방법     | 엔드포인트              | 목적                                                                                                                            |
-| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | 4계층 가격을 병합했습니다(user, models.dev, LiteLLM, 기본값). `?includeSources=1` `pricing` + `sourceMap` 를 반환합니다.        |
-| `PATCH`  | `/api/pricing`          | `{ provider: { model: { input, output, cached, … } } }` 가격을 재정의합니다.                                                    |
-| `DELETE` | `/api/pricing`          | 사용자 가격 재정의를 제거합니다(선택적으로 `?provider=&model=` 범위 지정). 동기화된 요율이나 내장된 기본값은 대체로 유지됩니다. |
-| `GET`    | `/api/pricing/defaults` | 기본 per-1M 대체 비율을 표시합니다.                                                                                             |
-| `GET`    | `/api/pricing/models`   | 모델별로 가격이 결정됩니다.                                                                                                     |
-| `POST`   | `/api/pricing/sync`     | 외부 소스(LiteLLM)에서 수동 동기화를 트리거합니다.                                                                              |
-| `GET`    | `/api/pricing/sync`     | 현재 동기화 상태.                                                                                                               |
-| `DELETE` | `/api/pricing/sync`     | LiteLLM 동기화 가격만 지우기(`pricing_synced`); models.dev 데이터는 별개입니다.                                                 |
+| 방법     | 엔드포인트              | 목적                                                                                                                                        |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/pricing`          | 5계층 가격을 통합했습니다(사용자, 공급자 카탈로그, models.dev, LiteLLM, 기본값). `?includeSources=1` `pricing` + `sourceMap` 를 반환합니다. |
+| `PATCH`  | `/api/pricing`          | `{ provider: { model: { input, output, cached, … } } }` 가격을 재정의합니다.                                                                |
+| `DELETE` | `/api/pricing`          | 사용자 가격 재정의를 제거합니다(선택적으로 `?provider=&model=` 범위 지정). 동기화된 요율이나 내장된 기본값은 대체로 유지됩니다.             |
+| `GET`    | `/api/pricing/defaults` | 기본 per-1M 대체 비율을 표시합니다.                                                                                                         |
+| `GET`    | `/api/pricing/models`   | 모델별로 가격이 결정됩니다.                                                                                                                 |
+| `POST`   | `/api/pricing/sync`     | 외부 소스(LiteLLM)에서 수동 동기화를 트리거합니다.                                                                                          |
+| `GET`    | `/api/pricing/sync`     | 현재 동기화 상태.                                                                                                                           |
+| `DELETE` | `/api/pricing/sync`     | LiteLLM 동기화 가격만 지우기(`pricing_synced`); models.dev 데이터는 별개입니다.                                                             |
 
 ### 기타 비용 관련 엔드포인트
 
@@ -219,7 +206,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 열: 그룹, 요청, 토큰 in/out, 비용(USD) 및 전체 대비 %. 총합계 줄이 끝에 인쇄됩니다( `--quiet` 또는 `--output json` 로 억제됨).
@@ -228,18 +215,18 @@ omniroute cost --api-key <key> --limit 50
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Antigravity CLI 에 로그인한 머신에서 `omniroute usage agy` 실행합니다. `agy usage` 에서 [기본 할당량 보고서를](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) 전달합니다. `--json` 와 `--output json` 모두 기본 JSON 응답을 반환합니다. 보고서는 해당 로컬 CLI 에 로그인된 계정에 속합니다. 구매한 크레딧 잔액의 경우 기본 [`/credits` 패널을](https://antigravity.google/docs/cli/commands/credits/) 엽니다. 크레딧 사용은 선택 사항입니다. 계획 할당량이 소진된 후 적격 개인 계정이 크레딧을 사용하려면 Antigravity CLI 설정에서 [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) 활성화하세요.
@@ -252,7 +239,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` `GET /api/pricing/defaults` 읽습니다. 대신 개별 모델 가격을 편집하려면** 가격** 대시보드 페이지 또는 `PATCH /api/pricing`.

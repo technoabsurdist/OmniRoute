@@ -278,45 +278,34 @@ codex -p chat     # cx/gpt-5.5, niciun efort setat (valoarea implicită a server
 
 ## Generarea automată a profilurilor cu `omniroute setup-codex`
 
-Dacă rulați OmniRoute pe un VPS, puteți genera automat fișierele de profil din catalogul activ de modele:
+Dacă rulați OmniRoute pe un VPS, puteți genera automat fișiere de profil din catalogul de modele live:
 
 ```bash
-# De pe un VPS (utilizează instanța OmniRoute locală pe portul 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# De pe orice sistem — indicați adresa VPS-ului
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Previzualizare fără a scrie fișiere
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Generează numai profilurile GLM și Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Scrie într-un director personalizat
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Comanda preia `/v1/models`, utilizează profiluri optimizate pentru modelele cunoscute, recurge la metadatele catalogului pentru celelalte modele text compatibile și scrie câte un fișier `~/.codex/<name>.config.toml` pentru fiecare. Este idempotentă — poate fi rulată din nou în siguranță.
+Comanda preia `/v1/models`, folosește profiluri reglate pentru modelele cunoscute, se întoarce la metadatele de catalog pentru alte modele de text compatibile și scrie `~/.codex/<name>.config.toml` pentru fiecare. Idempotent — sigur pentru a rula din nou.
 
-Dacă fișierul de bază `config.toml` nu conține o definiție `model_providers.omniroute`, rularea explicită a comenzii
-`setup-codex` include această definiție în fiecare suprapunere generată, utilizând endpointul
-local sau la distanță selectat. Fișierul de bază rămâne neschimbat. O definiție existentă a furnizorului
-este moștenită, inclusiv endpointul și setările sale de autentificare. Un fișier TOML de bază nevalid
-oprește generarea înainte de scrierea profilurilor.
+Dacă `config.toml` de bază nu are definiție `model_providers.omniroute`, `setup-codex` explicit include acea definiție în fiecare suprapunere generată, folosind punctul final local sau la distanță selectat. Acesta lasă fișierul de bază neschimbat. Se moștenește o definiție existentă a furnizorului, inclusiv punctul final și setările de autentificare. TOML de bază nevalidă oprește generarea înainte de a scrie profiluri.
 
-Când furnizați `--api-key` sau `OMNIROUTE_API_KEY`, un furnizor nou definit face referire la
-`env_key = "OMNIROUTE_API_KEY"`; cheia propriu-zisă nu este niciodată salvată sau afișată în
-previzualizare. Setați această variabilă în mediul din care porniți Codex. Fără o cheie
-furnizată, noua definiție nu impune nicio cerință privind cheia, pentru o instanță OmniRoute
-configurată să accepte cereri neautentificate.
+Când furnizați `--api-key` sau `OMNIROUTE_API_KEY`, un furnizor nou definit se referă la `env_key = "OMNIROUTE_API_KEY"`; cheia în sine nu este niciodată salvată sau tipărită în previzualizare. Setați acea variabilă în mediul în care lansați Codex. Fără o cheie furnizată, noua definiție nu are cerință de cheie, pentru o instanță OmniRoute configurată să accepte cereri neautentificate.
 
-Sincronizarea automată opțională a catalogului, descrisă mai jos, păstrează definițiile furnizorilor deja
-existente într-o suprapunere, dar nu inițializează setări noi pentru furnizori; configurați mai întâi furnizorul
-prin configurarea explicită sau din panoul de control. Setările existente ale furnizorilor sunt omise
-din previzualizările `--dry-run`, deoarece pot conține credențiale administrate de operator.
+Sincronizarea automată a catalogului de opt-in descrisă mai jos păstrează definițiile furnizorului deja într-o suprapunere, dar nu bootstrap noile setări ale furnizorului; configurați mai întâi furnizorul cu configurarea explicită sau tabloul de bord. Setările existente ale furnizorului sunt omise din previzualizările de rulare uscată, deoarece pot conține acreditări gestionate de operator.
 
-OmniRoute poate, de asemenea, să **sincronizeze automat** aceleași fișiere de profil după ce o descoperire/un import reușit al modelelor furnizorului modifică catalogul activ. Această funcție este **opțională și dezactivată implicit**: activați-o din **panoul de control CLI Code** („Sincronizare automată a profilurilor CLI” → Codex) sau setați `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (respectă și `CLI_ALLOW_CONFIG_WRITES`, activată implicit). Când este activată, aceasta scrie numai fișiere de profil separate `~/.codex/*.config.toml`; nu modifică niciodată fișierul activ/implicit `~/.codex/config.toml`, setările Codex-lb, autentificarea sau selecția furnizorului.
+OmniRoute poate, de asemenea** sincronizare automată** aceleași fișiere de profil după ce un model de furnizor de succes discovery/import modifică catalogul live. Aceasta este** înscriere și dezactivare implicită** : comutați-l de la** Tabloul de bord cod CLI** ("CLI profile auto-sync " → Codex) sau setați `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (onorează și `CLI_ALLOW_CONFIG_WRITES`, activat în mod implicit). Când este activat, scrie doar fișiere de profil `~/.codex/*.config.toml` separate; nu modifică niciodată setările active/default `~/.codex/config.toml`, Codex-lb, autentificarea sau selecția furnizorului.
 
 ---
 

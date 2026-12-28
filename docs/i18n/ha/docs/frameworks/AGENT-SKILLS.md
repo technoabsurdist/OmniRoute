@@ -147,30 +147,30 @@ Duba [A2A-SERVER.md](./A2A-SERVER.md) don cikakkun bayanan protocol.
 
 ### Ƙwarewar API (23)
 
-| ID                     | Yanki            | Wurin Shiga                                           |
-| :--------------------- | :--------------- | :---------------------------------------------------- |
-| `omni-auth`            | auth             | Gudanar da zaman Auth +                               |
-| `omni-providers`       | masu bayarwa     | Gudanar da haɗin mai bayarwa                          |
-| `omni-models`          | samfura          | Kataloji na samfuri da iyawa                          |
-| `omni-combos-routing`  | combos-routing   | Dabarun hanyoyin haɗa kai                             |
-| `omni-api-keys`        | api-keys         | API key management                                    |
-| `omni-usage-logs`      | amfani-logs      | Abubuwan amfani da farashin farashi                   |
-| `omni-budget`          | kasafin kudin    | Masu gadin kasafin kudi                               |
-| `omni-settings`        | saituna          | Saitunan duniya                                       |
-| `omni-proxies`         | wakilai          | Gudanar da tafkin wakili                              |
-| `omni-cache`           | cache            | Semantic + m cache                                    |
-| `omni-compression`     | matsawa          | Injin matsawa yanayi                                  |
-| `omni-context-rtk`     | mahallin-rtk     | RTK matsawa                                           |
-| `omni-resilience`      | juriya           | Masu satar kewayawa + cooldowns                       |
-| `omni-cli-tools`       | cli-kayan aiki   | CLI kayan aikin REST proxy                            |
-| `omni-tunnels`         | tunnels          | Gudanar da rami                                       |
-| `omni-sync-cloud`      | sync-Cloud       | Cloud daidaitawa                                      |
-| `omni-db-backups`      | db-baya          | Ajiyayyen bayanan bayanai                             |
-| `omni-webhooks`        | gidan yanar gizo | Mai aika taron Webhook                                |
-| `omni-mcp`             | mcp              | uwar garken MCP (kayan aiki 110, jigilar kayayyaki 3) |
-| `omni-agents-a2a`      | agents-a2a       | A2A wakili yarjejeniya                                |
-| `omni-version-manager` | sigar-manajan    | Siga da sarrafa sabuntawa                             |
-| `omni-inference`       | ra'ayi           | Fitowar kai tsaye / kammalawa                         |
+| ID                     | Yanki            | Wurin Shiga                               |
+| :--------------------- | :--------------- | :---------------------------------------- |
+| `omni-auth`            | auth             | Gudanar da zaman Auth +                   |
+| `omni-providers`       | masu bayarwa     | Gudanar da haɗin mai bayarwa              |
+| `omni-models`          | samfura          | Kataloji na samfuri da iyawa              |
+| `omni-combos-routing`  | combos-routing   | Dabarun hanyoyin haɗa kai                 |
+| `omni-api-keys`        | api-keys         | API key management                        |
+| `omni-usage-logs`      | amfani-logs      | Abubuwan amfani da farashin farashi       |
+| `omni-budget`          | kasafin kudin    | Masu gadin kasafin kudi                   |
+| `omni-settings`        | saituna          | Saitunan duniya                           |
+| `omni-proxies`         | wakilai          | Gudanar da tafkin wakili                  |
+| `omni-cache`           | cache            | Semantic + m cache                        |
+| `omni-compression`     | matsawa          | Injin matsawa yanayi                      |
+| `omni-context-rtk`     | mahallin-rtk     | RTK matsawa                               |
+| `omni-resilience`      | juriya           | Masu satar kewayawa + cooldowns           |
+| `omni-cli-tools`       | cli-kayan aiki   | CLI kayan aikin REST proxy                |
+| `omni-tunnels`         | tunnels          | Gudanar da rami                           |
+| `omni-sync-cloud`      | sync-Cloud       | Cloud daidaitawa                          |
+| `omni-db-backups`      | db-baya          | Ajiyayyen bayanan bayanai                 |
+| `omni-webhooks`        | gidan yanar gizo | Mai aika taron Webhook                    |
+| `omni-mcp`             | mcp              | uwar garken MCP (stdio, SSE, kogin HTTP ) |
+| `omni-agents-a2a`      | agents-a2a       | A2A wakili yarjejeniya                    |
+| `omni-version-manager` | sigar-manajan    | Siga da sarrafa sabuntawa                 |
+| `omni-inference`       | ra'ayi           | Fitowar kai tsaye / kammalawa             |
 
 ### Ƙwarewar CLI (21)
 
@@ -198,7 +198,7 @@ Duba [A2A-SERVER.md](./A2A-SERVER.md) don cikakkun bayanan protocol.
 | `cli-setup`           | cli-saitin         | `omniroute setup`       |
 | `cli-skill-collector` | cli-saitin         | `omniroute skills`      |
 
-### Tsarin aiki na daidaitawa (1)
+### Tsarin aiki (1)
 
 | ID                 | Yanki            | Wurin Shiga                |
 | :----------------- | :--------------- | :------------------------- |

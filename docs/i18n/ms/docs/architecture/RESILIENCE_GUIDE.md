@@ -84,7 +84,7 @@ Di bawah ambang pembekal adalah** bukan** dianggap penyejukan; kejayaan mengoson
 
 - asas OAuth : 5s
 - Pangkalan kunci API: 3s
-- Kunci API 429: lebih suka `Retry-After` huluan /set semula teks tetapan semula headers/parseable
+- Kunci API 429: lebih suka teks tetapan semula `Retry-After` /reset headers/parseable huluan
 - Berundur: `baseCooldownMs * 2 ** failureIndex`
 
 **Kelewatan percubaan semula setiap pembekal.** Halaman butiran pembekal mempunyai a** Cuba semula kelewatan** pilih (Auto, 15s sehingga 1j). Ia menjimatkan `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, melalui `PATCH /api/resilience`). Apabila ralat had kadar tidak membawa petunjuk percubaan semula huluan, nilai itu menggantikan backoff berskala untuk pembekal dan menetapkan semula `backoffLevel` kepada 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Keutamaan untuk ralat terhad kadar, tertinggi dahulu: pembayang cuba semula huluan, kemudian `providerSpecificData.rotationOverrides.rateLimitResetSeconds` per sambungan , kemudian kelewatan percubaan semula setiap pembekal, kemudian env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, kemudian mundur berskala. Auto mengalih keluar medan. Ia hanya mempengaruhi sebab had kadar, tidak pernah pada keadaan terminal.
@@ -111,11 +111,11 @@ Bingkai `reasoningContentEvent` binari Kiro dengan tandatangan tidak kosong meng
 
 **Keadaan terminal ( cooldown NOT ):**
 
-- `banned` — ditetapkan oleh kata kunci terlarang / pengesanan larangan akaun (lihat [BAN_DETECTION](../security/BAN_DETECTION.md) ). Penolakan setiap permintaan huluan (`request_rejected`, cth Anthropic OAuth 403 "Permintaan tidak dibenarkan") tidak sekali-kali menetapkannya: ia dikira setiap sambungan dan model dan mengeluarkan model itu daripada putaran dengan tempoh bertenang yang semakin meningkat dihadkan pada `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 jam) atau menyejukkan sambungan apabila tiada model diketahui — `open-sse/services/requestRejectedStreak.ts`
+- `banned` — ditetapkan oleh pengesanan kata kunci terlarang / larangan akaun (lihat [BAN_DETECTION](../security/BAN_DETECTION.md) ). Penolakan setiap permintaan huluan (`request_rejected`, cth Anthropic OAuth 403 "Permintaan tidak dibenarkan") tidak sekali-kali menetapkannya: ia dikira setiap sambungan dan model dan mengeluarkan model itu daripada putaran dengan tempoh bertenang yang semakin meningkat dihadkan pada `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 jam) atau menyejukkan sambungan apabila tiada model diketahui — `open-sse/services/requestRejectedStreak.ts`
 - `expired` (peralihan ke terminal selepas percubaan semula terhad — `EXPIRED_RETRY_MAX = 3` dengan — mundur eksponen supaya ralat OAuth sementara boleh sembuh sendiri sebelum akaun dinyahaktifkan secara kekal)
 - `credits_exhausted`
 
-Ini berterusan sehingga kelayakan berubah atau pengendali menetapkan semulanya. Jangan tulis ganti keadaan terminal dengan keadaan bertenang sementara.
+Ini berterusan sehingga kelayakan berubah atau operator menetapkan semulanya. Jangan tulis ganti keadaan terminal dengan keadaan bertenang sementara.
 
 **Pemulihan malas:** apabila `rateLimitedUntil` lepas, sambungan menjadi layak semula. Apabila berjaya digunakan, `clearAccountError()` mengosongkan semua medan ralat.
 
@@ -127,7 +127,7 @@ Ini berterusan sehingga kelayakan berubah atau pengendali menetapkan semulanya. 
 - membolehkan bendera mengosongkan apa yang telah berterusan, dan `clearCoolingForOptedOutConnections()` menyapu baris sedemikian pada permulaan;
 - penguncian model (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), Codex child (codex/spark) cooldown, pemutus litar skop sambungan, penjejak cooldown kombo setiap sambungan, blok semafor akaun dan huluan pengurus had kadar menjeda semua membaca `isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`, cache 2s).
 
-Keadaan terminal (`banned`, `expired`, `credits_exhausted`, `deactivated`) masih mengeluarkan sambungan, begitu juga dengan Claude "sekat penggunaan tambahan" spend guard (`lastErrorSource: "extra_usage"`), iaitu dasar pengendali dan bukannya penyejukan. Mekanisme seluruh pembekal (pemutus litar pembekal, tetingkap cooldown penyedia) tidak terjejas.
+Keadaan terminal (`banned`, `expired`, `credits_exhausted`, `deactivated`) masih mengeluarkan sambungan, begitu juga dengan Claude "sekat penggunaan tambahan" spend guard (`lastErrorSource: "extra_usage"`), iaitu dasar pengendali dan bukannya penyejukan. Mekanisme seluruh pembekal (pemutus litar pembekal, tetingkap penyejukan pembekal) tidak terjejas.
 
 ### dinding penggunaan Claude OAuth : tetapan semula had sesi + lorong keutamaan rendah
 
@@ -144,7 +144,7 @@ Keadaan terminal (`banned`, `expired`, `credits_exhausted`, `deactivated`) masih
 
 **Lorong keutamaan rendah** (`lowPriorityMode`):
 
-- Di dinding 429 pelaksana menerima tawaran itu dan segera mencuba semula** sama** akaun dengan `anthropic-usage-limit: slow`; lorong kekal aktif sehingga `anthropic-ratelimit-unified-reset` diumumkan (+ 60s grace) dan setiap permintaan dalam tetingkap itu membawa pengepala. 429 yang dipintas tidak pernah mencapai `handleChatCore`, jadi sambungannya adalah** bukan** dimasukkan ke dalam cooldown dan tidak dipusingkan.
+- Di dinding 429 pelaksana menerima tawaran dan segera mencuba semula** sama** akaun dengan `anthropic-usage-limit: slow`; lorong kekal aktif sehingga `anthropic-ratelimit-unified-reset` diumumkan (+ 60s grace) dan setiap permintaan dalam tetingkap itu membawa pengepala. 429 yang dipintas tidak pernah mencapai `handleChatCore`, jadi sambungannya adalah** bukan** dimasukkan ke dalam cooldown dan tidak dipusingkan.
 - `anthropic-ratelimit-unified-slow-status` pada jawapan kemudian: `active` / `not_needed` kekalkan lorong; `slot_busy` (429) atau `529` tunggu `anthropic-ratelimit-unified-slow-retry-after` pelayan (lalai 20s, apit 5–600s, ± 30% jitter) dan cuba semula, dihadkan dengan `anthropic-ratelimit-unified-slow-max-wait` (lalai 20 min, apit 1 min–6 j) — melepasi lorong itu berakhir dan 10 minit sekatan penerimaan semula. Penantian juga dihadkan oleh apa yang tinggal daripada tamat masa permulaan huluan permintaan itu sendiri (`resolveFetchStartTimeout`, 10 min secara lalai) tolak margin 5 s: tanpa had itu, tunggu maks lalai 20 minit akan melebihi permintaan dan tidur akan dibatalkan pada pertengahan menunggu, muncul `TimeoutError` dan bukannya + `max_wait` yang anggun.
 - `weekly_limit` / `budget_exhausted` / `off` / `ineligible`, peralihan tetingkap 5j, atau `ineligible` + `anthropic-ratelimit-unified-overage-in-use: true` (yang menamatkannya sebagai `extra_usage` pada sebarang status, memandangkan lebihan berbayar kini meliputi dinding) tamatkan lorong; tindak balas kemudian mengalir ke laluan penyejukan biasa. `budget_exhausted` diingati sehingga ditetapkan semula bajet yang diumumkan (≤ 8 hari).
 - Pemeriksaan dinding dijalankan selepas percubaan semula intra-terdorong 400 pelaksana sendiri (pengeditan konteks, pengapit thinking/effort, auto-pembelajaran param), jadi dinding 429 yang hanya muncul pada salah satu percubaan semula tersebut masih dipintas dan bukannya mencapai laluan bertenang.
@@ -152,8 +152,8 @@ Keadaan terminal (`banned`, `expired`, `credits_exhausted`, `deactivated`) masih
 
 **Tetapan semula had sesi** (`autoLimitReset`, cuba sebelum lorong apabila kedua-duanya berada di):
 
-- blok `GET https://api.anthropic.com/api/oauth/usage?at_wall=1&skip_spend=1` → `juniper_tide` ; apabila `arm: "reset"` dan `available: true`, `POST https://api.anthropic.com/api/organizations/{orgUUID}/reset_rate_limits` dengan `{ "program": "juniper_tide" }` (organisasi UUID daripada `providerSpecificData.organizationUUID`, bootstrap fallback).
-- `result: reset|not_limited` → permintaan dicuba semula pada kelajuan penuh (tiada pengepala perlahan). `already_used` / `not_offered` memoise `next_available_at` (lalai satu minggu); sebarang kegagalan berundur 15 minit. Tetapan semula adalah sekali seminggu dan masih dikira dalam had mingguan.
+- `GET https://api.anthropic.com/api/oauth/usage?at_wall=1&skip_spend=1` → `juniper_tide` blok; apabila `arm: "reset"` dan `available: true`, `POST https://api.anthropic.com/api/organizations/{orgUUID}/reset_rate_limits` dengan `{ "program": "juniper_tide" }` (organisasi UUID daripada `providerSpecificData.organizationUUID`, bootstrap fallback).
+- `result: reset|not_limited` → permintaan itu dicuba semula pada kelajuan penuh (tiada pengepala perlahan). `already_used` / `not_offered` memoise `next_available_at` (lalai satu minggu); sebarang kegagalan berundur 15 minit. Tetapan semula adalah sekali seminggu dan masih dikira dalam had mingguan.
 
 Pengawal regresi: `tests/unit/claude-low-priority-mode.test.ts`, `tests/unit/claude-limit-reset.test.ts`, `tests/unit/claude-low-priority-executor.test.ts`.
 
@@ -206,10 +206,10 @@ Pengawal regresi: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banked-r
 
 - resolusi TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Pin baharu: `fill-first`, `priority` dan `cost-optimized` menyematkan sesi baharu ke akaun pertama yang layak dalam susunan keutamaan (melangkau akaun pada had serentak mereka), jadi keutamaan yang lebih rendah kekal failover sahaja. Strategi akaun lain menyematkannya ke akaun yang paling kurang digunakan baru-baru ini (`startsNewSessionsOnLru()`).
+- Pin baharu: `fill-first`, `priority` dan `cost-optimized` menyematkan sesi baharu ke akaun pertama yang layak dalam susunan keutamaan (melangkau akaun pada had serentak mereka), jadi keutamaan yang lebih rendah kekal failover sahaja. `expiry-first` dengan `expiryFirstOrder: "deadline"` menyematkannya ke akaun yang kuotanya ditetapkan semula terlebih dahulu. Strategi akaun yang lain, dan `expiry-first` dalam susunan `rate` lalainya, sematkannya pada akaun yang paling kurang digunakan baru-baru ini (`startsNewSessionsOnLru()`).
 - Pengekstrakan pengepala (generik, mana-mana pembekal): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Jadual pin berterusan: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
-- Tetapan: `sessionAffinityTtlMs` ( TTL global dalam ms, `0` dilumpuhkan) — `src/lib/db/settings.ts`. Dinamakan semula daripada `codexSessionAffinityTtlMs` Codex sahaja melalui migrasi `124_generic_session_affinity_ttl.sql`, yang membawa mana-mana Codex TTL yang telah dikonfigurasikan sebelumnya sebagai lalai baharu.
+- Tetapan: `sessionAffinityTtlMs` ( TTL global dalam ms, `0` dilumpuhkan) — `src/lib/db/settings.ts`. Dinamakan semula daripada `codexSessionAffinityTtlMs` Codex sahaja dengan `124_generic_session_affinity_ttl.sql` migrasi , yang membawa mana-mana Codex TTL yang telah dikonfigurasikan sebelumnya sebagai lalai baharu.
 
 Sebelum #7274, `resolveSessionAffinityTtlMs()` berlindung keras kepada `0` untuk setiap penyedia kecuali `codex`, jadi tetapan TTL (dan pengepala sesi) tidak mempunyai kesan di tempat lain walaupun mekanisme penyematan dan pengekstrakan pengepala sudah menjadi penyedia-agnostik. Pembaikan itu mengalih keluar pulangan awal itu; TTL kini digunakan secara seragam kepada setiap pembekal setelah ditetapkan secara global di atas `0`.
 

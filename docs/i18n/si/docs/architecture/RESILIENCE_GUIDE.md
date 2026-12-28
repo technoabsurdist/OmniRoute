@@ -84,7 +84,7 @@ OmniRoute එකිනෙකට වෙනස් නමුත් ඊට අදා
 
 - OAuth පදනම: 5s
 - API-යතුරු පදනම: 3s
-- API-key 429: upstream `Retry-After`/reset headers/parseable reset text වලට කැමතියි
+- API-key 429: upstream `Retry-After` /reset headers/parseable reset text වලට කැමති
 - පසුබැසීම: `baseCooldownMs * 2 ** failureIndex`
 
 **එක්-සැපයුමකට නැවත උත්සාහ කිරීමේ ප්‍රමාදය.** සපයන්නාගේ විස්තර පිටුවේ ඇත** ප්‍රමාදය නැවත උත්සාහ කරන්න** තෝරන්න (ස්වයං, 15s දක්වා 1h දක්වා). එය `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, `PATCH /api/resilience` හරහා) සුරකියි. අනුපාත-සීමා දෝෂයක් උඩු ගංවතුර නැවත උත්සාහ කිරීමේ ඉඟියක් නොමැති විට, එම අගය සපයන්නා සඳහා පරිමාණය කළ පසුබෑම ප්‍රතිස්ථාපනය කර `backoffLevel` 0 (`open-sse/services/rotationConfig.ts::overrideFor`) වෙත යළි සකසයි. අනුපාත-සීමිත දෝෂයක් සඳහා ප්‍රමුඛතාවය, ඉහළම ප්‍රථමයෙන්: උඩුගං නැවත උත්සාහ ඉඟිය, පසුව එක්-සම්බන්ධතාවයකට `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, පසුව එක්-සැපයුම්කරුට නැවත උත්සාහ කිරීමේ ප්‍රමාදය, පසුව env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, පසුව පරිමාණයෙන් පසුබැසීම. ස්වයංක්‍රීයව ක්ෂේත්‍රය ඉවත් කරයි. එය අනුපාත-සීමා හේතුවට පමණක් බලපාන අතර, කිසිවිටෙක පර්යන්ත තත්ත්වයන් නොවේ.
@@ -92,7 +92,7 @@ OmniRoute එකිනෙකට වෙනස් නමුත් ඊට අදා
 **එක් සැපයුම්කරුවෙකු සඳහා අභ්‍යන්තර `Retry-After` සිවිලිම.** විකල්ප `resilienceSettings.providerQuotaOverrides[<providerId>].retryAfterHeaderMaxSeconds` (පූර්ණ සංඛ්‍යාව, 1–2592000, `PATCH /api/resilience`, පෙරනිමියෙන් හිස්) උඩුගං `Retry-After` ශීර්ෂයෙන් එන NEW අභ්‍යන්තර පොරොත්තුවක් සීමා කරයි: `checkFallbackError()` හි connection/model සිසිල් කිරීම, ප්‍රවාහය සහ ප්‍රවාහ නොවන දෝෂ මාර්ග මගින් කියවන අභ්‍යන්තර රැඳී සිටීම Codex `internalRetryAfterMs` භ්‍රමනය සහ සිසිලනය pause ), එය `retryAfterHeaderMaxMs` (`open-sse/services/upstreamRetryAfter.ts`) ලෙස ඵලදායි පැතිකඩ වෙත නිරාකරණය වේ. නීති:
 
 - සැකසුම සුරැකීමෙන් පසුව සාදන ලද පොරොත්තු පමණක් සීමා කර ඇත; දැනටමත් ගබඩා කර ඇති cooldowns ඒවායේ මුල් අවස්ථාවේදීම කල් ඉකුත් වේ.
-- සිවිලිමේ කට්ටලය සමඟ, `Retry-After` දැඩි ලෙස කියවනු ලැබේ: ධනාත්මක සම්පූර්ණ තත්පර හෝ අනාගත HTTP දිනය. `60junk`, `-1`, `0`, `1.5` සහ කල් ඉකුත් වූ දින ඉවත දමනු ලබන අතර, වලංගු `X-RateLimit-Reset` පසුව එහි මුල් කාලසීමාව සමඟ තවමත් අදාළ වේ (එය කිසි විටෙක සීමා නොකෙරේ).
+- සිවිලිං කට්ටලය සමඟ, `Retry-After` දැඩි ලෙස කියවනු ලැබේ: ධනාත්මක සම්පූර්ණ තත්පර හෝ අනාගත HTTP දිනය. `60junk`, `-1`, `0`, `1.5` සහ කල් ඉකුත් වූ දින ඉවත දමනු ලබන අතර, වලංගු `X-RateLimit-Reset` පසුව එහි මුල් කාලසීමාව සමඟ තවමත් අදාළ වේ (එය කිසි විටෙක සීමා නොකෙරේ).
 - පැහැදිලි රීති සිසිලනය, දෛනික (TPD), සතිපතා සහ සැසි කෝටා මාර්ග, ශරීරය/`RetryInfo` ඉඟි සහ කෘතිම ද්වාර නැවත ප්‍රකාශ කිරීම ඔවුන්ගේම කාලසීමාවන් තබා ගනී.
 - ප්‍රවාහ සහ ප්‍රවාහ නොවන දෝෂ වලදී අගයක් ඇතිව හෝ රහිතව මෙම සිටුවම මඟින් සේවාදායකයන් වෙත ආපසු යවන ලද `Retry-After` සීමා නොකෙරේ: එය `CLIENT_RETRY_AFTER_MAX_SECONDS` ට පමණක් යටත්ව උඩු ප්‍රවාහය යැවූ ආකාරයටම පවතී.
 - වටිනාකමක් නොමැති සැපයුම්කරුවෙකු පෙර හැසිරීම හරියටම තබා ගනී. විශේෂාංග ධජයක් නොමැත.
@@ -125,11 +125,7 @@ OmniRoute එකිනෙකට වෙනස් නමුත් ඊට අදා
 
 - නොනැසී පවතින සිසිලනය කිසිවිටක නොඇලෙන්නේ: `src/lib/db/providers.ts` හි `buildMergedConnectionUpdate()` අනාගත `rateLimitedUntil`, සංක්‍රාන්ති `testStatus` (`unavailable` / `rate_limited`) සහ `backoffLevel` හරහා `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`) පහත වැටේ, ඒවා කුමන ලේඛකයා විසින් නිෂ්පාදනය කළද; `setConnectionRateLimitUntil()` යනු නොපවතියි;
 - ධජය සක්‍රීය කිරීමෙන් දැනටමත් පවතින දේ ඉවත් කරයි, සහ `clearCoolingForOptedOutConnections()` ආරම්භයේදී එවැනි පේළි අතුගා දමයි;
-- model lockouts (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`,
-  `isModelLocked`), Codex child (codex/spark) cooldowns, the connection-scoped
-  circuit breaker, the combo per-connection cooldown tracker, the account
-  semaphore block and the rate-limit manager's upstream pauses all read
-  `isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`, 2s cache).
+- model lockouts (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), Codex child (codex/spark) cooldowns, the connection-scoped circuit breaker, the combo per-connection cooldown tracker, the account semaphore block and the rate-limit manager's upstream pauses all read `isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`, 2s cache).
 
 ටර්මිනල් ප්‍රාන්ත (`banned`, `expired`, `credits_exhausted`, `deactivated`) තවමත් සම්බන්ධතාවය ඉවත් කරයි, එසේම Claude "අමතර භාවිතය අවහිර කිරීම" වියදම් ආරක්ෂක (`lastErrorSource: "extra_usage"`) කරයි, එය සිසිලනයට වඩා ක්‍රියාකරු ප්‍රතිපත්තියයි. සැපයුම්කරු-පුළුල් යාන්ත්‍රණ (සැපයුම්කරු පරිපථ කඩනය, සැපයුම්කරු සිසිල් කිරීමේ කවුළුව) බල නොපායි.
 
@@ -141,10 +137,10 @@ OmniRoute එකිනෙකට වෙනස් නමුත් ඊට අදා
 
 - රාජ්ය යන්ත්රය + ප්රතිචාර වර්ගීකරණය: `open-sse/services/claudeLowPriority.ts`
 - status/claim සේවාලාභියා යළි පිහිටුවන්න: `open-sse/services/claudeLimitReset.ts`
-- විධායක කොක්ක (ශීර්ෂක එන්නත් + එකම ගිණුම නැවත උත්සාහ කිරීම): `open-sse/executors/base.ts::execute()`
+- Executor hook (ශීර්ෂක එන්නත් + එකම ගිණුම නැවත උත්සාහ කිරීම): `open-sse/executors/base.ts::execute()`
 - තෝරා ගැනීමේ ස්ථීරභාවය: `src/lib/providers/requestDefaults.ts::normalizeProviderSpecificData()`
 
-**ප්‍රේරකය:** 5-පැය භාවිත බිත්තිය — a `429` එහි ශීර්ෂයන් `anthropic-ratelimit-unified-status: rejected` සහ, ගිණුම සුදුසුකම් ඇති විට, `anthropic-ratelimit-unified-slow-offer: treatment`. එම පළමු බිත්තිය 429 ට පෙර කිසිවක් යවනු නොලැබේ; ඒකාබද්ධ ශීර්ෂයන් නොමැතිව 429 පිපිරීමක් සාමාන්‍ය සිසිල් කිරීමේ මාර්ගය හරහා ගමන් කරයි.
+**ප්‍රේරකය:** 5-පැය භාවිත බිත්තිය — a `429` එහි ශීර්ෂක `anthropic-ratelimit-unified-status: rejected` සහ, ගිණුම සුදුසුකම් ඇති විට, `anthropic-ratelimit-unified-slow-offer: treatment`. එම පළමු බිත්තිය 429 ට පෙර කිසිවක් යවනු නොලැබේ; ඒකාබද්ධ ශීර්ෂයන් නොමැතිව 429 පිපිරීමක් සාමාන්‍ය සිසිල් කිරීමේ මාර්ගය හරහා ගමන් කරයි.
 
 **අඩු ප්‍රමුඛතා මංතීරුව** (`lowPriorityMode`):
 
@@ -152,7 +148,7 @@ OmniRoute එකිනෙකට වෙනස් නමුත් ඊට අදා
 - පසු ප්‍රතිචාර මත `anthropic-ratelimit-unified-slow-status` : `active` / `not_needed` පටුමග තබා ගන්න; `slot_busy` (429) හෝ `529` සේවාදායකයේ `anthropic-ratelimit-unified-slow-retry-after` රැඳී සිටින්න (පෙරනිමි 20s, clamp 5–600s, ± 30% jitter) සහ නැවත උත්සාහ කරන්න, `anthropic-ratelimit-unified-slow-max-wait` (පෙරනිමි 20, clamp 1 min–6 h) ට සීමා කර නැවත උත්සාහ කරන්න. — පිළිගැනීම. ඉල්ලීමේ උඩුගං ආරම්භක කාල සීමාව (`resolveFetchStartTimeout`, පෙරනිමියෙන් මිනිත්තු 10) තත්පර 5 ක ආන්තිකයකින් ඉතිරිව ඇති `max_wait` මගින් බලා සිටීම අතිරේකව සීමා කෙරේ: එම සීමාව නොමැතිව මිනිත්තු 20 ක පෙරනිමි උපරිම රැඳී සිටීම `TimeoutError` ඉක්මවා යන අතර + අවසන් වනු ඇත. සිසිල් කිරීම.
 - `weekly_limit` / `budget_exhausted` / `off` / `ineligible`, 5h-කවුළු පෙරළීමක්, හෝ `ineligible` + `anthropic-ratelimit-unified-overage-in-use: true` (ඕනෑම තත්ත්‍වයකින් එය `extra_usage` ලෙස අවසන් වේ, මන්ද ගෙවන ලද අධික වීම දැන් බිත්තිය ආවරණය කරයි) මංතීරුව අවසන් කරන්න; එවිට ප්‍රතිචාරය සාමාන්‍ය සිසිල් කිරීමේ මාර්ගයට ගලා යයි. `budget_exhausted` නිවේදනය කරන ලද අයවැය යළි පිහිටුවීම තෙක් මතක තබා ගනී (≤ දින 8).
 - බිත්ති පිරික්සුම ක්‍රියාත්මක කරන්නාගේම 400-ධාවන අභ්‍යන්තර ප්‍රයත්න නැවත උත්සාහ කිරීමෙන් පසුව ක්‍රියාත්මක වේ (සන්දර්භය සංස්කරණය, thinking/effort කලම්ප, පරාම් ස්වයංක්‍රීය ඉගෙනුම්), එබැවින් එම නැවත උත්සාහයන්ගෙන් එකක මතුපිට පමණක් ඇති බිත්ති 429 සිසිල් කිරීමේ මාර්ගයට ළඟා වීම වෙනුවට තවමත් බාධා වේ.
-- එක් සම්බන්ධතාවයකට රාජ්‍යය මතකයේ ඇත (නැවත ආරම්භ කිරීමකට නැවත පිළිගැනීමට එක් අමතර බිත්තියක් 429ක් වැය වේ).
+- එක් සම්බන්ධතාවයකට රාජ්‍යය මතකයේ ඇත (නැවත ආරම්භ කිරීම සඳහා නැවත පිළිගැනීමට එක් අමතර බිත්තියක් 429 ක් වැය වේ).
 
 **සැසි-සීමා යළි පිහිටුවීම** (`autoLimitReset`, දෙකම ක්‍රියාත්මක වන විට මංතීරුවට පෙර උත්සාහ කර ඇත):
 
@@ -185,14 +181,14 @@ OmniRoute එකිනෙකට වෙනස් නමුත් ඊට අදා
 
 1. විශේෂාංග අක්‍රිය, ණය වර්ගය අක්‍රිය, හෝ විෂය පථයෙන් බැහැර ගිණුම (`accountScope` `all` / `selected` සහ එක් ගිණුමකට `connections` සිතියම).
 2. විකල්ප UTC කාලසටහනෙන් පිටත (`startHourUtc` > `endHourUtc` මධ්‍යම රාත්‍රිය පසු කරයි).
-3. අවසාන පැය 24 පුරා ඇති සීමාවන්: ඕනෑම මුදාගැනීම් දෙකක් අතර `maxPerAccountPerDay` (1), `maxPerDay` (3), සහ `minSpacingMinutes` (30).
+3. අවසන් පැය 24 පුරා සීමාවන්: ඕනෑම මුදාගැනීම් දෙකක් අතර `maxPerAccountPerDay` (1), `maxPerDay` (3), සහ `minSpacingMinutes` (30).
 4. ප්‍රේරකය: බිත්ති සහිත `session` හෝ `weekly` කවුළුවක් ( `getQuotaWindowStatus().reachedThreshold`, `isAccountQuotaExhausted()` නොව, වැය කරන සෑම කවුළුවක් සමඟම ගිණුමක් පමණක් වාර්තා කරයි) හෝ අවම වශයෙන් `expiringCreditMinUsedPercent` (50) භාවිතා කර ඇති ගිණුමක `expiringCreditHours` (24) ඇතුළත කල් ඉකුත් වන ණයක්.
 5. ස්වභාවික යළි පිහිටුවීමේ ආරක්ෂකය: බිත්ති සහිත පැය 5ක කවුළුව `sessionResetGuardMinutes` (90) තුළ යළි පිහිටුවන විට හෝ බිත්ති සහිත සතිපතා කවුළුව `weeklyResetGuardHours` (12) තුළ ඇති විට මඟ හරින්න.
 6. සතිපතා මහල: සතිපතා ඉතිරිය `weeklyFloorPercent` (10) ට වඩා අඩු වූ විට පැය 5ක යළි පිහිටුවීම මඟ හරින්න.
 7. `last-resort` මාදිලිය: එකම සැපයුම්කරුගේ තවත් විෂය පථයේ ගිණුමක අවම වශයෙන් `poolHeadroomPercent` (10) කවුළු දෙකෙහිම ඉතිරිව තිබියදී මඟ හරින්න. කල් ඉකුත්වන ණය ප්‍රේරක මෙය මග හරියි.
-8. `dry-run` පේළියක් වාර්තා කරන අතර කිසිවක් මුදා නොගනී; `last-resort` සහ `eager` මුදවා ගන්න.
+8. `dry-run` පේළියක් වාර්තා කරන අතර කිසිවක් මුදා නොගනී; `last-resort` සහ `eager` මුදා හරින්න.
 
-අස්ථානගත වූ කෝටා දත්ත කිසි විටෙක මුදා හැරීමක් අගුළු හරිනු නොලැබේ: නොදන්නා යළි පිහිටුවීමේ වේලාවක් හෝ සතිපතා භාවිතය මඟ හැරේ.
+අස්ථානගත වූ කෝටා දත්ත කිසිවිටෙක මුදා හැරීමක් අගුළු හරිනු නොලැබේ: නොදන්නා යළි පිහිටුවීමේ වේලාවක් හෝ සතිපතා භාවිතය මඟ හැරේ.
 
 **Claude සැසි යළි පිහිටුවීම:** විශේෂාංගය අක්‍රිය හෝ `claudeSessionReset` ක්‍රියා විරහිත වීමත් සමඟ, එක් ගිණුමකට `autoLimitReset` ටොගලය පෙර පරිදිම තීරණය කරයි. දෙකම ක්‍රියාත්මක වීමත් සමඟ, විශේෂාංගය එක් ගිණුමකට ටොගල් ප්‍රතිස්ථාපනය කරයි: විෂය පථය තුළ ගිණුමකට හිමිකම් පෑ හැක්කේ ප්‍රතිපත්තිය එයට ඉඩ දෙන විට පමණක් වන අතර `dry-run` ප්‍රකාරයේදී හිමිකම් පෑමක් සිදු නොවේ.
 
@@ -210,7 +206,7 @@ OmniRoute එකිනෙකට වෙනස් නමුත් ඊට අදා
 
 - TTL විභේදනය: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - පින් selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- නව pins: `fill-first`, `priority` සහ `cost-optimized` ප්‍රමුඛතා අනුපිළිවෙලින් පළමු සුදුසුකම් ලත් ගිණුමට නව සැසියක් අමුණන්න (ඒවායේ සමගාමී තොප්පියෙහි ගිණුම් මඟ හැරීම), එබැවින් අඩු ප්‍රමුඛතා අසාර්ථක වීමට පමණක් පවතී. අනෙක් ගිණුම් ක්‍රමෝපායන් එය අවම වශයෙන් මෑතකදී භාවිතා කළ ගිණුමට (`startsNewSessionsOnLru()`) සම්බන්ධ කරයි.
+- නව pins: `fill-first`, `priority` සහ `cost-optimized` ප්‍රමුඛතා අනුපිළිවෙලින් පළමු සුදුසුකම් ලත් ගිණුමට නව සැසියක් අමුණන්න (ඒවායේ සමගාමී තොප්පියෙහි ගිණුම් මඟ හැරීම), එබැවින් අඩු ප්‍රමුඛතා අසාර්ථක වීමට පමණක් පවතී. `expiry-first` සමග `expiryFirstOrder: "deadline"` එය මුලින්ම කෝටාව නැවත සකසන ගිණුමට සම්බන්ධ කරයි. අනෙක් ගිණුම් ක්‍රමෝපායන්, සහ එහි පෙරනිමි `rate` අනුපිළිවෙලෙහි `expiry-first`, එය අවම වශයෙන් මෑතකදී භාවිතා කළ ගිණුමට (`startsNewSessionsOnLru()`) අමුණන්න.
 - ශීර්ෂ නිස්සාරණය (සාමාන්‍ය, ඕනෑම සැපයුම්කරුවෙකු): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - දිගටම පවතින පින් වගුව: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - සැකසීම: `sessionAffinityTtlMs` (ms හි ගෝලීය TTL, `0` අක්‍රිය) — `src/lib/db/settings.ts`. සංක්‍රමණ `124_generic_session_affinity_ttl.sql` මගින් Codex-only `codexSessionAffinityTtlMs` වෙතින් නැවත නම් කර ඇත, එය නව පෙරනිමිය ලෙස කලින් වින්‍යාස කර ඇති ඕනෑම Codex TTL මත ගෙන යයි.
@@ -226,7 +222,7 @@ OmniRoute එකිනෙකට වෙනස් නමුත් ඊට අදා
 **අරමුණ:** ගිණුමක් අවලංගු කිරීමේ පන්තියේ 401 (`token_invalidated`, `token_revoked`, ප්‍රතික්ෂේප කළ නැවුම් ටෝකනයක්, අක්‍රිය කළ ගිණුමක්) සමඟ පිළිතුරු දෙන විට, පෙරනිමි රවුටරය ඊළඟ ගිණුමේ ඉල්ලීම නැවත ධාවනය කරයි. එක් උඩුගං වැඩබිමක් (උදාහරණයක් ලෙස ChatGPT Business/Team ආසන කිහිපයක්) බෙදා ගන්නා OAuth ආසන සඳහා, එය අවලංගු කළ ආසනය මත ආරම්භ වූ සංවාදයක් එම වැඩබිමේ සහෝදර අසුනක නැවත ධාවනය කරයි. 401 මතු කිරීමට කැමති ක්‍රියාකරුවන්ට එම අසාර්ථකත්වය සීමා කිරීමට හෝ අක්‍රිය කිරීමට හැකිය.
 
 - සැකසුම: `revokedCredentialFailover: { mode, providers }` — `mode` යනු `any-account` (පෙරනිමිය), `other-workspace` (එකම `providerSpecificData.workspaceId` සමඟ ගිණුම් මඟ හරින්න, Codex `chatgpt-account-id` ලෙස යවන අගය) හෝ `none` (සපයන්නාගේ වෙනත් ගිණුමක් නැත; සේවාදායකයාට 401 ලැබේ). `providers` එක් සැපයුම්කරුගේ හැඳුනුම්පතකට `mode` අභිබවා යයි. යෝජනා ක්රමය: `src/shared/validation/settingsSchemas.ts`; විභේදනය: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
-- බලාත්මක කිරීම: `src/sse/handlers/chat/revokedCredentialFailover.ts` (වර්ගකාරක සහ ඉල්ලීම් විෂය පථය සහිත ආරක්ෂක), `src/sse/handlers/chat.ts` හි `handleSingleModelChat` වෙත රැහැන්ගත කර ඇත. ආරක්ෂකයින් අවහිර කරන සංයෝජන ඉලක්කයකට දේශීයව පිළිතුරු සපයනු ලැබේ `revoked_credential_failover_blocked`, ඉල්ලීම-පරිපථගත කේතය, එබැවින් එය කිසි විටෙක ඇමතූ ගිණුම සිසිල් නොවේ.
+- බලාත්මක කිරීම: `src/sse/handlers/chat/revokedCredentialFailover.ts` (වර්ගකාරක සහ ඉල්ලීම් විෂය පථය සහිත ආරක්ෂක), `src/sse/handlers/chat.ts` හි `handleSingleModelChat` වෙත රැහැන්ගත කර ඇත. ආරක්ෂකයින් අවහිර කරන සංයෝජන ඉලක්කයකට දේශීයව පිළිතුරු සපයනු ලැබේ `revoked_credential_failover_blocked`, ඉල්ලීම් විෂය පථය සහිත කේතය, එබැවින් එය කිසි විටෙක ඇමතූ ගිණුම සිසිල් නොවේ.
 - ඉල්ලුමේ අසාර්ථකත්වය පමණක් වෙනස් වේ. අවලංගු කරන ලද ගිණුම තවමත් `markAccountUnavailable` සහ refresh path මගින් පෙර පරිදි සලකුණු කර ඇති අතර පසුව ඉල්ලීමක් සාමාන්‍ය ලෙස යොමු කෙරේ. වැඩබිම් හැඳුනුම්පතක් නොමැති ගිණුම් කිසි විටෙකත් බෙදාගැනීමක් ලෙස නොසලකයි; `none` භාවිතා කරන්න අවසර වැඩියි.
 
 ප්‍රතිගාමී ආරක්ෂකයා: `tests/unit/revoked-credential-failover.test.ts`.
@@ -237,7 +233,7 @@ OmniRoute එකිනෙකට වෙනස් නමුත් ඊට අදා
 
 **අරමුණ:** ඉල්ලීම් හරහා දෘඪ මාර්ගගත වැටක් අවශ්‍ය සේවාලාභීන් සඳහා කල්පවත්නා අනන්‍ය සම්බන්ධතා හිමිකම ලබා දීම. මෙය මෘදු අඛණ්ඩ මනාපයක් වන සැසි සම්බන්ධතාවෙන් වෙනස් වේ: SQLite හි සුවිශේෂී කල්බදු ජීවන චක්‍ර තත්ත්වය පවතිනු ඇත, ගෝලීය සක්‍රීය හිමිකරු සහ සක්‍රිය-සම්බන්ධතා සුවිශේෂත්වය බලාත්මක කරයි, සහ සැපයුම්කරු යැවීමට පෙර පරණ පරම්පරාවක් ප්‍රතික්ෂේප කරයි.
 
-විශේෂාංගය API යතුරකට තෝරා ගැනීමයි. කළමනාකරණය කළ යතුරක `lease:exclusive` විෂය පථය සහ පැහැදිලි හිස් නොවන `allowedConnections` ලැයිස්තුවක් තිබිය යුතුය. ඕනෑම HTTP සේවාදායකයෙකුට ජීවන චක්‍ර අන්ත ලක්ෂ්‍යය භාවිතා කළ හැක; සේවාලාභියාගේ නම, පරිශීලක නියෝජිතයා, සැපයුම්කරු, OAuth ක්‍රමය හෝ ආකෘතිය අවශ්‍ය නොවේ. කල්බදු සමාගම සතුව ඇත්තේ සම්බන්ධතාවයක් මිස ආකෘතියක් නොවේ, එබැවින් සම්බන්ධතාවය සාමාන්‍යයෙන් සුදුසු වන අතර ආකෘතිය වෙනස් කිරීමක් බැඳීම රඳවා ගනී. සාමාන්‍ය මාදිලිය, කෝටාව, සෞඛ්‍යය, සිසිල් කිරීම සහ අවසර ලැයිස්තු නීති බලධාරීව පවතින අතර එම පරම්පරාවම වෙනත් නොමිලේ සුදුසුකම් ලත් සම්බන්ධතාවයකට සංක්‍රමණය විය හැක.
+විශේෂාංගය API යතුරකට තෝරා ගැනීමයි. කළමනාකරණය කළ යතුරක `lease:exclusive` විෂය පථය සහ පැහැදිලි හිස් නොවන `allowedConnections` ලැයිස්තුවක් තිබිය යුතුය. ඕනෑම HTTP සේවාදායකයෙකුට ජීවන චක්‍ර අන්ත ලක්ෂ්‍යය භාවිතා කළ හැක; සේවාලාභියාගේ නම, පරිශීලක නියෝජිතයා, සැපයුම්කරු, OAuth ක්‍රමය හෝ ආකෘතිය අවශ්‍ය නොවේ. ලීසිං සතුව ඇත්තේ සම්බන්ධතාවයක් මිස ආකෘතියක් නොවේ, එබැවින් සම්බන්ධතාවය සාමාන්‍යයෙන් සුදුසු වන අතර ආකෘතිය වෙනස් කිරීමක් බැඳීම රඳවා ගනී. සාමාන්‍ය මාදිලිය, කෝටාව, සෞඛ්‍යය, සිසිල් කිරීම සහ අවසර ලැයිස්තු නීති බලධාරීව පවතින අතර එම පරම්පරාවම වෙනත් නොමිලේ සුදුසුකම් ලත් සම්බන්ධතාවයකට සංක්‍රමණය විය හැක.
 
 JSON ක්‍රියා `acquire`, `renew`, සහ `release` සමඟ ජීවන චක්‍රය `POST /api/v1/session-leases` වේ. කළමනාකරණය කරන ලද අනුමාන ඉල්ලීම් පාරාන්ධ `X-OmniRoute-Lease-Owner` අගය සහ නිශ්චිත `X-OmniRoute-Lease-Generation` ඉදිරිපත් කරයි. හිමිකරු `vlo_` භාවිතා කරයි, පසුව base64url අක්ෂර 43; එහි SHA-256 හැෂ් පමණක් ගබඩා කර ඇත. සෑම අවසාන යැවීමේ වැටක්ම සත්‍යාපනය කරන ලද API යතුර ID සහ සක්‍රීය සම්බන්ධතාවය ID බන්ධනය කරයි. කල්බදු පාලන ශීර්ෂයන් ලොග, රඳවාගත් ඉල්ලීම් ස්නැප්ෂොට් සහ උඩු ප්‍රවාහ ක්‍රියාත්මක ශීර්ෂ වලින් ඉවත් කරනු ලැබේ.
 

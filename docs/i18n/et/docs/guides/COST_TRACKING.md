@@ -41,11 +41,12 @@ Kuna see arv on hinnanguline:
 Kulud pärinevad ühendatud hinnatabelist [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), selles paremusjärjestuses (** kõrgeim esimene** ):
 
 1. **Kasutaja alistab** — hinnad, mis on määratud armatuurlaual või `PATCH /api/pricing` ( `pricing` nimeruumi) kaudu.
-2. **model.dev sünkroonimine** — hinnakujundus on toodud `https://models.dev/api.json` ( `models_dev_pricing` nimeruum).
-3. **LiteLLM sünkroonimine** — hinnad saadi LiteLLM avalikust `model_prices_and_context_window.json` (nimeruumist `pricing_synced` ).
-4. **Kõvakodeeritud vaikesätted** — hinnad tarnitakse [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
+2. **Pakkujate kataloog** — hind, mille pakkuja avaldab oma mudeli jaoks `/v1/models` ja mis salvestatakse koos mudeliloendiga selle importimisel või sünkroonimisel. Ainult pakkujatele, kelle registrikanne seab `catalogPricing`, kuna kataloogid ei nõustu ühikuga. Täna on see FreeTheAi. Kui kontodel on mudeli jaoks erinevad hinnad, kasutatakse igat tüüpi kõrgeimat tariifi.
+3. **model.dev sünkroonimine** — hinnakujundus on toodud `https://models.dev/api.json` ( `models_dev_pricing` nimeruum).
+4. **LiteLLM sünkroonimine** — hinnad saadi LiteLLM avalikust `model_prices_and_context_window.json` (nimeruumist `pricing_synced` ).
+5. **Kõvakodeeritud vaikesätted** — hinnad tarnitakse [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
 
-Sama provider/model puhul kirjutavad kõrgema prioriteediga kihtide väärtused üle madalamate kihtide sobivad väljad; ülemisest kihist puuduvad väljad võivad siiski pärineda alumisest kihist. Järjekord on fikseeritud isegi siis, kui mõlemad sõltumatud sünkroonimistööd töötavad samal ajal. `GET /api/pricing?includeSources=1` tagastab `pricing` ja `sourceMap`, mille mudelipõhised sildid (`user`, `modelsDev`, `litellm`, `default`) tuvastavad seda mudelit sisaldava kõrgeima prioriteediga kihi.
+Sama provider/model puhul kirjutavad kõrgema prioriteediga kihtide väärtused üle madalamate kihtide sobivad väljad; ülemisest kihist puuduvad väljad võivad siiski pärineda alumisest kihist. Järjekord on fikseeritud isegi siis, kui mõlemad sõltumatud sünkroonimistööd töötavad samal ajal. `GET /api/pricing?includeSources=1` tagastab `pricing` ja `sourceMap`, mille mudelipõhised sildid (`user`, `catalog`, `modelsDev`, `litellm`, `default`) tuvastavad seda mudelit sisaldava kõrgeima prioriteediga kihi.
 
 **LiteLLM sünkroonimine** on lubatud, vaikimisi keelatud. Selle keskkonnamuutujad (vt [`.env.example`](../../.env.example) ) on järgmised:
 
@@ -114,46 +115,31 @@ See on ainult edasine arvestus. Vanu OCR/embedding -kõnesid, mis pole kunagi ka
 
 ---
 
-## Juhtpaneel: kulude leht
+## Armatuurlaud: leht Kulud
 
-Leht **Kulud** asub aadressil `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Selle põhivaade on vahekaart **Kulude ülevaade**
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-mis laadib kõik lõpp-punktist `GET /api/usage/analytics`.
+The** Kulud** leht elab aadressil `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Selle põhivaade on** Kulude ülevaade** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), mis laadib kõik alates `GET /api/usage/analytics`.
 
-Mida see kuvab:
+Mida see näitab:
 
-- **Kulude paanid** — hinnangulised kulud _täna (1d)_, _7d_, _30d_ ja valitud
-  ajavahemikus. Vahemiku valik: `7d`, `30d`, `90d`, `all`.
-- **Põhinäitajad** — päringud ajavahemikus, aktiivsed pakkujad, aktiivsed mudelid ja
-  keskmine kulu päringu kohta.
-- **Kulude analüsaator** — sorditav ja filtreeritav tabel, mis on rühmitatud **pakkuja**,
-  **mudeli**, **API võtme**, **konto** või **teenusetaseme** järgi ning sisaldab kulu,
-  päringute ja sõnede arvu, keskmist kulu päringu kohta ja osakaalu kogukulust protsentides.
-- **Sõnekasutus** — sõnede koguarv / sisendsõned / väljundsõned ja sisendi-väljundi suhe.
-- **Marsruutimise tõhusus** — varuvalikute arv, varuvaliku määr ja taotletud mudeli katvus.
-- **Kuuprognoos** — prognoosib kuu lõpu kulusid hiljutise päevase keskmise põhjal.
-- **Perioodide võrdlus** — protsentuaalne muutus ajavahemiku esimese ja teise poole vahel.
-- **Diagrammid** — päevane kulutrend, pakkujate osakaal (sektordiagramm), peamised
-  pakkujad, peamised mudelid, kulud API võtme järgi, kulud konto järgi, nädalane
-  kasutusmuster ja aktiivsuse soojuskaart.
-- **Eksport** — laadige praegune ajavahemik alla **CSV**- või **JSON**-vormingus (nupud
-  ilmuvad siis, kui kuluandmed on nullist suuremad).
+- **Kuluta plaadid** — hinnanguline kulu _Täna (1 p)_, _7p_, _30 p_ ja valitud aknas. Vahemiku valija: `7d`, `30d`, `90d`, `all`.
+- **Pealkirja mõõdikud** — päringud aknas, aktiivsed pakkujad, aktiivsed mudelid, keskmine kulu päringu kohta.
+- **Kulude uurija** — sortable/filterable tabel, mis on rühmitatud** pakkuja** ,** mudel** ,**API võti** ,** konto** , või** teenindustasand** , koos kulu, taotluste, märkide, keskmise cost/request ja osakaaluga kogusummast.
+- **Märgi kasutamine** — kogu / sisend / väljund märgid ja sisend: väljund suhe.
+- **Marsruutimise efektiivsus** — varuarv, varumäär ja taotletud mudeli katvus.
+- **Kuu prognoos** — selle kuu senised kulutused, millele lisandub iga kuust jäänud päeva viimase päeva keskmine.
+- **Perioodi võrdlus** — % muutus akna esimese ja teise poole vahel.
+- **Diagrammid** — päevane kulutrend, pakkujate osakaal (pirukas), parimad pakkujad, tippmudelid, kulu API klahvi järgi, kulu kontode järgi, iganädalane kasutusmuster ja tegevuste soojuskaart.
+- **Ekspordi** — laadige alla praegune aken kui**CSV** või**JSON** (nupud ilmuvad siis, kui on olemas nullist erinevad kuluandmed).
 
-Kui hinnastatud liiklust pole, kuvatakse ridadel `$0` asemel silt „Pärand / Tasuta”,
-mis kajastab säästujälgija mudelit.
+Kui tasulist liiklust pole, renderdatakse read `$0` asemel sildina „Pärand/tasuta”, mis kajastab säästujälgimise mudelit.
 
 ### Seotud kulude alamlehed
 
-Kulude ala sisaldab ka järgmisi lehti (kõik asuvad `/dashboard/costs/` all):
+Kulude ala sisaldab ka (kõik `/dashboard/costs/` all):
 
-- **Hinnastamine** (`/dashboard/costs/pricing`) — mudelipõhiste hindade vaatamine ja
-  alistamine (kuvab jagatud hinnastamise vahekaardi).
-- **Eelarve** (`/dashboard/costs/budget`) — ulatusepõhiste kululimiitide määramine
-  (kuvab jagatud eelarve vahekaardi).
-- **Kvoodi jagamine** (`/dashboard/costs/quota-share`) — jagatud kvootide kogumid ja
-  kulutamiskiiruse vaated.
+- **Hinnakujundus** (`/dashboard/costs/pricing`) — vaadata ja alistada mudelipõhised hinnad (renderdab jagatud vahekaardi Hinnakujundus).
+- **Eelarve** (`/dashboard/costs/budget`) — määrab ulatusepõhised kululimiidid (renderdab jagatud eelarve vahekaardi).
+- **Kvoodi jagamine** (`/dashboard/costs/quota-share`) — jagatud kvoodikogumid ja põlemissageduse vaated.
 
 ---
 
@@ -184,16 +170,16 @@ Kõik need nõuavad haldamise autentimist (loopback/JWT, `requireManagementAuth`
 
 ### Hinnakujundus
 
-| meetod   | Lõpp-punkt              | Eesmärk                                                                                                                                                  |
-| -------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Ühendatud neljakihiline hinnakujundus (kasutaja, models.dev, LiteLLM, vaikeväärtused). `?includeSources=1` tagastab `pricing` + `sourceMap`.             |
-| `PATCH`  | `/api/pricing`          | Alista `{ provider: { model: { input, output, cached, … } } }` hinnakujundus.                                                                            |
-| `DELETE` | `/api/pricing`          | Kasutajahinna alistamise eemaldamine (valikuliselt reguleerib `?provider=&model=`); sünkroonitud määrad või sisseehitatud vaikesätted jäävad tagavaraks. |
-| `GET`    | `/api/pricing/defaults` | Kuva per-1M vaikevarumäärad.                                                                                                                             |
-| `GET`    | `/api/pricing/models`   | Hinnakujundus mudelite järgi.                                                                                                                            |
-| `POST`   | `/api/pricing/sync`     | Käivitage käsitsi sünkroonimine välistest allikatest (LiteLLM).                                                                                          |
-| `GET`    | `/api/pricing/sync`     | Praegune sünkroonimise olek.                                                                                                                             |
-| `DELETE` | `/api/pricing/sync`     | Selge ainult LiteLLM-iga sünkroonitud hinnakujundus (`pricing_synced`); models.dev andmed on eraldi.                                                     |
+| meetod   | Lõpp-punkt              | Eesmärk                                                                                                                                                       |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/pricing`          | Ühendatud viiekihiline hinnakujundus (kasutaja, pakkuja kataloog, models.dev, LiteLLM, vaikeväärtused). `?includeSources=1` tagastab `pricing` + `sourceMap`. |
+| `PATCH`  | `/api/pricing`          | Alista `{ provider: { model: { input, output, cached, … } } }` hinnakujundus.                                                                                 |
+| `DELETE` | `/api/pricing`          | Kasutajahinna alistamise eemaldamine (valikuliselt reguleerib `?provider=&model=`); sünkroonitud määrad või sisseehitatud vaikesätted jäävad tagavaraks.      |
+| `GET`    | `/api/pricing/defaults` | Kuva per-1M vaikevarumäärad.                                                                                                                                  |
+| `GET`    | `/api/pricing/models`   | Hinnakujundus mudelite järgi.                                                                                                                                 |
+| `POST`   | `/api/pricing/sync`     | Käivitage käsitsi sünkroonimine välistest allikatest (LiteLLM).                                                                                               |
+| `GET`    | `/api/pricing/sync`     | Praegune sünkroonimise olek.                                                                                                                                  |
+| `DELETE` | `/api/pricing/sync`     | Selge ainult LiteLLM-iga sünkroonitud hinnakujundus (`pricing_synced`); models.dev andmed on eraldi.                                                          |
 
 ### Muud kuluga seotud lõpp-punktid
 
@@ -217,7 +203,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Veerud: rühm, taotlused, märgid in/out, kulu (USD) ja % kogusummast. Lõppu prinditakse suur summarida (surutakse `--quiet` või `--output json` abil).
@@ -226,18 +212,18 @@ Veerud: rühm, taotlused, märgid in/out, kulu (USD) ja % kogusummast. Lõppu pr
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Käivitage `omniroute usage agy` masinas, kus logite sisse teenusesse Antigravity CLI. See edastab [algkvoodi aruande](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) `agy usage`. Nii `--json` kui ka `--output json` tagastavad loomuliku JSON vastuse. Aruanne kuulub sellesse kohalikku CLI sse sisse logitud kontole. Ostetud krediidisaldode vaatamiseks avage omapaneel [`/credits`](https://antigravity.google/docs/cli/commands/credits/). Krediidi kasutamine on vabatahtlik. Lubage [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) Antigravity CLI seadetes sobiliku isikliku konto jaoks, et kulutada krediiti pärast plaani kvoodi lõppemist.
@@ -250,7 +236,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` loeb `GET /api/pricing/defaults`. Selle asemel üksikute mudelite hindade muutmiseks kasutage** Hinnakujundus** armatuurlaua leht või `PATCH /api/pricing`.

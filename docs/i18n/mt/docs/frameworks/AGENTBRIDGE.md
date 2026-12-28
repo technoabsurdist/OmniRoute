@@ -4,11 +4,9 @@
 
 ---
 
-AgentBridge huwa l-proxy MITM (Man-in-the-Middle) ta' OmniRoute li jinterċetta t-traffiku HTTPS mill-aġenti tal-IA tal-IDE u jerġa' jidderiġih permezz tal-magna unifikata tar-routing ta' OmniRoute. Jappoġġja **10 aġenti tal-IDE** — Antigravity, Kiro, GitHub Copilot, GHE Copilot, OpenAI Codex, Cursor, Zed, Claude Code, Open Code, u Trae (taħt investigazzjoni) — u b'hekk jagħmel lil OmniRoute l-proxy MITM bl-aktar kopertura wiesgħa fis-suq għall-assistenti tal-ipprogrammar bl-IA.
+AgentBridge huwa l-prokura MITM (Man-in-the-Middle) ta' OmniRoute. Jinterċetta t-traffiku HTTPS minn aġenti IDE AI, jirreġistrah fl-Ispettur tat-Traffiku u jibgħat it-talbiet li għandhom mapping mudell permezz tar-routing engine ta' OmniRoute. L-immappjar tal-mudell jaħdem għal Antigravity, GitHub Copilot, GHE Copilot, OpenAI Codex, Claude Code u Open Code. Għal Kiro, AgentBridge jinterċetta biss `api.anthropic.com`, mhux l-hosts li Kiro jippubblika. Cursor u Zed huma qbid biss, u Trae għadu taħt investigazzjoni. §4 għandu d-dettalji għal kull aġent.
 
-**Post tad-dashboard:** `/dashboard/tools/agent-bridge`
-**Grupp fil-sidebar:** Għodod (wara Cloud Agents)
-**Ara wkoll:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — issorvelja t-traffiku interċettat kollu f'ħin reali; `docs/security/MITM-TPROXY-DECRYPT.md` (git; mhux ikkompilat f'`/docs`) — il-modalità ta' qbid transparent-decrypt TPROXY għal-Linux, ikkontrollata mir-rotta `/api/tools/agent-bridge/tproxy`.
+**Post tad-dashboard:** `/dashboard/tools/agent-bridge`** Grupp tal-Istrixxa tal-ġenb:** Għodda (wara Cloud Agents)** Ara wkoll:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — jimmonitorja t-traffiku kollu interċettat f'ħin reali; `docs/security/MITM-TPROXY-DECRYPT.md` (git; mhux miġbura `/docs`) — il-mod ta' qbid Linux TPROXY transparent-decrypt immexxi mir-rotta `/api/tools/agent-bridge/tproxy`.
 
 ---
 
@@ -16,14 +14,14 @@ AgentBridge huwa l-proxy MITM (Man-in-the-Middle) ta' OmniRoute li jinterċetta 
 
 ### X'inhu AgentBridge?
 
-Meta aġent IDE (eż., GitHub Copilot, Cursor, Claude Code) jagħmel sejħa API, jikkonnettja direttament mal-fornitur AI upstream (OpenAI, Anthropic, eċċ.). AgentBridge jinterċetta dik il-konnessjoni b'mod trasparenti fil-livell TLS — mingħajr ma jeħtieġ ebda bidla fil-konfigurazzjoni tal-aġent — u jikteb mill-ġdid it-talba permezz OmniRoute.
+Meta aġent IDE (eż., GitHub Copilot, Cursor, Claude Code) jagħmel sejħa API, jikkonnettja direttament mal-fornitur AI upstream (OpenAI, Anthropic, eċċ.). AgentBridge jinterċetta dik il-konnessjoni b'mod trasparenti fil-livell TLS — mingħajr ma teħtieġ xi bidla fil-konfigurazzjoni tal-aġent. Talba li l-mudell tagħha għandu mapping salvat imur għand OmniRoute; kwalunkwe talba oħra tkompli lill-fornitur oriġinali mhux mibdula.
 
 Dan ifisser li tista':
 
-- **Ibdel kull aġent lejn kwalunkwe fornitur** : Copilot titkellem ma OpenAI? Idderieġaha lejn Anthropic Claude, Gemini, jew kwalunkwe mill-541 fornitur ta' OmniRoute.
-- **Applika mappings tal-mudell** : `gemini-3-flash` → `claude-sonnet-4.7` b'mod trasparenti fil-livell ta' handler.
+- **Rerotta aġent għal fornitur ieħor** (għall-aġenti li jappoġġjaw l-immappjar, ara §4): Copilot li titlob mudell OpenAI ? Ibgħatha lil Anthropic Claude, Gemini, jew lil xi wieħed mill-541 fornitur ta' OmniRoute.
+- **Applika mappings tal-mudell** : `gemini-3-flash` → `claude-sonnet-4.7`, mingħajr ma jinbidel l-aġent.
 - **Osserva t-traffiku kollu tal-aġenti** : kull talba interċettata tiġi ppubblikata lill - [Ispettur tat - Traffiku](./TRAFFIC_INSPECTOR.md).
-- **Applika OmniRoute resilience** : combo routing, circuit breakers, fallbacks, u xogħol ta 'traċċar tal-ispejjeż għat-traffiku tal-aġent IDE ukoll.
+- **Applika OmniRoute resilience** : kombo routing, circuit breakers, fallbacks, u xogħol ta 'traċċar tal-ispejjeż għat-talbiet immappjati wkoll.
 
 ### Pożizzjonament vs is-suq
 
@@ -31,10 +29,10 @@ Dan ifisser li tista':
 | -------------------- | :-----: | :------: | :-------------: | :-----------------------: |
 | Antigravity          |    ✓    |    ✓     |        —        |             ✓             |
 | GitHub Copilot       |    ✓    |    ✓     |        —        |             ✓             |
-| Kiro (AWS)           |    ✓    |    ✓     |        —        |             ✓             |
+| Kiro (AWS)           |    ✓    |    ✓     |        —        |     Limitat (ara §4)      |
 | OpenAI Codex         |    —    |    ✓     |        —        |             ✓             |
-| Cursor IDE           |    ✓    |    ✓     |        —        |             ✓             |
-| Zed Industries       |    —    |    ✓     |        —        |             ✓             |
+| Cursor IDE           |    ✓    |    ✓     |        —        |         Qbid biss         |
+| Zed Industries       |    —    |    ✓     |        —        |         Qbid biss         |
 | Claude Code          |    —    |    —     |        ✓        |             ✓             |
 | Kodiċi Miftuħ        |    —    |    —     |        ✓        |             ✓             |
 | Trae                 |    —    |    —     |        —        |     🔍 Investigating      |
@@ -49,58 +47,45 @@ Dan ifisser li tista':
 
 ## §2 Arkitettura
 
-### 2.1 Ħarsa ġenerali lejn il-komponenti
+### 2.1 Ħarsa ġenerali tal-komponenti
 
 ```
-Aġent tal-IDE (VS Code / Cursor / eċċ.)
+IDE Agent (VS Code / Cursor / etc.)
     │  HTTPS (port 443)
     ▼
-/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← Direzzjoni mill-ġdid tad-DNS
+/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← DNS redirect
     │
     ▼
-src/mitm/server.cjs  (port 443, proċess sekondarju CJS)
-    │  jirriżolvi d-destinazzjoni permezz tal-SNI tal-header Host
-    │  jiġġenera ċertifikat TLS għal kull SNI, iffirmat mis-CA ta’ AgentBridge
-    ├── Taqbel mal-lista ta’ bypass? → passthrough TCP (mingħajr deċifrar)
-    ├── Taqbel ma’ destinazzjoni? → fetch → router OmniRoute (port 20128)
+src/mitm/server.cjs  (port 443, CJS child process)
+    │  resolves target by Host header SNI
+    │  generates per-SNI TLS cert signed by AgentBridge CA
+    ├── Bypass list match? → TCP passthrough (no decrypt)
+    ├── Target match, no saved mapping? → original provider, unchanged
+    ├── Target match and saved mapping? → fetch → OmniRoute router (port 20128)
     │       └── handler.intercept() — TypeScript
-    │               ├── maskSecrets() fuq il-body/headers tat-talba
-    │               ├── TrafficBuffer.push() — jippubblika fit-Traffic Inspector
+    │               ├── maskSecrets() on request body/headers
+    │               ├── TrafficBuffer.push() — publishes to Traffic Inspector
     │               └── fetchRouter() → /v1/chat/completions
-    └── Ma taqbel xejn? → passthrough TCP (mingħajr deċifrar)
+    └── No match? → TCP passthrough (no decrypt)
 ```
 
-### 2.2 Server MITM (`src/mitm/server.cjs`)
+### 2.2 MITM server (`src/mitm/server.cjs`)
 
-Is-server MITM ewlieni jaħdem bħala proċess sekondarju CJS ta’ Node.js (biex jiġi evitat li terġa’ tinkiteb il-codebase CJS eżistenti). Dan:
+Is-server MITM tal-qalba jaħdem bħala proċess Node.js CJS child (biex tevita li tikteb mill-ġdid il-kodiċi eżistenti CJS ). Huwa:
 
-- Jisma’ fuq il-port 443 (jeħtieġ privileġġ jew `authbind`/`setcap`)
-- Jirċievi mini CONNECT mill-OS (permezz tad-direzzjoni mill-ġdid tad-DNS f’`/etc/hosts`)
-- Jiġġenera ċertifikati TLS għal kull SNI, iffirmati mis-CA ta’ AgentBridge (`DATA_DIR/mitm/ca.crt`)
-- Jirriżolvi l-aġent tad-destinazzjoni permezz tal-header Host billi juża r-reġistru `targets/index.ts`
-- Jiddelega lis-saff tal-handler TypeScript permezz tal-HTTP lejn `http://127.0.0.1:20128`
+- Jisma' fuq il-port 443 (jeħtieġ privileġġ jew `authbind`/`setcap`)
+- Jirċievi CONNECT mini miż- OS (permezz ta `/etc/hosts` DNS redirect)
+- Jiġġenera ċertifikati TLS għal kull SNI iffirmati mill- CA AgentBridge `DATA_DIR/mitm/ca.crt`)
+- Issolvi l-aġent fil-mira mill-header Ospitanti permezz tar-reġistru `targets/index.ts`
+- Dispaċċi lis-saff tal-handler TypeScript permezz ta HTTP għal `http://127.0.0.1:20128`
 
-`TARGET_HOSTS` jitgħabba minn `DATA_DIR/mitm/targets.json` (miktub minn `targets/index.ts` waqt l-istartjar), u b’hekk jippermetti aġġornamenti dinamiċi mingħajr ma jerġa’ jinbeda s-server CJS.
+`TARGET_HOSTS` jitgħabba minn `DATA_DIR/mitm/targets.json` (miktub minn `targets/index.ts` fil-boot), li jippermetti aġġornamenti dinamiċi mingħajr ma jerġa' jibda s-server CJS.
 
-> **Mudell root-CA (#6684).** Id-deskrizzjoni taċ-ċertifikat għal kull SNI ffirmat minn CA hawn fuq
-> hija l-mudell root-CA persistenti miżjud f’#6684 (`src/mitm/cert/rootCa.ts` +
-> `src/mitm/_internal/rootCaShim.cjs`, li juża mill-ġdid il-kriptografija tal-CA/leaf diġà
-> ppruvata għal TPROXY f’`src/mitm/tproxy/dynamicCert.ts`) — dan jissostitwixxi
-> l-leaf awtoffirmat statiku uniku l-antik (`src/mitm/cert/generate.ts`, li għadu
-> limitat biss għall-hosts antigravity) indikat minn par sempliċi `server.crt`/`server.key`
-> fuq id-diska. **Imġiba tal-migrazzjoni**: installazzjoni ġdida (mingħajr
-> `server.crt` preċedenti) tikseb il-mudell root-CA awtomatikament; installazzjoni li diġà
-> tafda l-leaf statiku l-antik tibqa’ tużah sakemm l-operatur jistabbilixxi
-> `MITM_ROOT_CA_ENABLED=true` u jerġa’ jibda l-bridge (`src/mitm/cert/migration.ts`
-> hija l-funzjoni pura tad-deċiżjoni — CA MITM fdata li tista’ tiffirma leaf għal
-> **kwalunkwe** host hija sostanzjalment aktar b’saħħitha mil-leaf l-antik b’SAN fiss, għalhekk
-> il-bidla qatt ma ssir mingħajr avviż għal installazzjoni li diġà hija fdata). Iċ-ċertifikat CA jiġi installat
-> fl-istess slot `omniroute-mitm.crt` tal-maħżen tal-fiduċja li kien juża l-leaf l-antik
-> (`cert/install.ts::installCaCert`) — ma hemm bżonn l-ebda tindif ta’ fiduċja doppja.
+> **Mudell Root-CA (#6684).** Id-deskrizzjoni per-SNI-cert-signed-by-a-CA hawn fuq hija l-mudell persistenti tal-għeruq-CA miżjuda #6684 (`src/mitm/cert/rootCa.ts` + `src/mitm/_internal/rootCaShim.cjs`, bl-użu mill-ġdid tal-kripto CA/leaf diġà ppruvat għal TPROXY `src/mitm/tproxy/dynamicCert.ts`) — tissostitwixxi l-werqa statika waħedha ffirmata waħedha antik (`src/mitm/cert/generate.ts` `server.crt` biss )`server.key` par fuq disk jindika.** Imġieba tal-migrazzjoni** : installazzjoni ġdida (l-ebda `server.crt` minn qabel) tikseb il-mudell root-CA awtomatikament; install li diġà fdat il-werqa statika l-qadima jibqa' jużaha sakemm l-operatur jistabbilixxi `MITM_ROOT_CA_ENABLED=true` u jerġa' jibda l-pont (`src/mitm/cert/migration.ts` hija l-funzjoni ta' deċiżjoni pura — a MITM CA ta' fiduċja li jista' jiffirma werqa għal** kwalunkwe** ospitanti huwa materjalment aktar b'saħħtu mill-werqa fissa-SAN l-antika, għalhekk is-swiċċ qatt ma huwa sieket għal installazzjoni diġà fdata). Il- CA cert jinstalla fl-istess slot `omniroute-mitm.crt` trust-store il-werqa l-antika użata (`cert/install.ts::installCaCert`) — ebda dual-trust cleanup meħtieġa.
 
 ### 2.3 Bażi tal-handler (`src/mitm/handlers/base.ts`)
 
-Il-handlers kollha tal-aġenti jestendu `MitmHandlerBase`:
+L-agent handlers kollha jestendu `MitmHandlerBase`:
 
 ```ts
 export abstract class MitmHandlerBase {
@@ -113,15 +98,15 @@ export abstract class MitmHandlerBase {
     mappedModel: string
   ): Promise<void>;
 
-  // Helpers protetti: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
+  // Protected helpers: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
 }
 ```
 
-Kull handler isejjaħ `hookBufferStart()` qabel jagħmel proxying u `hookBufferUpdate()` meta jitlesta. Dawn idaħħlu entrati `InterceptedRequest` f’`globalTrafficBuffer` (ara [Traffic Inspector](./TRAFFIC_INSPECTOR.md) §4).
+Kull handler isejjaħ `hookBufferStart()` qabel proxy u `hookBufferUpdate()` meta jkun lest. Dawn jimbuttaw l-entrati `InterceptedRequest` `globalTrafficBuffer` (ara [l-Ispettur tat-Traffiku](./TRAFFIC_INSPECTOR.md) §4).
 
-### 2.4 Reġistru tad-destinazzjonijiet (`src/mitm/targets/`)
+### 2.4 Reġistru tal-miri (`src/mitm/targets/`)
 
-Kull aġent għandu fajl ta’ destinazzjoni dikjarattiv:
+Kull aġent għandu fajl mira dikjarattiv:
 
 ```ts
 // src/mitm/targets/copilot.ts
@@ -137,49 +122,46 @@ export const COPILOT_TARGET: MitmTarget = {
 };
 ```
 
-Ir-reġistru (`targets/index.ts`) jesporta `ALL_TARGETS` u joħroġ `DATA_DIR/mitm/targets.json` waqt l-istartjar.
+Ir-reġistru (`targets/index.ts`) jesporta `ALL_TARGETS` u jarmi `DATA_DIR/mitm/targets.json` fuq boot.
 
-### 2.5 Passthrough u lista ta’ bypass (`src/mitm/passthrough.ts`)
+### 2.5 Lista ta' passthrough u bypass (`src/mitm/passthrough.ts`)
 
-**Lista ta’ bypass** (iċċekkjata l-ewwel, bi preċedenza fuq it-tqabbil mad-destinazzjoni):
+**Lista tal-bypass** (iċċekkjat l-ewwel, bi preċedenza fuq it-tlaqqigħ fil-mira):
 
-- Mudelli predefiniti: hosts bankarji, `.gov.`, fornituri OAuth/SSO (Okta, Auth0), eċċ.
-- Mudelli tal-utent: maħżuna fit-tabella tad-DB `agent_bridge_bypass`
-- Il-hosts li jgħaddu mill-bypass jirċievu mina TCP trasparenti — it-TLS **qatt ma jiġi ddeċifrat**
+- Mudelli default: hosts bankarji, `.gov.`, fornituri OAuth/SSO (Okta, Auth0), eċċ.
+- Mudelli tal-utent: maħżuna fit-tabella DB `agent_bridge_bypass`
+- Ospiti bypassed jirċievu tunnel TCP trasparenti — TLS is** qatt decrypted**
 
-**Passthrough predefinit** (ebda tqabbil ma’ destinazzjoni u mhux fil-bypass):
+**Passthrough default** (l-ebda taqbila fil-mira u mhux fil-bypass):
 
-- Jirċievi wkoll mina TCP — il-konnessjonijiet qatt ma jinkisru
-- Jipprevjeni lil AgentBridge milli jfixkel it-traffiku HTTPS ġenerali tas-sistema
+- Jirċievi wkoll TCP tunnel — konnessjonijiet qatt ma jinkisru
+- Tipprevjeni liz- AgentBridge tfixkel it-traffiku HTTPS -sistema generali
 
-Preċedenza tar-routing:
+Preċedenza tar-rotot:
 
 ```
-lista ta’ bypass → tqabbil mad-destinazzjoni → passthrough
+bypass list → target match → passthrough
 ```
 
-### 2.6 Ċertifikat CA upstream (`src/mitm/upstreamTrust.ts`)
+### 2.6 Upstream CA cert (`src/mitm/upstreamTrust.ts`)
 
-Għal ambjenti ta’ netwerk korporattiv b’CA personalizzata:
+Għal ambjenti tan-netwerk korporattiv CA personalizzat:
 
 ```bash
 AGENTBRIDGE_UPSTREAM_CA_CERT=/path/to/corporate-ca.pem
 ```
 
-Meta jkun stabbilit, jikkonfigura d-dispatcher globali ta’ `undici` biċ-ċertifikat CA addizzjonali, u b’hekk jippermetti lil AgentBridge jilħaq il-fornituri upstream permezz ta’ proxies korporattivi tat-terminazzjoni TLS.
+Meta ssettjat, jikkonfigura d-dispatcher globali ta' `undici` biċ-cert CA żejjed, li jippermetti AgentBridge jilħaq fornituri upstream permezz ta' prokuri ta' terminazzjoni TLS korporattiva.
 
-### 2.7 Maskra tas-sigrieti (`src/mitm/maskSecrets.ts`)
+### 2.7 Maskra sigrieta (`src/mitm/maskSecrets.ts`)
 
-L-iskaner indipendenti clean-room jiġi applikat għall-bodies tat-talbiet u għall-headers tal-kredenzjali
-**qabel** ma jidħlu fil-buffer tat-Traffic Inspector jew fi kwalunkwe log. Dan iwettaq passaġġ lineari wieħed:
+L-iskaner indipendenti tal-kamra nadifa huwa applikat biex jitolbu korpi u headers tal-kredenzjali** qabel** jidħlu fil-buffer tal-Ispettur tat-Traffiku jew kwalunkwe log. Iwettaq pass lineari wieħed:
 
-- Tokens bil-prefiss `sk-` / `ak-` / `pk-` (stil OpenAI/Anthropic)
-- Kredenzjali RFC 6750 `Authorization: Bearer <token>`, bi preċedenza għat-token kollu
-- Tokens opaki twal ġeneriċi (≥40 karattru), inklużi forom bit-tikek u bil-padding
+- tokens prefissati `sk-` / `ak-` / `pk-` (OpenAI/Anthropic-style)
+- RFC 6750 kredenzjali `Authorization: Bearer <token>`, bi preċedenza ta' token sħiħ
+- Tokens ġeneriċi twal opaki (≥ 40 karattri), inklużi forom bit-tikek u kkuttunati
 
-`sanitizeHeaders()` jaqleb l-ismijiet miżmuma għal ittri żgħar, jgħaqqad il-valuri tal-arrays b’mod deterministiku, ineħħi l-
-lista kondiviża ta’ projbizzjoni hop-by-hop/framing (inkluża l-awtentikazzjoni tal-proxy), jaħbi kompletament `cookie` u
-`set-cookie`, u jiddelega l-valuri tal-kredenzjali lill-iskaner.
+`sanitizeHeaders()` iżżomm l-ismijiet b'ittri żgħar, jingħaqad ma' valuri ta' array b'mod deterministiku, iwaqqa' l-lista ta' deni hop-by-hop/framing kondiviża (inkluża l-awtentikazzjoni tal-prokura), iħassar bis-sħiħ `cookie` u `set-cookie`, u jiddelega l-valuri tal-kredenzjali lill-iskaner.
 
 ---
 
@@ -225,7 +207,7 @@ Jew uża l-buttuna "Trust Cert" fid-dashboard (tmexxi l-kmand xieraq għall OS t
 
 #### IDEs ibbażat fuq l-elettroni jinjora l-maħżen fiduċjarju OS (`NODE_EXTRA_CA_CERTS`)
 
-Xi IDEs — notevolment**Antigravity IDE** , u apps oħra Electron / VS derivati mill-kodiċi — bundle tagħhom stess Node.js runtime li** ma jikkonsultax il-maħżen fiduċjarju OS** għal barra `fetch`/HTTPS. Il-fiduċja taż CA fil-livell OS/NSS hija biżżejjed għall-indiġeni taż- IDE** backend** (eż. server tal-lingwa Go li juża l-pakkett OS CA. Dak Antigravity 2.25.0 fuq macOS ġie rrappurtat li jirrifjuta CA fdati f'OS , ara Limitazzjonijiet magħrufa f'§5), iżda l-**Electron frontend** xorta se jonqos TLS — huwa uċuħ bħala l-app tkun _logged out_ jew turi _"konnessjoni żball"_ anki jekk il-log MITM juri sejħiet bootstrap tal-backend jirritorna `200`. Huma meħtieġa żewġ passi, u t-tnejn huma importanti:
+Xi IDEs — notevolment**Antigravity IDE** , u apps oħra Electron / VS derivati mill-kodiċi — bundle tagħhom stess Node.js runtime li** ma jikkonsultax il-maħżen fiduċjarju OS** għal barra `fetch` /HTTPS. Il-fiduċja taż CA fil-livell OS/NSS hija biżżejjed għall-indiġeni taż- IDE** backend** (eż. server tal-lingwa Go li juża l-pakkett OS CA. Dak Antigravity 2.25.0 fuq macOS ġie rrappurtat li jirrifjuta CA fdati f'OS , ara Limitazzjonijiet magħrufa f'§5), iżda l-**Electron frontend** xorta se jonqos TLS — huwa uċuħ bħala l-app tkun _logged out_ jew turi _"konnessjoni żball"_ anki jekk il-log MITM juri sejħiet bootstrap tal-backend jirritorna `200`. Huma meħtieġa żewġ passi, u t-tnejn huma importanti:
 
 1. Ippunta r-runtime lejn iż- CA b'mod espliċitu:
    ```bash
@@ -257,6 +239,10 @@ Uża t-Tabella tal-Mapping tal-Mudell f'kull karta tal-aġent biex tiddefinixxi 
 
 Wildcard `*` jimmappa kwalunkwe mudell mhux rikonoxxut mal-mira speċifikata. Ippersistew fit-tabella `agent_bridge_mappings`.
 
+Il-prokura tapplika mappings biss għall-mogħdijiet elenkati `src/mitm/_internal/standaloneRouting.cjs` (`AGENT_ROUTE_CONFIG`), meta mqabbla ma' mogħdijiet sħaħ. Antigravity hija l-eċċezzjoni: kwalunkwe mogħdija li fiha taqbil `:generateContent` jew `:streamGenerateContent`. Kwalunkwe talba oħra tmur għand il-fornitur tal-aġent stess mingħajr ma tinbidel. Aġenti mmarkati** Qbid biss** f'§4 m'għandhom l-ebda triq bħal din: it-talbiet tagħhom jidhru fl-Ispettur tat-Traffiku, iżda mapping m'għandu l-ebda effett fuqhom.
+
+Għal Antigravity, mapping issejvjat hawn jieħu preċedenza fuq dak li l-paġna tal-Kodiċi CLI jew is-sinkronizzazzjoni tal-mudell jaħżnu għall-istess mudell, u `*` issejvjat hawn fuq xi wieħed minnhom. L-isforz ta' raġunament stabbilit fuq il-paġna tal-Kodiċi CLI għadu japplika, sakemm il-mappings tal-karta Antigravity jerġgħu jiġu ssejvjati.
+
 > **Tip — jiskopru l-mudell reali tal-aġent IDs.** IDE jista' jibgħat ismijiet ta' mudelli li huma differenti mit-tikketti UI tiegħu u li jinbidlu bejn verżjonijiet ewlenin. Per eżempju**Antigravity 2** jibgħat `gemini-3.1-pro-low`, `gemini-pro-agent`, u `gemini-3.1-flash-lite` fuq il-wajer — mhux iż- `gemini-2.5-pro` murija fid-doks anzjani. Ibgħat chat waħda mingħajr l-ebda mapping li jaqbel fis-seħħ: iż- MITM jirreġistra l- `model:` eżatt li jkun deħlin u jgħaddi t-talba. Ippjana dak il-valur letterali, imbagħad it-talba li jmiss tiġi interċettata u mgħoddija lejn il-mira tiegħek.
 
 ### 3.5 Avviż dwar ir-riskju
@@ -279,15 +265,15 @@ Kull karta tal-aġent għandha wkoll tagħha** Irrestawra l-inadempjenza** buttu
 
 **Kontrolli dijanjostiċi** (`summarizeDiagnostics()` in `src/mitm/inspector/diagnostics.ts`). Ir-rotta tmexxi s-sonda effettiva għal kull wieħed u tgħaddi l-booleans fis-sumrizer pur; jintbagħat verdett wieħed `healthy` flimkien ma' ħjiel għal kull falliment:
 
-| Iċċekkja l-isem    | Dak li jivverifika                                                      | Ħjiel dwar falliment                                                                                                                                   |
-| ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `server-running`   | Il-proċess tas-server MITM huwa attiv                                   | "Is-server MITM mhux qed jaħdem. Ibdah mit-tab AgentBridge."                                                                                           |
-| `server-reachable` | Is-server MITM jaċċetta konnessjonijiet fuq il-port tiegħu (sonda TCP ) | "Is-server MITM mhux qed jaċċetta konnessjonijiet fuq il-port tiegħu. Iċċekkja li l-port huwa ħieles u li għandek privileġġi biex torbot."             |
-| `cert-exists`      | Iċ-ċertifikat MITM ġie ġġenerat fuq disk                                | "S'issa ma ġie ġġenerat l-ebda ċertifikat MITM. Iġġenera wieħed mit-tab AgentBridge."                                                                  |
-| `cert-trusted`     | L-għerq MITM CA jinsab fil-maħżen fiduċjarju OS                         | "L-għerq MITM CA mhuwiex fdat mill-maħżen OS, għalhekk l-interċettazzjoni TLS se tfalli. Afda ċ-ċertifikat mit-tab AgentBridge."                       |
-| `dns-configured`   | L-ismijiet tal-hosts fil-mira huma spoofed `/etc/hosts`                 | "L-ismijiet tal-ospiti fil-mira mhumiex spoofed f'/etc/hosts, għalhekk it-traffiku qatt ma jilħaq il-proxy. Attiva DNS għall-aġent(i) li trid taqbad." |
+| Iċċekkja l-isem    | Dak li jivverifika                                                      | Ħjiel dwar falliment                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `server-running`   | Il-proċess tas-server MITM huwa attiv                                   | "Is-server MITM mhux qed jaħdem. Ibdah mit-tab AgentBridge."                                                                                            |
+| `server-reachable` | Is-server MITM jaċċetta konnessjonijiet fuq il-port tiegħu (sonda TCP ) | "Is-server MITM mhux qed jaċċetta konnessjonijiet fuq il-port tiegħu. Iċċekkja li l-port huwa ħieles u li għandek privileġġi biex torbot."              |
+| `cert-exists`      | Iċ-ċertifikat MITM ġie ġġenerat fuq disk                                | "S'issa ma ġie ġġenerat l-ebda ċertifikat MITM. Iġġenera wieħed mit-tab AgentBridge."                                                                   |
+| `cert-trusted`     | L-għerq MITM CA jinsab fil-maħżen fiduċjarju OS                         | "L-għerq MITM CA mhuwiex fdat mill-maħżen OS, għalhekk l-interċettazzjoni TLS se tfalli. Afda ċ-ċertifikat mit-tab AgentBridge."                        |
+| `dns-configured`   | L-ismijiet tal-host fil-mira huma spoofed `/etc/hosts`                  | "L-ismijiet tal-hosts fil-mira mhumiex spoofed /etc/hosts, għalhekk it-traffiku qatt ma jilħaq il-proxy. Ippermetti DNS għall-aġent(i) li trid taqbad." |
 
-**Banner tal-istat orfni:** meta l-paġna tiskopri stat li tħalla warajh minn ħabta (DNS spoof / CA / system proxy), il-karta turi banner ambra — _"Sessjoni preċedenti ħalliet stat tas-sistema wara (DNS spoof, CA, jew system proxy). Mexxi Tiswija biex tnaddafha."_ — u tenfasizza l-** Tiswija** buttuna. `Repair` huwa l-analogu tas-saff tal-applikazzjoni tal-bandiera `--cleanup` ta' ProxyBridge(jiddelega lil `repairMitm()` `src/mitm/manager.ts`).
+**Banner tal-istat orfni:** meta l-paġna tiskopri stat li tħalla warajh minn ħabta (DNS spoof / CA / system proxy), il-karta turi banner ambra — _"Sessjoni preċedenti ħalliet stat tas-sistema warajha (DNS spoof, CA, jew system proxy). Mexxi Tiswija biex tnaddafha."_ — u tenfasizza l-** Tiswija** buttuna. `Repair` huwa l-analogu tas-saff ta' applikazzjoni tal-bandiera `--cleanup` ta' ProxyBridge(jiddelega lil `repairMitm()` `src/mitm/manager.ts`).
 
 > L-għerq MITM CA jinżamm installat fuq stop/start biex jiġu evitati sudo prompts ripetuti (l-istess imġieba bħal mitmproxy/Charles), għalhekk it-tneħħija hija espliċita** Neħħi CA** azzjoni aktar milli xi ħaġa li tiġri awtomatikament mal-waqfien.
 
@@ -313,7 +299,7 @@ L-esportazzjoni tinkludi eżattament tliet biċċiet (in-nuqqasijiet inkorporati
 }
 ```
 
-**Imġieba ta 'importazzjoni** (`POST /api/tools/agent-bridge/config`): mudelli ta 'bypass u mappings għal kull aġent** ibdel bl-ingrossa** ; huma miżjuda hosts tad-dwana** idempotently** (`INSERT OR IGNORE`). Ir-rispons jirrapporta kemm ġew applikati minn kull wieħed:
+**Imġieba ta 'importazzjoni** (`POST /api/tools/agent-bridge/config`): mudelli ta 'bypass u mappings għal kull aġent** ibdel bl-ingrossa** ; huma miżjuda hosts tad-dwana** idempotently** (`INSERT OR IGNORE`). Fajl li jimmappa l-istess mudell aktar minn darba għal aġent wieħed jiġi rrifjutat `400`, u ma jinħażen xejn. Ir-rispons jirrapporta kemm ġew applikati minn kull wieħed:
 
 ```jsonc
 { "ok": true, "bypassPatterns": 1, "customHosts": 1, "agents": 1 }
@@ -325,36 +311,45 @@ X'inhu**NOT** fil-konfigurazzjoni: server running state, cert paths, per-agent D
 
 ## §4 Referenza għal kull aġent
 
-| #   | Aġent              | Status                 | Hosts interċettati                                                 | Tip ta' awtentikazzjoni    |
-| --- | ------------------ | ---------------------- | ------------------------------------------------------------------ | -------------------------- |
-| 1   | **Antigravity**    | ✅ Appoġġjat           | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | Firebase OAuth             |
-| 2   | **Kiro (AWS)**     | ✅ Appoġġjat           | `prod.kiro.aws`, `dev.kiro.aws`                                    | AWS SigV4                  |
-| 3   | **GitHub Copilot** | ✅ Appoġġjat           | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | GitHub OAuth               |
-| 4   | **OpenAI Codex**   | ✅ Appoġġjat           | `api.openai.com` (mogħdijiet ta' Codex), `chatgpt.com`             | Ċavetta OpenAI             |
-| 5   | **Cursor IDE**     | ✅ Appoġġjat           | `api2.cursor.sh`, `api.cursor.sh`                                  | Cursor OAuth               |
-| 6   | **Zed Industries** | ✅ Appoġġjat           | `api.zed.dev`, `llm.zed.dev`                                       | Zed OAuth                  |
-| 7   | **Claude Code**    | ✅ Appoġġjat           | `api.anthropic.com` (fuq għażla tal-utent)                         | Ċavetta Anthropic          |
-| 8   | **Open Code**      | ✅ Appoġġjat           | `openrouter.ai`, `api.openai.com` (mogħdijiet zen)                 | Ċavetta API                |
-| 9   | **Trae**           | 🔍 Qed jiġi investigat | Għad irid jiġi ddeterminat — ara §8                                | Għad irid jiġi ddeterminat |
+| #   | Aġent              | Status            | Hosts interċettati                                                 | L-immappjar tal-mudell japplika għal                                         | Tip ta' awtorizzazzjoni |
+| --- | ------------------ | ----------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ----------------------- |
+| 1   | **Antigravity**    | ✅ Sostnuti       | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | `:generateContent`, `:streamGenerateContent`                                 | Firebase OAuth          |
+| 2   | **Kiro (AWS)**     | Limitat (1)       | `api.anthropic.com`                                                | `/v1/messages`                                                               | AWS SigV4               |
+| 3   | **GitHub Copilot** | ✅ Sostnuti       | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | `/chat/completions`, `/responses`, `/v1/messages`                            | GitHub OAuth            |
+| 4   | **OpenAI Codex**   | ✅ Appoġġjati (2) | `chatgpt.com`                                                      | `/backend-api/codex/responses`, `/backend-api/codex/chat/completions`        | OpenAI key              |
+| 5   | **Cursor IDE**     | Qbid biss (3)     | `api2.cursor.sh`                                                   | —                                                                            | Cursor OAuth            |
+| 6   | **Zed Industries** | Qbid biss (4)     | `api.zed.dev`                                                      | —                                                                            | Zed OAuth               |
+| 7   | **Claude Code**    | ✅ Appoġġjati (1) | `api.anthropic.com` (opt-in)                                       | `/v1/messages`                                                               | Anthropic key           |
+| 8   | **Kodiċi Miftuħ**  | ✅ Sostnuti       | `opencode.ai`                                                      | `/chat/completions`, `/responses`, `/messages` taħt `/zen/v1` u `/zen/go/v1` | API key                 |
+| 9   | **Trae**           | 🔍 Investigating  | TBD — ara §8                                                       | —                                                                            | TBD                     |
+| 10  | **GHE Copilot**    | ✅ Appoġġjati (5) | l-ospiti tal-konnessjoni tiegħek GHE Copilot                       | istess moghdijiet bhal GitHub Copilot                                        | GitHub OAuth            |
 
-### Passi tal-assistent tal-konfigurazzjoni (għal kull aġent)
+Il-kolonna tal-mapping ġiet iċċekkjata billi bagħtet kull mogħdija permezz tal-prokura b'servers foloz, mhux bl-applikazzjonijiet tal-aġenti stess.
 
-Kull kard tal-aġent għandha assistent tal-konfigurazzjoni bi 3 passi:
+1. Kiro u Claude Code share `api.anthropic.com`. Talba li `User-Agent` tagħha jibda `claude-cli/` jew `claude-code/` tappartjeni għal Claude Code; kwalunkwe talba oħra lil dak l-ospitant tappartjeni għal Kiro. Filwaqt li l-karta tal-Kodiċi Claude m'għandha l-ebda mapping b'mira, Claude Code juża l-immappjar tal-karta Kiro, għalhekk biex iwaqqafhom għal Claude Code jieħu l-ikklerjar taż-żewġ karti. [Id-dokumentazzjoni tal-firewall](https://kiro.dev/docs/privacy-and-security/firewalls/) ta' Kiro stess ma telenkax `api.anthropic.com`; jelenka `runtime.<region>.kiro.dev` u `q.<region>.amazonaws.com`, li AgentBridge ma jinterċettax.
+2. HTTP talbiet biss. Codex jipprova WebSocket l-ewwel; il-prokura jirrifjutaha `426`, u Codex imbagħad juża HTTP għas-sessjoni (aqra fis-sors ta ' Codex 0.180.0). Korp zstd li jespandi lil hinn minn 16 MiB mhuwiex immappjat.
+3. Iż Cursor IDE titkellem ma `api2.cursor.sh` fuq Connect/gRPC protobuf, li l-prokura ma jaqrax.
+4. Il-fornitur Zed ta'OmniRoute stess isejjaħ `cloud.zed.dev`, li AgentBridge ma jinterċettax.
+5. **Ibda DNS** ma jżidx dawn l-ospiti ma' `/etc/hosts`, minħabba li l-aġent m'għandux host fiss. Żid l-entrati lilek innifsek.
 
-1. **Ivverifika l-prerekwiżiti** — Is-server qed jaħdem? Iċ-ċertifikat huwa fdat? L-IDE huwa installat (identifikat awtomatikament)?
-2. **Ippermetti d-DNS** — Iżid entrati f’`/etc/hosts` (jeħtieġ sudo). Juri eżattament liema linji se jiżdiedu.
-3. **Immapja l-mudelli** — Tabella fakultattiva għall-immappjar tal-mudelli. Wildcards huma aċċettati.
+### Passi tal-wizard tas-setup (għal kull aġent)
 
-### Identifikazzjoni tal-aġent
+Kull karta tal-aġent għandha wizard tas-setup fi 3 passi:
 
-Għall-aġenti 1–8, AgentBridge jipprova jidentifika awtomatikament l-installazzjoni tal-IDE:
+1. **Ivverifika l-prerekwiżiti** — Server qed jaħdem? Ċert fdati? IDE installat (jinstab awtomatikament)?
+2. **Attiva DNS** — Iżżid entrati `/etc/hosts` (jeħtieġ sudo). Juri eżattament liema linji se jiġu miżjuda.
+3. **Mudelli tal-mapep** — Tabella tal-mapping tal-mudell mhux obbligatorja. Wildcards aċċettati.
+
+### Sejbien ta' aġent
+
+Għall-aġenti 1–8, AgentBridge jipprova jsib awtomatikament l-installazzjoni IDE :
 
 ```ts
 export async function detectAgent(agentId: AgentId): Promise<DetectionResult>;
-// Jirritorna: { installed: boolean, version?: string, path?: string }
+// Returns: { installed: boolean, version?: string, path?: string }
 ```
 
-L-identifikazzjoni tuża mogħdijiet speċifiċi għas-sistema operattiva u kontrolli tal-binarji (eż., `code --list-extensions | grep github.copilot` għal Copilot, `~/.config/antigravity/` għal Antigravity).
+Is-sejbien juża mogħdijiet speċifiċi għall-OS u kontrolli binarji (eż., `code --list-extensions | grep github.copilot` għal Copilot, `~/.config/antigravity/` għal Antigravity).
 
 ---
 
@@ -400,7 +395,8 @@ Meta `AGENTBRIDGE_UPSTREAM_CA_CERT` jiġi ssettjat, il-fajl jinqara fl-istartjar
 - **Tokens OAuth hardcoded** : Xi aġenti (Kiro, Antigravity) jaħżnu OAuth refresh tokens lokalment. Dawn huma trasparenti għal AgentBridge — jara t-token Bearer f'kull talba, li hija mgħottija qabel il-qtugħ.
 - **Electron frontends bżonn `NODE_EXTRA_CA_CERTS`** : IDEs li l-frontend tiegħu jaħdem fuq runtime Node/Electron bundled jinjora l-maħżen fiduċjarju OS/NSS u għandu jiġi mniedi minn qoxra b'sett `NODE_EXTRA_CA_CERTS` (ara §3.2). Sintomu meta nieqes: il-backend IDE jawtentika (MITM juri `200` s) iżda ż- UI jibqa' illoggjat.
 - **Antigravity 2.25.0 fuq macOS: is-server tal-lingwa ma jaċċettax il-pont CA** : f'rapport dwar Antigravity 2.25.0 (#18016), il-Go `language_server` jonqos bi `x509: certificate signed by unknown authority` filwaqt `security verify-cert` u `curl` jaċċettaw iċ-ċertifikat tal-pont fuq l-istess magna. Il-binarju jġorr lista ta 'għeruq Google inkorporata u m'għandha l-ebda bandiera għall-għeruq tad-dwana. Il-kordi tiegħu jsemmu qasam `ca_cert_path`, iżda ma nstab xejn li jistabbilixxih. L-ebda mod appoġġjat biex dak il-bini jaċċetta l-pont CA magħruf, għalhekk AgentBridge ma jistax jinterċettah. Verżjonijiet Antigravity oħra u pjattaformi oħra ma ġewx iċċekkjati.
-- **Installazzjonijiet multipli tal-istess IDE huma indipendenti** : installazzjoni tas-sistema (eż. `/usr/share/antigravity/antigravity`) u installazzjoni "Sħiħa" lokali tal-utent (eż. `~/AntigravityIDE_Full/antigravity-ide`) huma proċessi separati bir-runtimes tagħhom stess — kull wieħed irid jiġi mniedi mill-ġdid biż- CA injettat. Identifika liema waħda tkun qed taħdem bil-mogħdija binarja tagħha qabel ma terġa 'tniedi.
+- **Mapping ma jistax jimmira fornitur li OmniRoute jilħaq lill-host tal-aġent stess** : pereżempju Codex immappjat għal mudell `codex/` (`chatgpt.com`), meta OmniRoute jaħdem fuq il-magna li DNS tagħha jiġi ridirett. It-talba ta' OmniRoute stess imbagħad terġa' lura għall-prokura. Tonqos fuq iċ-ċertifikat. Jekk OmniRoute inbeda bi `NODE_EXTRA_CA_CERTS` jipponta lejn il-pont CA, it-talba tgħaddi, jew tirrepeti bla tmiem meta l-mudell li OmniRoute jitlob huwa mmappjat ukoll. Map għal fornitur f'host ieħor.
+- **Installazzjonijiet multipli tal-istess IDE huma indipendenti** : installazzjoni tas-sistema (eż. `/usr/share/antigravity/antigravity`) u installazzjoni "Sħiħa" lokali tal-utent (eż. `~/AntigravityIDE_Full/antigravity-ide`) huma proċessi separati bir-runtimes tagħhom stess — kull wieħed irid jiġi mniedi mill-ġdid biż- CA injettat. Identifika liema waħda qed taħdem bil-mogħdija binarja tagħha qabel ma terġa' tniedi.
 - **L-identità hija stabbilita mis-sistema tal-aġent fil-pront, mhux il-mudell routed** : meta terġa' timmappa mudell ta' aġent għal fornitur differenti, it-tweġiba xorta titlob l-identità nattiva tal-aġent (eż. Antigravity jwieġeb "Jiena mħaddem minn Gemini") minħabba li IDE jinjetta dik fis-sistema fil-pront. Ikkonferma l-backend reali `call_logs` / `proxy_logs` (`provider`, `model`, `target_format`), mhux billi tistaqsi lill-mudell min hu.
 
 ---
@@ -472,42 +468,42 @@ Jekk AgentBridge tinterċetta iżda t-talbiet kollha jfallu:
 
 ---
 
-## §7 Referenza tal-API
+## §7 API referenza
 
-Ir-rotot kollha huma `LOCAL_ONLY` (aċċessibbli biss permezz tal-loopback, infurzat qabel l-awtentikazzjoni) u `SPAWN_CAPABLE`. Ara `src/server/authz/routeGuard.ts`.
+Ir-rotot kollha huma `LOCAL_ONLY` (loopback-only, infurzati qabel l-awth) u `SPAWN_CAPABLE`. Ara `src/server/authz/routeGuard.ts`.
 
-Path bażi: `/api/tools/agent-bridge/`
+Passaġġ bażi: `/api/tools/agent-bridge/`
 
-| Metodu              | Path                                           | Deskrizzjoni                                                                                                                                |
+| Metodu              | Mogħdija                                       | Deskrizzjoni                                                                                                                                |
 | ------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET                 | `/api/tools/agent-bridge/state`                | Stat globali tas-server + detezzjoni/stat għal kull aġent                                                                                   |
-| GET                 | `/api/tools/agent-bridge/agents`               | Elenka l-aġenti rreġistrati (id, name, hosts, viability, state)                                                                             |
-| GET                 | `/api/tools/agent-bridge/agents/{id}`          | Stat ta’ aġent wieħed (konfigurazzjoni tal-mira + detezzjoni + stat maħżun)                                                                 |
-| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | Aġġorna `setup_completed` għall-aġent                                                                                                       |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | Ħaddem prova ta’ detezzjoni għall-aġent (`installed`, `version?`, `path?`)                                                                  |
-| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | Attiva/iddiżattiva d-DNS għall-aġent (`{enabled: boolean}`)                                                                                 |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Immappjar tal-mudelli għall-aġent                                                                                                           |
-| PUT                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Issostitwixxi l-immappjar tal-mudelli                                                                                                       |
-| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | Irrestawra l-valuri predefiniti: neħħi l-ispoofing tad-DNS ta’ dan l-aġent, neħħi l-immappjar tiegħu u rrisettja l-istat tiegħu (ara §3.6)  |
-| POST                | `/api/tools/agent-bridge/server`               | Ibda/waqqaf/erġa’ ibda s-server (`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                                     |
-| GET                 | `/api/tools/agent-bridge/cert`                 | Stat taċ-ċertifikat (`exists`, `trusted`, `path`)                                                                                           |
-| POST                | `/api/tools/agent-bridge/cert`                 | Afda (installa) l-CA ewlenija tal-MITM                                                                                                      |
-| DELETE              | `/api/tools/agent-bridge/cert`                 | Neħħi l-fiduċja (neħħi) mill-CA ewlenija tal-MITM — idempotenti (ara §3.6)                                                                  |
-| POST                | `/api/tools/agent-bridge/cert/regenerate`      | Iġġenera mill-ġdid iċ-ċertifikat attiv mingħajr ma tbiddel il-mudell taċ-ċertifikat (leaf legat, jew rotazzjoni tal-CA ewlenija — ara §3.1) |
-| GET                 | `/api/tools/agent-bridge/cert/download`        | Ixxandar iċ-ċertifikat PEM attiv għat-tniżżil (`ca.crt` taħt il-mudell tal-CA ewlenija, `server.crt` fuq installazzjoni b’leaf legat)       |
-| GET                 | `/api/tools/agent-bridge/bypass`               | Elenka l-mudelli tal-bypass (`default` + `user`)                                                                                            |
-| POST                | `/api/tools/agent-bridge/bypass`               | Issostitwixxi kompletament il-mudelli tal-bypass definiti mill-utent                                                                        |
-| DELETE              | `/api/tools/agent-bridge/bypass?pattern=...`   | Neħħi mudell wieħed tal-bypass definit mill-utent                                                                                           |
-| GET                 | `/api/tools/agent-bridge/diagnose`             | Awto-test tal-pipeline tal-qbid (ara §3.6)                                                                                                  |
-| POST                | `/api/tools/agent-bridge/repair`               | Ħoll l-istat tas-sistema MITM li tħalla orfni (ara §3.6)                                                                                    |
-| GET                 | `/api/tools/agent-bridge/config`               | Esporta l-konfigurazzjoni portabbli f’JSON (ara §3.7)                                                                                       |
-| POST                | `/api/tools/agent-bridge/config`               | Importa l-konfigurazzjoni portabbli f’JSON (ara §3.7)                                                                                       |
-| GET                 | `/api/tools/agent-bridge/upstream-ca`          | Ikseb il-path konfigurat tal-CA upstream                                                                                                    |
-| POST                | `/api/tools/agent-bridge/upstream-ca`          | Ivvalida + ippersisti l-path tal-CA upstream                                                                                                |
-| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | Ivvalida biss (dry-run) path ta’ CA upstream — ma jippersistihx                                                                             |
-| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | Modalità ta’ qbid TPROXY bi deċifrar trasparenti — ara `docs/security/MITM-TPROXY-DECRYPT.md` (git; mhux ikkompilat f’`/docs`)              |
+| GET                 | `/api/tools/agent-bridge/state`                | L-istat globali tas-server + għal kull aġent detection/status                                                                               |
+| GET                 | `/api/tools/agent-bridge/agents`               | Elenka l-aġenti reġistrati (id, isem, hosts, vijabbiltà, stat)                                                                              |
+| GET                 | `/api/tools/agent-bridge/agents/{id}`          | Stat ta' aġent wieħed (target config + detection + state stored)                                                                            |
+| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | Update `setup_completed` ghal agent                                                                                                         |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | Mexxi sonda ta' skoperta għall-aġent (`installed`, `version?`, `path?`)                                                                     |
+| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | Enable/disable DNS għall-aġent (`{enabled: boolean}`)                                                                                       |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Mappings mudell għall-aġent                                                                                                                 |
+| PUT                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Ibdel il-mappings tal-mudell                                                                                                                |
+| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | Irrestawra l-inadempjenza: un-spoof dan l-aġent DNS, ikklerja l-immappjar tiegħu, reset l-istat tiegħu (ara §3.6)                           |
+| POST                | `/api/tools/agent-bridge/server`               | server Start/stop/restart (`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                                           |
+| GET                 | `/api/tools/agent-bridge/cert`                 | Status taċ-ċert (`exists`, `trusted`, `path`)                                                                                               |
+| POST                | `/api/tools/agent-bridge/cert`                 | Trust (installa) l-għerq MITM CA                                                                                                            |
+| DELETE              | `/api/tools/agent-bridge/cert`                 | Untrust (neħħi) l-għerq MITM CA — idempotent (ara §3.6)                                                                                     |
+| POST                | `/api/tools/agent-bridge/cert/regenerate`      | Iġġenera mill-ġdid iċ-ċertifikat attiv mingħajr ma tbiddel il-mudell taċ-ċert (werqa tal-wirt, jew rotazzjoni tal-għeruq tal-CA — ara §3.1) |
+| GET                 | `/api/tools/agent-bridge/cert/download`        | Tistrimja ċ-ċert PEM attiv għat-tniżżil (`ca.crt` taħt il-mudell root-CA, `server.crt` fuq installazzjoni tal-weraq tal-wirt)               |
+| GET                 | `/api/tools/agent-bridge/bypass`               | Lista mudelli ta' bypass (`default` + `user`)                                                                                               |
+| PUT / POST          | `/api/tools/agent-bridge/bypass`               | Ibdel mudelli ta 'bypass definiti mill-utent bl-ingrossa; is-server jaqrahom meta jibda                                                     |
+| DELETE              | `/api/tools/agent-bridge/bypass?pattern=...`   | Neħħi mudell wieħed ta' bypass definit mill-utent                                                                                           |
+| GET                 | `/api/tools/agent-bridge/diagnose`             | Autotest tal-pipeline tal-qbid (ara §3.6)                                                                                                   |
+| POST                | `/api/tools/agent-bridge/repair`               | Ħoll l-istat tas-sistema MITM orfni (ara §3.6)                                                                                              |
+| GET                 | `/api/tools/agent-bridge/config`               | Esporta konfigurazzjoni portabbli JSON (ara §3.7)                                                                                           |
+| POST                | `/api/tools/agent-bridge/config`               | Importa konfigurazzjoni portabbli JSON (ara §3.7)                                                                                           |
+| GET                 | `/api/tools/agent-bridge/upstream-ca`          | Ikseb konfigurat upstream CA mogħdija                                                                                                       |
+| POST                | `/api/tools/agent-bridge/upstream-ca`          | Validate + jippersistu upstream CA path                                                                                                     |
+| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | Validate-only (dry-run) mogħdija CA upstream — ma tippersistix                                                                              |
+| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | TPROXY mod ta' qbid trasparenti-decrypt — ara `docs/security/MITM-TPROXY-DECRYPT.md` (git; mhux miġbura `/docs`)                            |
 
-Skemi OpenAPI sħaħ: `docs/openapi.yaml` → tag `AgentBridge`.
+Sħiħ OpenAPI schemas: `docs/openapi.yaml` → tag `AgentBridge`.
 
 ---
 

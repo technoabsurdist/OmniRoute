@@ -741,7 +741,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Pakeisti teikėjo mazgų reitingą:** `POST /v1/rerank` taip pat nukreipia į su OpenAI suderinamus teikėjo mazgus (oMLX, vLLM, Infinity , TEI už šliuzo ir kt.), adresuotus `<node-prefix>/<model>`. Atgaliniai mazgai (`localhost`, `127.0.0.1`, `172.16.0.0/12`) visada tinkami, taip pat prieglobos pavadinimai, kuriuos operatorius išvardija `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (pvz., Docker/Compose paslaugos pavadinimas, pvz. `http://reranker:8080/v1`; jie iškviečiami tiesiogiai, niekada per `HTTP(S)_PROXY` arba ryšio prisegtą tarpinį serverį). Bet kurio kito pagrindinio kompiuterio — a LAN dėžutė arba Tailscale peer — mazgai tinka tik tada, kai operatorius įgalina `RERANK_REMOTE_PROVIDER_NODES` funkcijos vėliavėlę** ir** mazgo bazinė URL perduoda teikėjo išeinančio URL politiką (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Atminties variklio pertvarkymo veiksmas iškviečia šį maršrutą per kilpą, todėl ta pati taisyklė taikoma `rerankProviderModel` atminties nustatymuose.
 >
-> **Vietinio serverio formos:** mazgas vadinamas `<base>/v1/rerank`, o 404 - `<base>/rerank` (begalybė, TEI). Prieš srovę esančiame korpuse yra ir Cohere/OpenAI rašyba (`documents`, `return_documents`), ir TEI rašyba (`texts`, `return_text`), o atsakas prieš srovę normalizuojamas pagal Cohere apvalkalą: TEI tuščias `[{index, score, text}]`, `{results: [{index, score}]}` iš plono kliento šliuzo ir grįžtamojo į kliento `{results: [{index, relevance_score, document?}]}` `{data: [...]}` surūšiuota pagal balą ir nustatyta `top_n`.
+> **Vietinio serverio formos:** mazgas vadinamas `<base>/v1/rerank`, o 404 - `<base>/rerank` (begalybė, TEI). Pagrindas URL kurio kelias jau baigiasi `/rerank` arba `/reranks` vadinamas kaip yra — pridedant ten `/v1/rerank` sudarytų dvigubą kelią (`…/v1/reranks/v1/rerank`), kuris 404s. Prieš srovę esančiame korpuse yra ir Cohere/OpenAI rašyba (`documents`, `return_documents`), ir TEI rašyba (`texts`, `return_text`), o atsakas prieš srovę normalizuojamas pagal Cohere apvalkalą: TEI tuščias `[{index, score, text}]`, `{results: [{index, score}]}` iš plono kliento šliuzo ir atgalinio kliento šliuzo `{results: [{index, relevance_score, document?}]}` `{data: [...]}` surūšiuoti pagal balą ir apriboti `top_n`.
 
 > **Tiekėjo mazgo atradimas:** modeliai su OpenAI suderinamame teikėjo mazge rodomi `GET /v1/models` po mazgo priešdėliu. Eilutės, kuriose nėra galutinio taško metaduomenų (būdinga vietiniams `/v1/models` sąrašams), paveldi mazgo `apiType`, todėl `embeddings` mazgo modeliai yra `type: "embedding"`, o `rerank` mazgo modeliai yra `type: "rerank"` o ne numatytuosius pokalbius; Aiškus `supportedEndpoints` sinchronizuotoje arba rankiniu būdu pridėtoje eilutėje vis tiek turi pirmenybę.
 
@@ -1594,7 +1594,7 @@ Kanalo modelis (`latest` = v3 iki 4.0 GA, `next` = rc, `nightly` = `develop` sta
 
 ---
 
-## Garso transkribavimas
+## Garso transkripcija
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1602,62 +1602,39 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Transkribuokite garso failus naudodami bet kurį sukonfigūruotą STT teikėją. Pirmasis kelio
-segmentas parenka savąjį teikėją (`openai/…`, `deepgram/…`). Tarpiniai serveriai, kurie
-iš naujo eksportuoja kito tiekėjo modelį, naudoja kvalifikuotą identifikatorių
-(`openrouter/deepgram/nova-3`).
+Transkribuokite garso failus naudodami bet kurį sukonfigūruotą STT teikėją. Pirmasis kelio segmentas pasirenka vietinį teikėją (`openai/…`, `deepgram/…`). Šliuzai, pakartotinai eksportuojantys kito pardavėjo modelį, naudoja kvalifikuotą ID (`openrouter/deepgram/nova-3`).
 
-Skirtuke **Teksto vertimas iš kalbos** pasirinkite **Codex Transcribe (OAuth)** arba siųskite
-`model=cx/transcribe` (`codex/transcribe` taip pat veikia). OmniRoute pakartotinai naudoja
-esamą Codex OAuth ryšį ir siunčia įrašą į vidinį ChatGPT transkribavimo galinį punktą.
+Pasirinkite**Codex transkribuoti (OAuth)** esančiame** Kalba į tekstą** skirtuką arba atsiųskite `model=cx/transcribe` (veikia ir `codex/transcribe` ). OmniRoute pakartotinai naudoja esamą Codex OAuth ryšį ir siunčia įrašą į vidinį ChatGPT transkripcijos tašką.
 
-> **Neoficialus galinis punktas.** Tai nėra dokumentuota OpenAI API. Garso įrašas siunčiamas
-> į OpenAI naudojant Codex OAuth paskyrą (per ryšio sukonfigūruotą tarpinį serverį), o
-> galinis punktas gali būti pakeistas arba nustoti veikti be įspėjimo. Jis pasirenkamas tik
-> pagal modelį: `cx/transcribe` niekada nepasirenkamas automatiškai. Naudokite jį tik garso
-> įrašams, kuriuos turite teisę siųsti į OpenAI.
+> **Neoficialus galutinis taškas.** Tai nėra dokumentais patvirtintas OpenAI API. Garsas siunčiamas į OpenAI naudojant Codex OAuth paskyrą (per ryšio sukonfigūruotą tarpinį serverį), o galutinis taškas gali pasikeisti arba nustoti veikti be įspėjimo. Tai pasirenkama tik pagal modelį: `cx/transcribe` niekada nepasirenkamas automatiškai. Naudokite jį tik garsui, kurį turite teisę siųsti į OpenAI.
 
-Šis modelis priima iki 25 MiB dydžio ir 120 sekundžių trukmės daugialypės terpės
-`file`. Pasirinktinis `response_format` gali būti `json` (numatytoji reikšmė, su
-`text` lauku) arba `text`. Kalba, raginimai, laiko žymos ir subtitrų formatai nepalaikomi.
-FFmpeg vietoje konvertuoja garsą į monofoninį 16 kHz PCM16 WAV. FFmpeg turi būti
-`PATH`: numatytajame Docker atvaizde jo nėra, todėl sukurkite atvaizdą naudodami
-`--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Be FFmpeg užklausa nepavyksta su 503.
+Šis modelis priima kelių dalių `file` iki 25 MiB ir 120 sekundžių. Pasirenkamas `response_format` yra `json` (numatytasis, su `text` lauku) arba `text`. Kalba, raginimai, laiko žymos ir subtitrų formatai nepalaikomi. FFmpeg konvertuoja garsą vietoje į mono 16 kHz PCM16 WAV. FFmpeg turi būti `PATH`: numatytasis Docker vaizdas jo neįtrauktas, todėl kurkite naudodami `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Be FFmpeg užklausa nepavyksta naudojant 503.
 
-**Užklausa:**
+**Prašymas:**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**Atsakas:**
+**Atsakymas:**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Modelių identifikatorių pavyzdžiai:** `openai/whisper-1` (reikalingas OpenAI raktas),
-`openrouter/deepgram/nova-3` (reikalingas OpenRouter raktas),
-`deepgram/nova-3` (reikalingas savasis Deepgram raktas). Paprasta
-`deepgram/nova-3` užklausa **nenaudoja** OpenRouter.
+**Modelių ID pavyzdžiai:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Priešdėlis pasirenka teikėją. Kai tas teikėjas neturi rakto, užklausa siunčiama pirmam prijungtam teikėjui, kuris išvardija tą patį modelį ir kurio jūsų API raktas neužblokuoja, todėl `deepgram/nova-3` pereina per OpenRouter, jei tik OpenRouter turi raktą. Pasirinktinio teikėjo garsas lieka tam teikėjui.
 
 **Palaikomi formatai:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** failų režimo transkribavimas per Gemini Live
-WebSocket (reikalingas Gemini API raktas). Įkėlimas konvertuojamas į 16 kHz monofoninį PCM naudojant `ffmpeg`
-(turi būti `PATH`, nebent failas jau yra 16 kHz monofoninis PCM WAV), perduodamas į seansą, o
-galutinis tekstas grąžinamas kaip `{ "text": "..." }`. Pasirinktiniai `language` ir `prompt` formų laukai
-persiunčiami. Apribojimai: įkėlus didesnį nei 25 MiB failą arba iššifravus ilgesnį nei 10 minučių garso įrašą
-grąžinamas `413`; jei konvertavimas trunka ilgiau nei 60 s, jis nutraukiamas ir grąžinamas `504`. API raktas
-siunčiamas tik `x-goog-api-key` antraštėje, niekada ne WebSocket URL.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** naudokite `json` formatą su `gpt-transcribe`. Tam reikia kartotinių `languages[]` ir `keywords[]` formų laukų; vienas `language` persiunčiamas kaip `languages[]`. Laiko žymoms `verbose_json`, `srt` arba `vtt` naudokite `whisper-1`, kuri OpenAI išsijungia 2027-02-26 kartu su `/v1/audio/translations`.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** failo režimo transkripcija per Gemini Live WebSocket (reikia Gemini API rakto). Įkėlimas konvertuojamas į 16 kHz mono PCM su `ffmpeg` (turi būti įjungtas `PATH`, nebent failas jau yra 16 kHz mono PCM WAV), perduodamas srautu į sesiją ir baigtas tekstas grąžinamas kaip `{ "text": "..." }`. Persiunčiami pasirinktiniai `language` ir `prompt` formos laukai. Ribos: įkėlimai virš 25 MiB arba iššifruotas garsas, ilgesnis nei 10 minučių, atsakymas `413`; konversija, kuri trunka ilgiau nei 60 s, užmušama ir atsako `504`. Raktas API siunčiamas tik `x-goog-api-key` antraštėje, niekada WebSocket URL.
 
 ---
 

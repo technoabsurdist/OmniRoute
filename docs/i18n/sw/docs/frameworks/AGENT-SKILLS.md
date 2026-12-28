@@ -147,30 +147,30 @@ Tazama [A2A-SERVER.md](./A2A-SERVER.md) kwa maelezo ya itifaki.
 
 ### Ujuzi wa API (23)
 
-| ID                     | Eneo               | Sehemu ya Kuingia                      |
-| :--------------------- | :----------------- | :------------------------------------- |
-| `omni-auth`            | mwandishi          | Auth + kikao cha usimamizi             |
-| `omni-providers`       | watoa huduma       | Usimamizi wa uunganisho wa mtoaji      |
-| `omni-models`          | mifano             | Katalogi ya mfano na uwezo             |
-| `omni-combos-routing`  | combos-routing     | Mikakati ya uelekezaji wa Combo        |
-| `omni-api-keys`        | funguo za api      | API usimamizi muhimu                   |
-| `omni-usage-logs`      | magogo ya matumizi | Kumbukumbu za matumizi na gharama      |
-| `omni-budget`          | bajeti             | Walinzi wa bajeti                      |
-| `omni-settings`        | mipangilio         | Mipangilio ya kimataifa                |
-| `omni-proxies`         | wakala             | Usimamizi wa bwawa la wakala           |
-| `omni-cache`           | akiba              | Semantic + kache ya haraka             |
-| `omni-compression`     | mgandamizo         | Injini za ukandamizaji wa muktadha     |
-| `omni-context-rtk`     | muktadha-rtk       | RTK compression                        |
-| `omni-resilience`      | uthabiti           | Wavunjaji wa mzunguko + baridi         |
-| `omni-cli-tools`       | cli-zana           | CLI REST wakala                        |
-| `omni-tunnels`         | vichuguu           | Usimamizi wa handaki                   |
-| `omni-sync-cloud`      | kusawazisha-wingu  | Usawazishaji wa wingu                  |
-| `omni-db-backups`      | db-chelezo         | Hifadhi hifadhidata                    |
-| `omni-webhooks`        | vijiti vya wavuti  | Mtangazaji wa tukio la Webhook         |
-| `omni-mcp`             | mcp                | seva ya MCP (zana 110, usafirishaji 3) |
-| `omni-agents-a2a`      | agents-a2a         | itifaki ya wakala A2A                  |
-| `omni-version-manager` | meneja wa toleo    | Toleo na usimamizi wa sasisho          |
-| `omni-inference`       | makisio            | Maoni ya moja kwa moja / kukamilika    |
+| ID                     | Eneo               | Sehemu ya Kuingia                         |
+| :--------------------- | :----------------- | :---------------------------------------- |
+| `omni-auth`            | mwandishi          | Auth + kikao cha usimamizi                |
+| `omni-providers`       | watoa huduma       | Usimamizi wa uunganisho wa mtoaji         |
+| `omni-models`          | mifano             | Katalogi ya mfano na uwezo                |
+| `omni-combos-routing`  | combos-routing     | Mikakati ya uelekezaji wa Combo           |
+| `omni-api-keys`        | funguo za api      | API usimamizi muhimu                      |
+| `omni-usage-logs`      | magogo ya matumizi | Kumbukumbu za matumizi na gharama         |
+| `omni-budget`          | bajeti             | Walinzi wa bajeti                         |
+| `omni-settings`        | mipangilio         | Mipangilio ya kimataifa                   |
+| `omni-proxies`         | wakala             | Usimamizi wa bwawa la wakala              |
+| `omni-cache`           | akiba              | Semantic + kache ya haraka                |
+| `omni-compression`     | mgandamizo         | Injini za ukandamizaji wa muktadha        |
+| `omni-context-rtk`     | muktadha-rtk       | RTK compression                           |
+| `omni-resilience`      | uthabiti           | Wavunjaji wa mzunguko + baridi            |
+| `omni-cli-tools`       | cli-zana           | CLI REST wakala                           |
+| `omni-tunnels`         | vichuguu           | Usimamizi wa tunnel                       |
+| `omni-sync-cloud`      | kusawazisha-wingu  | Usawazishaji wa wingu                     |
+| `omni-db-backups`      | db-chelezo         | Hifadhi hifadhidata                       |
+| `omni-webhooks`        | vijiti vya wavuti  | Mtangazaji wa tukio la Webhook            |
+| `omni-mcp`             | mcp                | seva ya MCP (stdio, SSE, mkondo wa HTTP ) |
+| `omni-agents-a2a`      | agents-a2a         | itifaki ya wakala A2A                     |
+| `omni-version-manager` | meneja wa toleo    | Toleo na usimamizi wa sasisho             |
+| `omni-inference`       | makisio            | Maoni ya moja kwa moja / kukamilika       |
 
 ### Ujuzi wa CLI (21)
 

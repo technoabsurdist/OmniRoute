@@ -12,16 +12,16 @@ OmniRoute include un sistem complet de gestionare a proxy-urilor, care vă permi
 
 ## Cuprins
 
-- [De ce să utilizați proxy-uri?](#why-use-proxies)
-- [Prezentare generală a arhitecturii](#architecture-overview)
+- [De ce să folosiți proxy?](#why-use-proxies)
+- [Privire de ansamblu asupra arhitecturii](#architecture-overview)
 - [Sistem proxy pe 4 niveluri](#4-level-proxy-system)
-- [Registru de proxy-uri (CRUD)](#proxy-registry-crud)
-- [Piața gratuită 1proxy](#1proxy-free-proxy-marketplace)
-- [Rotația proxy-urilor](#proxy-rotation)
-- [Evitarea detectării și operarea discretă](#anti-detection--stealth)
-- [Moduri pentru proxy-ul din amonte](#upstream-proxy-modes)
-- [Interfața tabloului de bord](#dashboard-ui)
-- [Referință API](#api-reference)
+- [Registrul proxy (CRUD)](#proxy-registry-crud)
+- [1 piață gratuită de proxy](#1proxy-free-proxy-marketplace)
+- [Rotație proxy](#rotation-strategies)
+- [Anti-Detecție și Stealth](#anti-detection--stealth)
+- [Moduri proxy în amonte](#upstream-proxy-modes)
+- [Tabloul de bord UI](#dashboard-ui)
+- [API Referință](#api-reference)
 - [Variabile de mediu](#environment-variables)
 - [Depanare](#troubleshooting)
 

@@ -170,7 +170,7 @@ refactor(db): consolidate rate limit tables
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -218,7 +218,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 - Նրա `--check-coverage` դրոշներն ապահովում են 60% statements/lines/functions/branches. Դա [`AGENTS.md`](../../../AGENTS.md) ում Hard Rule 9-ի բացարձակ հատակն է, ոչ թե այն բարը, որը որոշում է ձգման հարցումը:
 - Արգելափակող գիծը ծածկույթն է. `coverage.*` չափումները [`config/quality/quality-baseline.json`](../../../config/quality/quality-baseline.json) ում, դատված CI ով** Ծածկույթ** ստուգել. Կարդացեք ընթացիկ արժեքները այդ ֆայլից, այլ ոչ թե փաստաթղթից. թողարկումը խստացնում է դրանք `npm run quality:ratchet -- --update` ով: Վազքը, որն անցնում է 60% հատակը, դեռևս կարող է ձախողել արգելանիվը:
 - Տիպիկ զարգացման մեքենայի վրա մոնոլիտ `npm run test:coverage` կարող է չավարտվել: Ամբողջ հավաքակազմը գրում է տասնյակ գիգաբայթ հում V8 ծածկույթ, և `c8` ամբողջը ծալում է վազքի վերջում: CI այդպես չի աշխատում: Յուրաքանչյուր միավորի բեկորը ծալում է իր ծածկույթը, և Ծածկույթի աշխատանքը միավորում է բեկորի արդյունքները մեկ հաշվետվության մեջ ( [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md), բաժիններ «Միավորի ծածկույթ. միաձուլված յուրաքանչյուր բեկորի համար» և «Ծածկույթի արգելանիվն աշխատում է `test-coverage` ով»):
-- Արդյունքը կարդալու համար, որը որոշում է ձգման հարցումը, բացեք այն** Ծածկույթ** ստուգել. Աշխատանքի ամփոփագիրը պարունակում է լուսաբանման հաշվետվությունը և զրահի արդյունքը, իսկ `coverage-report` արտեֆակտը պարունակում է `coverage-summary.json` և `coverage-report.md`: Աշխատանքն աշխատում է միայն այն ժամանակ, երբ յուրաքանչյուր միավորի բեկորը վազեց և անցավ: Նախագծի ձգման հարցումի դեպքում, pull-ի հարցումով, CI ը դասակարգվում է որպես կոդի փոփոխություններ չունեցող կամ կարմիր բեկորից հետո,** Ծածկույթ** ցուցադրվում է որպես բաց թողնված՝ առանց ամփոփագրի կամ արտեֆակտի: Ոչ սևագիր քաշելու հարցումով, որը փոխում է կոդը և բացվել է այս պահոցի մասնաճյուղից,**PR Ծածկույթ Մեկնաբանություն** Աշխատանքը հրապարակում է հաշվետվությունը որպես մեկնաբանություն: Երբ Coverage-ը չաշխատեց, այդ մեկնաբանությունն ասում է, որ ծածկույթի արտեֆակտը հասանելի չէր:
+- Արդյունքը կարդալու համար, որը որոշում է ձգման հարցումը, բացեք այն** Ծածկույթ** ստուգել. Աշխատանքի ամփոփագիրը պարունակում է լուսաբանման հաշվետվությունը և մատնանշման արդյունքը, իսկ `coverage-report` արտեֆակտը պարունակում է `coverage-summary.json` և `coverage-report.md`: Աշխատանքն աշխատում է միայն այն ժամանակ, երբ յուրաքանչյուր միավորի բեկորը վազեց և անցավ: Նախագծի ձգման հարցումի դեպքում, pull-ի հարցումով, CI ը դասակարգվում է որպես կոդի փոփոխություններ չունեցող կամ կարմիր բեկորից հետո,** Ծածկույթ** ցուցադրվում է որպես բաց թողնված՝ առանց ամփոփագրի կամ արտեֆակտի: Ոչ սևագիր քաշելու հարցումով, որը փոխում է կոդը և բացվել է այս պահոցի մասնաճյուղից,**PR Ծածկույթ Մեկնաբանություն** Աշխատանքը հրապարակում է հաշվետվությունը որպես մեկնաբանություն: Երբ Coverage-ը չաշխատեց, այդ մեկնաբանությունն ասում է, որ ծածկույթի արտեֆակտը հասանելի չէր:
 - Եթե PR փոխում է արտադրության կոդը `src/`, `open-sse/`, `electron/` կամ `bin/` ում, այն պետք է ավելացնի կամ թարմացնի ավտոմատ թեստերը նույն PR ում:
 - `npm run coverage:report` տպում է մանրամասն ֆայլ առ ֆայլ հաշվետվություն վերջին լուսաբանման գործարկումից
 - `npm run test:coverage:legacy` պահպանում է ավելի հին չափանիշը պատմական համեմատության համար
@@ -228,7 +228,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 
 Նախքան PR բացելը, օգտագործեք [Contribution Golden Path-ը](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) ՝ ձեր փոխածի համար կենտրոնացված օղակը գործարկելու համար: Ամբողջ միավորի փաթեթը (հատված CI ով, տե՛ս [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ), Vitest, ծածկույթի հատակը և զրահը (տես վերևում գտնվող «Ծածկույթի նշումները») և արտադրության կառուցումը CI ի պատասխանատվությունն է, — դրանք տեղական գործարկելը ազդանշան չի տալիս, որ PR ստուգումները արդեն չեն տա ձեզ, իսկ ավելի փոքր մեքենաներում այն կարող է հագեցնել հյուրընկալողը (#8084):
 
-- Գործարկեք փորձնական ֆայլերը, որոնք ծածկում են ձեր փոփոխությունը՝ `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- Գործարկեք փորձնական ֆայլերը, որոնք ծածկում են ձեր փոփոխությունը՝ `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - Run `npm run lint`
 - Ներառեք կամ թարմացրեք ավտոմատ թեստերը նույն PR ում, երբ արտադրության ծածկագիրը փոխվում է
 - `node:test` ֆայլերում դրեք ամեն վերին մակարդակի `await` (օրինակ՝ `await import(...)`) առաջին `test()` / `describe()` առաջ: `--test-force-exit` տակ, այն հետո գրանցված թեստերը երբեք չեն կարող լուռ գործարկել (#18045, ուժի մեջ է `npm run check:test-tla-order` կողմից)
@@ -240,7 +240,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 - Մատակարարի թարգմանիչներ և ձևաչափի փոխակերպում
 - Փոխարժեքի սահմանափակում, անջատիչ և ճկունություն
 - Իմաստային քեշ, անզորություն, առաջընթացի հետևում
-- Տվյալների բազայի գործառնություններ և սխեման (21 DB մոդուլ)
+- Տվյալների բազայի գործառնություններ և սխեման
 - OAuth հոսքերը և նույնականացումը
 - API վերջնակետի վավերացում (Zod v4)
 - MCP սերվերի գործիքներ և շրջանակի կիրարկում
@@ -296,7 +296,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -314,7 +314,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -406,7 +406,7 @@ docs/
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. Բացեք PR ն և ավելացրեք `Closes #<issue>` դրա նկարագրությանը:

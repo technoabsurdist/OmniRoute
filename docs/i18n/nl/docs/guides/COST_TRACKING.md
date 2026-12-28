@@ -47,11 +47,12 @@ Omdat het bedrag een schatting is:
 De kosten komen uit de samengevoegde prijstabel in [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), in deze volgorde van prioriteit (** hoogste eerst** ):
 
 1. **Gebruikersoverschrijvingen** — prijzen ingesteld in het dashboard of via `PATCH /api/pricing` (de `pricing` naamruimte).
-2. **models.dev-synchronisatie** — -prijzen opgehaald uit `https://models.dev/api.json` (de `models_dev_pricing` naamruimte).
-3. **LiteLLM -synchronisatie** — prijzen opgehaald uit de openbare `model_prices_and_context_window.json` van LiteLLM(de `pricing_synced` naamruimte).
-4. **Hardgecodeerde standaardwaarden** — tarieven verzonden in [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
+2. **Catalogus van leveranciers** — de prijs die een aanbieder voor zijn eigen model publiceert in `/v1/models`, opgeslagen bij de modellenlijst wanneer deze wordt geïmporteerd of gesynchroniseerd. Alleen voor aanbieders waarvan de registerinvoer `catalogPricing` instelt, omdat catalogi het niet eens zijn over de eenheid. Vandaag is dat FreeTheAi. Wanneer accounts verschillende prijzen voor een model zien, wordt het hoogste tarief van elke soort gebruikt.
+3. **models.dev-synchronisatie** — -prijzen opgehaald uit `https://models.dev/api.json` (de `models_dev_pricing` naamruimte).
+4. **LiteLLM -synchronisatie** — prijzen opgehaald uit de openbare `model_prices_and_context_window.json` van LiteLLM(de `pricing_synced` naamruimte).
+5. **Hardgecodeerde standaardwaarden** — tarieven verzonden in [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
 
-Voor dezelfde provider/model overschrijven waarden uit lagen met een hogere prioriteit overeenkomende velden in lagere lagen; velden die ontbreken in een bovenste laag kunnen toch afkomstig zijn uit een lagere laag. De volgorde staat vast, zelfs als beide onafhankelijke synchronisatietaken tegelijkertijd worden uitgevoerd. `GET /api/pricing?includeSources=1` retourneert `pricing` en `sourceMap`, waarvan de labels per model (`user`, `modelsDev`, `litellm`, `default`) de laag met de hoogste prioriteit identificeren die dat model bevat.
+Voor dezelfde provider/model overschrijven waarden uit lagen met een hogere prioriteit overeenkomende velden in lagere lagen; velden die ontbreken in een bovenste laag kunnen toch afkomstig zijn uit een lagere laag. De volgorde staat vast, zelfs als beide onafhankelijke synchronisatietaken tegelijkertijd worden uitgevoerd. `GET /api/pricing?includeSources=1` retourneert `pricing` en `sourceMap`, waarvan de labels per model (`user`, `catalog`, `modelsDev`, `litellm`, `default`) de laag met de hoogste prioriteit identificeren die dat model bevat.
 
 **LiteLLM -synchronisatie** is opt-in, standaard uitgeschakeld. De omgevingsvariabelen (zie [`.env.example`](../../.env.example) ) zijn:
 
@@ -122,43 +123,29 @@ Er wordt geen historische speech/image heffing uitgevonden of aangevuld. De fact
 
 ## Dashboard: de pagina Kosten
 
-De pagina **Kosten** bevindt zich op `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-De hoofdweergave is het tabblad **Kostenoverzicht**
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-dat alle gegevens laadt via `GET /api/usage/analytics`.
+De** Kosten** pagina woont op `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Het belangrijkste standpunt is de** Kostenoverzicht** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), dat alles van `GET /api/usage/analytics` laadt.
 
-Wat wordt weergegeven:
+Wat het laat zien:
 
-- **Uitgaventegels** — geschatte uitgaven voor _Vandaag (1d)_, _7d_, _30d_ en de geselecteerde
-  periode. Periodekiezer: `7d`, `30d`, `90d`, `all`.
-- **Kerncijfers** — aanvragen binnen de periode, actieve providers, actieve modellen, gemiddelde
-  kosten per aanvraag.
-- **Kostenverkenner** — een sorteerbare/filterbare tabel, gegroepeerd op **provider**, **model**,
-  **API-sleutel**, **account** of **serviceniveau**, met kosten, aanvragen, tokens, gemiddelde
-  kosten per aanvraag en aandeel van het totaal in %.
-- **Tokengebruik** — totaal aantal tokens / invoertokens / uitvoertokens en de verhouding invoer:uitvoer.
-- **Routeringsefficiëntie** — aantal fallbacks, fallbackpercentage en dekking van aangevraagde modellen.
-- **Maandprognose** — projecteert de uitgaven aan het einde van de maand op basis van het recente daggemiddelde.
-- **Periodevergelijking** — procentuele verandering tussen de eerste en tweede helft van de periode.
-- **Grafieken** — dagelijkse kostentrend, aandeel per provider (cirkeldiagram), belangrijkste providers, belangrijkste modellen, kosten
-  per API-sleutel, kosten per account, wekelijks gebruikspatroon en een activiteitenheatmap.
-- **Exporteren** — download de huidige periode als **CSV** of **JSON** (de knoppen verschijnen
-  zodra er kostengegevens hoger dan nul zijn).
+- **Tegels uitgeven** — geschatte uitgaven voor _Vandaag (1d)_, _7d_, _30d_ en de geselecteerde periode. Bereikkiezer: `7d`, `30d`, `90d`, `all`.
+- **Kopstatistieken** — -verzoeken in venster, actieve providers, actieve modellen, gemiddelde kosten per verzoek.
+- **Kostenverkenner** — een sortable/filterable tabel gegroepeerd op** aanbieder** ,** model** ,**API sleutel** ,** rekening** , of** serviceniveau** , met kosten, verzoeken, tokens, avg cost/request en aandeel-van-totaal%.
+- **Tokengebruik** — totaal/invoer/uitvoertokens en invoer:uitvoerverhouding.
+- **Routeringsefficiëntie** — fallback-telling, fallback-percentage en dekking van het aangevraagde model.
+- **Maandelijkse voorspelling** — de uitgaven van deze maand tot nu toe, plus het recente dagelijkse gemiddelde voor elke resterende dag in de maand.
+- **Periode vergelijking** — % verandering tussen de eerste en tweede helft van het venster.
+- **Grafieken** — dagelijkse kostentrend, provideraandeel (taart), topproviders, topmodellen, kosten per API sleutel, kosten per account, wekelijks gebruikspatroon en een activiteiten-heatmap.
+- **Exporteren** — download het huidige venster als**CSV** of**JSON** (de knoppen verschijnen zodra er niet-nulkostengegevens zijn).
 
-Wanneer er geen geprijsd verkeer is, worden rijen weergegeven met het label "Verouderd / Gratis" in plaats van `$0`,
-in overeenstemming met het model voor het bijhouden van besparingen.
+Als er geen geprijsd verkeer is, worden de rijen weergegeven als een label "Legacy/Free" in plaats van `$0`, wat het model voor het bijhouden van besparingen weerspiegelt.
 
-### Gerelateerde subpagina's van Kosten
+### Gerelateerde subpagina's Kosten
 
-Het gedeelte Kosten bevat ook (allemaal onder `/dashboard/costs/`):
+In het gebied Kosten vindt u ook (allemaal onder `/dashboard/costs/`):
 
-- **Prijzen** (`/dashboard/costs/pricing`) — bekijk en overschrijf prijzen per model (geeft
-  het gedeelde tabblad Prijzen weer).
-- **Budget** (`/dashboard/costs/budget`) — stel uitgavenlimieten per bereik in (geeft het gedeelde
-  tabblad Budget weer).
-- **Quotumdeling** (`/dashboard/costs/quota-share`) — gedeelde quotumpools en weergaven van het
-  verbruikstempo.
+- **Prijzen** (`/dashboard/costs/pricing`) — prijzen per model bekijken en overschrijven (geeft het tabblad Gedeelde prijzen weer).
+- **Begroting** (`/dashboard/costs/budget`) — stelt bestedingslimieten per bereik in (geeft het gedeelde Budget-tabblad weer).
+- **Quotumaandeel** (`/dashboard/costs/quota-share`) — gedeelde quotapools en weergaven van de verbrandingssnelheid.
 
 ---
 
@@ -191,7 +178,7 @@ Deze vereisen allemaal managementauthenticatie (loopback/JWT, via `requireManage
 
 | Methode  | Eindpunt                | Doel                                                                                                                                                                    |
 | -------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Samengevoegde vierlaagse prijzen (gebruiker, models.dev, LiteLLM, standaardwaarden). `?includeSources=1` retourneert `pricing` + `sourceMap`.                           |
+| `GET`    | `/api/pricing`          | Samengevoegde vijflaagse prijzen (gebruiker, providercatalogus, models.dev, LiteLLM, standaardwaarden). `?includeSources=1` retourneert `pricing` + `sourceMap`.        |
 | `PATCH`  | `/api/pricing`          | Prijzen voor `{ provider: { model: { input, output, cached, … } } }` overschrijven.                                                                                     |
 | `DELETE` | `/api/pricing`          | Verwijder gebruikersprijsoverschrijvingen (optioneel bepaald door `?provider=&model=`); gesynchroniseerde tarieven of ingebouwde standaardwaarden blijven als fallback. |
 | `GET`    | `/api/pricing/defaults` | Toon standaard per-1M -fallback-percentages.                                                                                                                            |
@@ -222,7 +209,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Kolommen: groep, verzoeken, tokens in/out, kosten (USD) en % van totaal. Aan het einde wordt een eindtotaalregel afgedrukt (onderdrukt met `--quiet` of `--output json`).
@@ -231,18 +218,18 @@ Kolommen: groep, verzoeken, tokens in/out, kosten (USD) en % van totaal. Aan het
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Voer `omniroute usage agy` uit op de machine waarop u zich aanmeldt bij Antigravity CLI. Het stuurt [het native quotarapport](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) door van `agy usage`. Zowel `--json` als `--output json` retourneren het oorspronkelijke JSON antwoord. Het rapport hoort bij het account dat is aangemeld bij die lokale CLI. Voor gekochte tegoeden opent u het eigen [`/credits` paneel](https://antigravity.google/docs/cli/commands/credits/). Het gebruik van tegoeden is opt-in. Schakel [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) in de Antigravity CLI -instellingen in voor een in aanmerking komend persoonlijk account om credits uit te geven nadat uw abonnementsquotum is verstreken.
@@ -255,7 +242,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` leest `GET /api/pricing/defaults`. Om individuele modelprijzen te bewerken, gebruikt u de** Prijzen** dashboardpagina of `PATCH /api/pricing`.

@@ -286,7 +286,7 @@ Izmantojot šos moduļus, vienmēr importējiet datus, sinhronizāciju, OAuth, p
 | `spend/`          | `batchWriter.ts` (aizrakstīšanas buferis)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `sync/`           | `bundle.ts`, `tokens.ts` (Cloud Sync)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `system/`         | Sistēmas līmeņa palīgi                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `translator/`     | Augstākā līmeņa tulkotāju līme (deleģē `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `translator/`     | Augstākā līmeņa tulkotāja līme (deleģē `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `usage/`          | Lietojuma uzskaite: `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `versionManager/` | Automātiski atjaunināt + versijas manifestu                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `ws/`             | WebSocket tilts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -316,11 +316,11 @@ Singleton SQLite datu bāze (`getDbInstance()` in `core.ts`, WAL journaling).** 
 
 Domēna moduļi (katram pieder viena vai vairākas tabulas): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, z `core.ts`, `creditBalance.ts`, `detailedLogs.ts` `databaseSettings.ts` `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts` `readCache.ts` `quotaSnapshots.ts` `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts` `webhooks.ts`
 
-`migrations/` satur 281 versiju `.sql` failus (idempotentus, transakciju), un `migrationRunner.ts` to izpilda sāknēšanas laikā.
+`migrations/` satur 281 versiju `.sql` failu (idempotentu, transakciju), un to sāknēšanas laikā izpilda `migrationRunner.ts`.
 
-Migrēšanas laikā izveidotās tabulas (kopā 123):
+Dažas no migrācijas izveidotajām tabulām:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history` `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `key_value`, `files`, `hourly_usage_summary`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `request_detail_logs` `quota_snapshots` `reasoning_cache` `registered_keys` `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history` `webhooks` `version_manager` `provider_nodes` FTS5 virtuālās tabulas atmiņas meklēšanai).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains` `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `mcp_tool_audit`, `hourly_usage_summary`, `key_value`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits` `webhooks` `provider_nodes`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `routing_decisions` `reasoning_cache` `registered_keys` `request_detail_logs` `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments` `proxy_assignments` `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`(kā arī FTS5 virtuālās tabulas atmiņas meklēšanai).
 
 ### 3.3 `src/domain/` — Domēna slānis
 
@@ -364,7 +364,7 @@ server/
 └── cors/origins.ts        CORS origin allowlist
 ```
 
-### 3,5 `src/shared/` — Drošs koplietošanai
+### 3,5 `src/shared/` — Droši koplietošanai
 
 Sadalīt fokusētos apakšdirektorijos:
 
@@ -532,28 +532,28 @@ Sadaļā `package.json` → `bin` ir pieejami divi izpildāmie faili:
 
 ## 7. `tests/`
 
-| Direktorijs                                          | Veids                                                                                                                   |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Vienībtesti, izmantojot Node iebūvēto testu izpildītāju (1821 fails, kā arī `api/`, `auth/`, `authz/` apakšdirektoriji) |
-| `tests/integration/`                                 | Starpmoduļu un DB stāvokļa testi                                                                                        |
-| `tests/e2e/`                                         | Playwright lietotāja saskarnes testi                                                                                    |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protokolu e2e testi                                                                                             |
-| `tests/translator/`                                  | Tulkotājam specifiski testi                                                                                             |
-| `tests/security/`                                    | Drošības regresiju testi                                                                                                |
-| `tests/load/`                                        | Slodzes/stresa testi                                                                                                    |
-| `tests/golden-set/`                                  | Atsauces izvades tulkotāja regresiju testiem                                                                            |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Atbalsta faili                                                                                                          |
+| Katalogs                                             | Tips                                                                                                                 |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Vienību testi, izmantojot Node vietējo testa palaidēju (1821 fails, kā arī `api/`, `auth/`, `authz/` apakšdirektori) |
+| `tests/integration/`                                 | Vairāku moduļu + DB stāvokļa testi                                                                                   |
+| `tests/e2e/`                                         | Playwright UI testi                                                                                                  |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protokols e2e                                                                                                |
+| `tests/translator/`                                  | Tulkotāja specifiskie testi                                                                                          |
+| `tests/security/`                                    | Drošības regresijas                                                                                                  |
+| `tests/load/`                                        | Slodzes / stresa testi                                                                                               |
+| `tests/golden-set/`                                  | Atsauces izejas tulkotāju regresijas                                                                                 |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Atbalsts                                                                                                             |
 
-Biežāk lietotās komandas:
+Izplatītas komandas:
 
-| Komanda                                                  | Ko tā izpilda                                                                           |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Visus `tests/unit/*.test.ts` testus, izmantojot Node testu izpildītāju (paralēlisms 10) |
-| `npm run test:vitest`                                    | Vitest testu komplektu (MCP, autoCombo, cache)                                          |
-| `npm run test:e2e`                                       | Playwright lietotāja saskarnes testu komplektu                                          |
-| `npm run test:protocols:e2e`                             | MCP un A2A protokolu e2e testus                                                         |
-| `npm run test:coverage`                                  | Pārklājuma slieksni (≥60% rindu/priekšrakstu/funkciju/zaru)                             |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Viena faila izpildi                                                                     |
+| Komanda                                                                                                                                       | Ko tas vada                                                                   |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Visas `tests/unit/*.test.ts`, izmantojot Node testa palaitāju (vienlaikus 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest komplekts (MCP, autoCombo, kešatmiņa)                                  |
+| `npm run test:e2e`                                                                                                                            | Playwright UI komplekts                                                       |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A protokols e2e                                                       |
+| `npm run test:coverage`                                                                                                                       | Pārklājuma vārti (≥ 60% lines/statements/functions/branches)                  |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Viena faila palaišana                                                         |
 
 ---
 

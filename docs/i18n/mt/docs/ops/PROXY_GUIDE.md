@@ -12,18 +12,18 @@ OmniRoute jinkludi sistema kompluta għall-ġestjoni tal-proxy li tippermettilek
 
 ## Werrej
 
-- [Għaliex Tuża Proxies?](#why-use-proxies)
-- [Ħarsa Ġenerali lejn l-Arkitettura](#architecture-overview)
-- [Sistema ta’ Proxy fuq 4 Livelli](#4-level-proxy-system)
-- [Reġistru tal-Proxy (CRUD)](#proxy-registry-crud)
-- [Suq Bla Ħlas ta’ 1proxy](#1proxy-free-proxy-marketplace)
-- [Rotazzjoni tal-Proxy](#proxy-rotation)
-- [Kontra s-Sejbien u Diskrezzjoni](#anti-detection--stealth)
-- [Modi tal-Proxy Upstream](#upstream-proxy-modes)
-- [Interfaċċa tad-Dashboard](#dashboard-ui)
-- [Referenza tal-API](#api-reference)
-- [Varjabbli tal-Ambjent](#environment-variables)
-- [Soluzzjoni tal-Problemi](#troubleshooting)
+- [Għaliex Uża Prokuri?](#why-use-proxies)
+- [Ħarsa ġenerali lejn l-Arkitettura](#architecture-overview)
+- [Sistema ta' Prokura ta' 4 Livelli](#4-level-proxy-system)
+- [Reġistru tal-Prokura (CRUD)](#proxy-registry-crud)
+- [1Prokura Suq Ħieles](#1proxy-free-proxy-marketplace)
+- [Rotazzjoni tal-Prokura](#rotation-strategies)
+- [Kontra l-Kxif u Stealth](#anti-detection--stealth)
+- [Modi ta' Prokura Upstream](#upstream-proxy-modes)
+- [Dashboard UI](#dashboard-ui)
+- [API Referenza](#api-reference)
+- [Varjabbli Ambjentali](#environment-variables)
+- [Issolvi l-problemi](#troubleshooting)
 
 ---
 

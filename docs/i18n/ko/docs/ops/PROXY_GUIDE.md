@@ -12,12 +12,12 @@ OmniRoute에는 업스트림 AI 제공업체 트래픽을 HTTP, HTTPS 또는 SOC
 
 ## 목차
 
-- [프록시를 사용하는 이유](#why-use-proxies)
+- [프록시를 사용하는 이유는 무엇입니까?](#why-use-proxies)
 - [아키텍처 개요](#architecture-overview)
-- [4단계 프록시 시스템](#4-level-proxy-system)
+- [4레벨 프록시 시스템](#4-level-proxy-system)
 - [프록시 레지스트리(CRUD)](#proxy-registry-crud)
-- [1proxy 무료 마켓플레이스](#1proxy-free-proxy-marketplace)
-- [프록시 순환](#proxy-rotation)
+- [1프록시 무료 마켓플레이스](#1proxy-free-proxy-marketplace)
+- [프록시 회전](#rotation-strategies)
 - [탐지 방지 및 스텔스](#anti-detection--stealth)
 - [업스트림 프록시 모드](#upstream-proxy-modes)
 - [대시보드 UI](#dashboard-ui)

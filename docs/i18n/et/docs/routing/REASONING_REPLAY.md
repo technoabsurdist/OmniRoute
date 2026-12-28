@@ -104,7 +104,8 @@ Taasesitus on lubatud, kui `requiresReasoningReplay(provider, model)` tagastab `
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 säilitada_mõtlemine; `-nothink` variandid jäävad välja)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -160,8 +161,9 @@ Vahemälu paljastab `src/app/api/cache/reasoning/route.ts` all kaks lõpp-punkti
 - **Krahhi taastamine:** Pärast taaskäivitamist on mälu tühi, kuid DB sisaldab endiselt aegumata kirjeid. Antud `tool_call_id` esimene otsing on DB tabamus; järgnevad otsingud on mälu tabamused.
 - **Täiendusmärkus:** enne provider/model nimeruumi muudatust säilinud kirjed kasutavad eelmist kokkuvõtet ja enam ei ühti; need jäävad SQLite sse kuni nende 2 h TTL aegub ja seejärel puhastatakse.
 - **Ilma põhjenduseta, ilma vahemäluta:** `cacheReasoningFromAssistantMessage` tagastab `0`, kui assistendi sõnumil pole `reasoning_content` / `reasoning` välja, seega ei maksa mittemõtlevad vastused midagi.
-- **Write on samuti suletud:** mõlemad `chatCore.ts` kõnesaidid (mittevoogedastus ja voogesitus) kutsuvad `cacheReasoningFromAssistantMessage()` ainult siis, kui `requiresReasoningReplay(provider, model)` on `true` — sama predikaat, mida loetakse külje kontrollimiseks. Installid, mis ei puuduta kordagi taasesituse pakkujat, ei maksa enam iga põhjendust kandva vastuse kirjutamise, indeksi värskendamise ja try/catch eest.
+- **Write on samuti suletud:** mõlemad `chatCore.ts` kõnesaidid (mittevoogedastus ja voogesitus) kutsuvad `cacheReasoningFromAssistantMessage()` ainult siis, kui `requiresReasoningReplay(provider, model)` on `true` — sama predikaat, mida loetakse külje kontrollimiseks. Installimised, mis ei puuduta kordagi taasesituse pakkujat, ei maksa iga põhjendust kandva vastuse kirjutamise, indeksi värskendamise ja try/catch eest.
 - **Mitteranged pakkujad:** Kui `requiresReasoningReplay` on `false` ja sihtvorming on OpenAI, siis tõlkija** ribad** väljaminevate sõnumite `reasoning_content` väljad — OpenAI Chat Completions ei aktsepteeri seda.
+- **Qwen4 oportunistlik säilitamine:** Qwen4 `preserve_thinking` vaikeseade on sisse lülitatud ja NVIDIA/Inferway aktsepteeri `reasoning_content` kajas tagasi järelkontrolli tööriista pöördetel. Need mudelid säilitavad tõelise client/translated või jäädvustatud arutluskäigu OpenAI-vormingus tööriista ajaloos ja taasesitavad vahemällu salvestatud mõtlemist Claude-i sihttööriistade ajaloos, samas kui `-nothink` variandid jäävad välistatuks ja mitteranged hostid ei saa kummagi sihtvormingu vahemälu puudumisel sünteetilist kohatäitjat.
 
 ## Muse läbipaistmatu-arutlev omandiõigus
 

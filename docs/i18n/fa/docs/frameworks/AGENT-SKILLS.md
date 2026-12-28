@@ -147,30 +147,30 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 
 ### مهارت های API (23)
 
-| ID                     | منطقه                     | نقطه ورود                      |
-| :--------------------- | :------------------------ | :----------------------------- |
-| `omni-auth`            | اعتبار                    | مدیریت جلسه Auth +             |
-| `omni-providers`       | ارائه دهندگان             | مدیریت اتصال ارائه دهنده       |
-| `omni-models`          | مدل ها                    | کاتالوگ مدل و قابلیت ها        |
-| `omni-combos-routing`  | combos-routing            | استراتژی های مسیریابی ترکیبی   |
-| `omni-api-keys`        | کلیدهای api               | مدیریت کلید API                |
-| `omni-usage-logs`      | سیاهههای مربوط به استفاده | گزارش استفاده و هزینه          |
-| `omni-budget`          | بودجه                     | نگهبانان بودجه                 |
-| `omni-settings`        | تنظیمات                   | تنظیمات جهانی                  |
-| `omni-proxies`         | پروکسی ها                 | مدیریت استخر پروکسی            |
-| `omni-cache`           | حافظه پنهان               | حافظه پنهان معنایی +           |
-| `omni-compression`     | فشرده سازی                | موتورهای فشرده سازی زمینه      |
-| `omni-context-rtk`     | context-rtk               | فشرده سازی RTK                 |
-| `omni-resilience`      | انعطاف پذیری              | کلیدهای مدار خنک کننده +       |
-| `omni-cli-tools`       | cli-tools                 | CLI tools REST proxy           |
-| `omni-tunnels`         | تونل ها                   | مدیریت تونل                    |
-| `omni-sync-cloud`      | همگام سازی ابری           | همگام سازی ابری                |
-| `omni-db-backups`      | db-backup                 | پشتیبان گیری از پایگاه داده    |
-| `omni-webhooks`        | وب هوک ها                 | توزیع کننده رویداد Webhook     |
-| `omni-mcp`             | mcp                       | سرور MCP (110 ابزار، 3 انتقال) |
-| `omni-agents-a2a`      | agents-a2a                | پروتکل عامل A2A                |
-| `omni-version-manager` | نسخه-مدیر                 | مدیریت نسخه و به روز رسانی     |
-| `omni-inference`       | استنتاج                   | استنتاج / تکمیل مستقیم         |
+| ID                     | منطقه                     | نقطه ورود                          |
+| :--------------------- | :------------------------ | :--------------------------------- |
+| `omni-auth`            | اعتبار                    | مدیریت جلسه Auth +                 |
+| `omni-providers`       | ارائه دهندگان             | مدیریت اتصال ارائه دهنده           |
+| `omni-models`          | مدل ها                    | کاتالوگ مدل و قابلیت ها            |
+| `omni-combos-routing`  | combos-routing            | استراتژی های مسیریابی ترکیبی       |
+| `omni-api-keys`        | کلیدهای api               | مدیریت کلید API                    |
+| `omni-usage-logs`      | سیاهههای مربوط به استفاده | گزارش استفاده و هزینه              |
+| `omni-budget`          | بودجه                     | نگهبانان بودجه                     |
+| `omni-settings`        | تنظیمات                   | تنظیمات جهانی                      |
+| `omni-proxies`         | پروکسی ها                 | مدیریت استخر پروکسی                |
+| `omni-cache`           | حافظه پنهان               | حافظه پنهان معنایی +               |
+| `omni-compression`     | فشرده سازی                | موتورهای فشرده سازی زمینه          |
+| `omni-context-rtk`     | context-rtk               | فشرده سازی RTK                     |
+| `omni-resilience`      | انعطاف پذیری              | کلیدهای مدار خنک کننده +           |
+| `omni-cli-tools`       | cli-tools                 | CLI tools REST proxy               |
+| `omni-tunnels`         | تونل ها                   | مدیریت تونل                        |
+| `omni-sync-cloud`      | همگام سازی ابری           | همگام سازی ابری                    |
+| `omni-db-backups`      | db-backup                 | پشتیبان گیری از پایگاه داده        |
+| `omni-webhooks`        | وب هوک ها                 | توزیع کننده رویداد Webhook         |
+| `omni-mcp`             | mcp                       | سرور MCP (stdio، SSE، HTTP stream) |
+| `omni-agents-a2a`      | agents-a2a                | پروتکل عامل A2A                    |
+| `omni-version-manager` | نسخه-مدیر                 | مدیریت نسخه و به روز رسانی         |
+| `omni-inference`       | استنتاج                   | استنتاج / تکمیل مستقیم             |
 
 ### مهارت های CLI (21)
 
@@ -191,7 +191,7 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 | `cli-a2a`             | cli-a2a              | `omniroute a2a`         |
 | `cli-tunnel`          | cli-tunnel           | `omniroute tunnel`      |
 | `cli-backup-sync`     | cli-backup-sync      | `omniroute backup`      |
-| `cli-policy-audit`    | cli-policy- audit    | `omniroute policy`      |
+| `cli-policy-audit`    | cli-policy-adit      | `omniroute policy`      |
 | `cli-batches`         | دسته های کلی         | `omniroute batches`     |
 | `cli-eval`            | cli-eval             | `omniroute eval`        |
 | `cli-plugins-skills`  | cli-plugins-skills   | `omniroute plugin`      |

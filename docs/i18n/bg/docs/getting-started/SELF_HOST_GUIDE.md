@@ -10,7 +10,7 @@
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +47,11 @@ OmniRoute доставя усъвършенстван `docker-compose.yml` с п
 
 ## Стъпка 1 — Конфигуриране (1 мин.)
 
-Изтеглете двата файла за самостоятелно хостване в празна директория, прикрепени към етикета за освобождаване, и създайте своя `.env` от шаблона:
+Изтеглете двата файла за самостоятелно хостване в празна директория и създайте своя `.env` от шаблона. Клонът `main` притежава най-новата версия:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +84,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Изтегля `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB компресиран) и `redis:8.8.5-alpine`, стартира и двата и изчаква Redis да бъде здрав, преди приложението да се стартира.
+Изтегля `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB компресиран) и `redis:8.8.6-alpine`, стартира и двата и изчаква Redis да бъде здрав, преди приложението да се стартира.
 
 ### Стъпка 3 — Проверка (30 s)
 
@@ -204,7 +204,7 @@ npm run build && npm start
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Файловете за самостоятелно хостване не са в текущата ви директория. Първо ги изтеглете (вижте [Стъпка 1](#step-1--configure-1-min) ); те се доставят от v3.8.51 нататък, така че фиксираният с етикет URLs не съществува за v3.8.50 или по-стари. На v3.8.50 използвайте [потока `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Файловете за самостоятелно хостване не са във вашата текуща директория. Първо ги изтеглете (вижте [Стъпка 1](#step-1--configure-1-min) ). Те са за v3.8.51 и по-нови. На v3.8.50 използвайте [потока `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -249,7 +249,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 
 - **`chown` хост реж** към потребителя на контейнера, така че монтирането на свързване може да се записва. Изображението се изпълнява като `node` потребител (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
 - **Включете управляван от Docker именуван том** вместо bind mount: в `docker-compose.selfhost.yml` коментирайте реда `- ./data:/app/data` и разкоментирайте алтернативата `- omniroute-data:/app/data` точно под него, плюс записа `omniroute-data:` под `volumes:` от най-високо ниво. Имайте предвид, че това променя мястото, където се съхраняват вашите данни:
-  - стартира нов том с име** празна** — при съществуваща инсталация, първо копирайте `./data` в нея или OmniRoute ще стартира като нов екземпляр;
+  - стартира нов том с име** празен** — при съществуваща инсталация, първо копирайте `./data` в нея или OmniRoute ще стартира като нов екземпляр;
   - `bin/snapshot-data.sh` и `bin/restore-data.sh` read/write `./data` на хоста директно, така че те няма да видят съдържанието на именуван том, освен ако не го архивирате отделно, например:
 
     ```bash

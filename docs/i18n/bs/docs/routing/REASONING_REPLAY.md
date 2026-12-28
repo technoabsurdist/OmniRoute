@@ -100,15 +100,16 @@ Ponovna reprodukcija je omogućena kada `requiresReasoningReplay(provider, model
 - `/deepseek-r1/i`
 - `/deepseek-reasoner/i`
 - `/deepseek-chat/i`
-- `/deepseek[-/]?v4[-.]flash/i` i `/deepseek[-/]?v4[-.]pro/i` (V4 Flash / Pro, opcijski `-free` sufiks)
+- `/deepseek[-/]?v4[-.]flash/i` i `/deepseek[-/]?v4[-.]pro/i` (V4 Flash / Pro, opcionalni `-free` sufiks)
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 reserve_thinking; `-nothink` varijante ostaju isključene)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
-Dodavanje novog striktnog provider/model znači dodavanje na jednu od ovih lista i pisanje jediničnog testa koji potvrđuje injekciju replaya. PR opis bi trebao citirati tačan uzvodni niz od 400 koji je motivirao promjenu.
+Dodavanje novog striktnog provider/model znači dodavanje na jednu od ovih lista i pisanje jediničnog testa koji potvrđuje injekciju ponavljanja. PR opis bi trebao citirati tačan uzvodni niz od 400 koji je motivirao promjenu.
 
 ## REST API
 
@@ -158,10 +159,11 @@ Keš izlaže dvije krajnje tačke pod `src/app/api/cache/reasoning/route.ts`. Ob
 
 - **čišćenje:** `cleanupReasoningCache()` čisti istekle memorijske unose i pokreće `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Zdravstveni radnici to povremeno zovu.
 - **Oporavak od rušenja:** Nakon ponovnog pokretanja, memorija je prazna, ali DB još uvijek sadrži neistekle unose. Prvo traženje za dati `tool_call_id` je DB pogodak; naknadna pretraživanja su pogoci memorije.
-- **Napomena o nadogradnji:** unosi koji su postojali prije promjene prostora imena provider/model koriste prethodni sažetak i više se ne podudaraju; oni ostaju u SQLite dok njihova 2 h TTL ne istekne, a zatim se čiste.
-- **Bez obrazloženja, bez predmemorije:** `cacheReasoningFromAssistantMessage` vraća `0` kada poruka pomoćnika nema polje `reasoning_content` / `reasoning`, tako da odgovori bez razmišljanja ne koštaju ništa.
-- **Pisanje je također zatvoreno:** obje lokacije poziva u `chatCore.ts` (ne-streaming i streaming) pozivaju samo `cacheReasoningFromAssistantMessage()` kada je `requiresReasoningReplay(provider, model)` `true` — isti predikat provjerava strane čitanja. Instalacije koje nikada ne dotiču provajdera replaya prestaju da plaćaju za pisanje, ažuriranje indeksa i try/catch za svaki odgovor koji ima argumentaciju.
-- **Nestrogi pružaoci usluga:** Kada je `requiresReasoningReplay` `false`, a ciljni format OpenAI, prevodilac** trake** bilo koje `reasoning_content` polje iz odlaznih poruka — OpenAI Završetak ćaskanja ga ne prihvata.
+- **Napomena o nadogradnji:** unosi koji su postojali prije promjene provider/model imenskog prostora koriste prethodni sažetak i više se ne podudaraju; ostaju u SQLite dok njihova 2 h TTL ne istekne, a zatim se čiste.
+- **Bez obrazloženja, bez keša:** `cacheReasoningFromAssistantMessage` vraća `0` kada poruka pomoćnika nema polje `reasoning_content` / `reasoning`, tako da odgovori bez razmišljanja ne koštaju ništa.
+- **Pisanje je također zatvoreno:** obje lokacije poziva u `chatCore.ts` (ne-streaming i streaming) pozivaju samo `cacheReasoningFromAssistantMessage()` kada je `requiresReasoningReplay(provider, model)` `true` — isti predikat provjerava strane čitanja. Instalacije koje nikada ne dotiču provajdera ponovnog reprodukcije prestaju da plaćaju za pisanje, ažuriranje indeksa i try/catch za svaki odgovor koji sadrži obrazloženje.
+- **Nestrogi pružaoci usluga:** Kada je `requiresReasoningReplay` `false` i ciljni format je OpenAI, prevodilac** trake** bilo koje `reasoning_content` polje iz odlaznih poruka — OpenAI Chat Completions ne prihvata.
+- **Qwen4 oportunističko očuvanje:** Qwen4-ov `preserve_thinking` default je uključen, a NVIDIA/Inferway prihvata `reasoning_content` koji se vraća na naknadno okretanje alata. Ovi modeli čuvaju stvarno client/translated ili uhvaćeno razmišljanje o istoriji alata u OpenAI formatu i reproduciraju keširano razmišljanje o istoriji alata Claude-cilja, dok `-nothink` varijante ostaju isključene i hostovi koji nisu strogi ne dobijaju sintetički čuvar mjesta na promašenju keša za bilo koji ciljni format.
 
 ## Muse Opaque-Reasoning Ownership
 

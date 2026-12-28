@@ -230,9 +230,9 @@ Većina "besplatnih tokena mjesečno" brojki u ovom prostoru su zbroji oznaka po
 
 ## ToS tablica pažnje
 
-> **ToS zastava je savjetodavna, a ne kapija za rutiranje.** Provajderi označeni `tos` su i dalje uključeni u rutiranje i combo/fallback po defaultu; zastava se pojavljuje samo na `/dashboard/free-tiers` i `/api/free-tier/summary`. Parametar `excludeTosAvoid` upita utječe samo na prikaz sažetka, a ne na globalno rutiranje. Presuda živi u `open-sse/config/freeTierCatalog.ts` (informativni, ne čitaju ga mašine za rutiranje).
+> **`avoid` također drži provajdera izvan `auto` ruta.** Podrazumevano (`excludeTosAvoid`), automatsko rutiranje preskače provajdere označene `avoid`, čak i sa povezanim nalogom; direktno traženje modela i dalje radi. Da biste ih uključili, uključite "Uključi provajdere označene ToS: izbjegavajte u auto" na stranici Kombinacije. Ostale presude su savjetodavne i pojavljuju se samo na `/dashboard/free-tiers` i `/api/free-tier/summary`. Parametar upita `excludeTosAvoid` te krajnje točke filtrira samo sažetak, a ne usmjeravanje. Presuda živi u `open-sse/config/freeTierCatalog.ts`.
 
-> Kratko čitanje uslova svakog provajdera za lični proxy za jednog korisnika koji se samostalno hostuje. `caution` = klauzula za ličnu upotrebu ili proxy koju vrijedi provjeriti; `ambiguous` = nejasno; `ok` = izričito dozvoljeno. Informativni, a ne pravni savjeti — vi odlučujete.
+> Kratko čitanje uslova svakog provajdera za lični proxy za jednog korisnika koji se samostalno hostuje. `caution` = klauzula za ličnu upotrebu ili proxy koju vrijedi provjeriti; `ambiguous` = nejasno; `ok` = eksplicitno dozvoljeno. Informativni, a ne pravni savjeti — vi odlučujete.
 
 ### ⚠️ Oprez — klauzule za ličnu upotrebu / proxy koje vrijedi provjeriti (16)
 
@@ -247,7 +247,7 @@ Većina "besplatnih tokena mjesečno" brojki u ovom prostoru su zbroji oznaka po
 | `coze`           | Coze ToS izričito ograničava upotrebu na "ličnu i nekomercijalnu upotrebu" i zabranjuje iznajmljivanje, distribuciju, podlicenciranje ili preprodaju usluge; a…                                      |
 | `duckduckgo-web` | Duck.ai ToS (duckduckgo.com/duckai/privacy-terms) izričito zabranjuje "automatsko postavljanje upita i razvoj ili nuđenje AI usluga" i zaobilaženje…                                                 |
 | `featherless-ai` | Individualni planovi izričito ograničeni na "interaktivnu upotrebu ili prototipizaciju i eksperimentiranje od strane kupca" — inference preprodaja i proxy korištenje zahtjeva...                    |
-| `fireworks`      | ToS izričito zabranjuje korištenje proxy/intermediary, prijenos API ključeva i podlicenciranje (odjeljci 2.1 i 2.2(i)(j)); lični proksiji koji sami hostuju su n…                                    |
+| `fireworks`      | ToS izričito zabranjuje korištenje proxy/intermediary, prijenos API ključeva i podlicenciranje (odjeljci 2.1 i 2.2(i)(j)); lični proksiji koji se sami hostuju su n…                                 |
 | `friendliai`     | ToS Odjeljci 8(e) i 8(f) izričito zabranjuju korištenje FriendliAI kao proxyja ili dozvoljavaju pristup trećim stranama na samostalnoj osnovi i zabranjuju preprodaju/…                              |
 | `iflytek`        | Odjeljak 2.4(3) Ugovora o usluzi iFlytek Spark LLM izričito zabranjuje "upotrebu bilo kakvih automatiziranih ili programskih metoda za izdvajanje podataka ili izlaz...                              |
 | `kiro`           | Kiro FAQ izričito zabranjuje upotrebu sa "OpenClaw i sličnim alatima koji koriste pojaseve trećih strana" — AI proxy (kao što je OmniRoute) rou...                                                   |
@@ -288,14 +288,14 @@ Većina "besplatnih tokena mjesečno" brojki u ovom prostoru su zbroji oznaka po
 | `groq`           | oprez       | Ugovor o uslugama §6.3 zabranjuje preprodaju, podlicenciranje ili distribuciju API pristupa; §3.2 barovi reselling/leasing acco…                                              |
 | `huggingchat`    | oprez       | Hugging Face ToS ne zabranjuje eksplicitno lične proksije koje hostuju sami, već dodatne uslove (navedene, ali ne u potpunosti…                                               |
 | `huggingface`    | oprez       | ToS daje ograničenu licencu za access/use uslugu; dokument izričito ne dozvoljava niti zabranjuje jednog korisnika...                                                         |
-| `hyperbolic`     | oprez       | ToS dozvoljava API pristup "isključivo za vaše lične ili interne poslovne svrhe" i izričito zabranjuje licenciranje, …                                                        |
+| `hyperbolic`     | oprez       | ToS dozvoljava API pristup "isključivo za vaše lične ili interne poslovne svrhe" i izričito zabranjuje licenciranje,…                                                         |
 | `inference-net`  | oprez       | ToS izričito zabranjuje "podlicenciranje, preprodaju, distribuciju" i prijenos API ključeva bez pismene saglasnosti; jednostruki...                                           |
 | `jina-ai`        | oprez       | Besplatni 10M tokena su izričito nekomercijalni (licenca modela CC-BY-NC 4.0); lični proxy za jednog korisnika za lični L…                                                    |
 | `jina-reader`    | oprez       | ToS zabranjuje korištenje izlaza za izgradnju konkurentskih usluga i zabranjuje "automatske metode za izdvajanje informacija putem scraping-a...                              |
 | `llm7`           | oprez       | ToS pozicionira uslugu kao za "eksperimentiranje, razvoj i istraživanje"; nema eksplicitne zabrane ličnih ...                                                                 |
 | `longcat`        | oprez       | Ugovor o uslugama platforme API (longcat.chat/platform/private/) dozvoljava komercijalnu integraciju i aplikacije koje se sami hostuju…                                       |
 | `mistral`        | oprez       | Potrošač ToS izričito navodi da se APIs može koristiti samo za "lične potrebe" i zabranjuje stavljanje API ključeva na raspolaganje...                                        |
-| `morph`          | oprez       | ToS dozvoljava komercijalnu upotrebu općenito; implementacije proxy-ja koje se sami hostuju zahtijevaju eksplicitni dogovor s prodajnim mjestom. Odjeljak 18.…                |
+| `morph`          | oprez       | ToS dozvoljava komercijalnu upotrebu općenito; za implementaciju proxy servera koji se samostalno hostuje zahtijeva eksplicitni dogovor s prodajom. Odjeljak 18.…             |
 | `nebius`         | oprez       | ToS (Odjeljak 5f) izričito zabranjuje preprodaju, redistribuciju ili nuđenje usluge "na samostalnoj osnovi" — a self-…                                                        |
 | `nomic`          | oprez       | ToS daje neekskluzivnu, neprenosivu API licencu; Odjeljak 6.b zabranjuje izgradnju konkurentne usluge. Koristeći t…                                                           |
 | `novita`         | oprez       | ToS zabranjuje preprodaju i konkurentske usluge, ali se ne obraća eksplicitno na lične proxy servere koji sami hostuju; lična upotreba…                                       |
@@ -314,7 +314,7 @@ Većina "besplatnih tokena mjesečno" brojki u ovom prostoru su zbroji oznaka po
 | `sparkdesk`      | oprez       | SparkDesk korisnički ugovor daje samo lična, nekomercijalna prava korištenja; Politika API interfejsa zabranjuje automatske podatke…                                          |
 | `tavily-search`  | oprez       | ToS izričito navodi da se API "ne smije prenijeti, dodijeliti, podijeliti ili na drugi način učiniti dostupnim bilo kojoj trećoj strani...                                    |
 | `tencent`        | oprez       | Tencent Cloud ToS izričito zabranjuje podlicenciranje ili preprodaju API pristupa; lični proxy za lične …                                                                     |
-| `together`       | oprez       | ToS Odjeljak 4.3(d) izričito zabranjuje prijenos, distribuciju, preprodaju, lizing ili nuđenje Usluga kao…                                                                    |
+| `together`       | oprez       | ToS Odjeljak 4.3(d) izričito zabranjuje prijenos, distribuciju, preprodaju, zakup ili nuđenje Usluga kao…                                                                     |
 | `uncloseai`      | oprez       | Upotreba ličnog proxyja je prihvatljiva, ali nije izričito dozvoljena; ToS zabranjuje izgradnju "konkurentskih usluga mašinskog učenja sa...                                  |
 | `veoaifree-web`  | oprez       | ToS izričito zabranjuje automatizirane botove ili skripte koji se pokreću "neljudskim brzinama" i zabranjuje kopiranje platforme za kreiranje...                              |
 | `vertex`         | oprez       | Uslovi usluge Google u oblaku ograničavaju preprodaju samo na ovlaštene preprodavače (Odjeljak 14 zahtijeva Ugovor s preprodavačem); kao…                                     |

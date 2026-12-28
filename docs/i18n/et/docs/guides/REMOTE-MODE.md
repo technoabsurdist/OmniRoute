@@ -4,19 +4,15 @@
 
 ---
 
-Käivita `omniroute` CLI oma sülearvutis, samal ajal kui OmniRoute ise töötab kusagil mujal
-(VPS-is, koduserveris või mõnes teises sinu Tailneti masinas). Logid ühe korra sisse käsuga
-`omniroute connect` ning seejärel sihib **iga** CLI-käsk seda kaugserverit
-— samad käsud, sama väljund, kuid need käivitatakse kaugserveri suhtes.
+Käivitage oma sülearvutis `omniroute` CLI samal ajal kui OmniRoute ise töötab kusagil mujal ( VPS, koduserver, mõni muu masin teie Tailnetis). Logite sisse üks kord `omniroute connect` abil ja sealt edasi sihivad CLI käsud sellele kaugserverile — samad käsud, sama väljund, just kaugjuhtimispuldi vastu käivitatud. Mõned saavad tegutseda ainult selles masinas, milles nad töötavad: vaadake [jaotist Käsud, mis jäävad teie masinasse](#commands-that-stay-on-your-machine).
 
-Teist tööriista pole vaja installida: kaugkasutusrežiim kasutab tavalist `omniroute` CLI-d
-koos piiratud õigustega **juurdepääsutõenditega**.
+Installimiseks pole teist tööriista: kaugrežiim on tavaline `omniroute` CLI plus Scod** juurdepääsumärgid** .
 
 ```bash
-npm install -g omniroute                 # tavaline CLI
-omniroute connect 192.168.0.15           # logi sisse (parool → piiratud õigustega tõend)
-omniroute models list                    # ← loetleb nüüd KAUGSERVERI mudelid
-omniroute configure codex                # ← loob kaugkataloogi põhjal kohaliku Codexi profiili
+npm install -g omniroute                 # the normal CLI
+omniroute connect 192.168.0.15           # log in (password → scoped token)
+omniroute models list                    # ← now lists the REMOTE server's models
+omniroute configure codex                # ← writes a local Codex profile from the remote catalog
 ```
 
 ---
@@ -78,23 +74,46 @@ CLI kinnitab selle `GET /api/cli/whoami` kaudu ja salvestab selle aktiivse konte
 
 ---
 
-## Õigustasemed
+## Ulatused
 
-Kolm hierarhilist taset (`admin ⊃ write ⊃ read`):
+Kolm taset, hierarhiline (`admin ⊃ write ⊃ read`):
 
-| Õigustase | Lubatud tegevused                                                                              |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| `read`    | loetlemine/vaatamine — `models list`, `providers status`, `logs`, `usage`, `cost`              |
-| `write`   | read **+** seadistamine/rakendamine — `setup-codex`, `keys add`, `config set`, kombinatsioonid |
-| `admin`   | write **+** haldamine — `tokens` CRUD, teenusepakkujate lisamine, teenused, reeglistik, oauth  |
+| Ulatus  | Saab teha                                                                                  |
+| ------- | ------------------------------------------------------------------------------------------ |
+| `read`  | list/inspect — `models list`, `providers status`, `logs`, `usage`, `cost`                  |
+| `write` | lugeda**+** configure/apply — `setup-codex`, `config set`, kombod                          |
+| `admin` | kirjutada**+** — `tokens` CRUD haldamine, pakkujate, teenuste, poliitika, oauth'i lisamine |
 
-Server tuletab iga marsruudi nõutava õigustaseme HTTP-meetodist
-(`GET`→read, muudatused→write) ning tundlike funktsioonide admin-lubatud loendist
-(`/api/cli/tokens`, `/api/providers` muudatused, `/api/oauth`, `/api/services`, …).
-Ebapiisava õigustasemega tõend saab vastuseks `403` koos selge teatega.
+Server tuletab iga marsruudi nõutava ulatuse HTTP meetodist (`GET` → lugemine, mutatsioonid → kirjutamine) pluss tundlike pindade administraatori lubade loend (`/api/cli/tokens`, `/api/providers` mutatsioonid, `/api/oauth`, `/api/services` jne). Ebapiisava ulatusega märk saab selge sõnumiga `403`.
 
-> Protsesse käivitavad marsruudid (`/api/services/*`, `/api/mcp/*`, …) jäävad
-> **ainult loopback-liidese kaudu kasutatavaks** — kaugjuurdepääsutõend ei pääse neile kunagi ligi, olenemata õigustasemest.
+> Marsruudid, mis tekitavad protsesse (`/api/services/*`, `/api/mcp/*`, …), jäävad alles** ainult loopback** — kaugtoken ei jõua nendeni kunagi, olenemata ulatusest.
+
+---
+
+## Käsud, mis jäävad teie masinasse
+
+Need käsud töötavad andmebaasis, failides või masina protsessides, milles nad töötavad:
+
+| Käsk                                                                                                                                                               | Kaugserveri jaoks kasutage                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `keys add`, `setup`                                                                                                                                                | `providers add <provider>` (`keys add` jõuab selleni ühilduva sõlme jaoks) |
+| `keys list`, `providers list`                                                                                                                                      | `providers status`                                                         |
+| `keys remove`                                                                                                                                                      | `providers remove <connection>`                                            |
+| `providers rotate`                                                                                                                                                 | `providers edit <connection> --credential-stdin`                           |
+| `providers test`, `providers test-all`                                                                                                                             | `test <connection>`, `test --all-providers`                                |
+| `status`                                                                                                                                                           | `health`                                                                   |
+| `serve`, `stop`, `restart`, `update`, `uninstall`, `backup`, `restore`, `doctor`, `providers validate`, `auth export`, `reset-password`, `reset-encrypted-columns` | sama käsk sellel masinal                                                   |
+
+Kui annate kaugserverile nimeks `--context` või `--base-url`, siis nad peatuvad, ei muuda midagi ja prindivad selle asemel kasutatava käsu. Kui see tuleb ainult aktiivsest kontekstist või keskkonnast, peatuvad ka `keys add`, `keys list`, `keys remove` ja `providers rotate` ; teised tegutsevad sinu masina peal ja ütlevad seda.
+
+`keys add`, `keys list`, `keys remove`, `providers rotate` ja `combo` käsud pöörduvad teie masina andmebaasi ainult siis, kui sihtmärk on teie masina enda server ja see server on välja lülitatud. Kolm `keys` -käsku teevad seda ka siis, kui sellel serveril pole vajalikku marsruuti. Teie masina enda server tähendab `PORT` (vaikimisi `20128`), `DASHBOARD_PORT` või `API_PORT` loopback aadressi. Mis tahes muu loopback-port võib olla kaugserveri tunnel, nii et see loetakse üheks. Ühes teie masina pordis olevat tunnelit ei saa eristada: sulgege see enne nende käskude käivitamist.
+
+Kui muudate `PORT` pärast konteksti salvestamist, säilitab `default` kontekst vana pordi ja loetakse ka kaugserveriks. Salvestage kontekst uue pordiga ja lülituge sellele:
+
+```bash
+omniroute contexts add local --url http://localhost:3000
+omniroute contexts use local
+```
 
 ---
 
@@ -321,13 +340,13 @@ opencode -m omniroute/glm/glm-5.2 "..."          # ekspordi enne OMNIROUTE_API_K
 
 ---
 
-## Kontekstide haldamine (serverite vahetamine)
+## Kontekstide haldamine (serverite vahel vahetamine)
 
-**Kontekst** on salvestatud server (baseUrl + mandaat + ulatus). `omniroute connect` loob selle ja muudab aktiivseks; sellest alates on iga käsk suunatud sellele. Hallake ja vahetage nende vahel käsuga `omniroute contexts`:
+A** konteksti** on salvestatud server (baseUrl + mandaadi + ulatus). `omniroute connect` loob selle ja muudab selle aktiivseks; sellest ajast sihivad käsud seda. Hallake ja vahetage neid `omniroute contexts` abil:
 
 ```bash
-omniroute contexts list            # kõik kontekstid; aktiivne on märgitud ●
-omniroute contexts current         # aktiivne server, autentimise staatus, ulatus
+omniroute contexts list            # all contexts; the active one is marked ●
+omniroute contexts current         # the active server, auth status, scope
 ```
 
 ```text
@@ -336,43 +355,56 @@ omniroute contexts current         # aktiivne server, autentimise staatus, ulatu
   | default | http://localhost:20128    | ✗     |       |
 ```
 
-**Vaheta servereid** — iga järgnev käsk järgib aktiivset konteksti:
+**Vaheta servereid** — käsud järgivad aktiivset konteksti, välja arvatud [need, mis jäävad teie masinasse](#commands-that-stay-on-your-machine) :
 
 ```bash
-omniroute contexts use vps         # → kõik käsud tabavad nüüd kauget VPS-i
-omniroute tokens list              #   (käivitub VPS-i vastu)
+omniroute contexts use vps         # → commands now go to the remote VPS
+omniroute tokens list              #   (runs against the VPS)
 
-omniroute contexts use default     # → tagasi localhosti
-omniroute tokens list              #   (käivitub kohaliku serveri vastu)
+omniroute contexts use default     # → back to localhost
+omniroute tokens list              #   (runs against the local server)
 ```
 
-**Lisa kontekst käsitsi** (`connect` asemel), kontrolli või nimeta ümber:
+**Valige ühe käsu server** ilma ümberlülitamiseta. `--context` nimetab salvestatud serverit, `--base-url` võtab suvalise aadressi ja `--api-key` on saatmise võti. Nad töötavad enne ja pärast käsku:
+
+```bash
+omniroute providers status --context staging
+omniroute --base-url https://staging.example.com:20128 --api-key oma_live_xxxx health
+```
+
+- Järjekord on: `--base-url`, `--context`, `OMNIROUTE_BASE_URL`, `OMNIROUTE_CONTEXT`, aktiivne kontekst. `launch`, `launch-codex`, `fcc-claude` ja `setup-*` käsud ei loe `OMNIROUTE_BASE_URL`. Käskluses, millel on ka `--port`, võidavad selle üle `--base-url` ja `--context`.
+- Konteksti mandaat läheb ainult selle konteksti serverisse.
+- Tühi väärtus ja kontekst, mida ei salvestata, on vead ja päringut ei saadeta.
+- Käsk, mis saadab muudatuse teise serverisse või palub teil muudatuse kinnitada, prindib esmalt stderrile aadressi: `Server: https://staging.example.com:20128`. `--quiet` peidab selle.
+- Mõned käsud kasutavad ühte neist nimedest millegi muu jaoks. Pärast `nodes add` on `--base-url` sõlme aadress; pärast `cost`, `--api-key` näitab ainult selle nime või ID-ga võtit. Enne käsku valivad mõlemad ikkagi serveri ja võtme.
+
+**Lisage kontekst käsitsi** ( `connect` asemel), kontrollige või nimetage ümber:
 
 ```bash
 omniroute contexts add staging --url https://staging.example.com:20128 \
   --access-token oma_live_xxxx --scope write --description "staging box"
-omniroute contexts show staging    # ühe konteksti täielikud detailid
+omniroute contexts show staging    # full details for one context
 omniroute contexts rename staging stg
 ```
 
-**Eemalda kontekst** — küsib kinnitust; `--yes` möödub sellest (vajalik skriptide / mitteinteraktiivsete kestade jaoks, mis muidu keelduvad ohutult):
+**Eemaldage kontekst** — küsib kinnitust; selle vahelejätmiseks läbige `--yes` (nõutav skriptide / mitteinteraktiivsete kestade jaoks, mis muidu ohutult langevad):
 
 ```bash
 omniroute contexts remove stg --yes
 ```
 
-> `default` (localhost) ei saa eemaldada. Aktiivse konteksti eemaldamine taastab `default` konteksti. Nõuanne: konteksti eemaldamine kustutab ainult **kohaliku** salvestatud mandaadi — juurdepääsu lõplikuks tapmiseks tühista token serveris käsuga `omniroute tokens revoke <id>`.
+> `default` (localhost) ei saa eemaldada. Aktiivse konteksti eemaldamine langeb tagasi `default`. Näpunäide: konteksti eemaldamisel langeb ainult** kohalik** salvestatud mandaat — tühistab `omniroute tokens revoke <id>` ga serveris oleva loa, et tegelikult juurdepääs kaotada.
 
-**Ekspordi / impordi** kontekste (nt nende liigutamiseks masinate vahel). Ekspordid jätavad vaikimisi mandaadid välja, sealhulgas faili varu poolt salvestatud mandaadid. Kasuta `--include-secrets` selgesõnaliselt, kui on vaja kaasaskantavat mandaate sisaldavat varukoopiat:
+**Eksport / import** kontekstides (nt masinate vahel teisaldamiseks). Eksportides jäetakse vaikimisi välja mandaadid, sealhulgas faili varufaili salvestatud mandaadid. Kasutage `--include-secrets` selgesõnaliselt, kui on vaja kaasaskantavat mandaati kandvat varukoopiat:
 
 ```bash
-omniroute contexts export --out contexts.json     # redigeeritud; vaikimisi sihtkoht: stdout
+omniroute contexts export --out contexts.json     # redacted; default destination: stdout
 omniroute contexts export --include-secrets --out private-contexts.json
-omniroute contexts import contexts.json            # kirjutab üle; --merge olemasolevate säilitamiseks
-omniroute contexts migrate --yes                  # liiguta vanad lihtteksti tokenid võtmehoidjasse
+omniroute contexts import contexts.json            # overwrite; --merge to keep existing
+omniroute contexts migrate --yes                  # move legacy plaintext tokens to keychain
 ```
 
-`--include-secrets` lahendab võtmehoidja viited enne eksportimist ja ebaõnnestub, kui mõnda viidatud mandaati ei saa lugeda. `--no-secrets` on alati ülimuslik. Ekspordifailid kirjutatakse aatomiliselt režiimiga `0600`. Käsitlege selgesõnalist saladusi sisaldavat eksporti kui salajast materjali. Peata süsteemides, kus puudub kasutatav OS-i võtmehoidja, langeb CLI tagasi `config.json` failile režiimiga `0600` ja prindib ühekordse hoiatuse; vaikimisi eksport jääb selles režiimis redigeerituks.
+`--include-secrets` resolves keychain references before exporting and fails if any referenced credential cannot be read. `--no-secrets` always takes precedence. Export files are written atomically with mode `0600`. Treat an explicit secret-bearing export as secret material. On headless systems without a usable OS keychain, the CLI falls back to `config.json` with mode `0600` and prints a one-time warning; a default export remains redacted in this mode.
 
 ---
 

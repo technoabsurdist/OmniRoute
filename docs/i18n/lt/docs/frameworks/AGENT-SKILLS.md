@@ -147,30 +147,30 @@ Išsamią protokolo informaciją žr. [A2A-SERVER.md](./A2A-SERVER.md).
 
 ### API įgūdžiai (23)
 
-| ID                     | Plotas                           | Įėjimo taškas                                 |
-| :--------------------- | :------------------------------- | :-------------------------------------------- |
-| `omni-auth`            | aut                              | Auth + seanso valdymas                        |
-| `omni-providers`       | teikėjai                         | Teikėjo ryšio valdymas                        |
-| `omni-models`          | modeliai                         | Modelių katalogas ir galimybės                |
-| `omni-combos-routing`  | kombinuotųjų maršrutų parinkimas | Kombinuotos maršruto strategijos              |
-| `omni-api-keys`        | api-raktai                       | API raktų valdymas                            |
-| `omni-usage-logs`      | naudojimo žurnalus               | Naudojimo ir išlaidų žurnalai                 |
-| `omni-budget`          | biudžeto                         | Biudžeto sargai                               |
-| `omni-settings`        | nustatymus                       | Visuotiniai nustatymai                        |
-| `omni-proxies`         | įgaliotieji serveriai            | Proxy telkinio valdymas                       |
-| `omni-cache`           | talpykla                         | Semantinė + raginimo talpykla                 |
-| `omni-compression`     | suspaudimas                      | Konteksto suspaudimo varikliai                |
-| `omni-context-rtk`     | kontekstas-rtk                   | RTK suspaudimas                               |
-| `omni-resilience`      | atsparumas                       | Grandinės pertraukikliai + cooldowns          |
-| `omni-cli-tools`       | kli-priemones                    | CLI įrankiai REST tarpinis serveris           |
-| `omni-tunnels`         | tuneliai                         | Tunelio valdymas                              |
-| `omni-sync-cloud`      | sinchronizavimo debesis          | Debesų sinchronizavimas                       |
-| `omni-db-backups`      | db-atsarginės kopijos            | Duomenų bazės atsarginės kopijos              |
-| `omni-webhooks`        | internetiniai kabliukai          | Webhook įvykių dispečeris                     |
-| `omni-mcp`             | mcp                              | MCP serveris (110 įrankių, 3 transportavimas) |
-| `omni-agents-a2a`      | agents-a2a                       | A2A agento protokolas                         |
-| `omni-version-manager` | versijų tvarkyklė                | Versijų ir naujinimų valdymas                 |
-| `omni-inference`       | išvada                           | Tiesioginės išvados / užbaigimai              |
+| ID                     | Plotas                           | Įėjimo taškas                              |
+| :--------------------- | :------------------------------- | :----------------------------------------- |
+| `omni-auth`            | aut                              | Auth + seanso valdymas                     |
+| `omni-providers`       | teikėjai                         | Teikėjo ryšio valdymas                     |
+| `omni-models`          | modeliai                         | Modelių katalogas ir galimybės             |
+| `omni-combos-routing`  | kombinuotųjų maršrutų parinkimas | Kombinuotos maršruto parinkimo strategijos |
+| `omni-api-keys`        | api-raktai                       | API raktų valdymas                         |
+| `omni-usage-logs`      | naudojimo žurnalus               | Naudojimo ir išlaidų žurnalai              |
+| `omni-budget`          | biudžeto                         | Biudžeto sargai                            |
+| `omni-settings`        | nustatymus                       | Visuotiniai nustatymai                     |
+| `omni-proxies`         | įgaliotieji serveriai            | Proxy telkinio valdymas                    |
+| `omni-cache`           | talpykla                         | Semantinė + raginimo talpykla              |
+| `omni-compression`     | suspaudimas                      | Konteksto suspaudimo varikliai             |
+| `omni-context-rtk`     | kontekstas-rtk                   | RTK suspaudimas                            |
+| `omni-resilience`      | atsparumas                       | Grandinės pertraukikliai + cooldowns       |
+| `omni-cli-tools`       | cli įrankiai                     | CLI įrankiai REST tarpinis serveris        |
+| `omni-tunnels`         | tuneliai                         | Tunelio valdymas                           |
+| `omni-sync-cloud`      | sinchronizavimo debesis          | Debesų sinchronizavimas                    |
+| `omni-db-backups`      | db-atsarginės kopijos            | Duomenų bazės atsarginės kopijos           |
+| `omni-webhooks`        | internetiniai kabliukai          | Webhook įvykių dispečeris                  |
+| `omni-mcp`             | mcp                              | MCP serveris (stdio, SSE, HTTP srautas)    |
+| `omni-agents-a2a`      | agents-a2a                       | A2A agento protokolas                      |
+| `omni-version-manager` | versijų tvarkyklė                | Versijų ir naujinimų valdymas              |
+| `omni-inference`       | išvada                           | Tiesioginės išvados / užbaigimai           |
 
 ### CLI įgūdžiai (21)
 

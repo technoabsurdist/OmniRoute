@@ -75,7 +75,7 @@ Wszystkie śledzone pliki w katalogu głównym repozytorium (`git ls-files | gre
 | Plik        | Zamiar                                                                                 |
 | ----------- | -------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Jedno źródło prawdy dla każdego asystenta AI : konwencje, bramy jakości, twarde zasady |
-| `CLAUDE.md` | Delty specyficzne dla Claude Code; importuje `AGENTS.md`                               |
+| `CLAUDE.md` | Claude Delty specyficzne dla kodu; importuje `AGENTS.md`                               |
 | `GEMINI.md` | Delty specyficzne dla Bliźniąt; wskazuje z powrotem na `AGENTS.md`                     |
 
 Zagnieżdżone prowadnice istnieją również obok kodu, który opisują: `open-sse/services/AGENTS.md` i `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Zagnieżdżone prowadnice istnieją również obok kodu, który opisują: `open-
 | `eslint.complexity.config.mjs`            | Samodzielna konfiguracja zawierająca tylko rdzeń `complexity` + `max-lines-per-function` (używana w testach)             |
 | `prettier.config.mjs` / `.prettierignore` | zasady i wyjątki Prettier                                                                                                |
 | `.editorconfig`                           | Domyślne ustawienia edytora (wcięcie 2 spacje)                                                                           |
-| `.markdownlint.json`                      | Doradcze przeceny lint (`npm run lint:md`)                                                                               |
+| `.markdownlint.json`                      | Doradczy lint (`npm run lint:md`), pliki pomijane w `.markdownlint-cli2.jsonc`                                           |
 | `.vale.ini`                               | Proza doradcza lint (`npm run lint:prose`), słownictwo w `.vale/`                                                        |
 
 ### Testy, ocena i pokrycie

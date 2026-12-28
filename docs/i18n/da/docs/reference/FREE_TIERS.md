@@ -231,7 +231,7 @@ De fleste "gratis tokens pr. måned"-tal i dette rum er summer af etiketter pr. 
 
 ## ToS opmærksomhedsbord
 
-> **ToS flaget er rådgivende, ikke en routing-gate.** Udbydere mærket `tos` er stadig inkluderet i routing og combo/fallback som standard; flaget dukker kun op på `/dashboard/free-tiers` og `/api/free-tier/summary`. `excludeTosAvoid` -forespørgselsparameteren påvirker kun oversigtsvisningen, ikke global routing. Dommen lever i `open-sse/config/freeTierCatalog.ts` (oplysende, ikke læst af routingmotorer).
+> **`avoid` holder også en udbyder ude af `auto` -ruter.** Som standard (`excludeTosAvoid`) springer automatisk routing over udbydere markeret `avoid`, selv med en konto tilsluttet; at anmode om modellen direkte virker stadig. For at inkludere dem skal du slå "Inkluder udbydere markeret ToS: undgå i auto" til på Combos-siden. De andre domme er rådgivende og dukker kun op på `/dashboard/free-tiers` og `/api/free-tier/summary`. Forespørgselsparameteren `excludeTosAvoid` for det pågældende slutpunkt filtrerer kun oversigten, ikke routing. Dommen lever i `open-sse/config/freeTierCatalog.ts`.
 
 > En hurtig læsning af hver udbyders vilkår for en selv-hostet, enkeltbruger personlig proxy. `caution` = en klausul til personlig brug eller proxy, der er værd at tjekke; `ambiguous` = uklar; `ok` = udtrykkeligt tilladt. Oplysende, ikke juridisk rådgivning — du bestemmer.
 
@@ -290,7 +290,7 @@ De fleste "gratis tokens pr. måned"-tal i dette rum er summer af etiketter pr. 
 | `huggingchat`    | forsigtighed | Hugging Face ToS forbyder ikke eksplicit personlige selv-hostede proxyer, men supplerende vilkår (refereret, men ikke fuldt ud...                                 |
 | `huggingface`    | forsigtighed | ToS giver en begrænset licens til access/use -tjenesten; dokumentet tillader eller forbyder ikke udtrykkeligt en enkeltbruger...                                  |
 | `hyperbolic`     | forsigtighed | ToS giver API adgang "kun til dine egne personlige eller interne forretningsformål" og forbyder udtrykkeligt licensering, ...                                     |
-| `inference-net`  | forsigtighed | ToS forbyder udtrykkeligt "underlicensere, videresælge, distribuere" og overføre API -nøgler uden skriftligt samtykke; en enkelt du…                              |
+| `inference-net`  | forsigtighed | ToS forbyder udtrykkeligt "underlicensere, videresælge, distribuere" og overføre API -nøgler uden skriftligt samtykke; en enkelt-u...                             |
 | `jina-ai`        | forsigtighed | Gratis 10M tokens er eksplicit ikke-kommercielle (CC-BY-NC 4.0 modellicens); en enkeltbruger personlig proxy for personlig L...                                   |
 | `jina-reader`    | forsigtighed | ToS forbyder brug af output til at bygge konkurrerende tjenester og forbyder "automatiserede metoder til at udtrække information via skrabning...                 |
 | `llm7`           | forsigtighed | ToS placerer tjenesten som for "eksperimentering, udvikling og forskning"; intet eksplicit forbud mod personligt hostet personligt...                             |
@@ -311,9 +311,9 @@ De fleste "gratis tokens pr. måned"-tal i dette rum er summer af etiketter pr. 
 | `sambanova`      | forsigtighed | ToS Afsnit 1.5(c) forbyder eksplicit at videresælge, underlicensere eller gøre tjenesten tilgængelig for tredjeparter; en se…                                     |
 | `sensenova`      | forsigtighed | Ingen eksplicit proxy eller videresalgsforbud fundet i anmeldt ToS, men det gratis niveau er en salgsfremmende beta uden SLA, Sen...                              |
 | `serper-search`  | forsigtighed | ToS forbyder udtrykkeligt "spejling af materialer på enhver anden server, som den er, uden værditilvækst" — en simpel pass-through pr...                          |
-| `siliconflow`    | forsigtighed | ToS (klausul 3.4(e)(f)(p)) forbyder eksplicit at gøre tjenesten tilgængelig for nogen tredjepart, reselling/sublicensing,...                                      |
+| `siliconflow`    | forsigtighed | ToS (klausul 3.4(e)(f)(p)) forbyder eksplicit at gøre tjenesten tilgængelig for enhver tredjepart, reselling/sublicensing,...                                     |
 | `sparkdesk`      | forsigtighed | SparkDesk brugeraftalen giver kun personlige, ikke-kommercielle brugsrettigheder; API grænsefladepolitik forbyder automatiserede data...                          |
-| `tavily-search`  | forsigtighed | ToS siger udtrykkeligt, at API "ikke må overføres, tildeles, deles eller på anden måde gøres tilgængelig for nogen tredjepart...                                  |
+| `tavily-search`  | forsigtighed | ToS angiver udtrykkeligt, at API "ikke må overføres, tildeles, deles eller på anden måde gøres tilgængelig for nogen tredjepart...                                |
 | `tencent`        | forsigtighed | Tencent Cloud ToS forbyder udtrykkeligt underlicensering eller videresalg API adgang; en selvhostet personlig proxy for personlig...                              |
 | `together`       | forsigtighed | ToS Afsnit 4.3(d) forbyder eksplicit at overføre, distribuere, videresælge, lease eller tilbyde Tjenesterne som...                                                |
 | `uncloseai`      | forsigtighed | Brug af personlig proxy er plausibel, men ikke eksplicit tilladt; ToS forbyder at bygge "konkurrerende maskinlæringstjenester med...                              |

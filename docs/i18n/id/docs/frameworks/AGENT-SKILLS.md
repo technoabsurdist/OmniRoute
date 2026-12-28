@@ -167,7 +167,7 @@ Lihat [A2A-SERVER.md](./A2A-SERVER.md) untuk detail protokol.
 | `omni-sync-cloud`      | sinkronisasi-cloud | Sinkronisasi awan                     |
 | `omni-db-backups`      | db-backup          | Pencadangan basis data                |
 | `omni-webhooks`        | webhook            | Operator acara webhook                |
-| `omni-mcp`             | mcp                | server MCP (110 alat, 3 transportasi) |
+| `omni-mcp`             | mcp                | server MCP (stdio, SSE, aliran HTTP ) |
 | `omni-agents-a2a`      | agents-a2a         | protokol agen A2A                     |
 | `omni-version-manager` | manajer versi      | Manajemen versi dan pembaruan         |
 | `omni-inference`       | kesimpulan         | Inferensi/penyelesaian langsung       |

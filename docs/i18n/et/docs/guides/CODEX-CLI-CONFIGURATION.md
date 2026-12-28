@@ -273,36 +273,36 @@ codex -p chat     # cx/gpt-5.5, põhjalikkus määramata (serveri vaikeväärtus
 
 ---
 
-## Profiilide automaatne genereerimine käsuga `omniroute setup-codex`
+## Profiilide automaatne genereerimine `omniroute setup-codex` abil
 
-Kui käitate OmniRoute'i VPS-is, saate reaalajas mudelikataloogi põhjal profiilifailid automaatselt genereerida:
+Kui käivitate OmniRoute VPS, saate profiilifaile automaatselt genereerida reaalajas mudelikataloogist:
 
 ```bash
-# VPS-ist (kasutab kohalikku OmniRoute'i pordil 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Mis tahes masinast — suunake oma VPS-ile
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Eelvaade ilma faile kirjutamata
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Genereeri ainult GLM-i ja Kimi profiilid
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Kirjuta kohandatud kataloogi
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Käsk hangib `/v1/models`, kasutab tuntud mudelite jaoks optimeeritud profiile, teiste ühilduvate tekstimudelite puhul kasutab varuvariandina kataloogi metaandmeid ning kirjutab iga mudeli jaoks faili `~/.codex/<name>.config.toml`. Idempotentne — seda võib turvaliselt uuesti käivitada.
+Käsk tõmbab `/v1/models`, kasutab tuntud mudelite jaoks häälestatud profiile, naaseb teiste ühilduvate tekstimudelite kataloogi metaandmete juurde ja kirjutab igaühe jaoks `~/.codex/<name>.config.toml`. Idempotent — on ohutu uuesti käivitada.
 
-Kui põhifailis `config.toml` puudub `model_providers.omniroute` definitsioon, lisab otsene käsk `setup-codex` selle definitsiooni igasse genereeritud ülekihifaili, kasutades valitud kohalikku või kaugpöörduspunkti. Põhifail jääb muutmata. Olemasolev teenusepakkuja definitsioon päritakse koos selle pöörduspunkti ja autentimisseadetega. Vigane TOML-i põhifail peatab genereerimise enne profiilide kirjutamist.
+Kui baasil `config.toml` pole `model_providers.omniroute` -definitsiooni, sisaldab eksplitsiitne `setup-codex` seda definitsiooni igas genereeritud ülekattes, kasutades valitud kohalikku või kauglõpp-punkti. See jätab põhifaili muutmata. Olemasolev pakkuja määratlus on päritud, sealhulgas selle lõpp-punkti ja autentimisseaded. Kehtetu baas- TOML peatab genereerimise enne profiilide kirjutamist.
 
-Kui määrate `--api-key` või `OMNIROUTE_API_KEY`, viitab äsja määratletud teenusepakkuja seadele `env_key = "OMNIROUTE_API_KEY"`; võtit ennast ei salvestata ega kuvata eelvaates. Määrake see muutuja keskkonnas, kus käivitate Codexi. Kui võtit ei ole määratud, pole uuel definitsioonil võtmenõuet, mis sobib OmniRoute'i eksemplarile, mis on seadistatud autentimata päringuid vastu võtma.
+Kui pakute `--api-key` või `OMNIROUTE_API_KEY`, viitab äsja määratletud pakkuja `env_key = "OMNIROUTE_API_KEY"`; võtit ennast ei salvestata ega prindita kunagi eelvaatesse. Määrake see muutuja keskkonnas, kus käivitate Codex. Ilma kaasasoleva võtmeta pole uuel definitsioonil võtmenõuet OmniRoute eksemplari jaoks, mis on konfigureeritud aktsepteerima autentimata päringuid.
 
-Allpool kirjeldatud vabatahtlik kataloogi automaatne sünkroonimine säilitab ülekihifailis juba olevad teenusepakkuja definitsioonid, kuid ei algväärtusta uusi teenusepakkuja seadeid; seadistage teenusepakkuja esmalt otsese seadistamise või juhtpaneeli kaudu. Olemasolevad teenusepakkuja seaded jäetakse kuivkäivituse eelvaadetest välja, sest need võivad sisaldada operaatori hallatavaid identimisteavet.
+Allpool kirjeldatud lubatava kataloogi automaatne sünkroonimine säilitab pakkuja määratlused juba ülekattes, kuid ei käivita uusi pakkuja sätteid; konfigureerige esmalt pakkuja selgesõnalise seadistuse või armatuurlaua abil. Olemasolevad pakkuja sätted jäetakse kuivkäitamise eelvaadetest välja, kuna need võivad sisaldada operaatori hallatavaid mandaate.
 
-OmniRoute saab neid samu profiilifaile ka **automaatselt sünkroonida**, kui teenusepakkuja mudelite edukas avastamine või importimine muudab reaalajas kataloogi. See on **vabatahtlik ja vaikimisi välja lülitatud**: lülitage see sisse **CLI Code'i juhtpaneelil** („CLI profile auto-sync” → Codex) või määrake `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (arvestatakse ka muutujat `CLI_ALLOW_CONFIG_WRITES`, mis on vaikimisi sisse lülitatud). Kui see on lubatud, kirjutatakse ainult eraldi `~/.codex/*.config.toml` profiilifailid; aktiivset/vaikimisi faili `~/.codex/config.toml`, Codex-lb seadeid, autentimist ega teenusepakkuja valikut ei muudeta kunagi.
+OmniRoute saab ka** automaatne sünkroonimine** need samad profiilifailid pärast seda, kui eduka pakkuja mudel discovery/import muudab reaalajas kataloogi. See on** vaikimisi sisse ja välja lülitada** : lülitage see välja**CLI koodi armatuurlaud** ("CLI profiili automaatne sünkroonimine" → Codex) või määrake `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (see austab ka `CLI_ALLOW_CONFIG_WRITES`, vaikimisi sees). Kui see on lubatud, kirjutab see ainult eraldi `~/.codex/*.config.toml` profiilifaile; see ei muuda kunagi active/default `~/.codex/config.toml`, Codex-lb sätteid, autentimist ega pakkuja valikut.
 
 ---
 

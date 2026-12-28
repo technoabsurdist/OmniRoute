@@ -4,18 +4,16 @@
 
 ---
 
-# Vodič kroz šemu baze podataka i operacije
-
-> **TL;DR**: OmniRoute koristi **SQLite sa WAL žurnaliranjem** kao primarnu pohranu, uz **AES-256-GCM** enkripciju u stanju mirovanja za osjetljiva polja. Ovaj vodič pokriva šemu, migracije, sigurnosne kopije/oporavak i operativne priručnike.
+> **TL;DR** : OmniRoute koristi**SQLite sa WAL dnevnikom** kao svoju primarnu prodavnicu, sa**AES-256-GCM** enkripcija u mirovanju za osjetljiva polja. Ovaj vodič pokriva shemu, migracije, backup/recovery i operativne runbookove.
 
 **Izvori:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 osnovnih tabela)
-- `src/lib/db/migrationRunner.ts` — verzionisane migracije
-- `src/lib/db/migrations/` — 167 verzionisanih SQL datoteka
-- `src/lib/db/encryption.ts` — pomoćni alati za enkripciju
-- `src/lib/db/backup.ts` — izvoz/uvoz sigurnosnih kopija
-- `src/lib/db/healthCheck.ts` — dijagnostika stanja
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (osnovne tablice)
+- `src/lib/db/migrationRunner.ts` — verzionirane migracije
+- `src/lib/db/migrations/` — verzionisani SQL fajlovi
+- `src/lib/db/encryption.ts` — pomoćnici za enkripciju
+- `src/lib/db/backup.ts` — backup export/import
+- `src/lib/db/healthCheck.ts` — zdravstvena dijagnostika
 
 ---
 
@@ -78,108 +76,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Arhitektura domenskih modula
+## Arhitektura modula domene
 
-OmniRoute baza podataka ima **110 TypeScript modula najvišeg nivoa** u `src/lib/db/`. Svaki domenski modul:
+OmniRoute kod baze podataka živi u TypeScript modulima najviše razine u `src/lib/db/`. Svaki modul domene:
 
-- Posjeduje jednu ili više specifičnih tabela
-- Eksportuje tipizirane CRUD funkcije
-- Nikada ne pristupa tabelama drugog modula
-- Koristi `getDbInstance()` iz `core.ts` za pristup bazi podataka
+- Posjeduje jednu ili više specifičnih tablica
+- Izvozi otkucane CRUD funkcije
+- Nikada ne dodiruje stolove drugog modula
+- Koristi `getDbInstance()` iz `core.ts` za pristup DB
 
-### 110 DB modula najvišeg nivoa
+### DB moduli najvišeg nivoa
 
-OmniRoute ima **110 TypeScript datoteka najvišeg nivoa** u `src/lib/db/`. Ispod je uzorak osnovnih modula; pogledajte listu direktorija za kompletnu listu:
+Ispod je uzorak osnovnih modula; pogledajte `src/lib/db/` direktorij za kompletnu listu:
 
-| Modul                   | Tabele                                                         | Odgovornost                                                                          |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `providers.ts`          | `provider_connections`                                         | Registracija provajdera OAuth/API ključeva i akreditivi                              |
-| `models.ts`             | `key_value` (podaci o modelu)                                  | Definicije modela, mogućnosti, cijene                                                |
-| `combos.ts`             | `combos`                                                       | Konfiguracije rutiranja kombinacija i redoslijed                                     |
-| `apiKeys.ts`            | `api_keys`                                                     | Životni ciklus API ključeva, opsezi, praćenje kvota                                  |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Sistemska konfiguracija i dijeljeno KV skladište                                     |
-| `backup.ts`             | —                                                              | Operacije izvoza/uvoza rezervnih kopija                                              |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxy konfiguracije i pravila rutiranja                                              |
-| `prompts.ts`            | `prompt_templates`                                             | Višekratni šabloni promptova, verziranje                                             |
-| `webhooks.ts`           | `webhooks`                                                     | Pretplate na webhook-ove vođene događajima i logovi                                  |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Audit logovanje po zahtjevu (opciono, visok volumen)                                 |
-| `domainState.ts`        | `domain_*` (5 tabela)                                          | Budžeti domena, circuit breaker-i, zaključavanja, fallback lanci, historija troškova |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API ključevi na bijeloj listi za MCP/A2A                                             |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historijska upotreba kvota                                                           |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapiranje modela na podrazumijevane kombinacije                                      |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Perzistentno stanje specifično za CLI                                                |
-| `encryption.ts`         | —                                                              | Pomoćne funkcije za enkripciju/dekripciju polja                                      |
-| `readCache.ts`          | —                                                              | In-memory keš za operacije sa puno čitanja                                           |
-| `secrets.ts`            | `key_value` (enkriptovani unosi)                               | Skladište enkriptovanih tajni                                                        |
-| `stateReset.ts`         | —                                                              | Brisanje/resetovanje stanja baze podataka za testiranje                              |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Kontekst sesije za primopredaju agenta                                               |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Praćenje upotrebe                                                                    |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfiguracija kompresije                                                             |
+| Modul                   | Stolovi                                                        | Odgovornost                                                           |
+| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | registracija i vjerodajnice provajdera ključeva OAuth/API             |
+| `models.ts`             | `key_value` (podaci o modelu)                                  | Definicije modela, mogućnosti, cijene                                 |
+| `combos.ts`             | `combos`                                                       | Kombinirane konfiguracije rutiranja i naručivanje                     |
+| `apiKeys.ts`            | `api_keys`                                                     | životni ciklus API ključa, opseg, praćenje kvota                      |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfiguracija sistema i dijeljena KV trgovina                         |
+| `backup.ts`             | —                                                              | Backup export/import operacije                                        |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxy konfiguracije i pravila rutiranja                               |
+| `prompts.ts`            | `prompt_templates`                                             | Predlošci za višekratnu upotrebu, verzioniranje                       |
+| `webhooks.ts`           | `webhooks`                                                     | Webhook pretplate i zapisnici vođeni događajima                       |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Evidentiranje revizije po zahtjevu (opcionalno, velika količina)      |
+| `domainState.ts`        | `domain_*`                                                     | Budžeti domena, prekidači, blokade, rezervni lanci, istorija troškova |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API ključevi na bijeloj listi za MCP/A2A                              |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Istorijska upotreba kvota                                             |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapirajte modele u kombinovane zadane postavke                        |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Trajno stanje specifično za CLI                                       |
+| `encryption.ts`         | —                                                              | Pomagači za encrypting/decrypting polja                               |
+| `readCache.ts`          | —                                                              | Predmemorija u memoriji za operacije teške za čitanje                 |
+| `secrets.ts`            | `key_value` (šifrirani unosi)                                  | Šifrovano tajno skladište                                             |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB stanje za testiranje                                    |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Kontekst sesije za primopredaju agenta                                |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Praćenje upotrebe                                                     |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfiguracija kompresije                                              |
 
 ### Granice modula
 
-Osnovno arhitektonsko pravilo: **moduli ne pristupaju direktno tabelama drugih modula**. Da biste radili sa podacima drugog modula, importujte funkciju iz tog modula.
+Osnovno arhitektonsko pravilo:** moduli ne pristupaju direktno jedni drugima tablicama** . Da biste radili s podacima drugog modula, uvezite funkciju iz tog modula.
 
 ```ts
-// ❌ POGREŠNO: direktan SQL iz drugog modula
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ ISPRAVNO: koristite funkciju modula providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Ovo pravilo se provodi putem pregleda koda — ne postoji statička provjera, ali se kršenja označavaju.
+Ovo pravilo se primjenjuje pregledom koda — nema statičke provjere, ali kršenja su označena.
 
 ---
 
-## Osnovna šema (17 tabela)
+## Osnovna šema
 
-`core.ts` definiše 17 osnovnih tabela u `SCHEMA_SQL`. One se kreiraju migracijom `001_initial_schema.sql` i čine osnovnu šemu.
+`core.ts` definira osnovne tablice u `SCHEMA_SQL` i kreira ih kada otvori bazu podataka, prije pokretanja migracija. Migracija `001_initial_schema.sql` se stoga bilježi kao već primijenjena.
 
-### Osnovne tabele (kreirane u početnoj migraciji)
+### Core Tables
 
-| Tabela                     | Namjena                                      | Ključne kolone                                                          |
-| -------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Akreditivi provajdera (enkriptovani)         | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Informacije o rutiranju čvorova provajdera   | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Opšta KV (ključ-vrijednost) memorija         | `namespace`, `key`, `value`                                             |
-| `combos`                   | Definicije kombinacija rutiranja             | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | API ključevi za gateway                      | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Metapodaci baze podataka                     | `key`, `value`                                                          |
-| `usage_history`            | Zapisi o korišćenju zahtjeva                 | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Payload-ovi i odgovori zahtjeva              | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Logovi proxy zahtjeva                        | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Lanci model-ka-provajderu                    | `model`, `chain`                                                        |
-| `domain_budgets`           | Budžeti potrošnje po domenu                  | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Istorija resetovanja budžeta                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Praćenje troškova po domenu                  | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Stanje ograničenja stope (rate-limit) domena | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Stanje prekidača (circuit breaker) po domenu | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Keš LLM odgovora                             | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Istorijski snimci kvota                      | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Table                      | Svrha                                       | Ključne kolone                                                          |
+| -------------------------- | ------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Akreditivi provajdera (šifrirani)           | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Informacije o usmjeravanju čvora dobavljača | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | General KV prodavnica                       | `namespace`, `key`, `value`                                             |
+| `combos`                   | Definicije kombinacije usmjeravanja         | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API ključevi za gateway                     | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Metapodaci baze podataka                    | `key`, `value`                                                          |
+| `usage_history`            | Zatražite evidenciju o korištenju           | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Zatražite korisne podatke i odgovore        | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Dnevnici zahtjeva za proxy                  | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Lanci od modela do dobavljača               | `model`, `chain`                                                        |
+| `domain_budgets`           | Budžeti potrošnje po domeni                 | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Istorija resetiranja budžeta                | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Praćenje troškova po domeni                 | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Stanje ograničenja brzine domene            | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Stanje prekidača po domeni                  | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM predmemorija odgovora                   | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Istorijski snimci kvota                     | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API predlošci ključeva                      | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
 ### Dodatne tabele (dodate kasnijim migracijama)
 
 Naknadne migracije dodaju tabele kao što su:
 
-- `cli_tool_state` (migracija 011) — stanje CLI alata
-- `mcp_*` tabele — revizija MCP servera
-- `a2a_*` tabele — stanje A2A zadatka
-- `usage_*` tabele — praćenje korišćenja
-- `plugin_*` tabele — sistem dodataka (plugin sistem)
-- `skill_executions` — istorija izvršavanja vještina
-- `memory_*` tabele — sistem memorije
-- `compression_*` tabele — sistem kompresije
-- `webhook_*` tabele — log isporuke webhook-ova
-- `acp_*` tabele — Agent Client Protocol
-- `oneproxy_*` tabele — 1proxy tržište
-- `proxy_assignments` — povezivanja opsega proxy-ja
-- `detailed_call_artifacts` — metapodaci artefakata logova poziva
-- `quota_alert_history` — revizija upozorenja o kvotama
-- `command_code_auth_sessions` — Command Code OAuth sesije
+- `cli_tool_state` (migracija 011) — stanje alata CLI
+- `mcp_*` tabele — MCP revizija servera
+- `a2a_*` tablice — A2A stanje zadatka
+- `usage_*` tabele — praćenje upotrebe
+- `plugin_*` tabele — sistem dodataka
+- `skill_executions` — historija izvođenja vještina
+- `memory_*` tablice — memorijski sistem
+- `compression_*` tablice — sistem kompresije
+- `webhook_*` tabele dnevnik isporuke — webhooka
+- `acp_*` tablice — Agent Client Protocol
+- `oneproxy_*` tablice — 1proxy marketplace
+- `proxy_assignments` — vezivanja opsega proxyja
+- `detailed_call_artifacts` — metapodaci artefakata dnevnika poziva
+- `quota_alert_history` — revizija upozorenja kvote
+- `command_code_auth_sessions` — komandni kod OAuth sesije
 
-Kompletna lista od ~30+ tabela se nalazi u `src/lib/db/migrations/`.
+Kompletna lista tabela je u `src/lib/db/migrations/`.
 
 ---
 
@@ -574,18 +573,18 @@ Ako vrati bilo šta osim `ok`, odmah prestanite da koristite bazu podataka i vra
 
 ---
 
-## Oporavak od katastrofe
+## Disaster Recovery
 
-### Scenarij 1: WAL datoteka je izgubljena
+### Scenario 1: Izgubljena datoteka WAL
 
-Datoteka `-wal` nedostaje, ali su `-shm` i glavna baza podataka netaknute:
+`-wal` fajl nedostaje, ali `-shm` i glavni DB su netaknuti:
 
 ```bash
-# Automatski se oporavlja pri sljedećem otvaranju
+# Recovers automatically on next open
 omniroute
 ```
 
-Ako SQLite ne može izvršiti automatski oporavak:
+Ako SQLite ne može automatski oporaviti:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -593,29 +592,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Scenarij 2: Glavna datoteka baze podataka je oštećena
+### Scenario 2: Glavni DB fajl je oštećen
 
-Vratite je iz sigurnosne kopije:
+Vrati iz sigurnosne kopije:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` samo preuzima kompletnu `.tar.gz` arhivu sa pokrenutog servera
-(`GET /api/db-backups/exportAll`, potrebne su pristupne informacije operatera); ne vraća nikakve podatke.
+`omniroute sync pull [outPath]` preuzima samo punu `.tar.gz` arhivu sa pokrenutog servera (`GET /api/db-backups/exportAll`, potreban je akreditiv operatera); ne vraća ništa.
 
-### Scenarij 3: Ključ za šifriranje je izgubljen
+### Scenario 3: Izgubljeni ključ šifriranja
 
-**Oporavak nije moguć** bez ključa. Šifrirana polja su nečitljiva. Ručno ponovo dodajte sve pružaoce usluga s novim pristupnim podacima.
+**Nije moguć oporavak** bez ključa. Šifrovana polja su nečitljiva. Ponovo dodajte sve provajdere ručno s novim vjerodajnicama.
 
-> **Ublažavanje rizika**: Uvijek zasebno napravite sigurnosnu kopiju ključa za šifriranje, idealno u upravitelju lozinki ili KMS-u.
+> **Ublažavanje** : Uvijek zasebno napravite sigurnosnu kopiju ključa za šifriranje, idealno u upravitelju lozinki ili KMS.
 
-### Scenarij 4: Disk je pun
+### Scenario 4: Disk pun
 
-SQLite će vratiti greške `SQLITE_FULL`. Oslobodite prostor na disku, a zatim izvršite:
+SQLite će vratiti `SQLITE_FULL` greške. Oslobodite prostor na disku, a zatim:
 
 ```bash
-# Izvršite kontrolnu tačku WAL-a kako biste oslobodili prostor
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -717,7 +715,7 @@ Da biste ovo spriječili, uvijek prvo testirajte migracije na kopiji.
 
 ## Vidi također
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — tabele korištenja
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — nadzor stanja
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — proces izdavanja
-- Izvor: `src/lib/db/` (80+ datoteka, ~25K linija koda)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) tabele upotrebe —
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — praćenje zdravlja
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — tok oslobađanja
+- Izvor: `src/lib/db/`

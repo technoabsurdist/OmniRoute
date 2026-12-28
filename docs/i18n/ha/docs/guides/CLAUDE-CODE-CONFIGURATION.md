@@ -164,13 +164,9 @@ Kwafi id daga guntu `xxxxxxxx…` akan layin haɗin shafi na mai bayarwa. Fin ɗ
 
 ## Bayanan martaba (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **ba shi da fayilolin bayanan martaba na asali** (saɓanin `~/.codex/<name>.config.toml` na Codex).
-Hanyar da aka saba amfani da ita ita ce `CLAUDE_CONFIG_DIR` — kundin tsarin saiti daban ga kowane
-bayanin martaba, inda kowannensu ke da nasa `settings.json`, bayanan shiga, tarihin aiki da ma'ajiyar wucin gadi.
+Claude Code yana da** babu fayilolin bayanin martaba na asali** (ba kamar Codex's `~/.codex/<name>.config.toml`). Hanyar da ake amfani da ita ita ce `CLAUDE_CONFIG_DIR` — keɓantaccen tsarin saiti a kowane bayanin martaba, kowanne yana da nasa `settings.json`, takaddun shaida, tarihi da cache.
 
-`omniroute setup-claude` yana ɗauko kundin `/v1/models` na yanzu sannan ya rubuta
-bayanin martaba ɗaya ga kowane samfurin a `~/.claude/profiles/<name>/settings.json`, yana sake amfani da
-**sunaye iri ɗaya da na `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` ta debo kundin `/v1/models` mai rai sannan ta rubuta bayanin martaba ɗaya akan kowane samfuri a `~/.claude/profiles/<name>/settings.json`, ta sake amfani da** sunaye daya da `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`,…):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -187,39 +183,30 @@ bayanin martaba ɗaya ga kowane samfurin a `~/.claude/profiles/<name>/settings.j
 }
 ```
 
-> **Ba a taɓa rubuta alamar tantancewa a cikin bayanin martaba.** Ƙaddamar da shi ta hanyar
-> `omniroute launch --profile <name>` (yana saka `ANTHROPIC_AUTH_TOKEN` daga mahallin
-> da ke aiki), ko kuma ka fitar da `ANTHROPIC_AUTH_TOKEN` da kanka sannan ka gudanar da
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Ba a taɓa rubuta alamar auth zuwa bayanin martaba ba.** Kaddamar da `omniroute launch --profile <name>` (yana allurar `ANTHROPIC_AUTH_TOKEN` daga mahallin aiki), ko fitar da `ANTHROPIC_AUTH_TOKEN` da kanka kuma gudanar da `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Daidaitawa ta atomatik bayan gano samfura (na zaɓi).** OmniRoute na iya sake samar da waɗannan
-fayilolin `~/.claude/profiles/<name>/settings.json` iri ɗaya ta atomatik a duk lokacin da daidaita samfuran
-mai samarwa ya sauya kundin da ke aiki — ta yadda sabbin samfura ko waɗanda aka sauya wa suna za su samu bayanan martaba ba tare da sake gudanar da
-umarnin ba. An **kashe shi ta tsohuwa**: kunna shi daga **allon sarrafa CLI Code** ("Daidaita bayanan martabar
-CLI ta atomatik" → Claude Code), ko saita `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (yana kuma mutunta
-`CLI_ALLOW_CONFIG_WRITES`, wanda ake kunnawa ta tsohuwa). Idan an kunna shi, fayilolin bayanan martaba kawai yake rubutawa; ba ya taɓa
-sauya saitin Claude mai aiki/na tsohuwa, bayanan tantancewa, ko `~/.claude/settings.json`.
+**Aiki tare ta atomatik bayan gano samfurin (ficewa).** OmniRoute na iya sabunta waɗannan fayilolin `~/.claude/profiles/<name>/settings.json` ɗaya ta atomatik a duk lokacin da daidaitawar ƙirar mai badawa ta canza kundin kundin — don haka ƙirar new/renamed suna samun bayanan martaba ba tare da sake aiwatar da umarnin ba. Yana da** kashe ta tsohuwa** : juya shi daga** dashboard CLI** ("CLI profile auto-sync" → Claude Code), ko saita `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (yana kuma girmama `CLI_ALLOW_CONFIG_WRITES`, ta tsohuwa). Lokacin da aka kunna shi kawai yana rubuta fayilolin bayanan martaba; baya canza tsarin active/default Claude ɗinku, auth, ko `~/.claude/settings.json` ɗinku.
 
-### Samarwa + amfani da bayanan martaba
+### Samar da + ta amfani da bayanan martaba
 
 ```bash
-# OmniRoute na cikin gida
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS na nesa (yana saka URL na VPS a cikin kowane bayanin martaba)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# Wasu masu samarwa kawai
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Haka kuma a rubuta bayanan martaba ga masu samarwar CLI na cikin gida (zcode, auggie, devin-cli-agentic,
-# codex-app-server) waɗanda ba a gano su a wannan na'ura ba (ana tsallake su ta tsohuwa don manufa ta cikin gida)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Nuna samfoti ba tare da rubutawa ba
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Ƙaddamar da bayanin martaba
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

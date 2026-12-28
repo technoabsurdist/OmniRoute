@@ -10,7 +10,7 @@
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +47,11 @@ OmniRoute 프로필(`base`, `web`, `cli`, `host`, `cliproxyapi`, `memory`, `bifr
 
 ## 1단계 — 구성(1분)
 
-두 개의 자체 호스트 파일을 빈 디렉터리에 다운로드하고 릴리스 태그에 고정한 다음 템플릿에서 `.env` 만듭니다.
+두 개의 자체 호스트 파일을 빈 디렉터리에 다운로드하고 템플릿에서 `.env` 만듭니다. `main` 브랜치에는 최신 릴리스가 포함되어 있습니다.
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +84,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-`cheaperinference/omniroute:latest` (멀티 아키텍처 AMD64 + ARM64, ~ 530 MB 압축) 및 `redis:8.8.5-alpine` 가져와서 둘 다 시작하고 앱이 부팅되기 전에 Redis 정상 상태가 될 때까지 기다립니다.
+`cheaperinference/omniroute:latest` (멀티 아키텍처 AMD64 + ARM64, ~ 530 MB 압축) 및 `redis:8.8.6-alpine` 가져와서 둘 다 시작하고 앱이 부팅되기 전에 Redis 정상 상태가 될 때까지 기다립니다.
 
 ### 3단계 — 확인(30초)
 
@@ -204,7 +204,7 @@ TLS / a 도메인의 경우 앞에 Caddy 또는 Traefik을 실행하고 `APP_BIN
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-자체 호스트 파일이 현재 디렉터리에 없습니다. 먼저 다운로드하세요( [1단계](#step-1--configure-1-min) 참조). v3.8.51부터 제공되므로 v3.8.50 이하에는 태그 고정 URLs 존재하지 않습니다. v3.8.50에서는 [`docker run` 흐름을](../guides/DOCKER_GUIDE.md#quick-run) 사용합니다.
+자체 호스트 파일이 현재 디렉터리에 없습니다. 먼저 다운로드하세요( [1단계](#step-1--configure-1-min) 참조). v3.8.51 이상용입니다. v3.8.50에서는 [`docker run` 흐름을](../guides/DOCKER_GUIDE.md#quick-run) 사용합니다.
 </details>
 
 <details>

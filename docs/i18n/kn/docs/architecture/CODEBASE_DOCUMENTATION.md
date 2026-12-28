@@ -316,11 +316,11 @@ Route → CORS preflight → Zod body validation → optional auth
 
 ಡೊಮೇನ್ ಮಾಡ್ಯೂಲ್ಗಳು (ಪ್ರತಿಯೊಂದೂ ಒಂದು ಅಥವಾ ಹೆಚ್ಚಿನ ಕೋಷ್ಟಕಗಳನ್ನು ಹೊಂದಿದೆ): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts` `files.ts` `encryption.ts`, `evals.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts` `readCache.ts` `providerLimits.ts` `proxies.ts`, `quotaSnapshots.ts` `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts` `reasoningCache.ts` `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts` `webhooks.ts`
 
-`migrations/` 281 ಆವೃತ್ತಿಯ `.sql` ಫೈಲ್ಗಳನ್ನು ಹೊಂದಿದೆ (ಐಡೆಂಪೋಟೆಂಟ್, ವಹಿವಾಟು) ಮತ್ತು ಬೂಟ್ನಲ್ಲಿ `migrationRunner.ts` ನಿಂದ ಕಾರ್ಯಗತಗೊಳಿಸಲಾಗುತ್ತದೆ.
+`migrations/` 281 ಆವೃತ್ತಿಯ `.sql` ಫೈಲ್ಗಳನ್ನು ಹೊಂದಿದೆ (ಐಡೆಂಪೊಟೆಂಟ್, ವಹಿವಾಟು) ಮತ್ತು ಬೂಟ್ನಲ್ಲಿ `migrationRunner.ts` ನಿಂದ ಕಾರ್ಯಗತಗೊಳಿಸಲಾಗುತ್ತದೆ.
 
-ವಲಸೆಗಳಾದ್ಯಂತ ರಚಿಸಲಾದ ಕೋಷ್ಟಕಗಳು (ಒಟ್ಟು 123):
+ವಲಸೆಗಳು ರಚಿಸುವ ಕೆಲವು ಕೋಷ್ಟಕಗಳು:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites` `mcp_tool_audit` `files`, `hourly_usage_summary`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs` `proxy_registry` `request_detail_logs` `quota_snapshots` `reasoning_cache`, `registered_keys`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history` FTS5 `version_manager`( `key_value` virt `routing_decisions` ಮೆಮೊರಿಗಾಗಿ `webhooks` )
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary` `memories` `key_value`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes` `webhooks` `proxy_assignments`, `proxy_logs`, `proxy_registry` `routing_decisions` `quota_snapshots` `reasoning_cache` `registered_keys` `request_detail_logs`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments` `usage_history` `mcp_tool_audit` `upstream_proxy_config`, `version_manager` `semantic_cache` ಜೊತೆಗೆ ಮೆಮೊರಿಗಾಗಿ FTS5 ವರ್ಚುವಲ್ ಕೋಷ್ಟಕಗಳು) `tier_config`
 
 ### 3.3 `src/domain/` — ಡೊಮೈನ್ ಲೇಯರ್
 
@@ -372,7 +372,7 @@ server/
 - `validation/` — `schemas.ts` (~ 80 Zod ಸ್ಕೀಮಾಗಳು), `compressionConfigSchemas.ts`, `providerSchema.ts`, `settingsSchemas.ts`, `helpers.ts`.
 - `contracts/` — ಸಾರ್ವಜನಿಕ API ಒಪ್ಪಂದಗಳನ್ನು npm ಗೆ ರವಾನಿಸಲಾಗಿದೆ.
 - `types/` — ಹಂಚಿಕೊಂಡ TS ಪ್ರಕಾರಗಳು.
-- `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`, `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`, `cors.ts`, `featureFlags.ts`, `fetchTimeout.ts`, `formatting.ts`, `inputSanitizer.ts`, `logger.ts` `hooks/` `machine.ts`, `machineId.ts`, `maskEmail.ts` `rateLimiter.ts` `modelCatalogSearch.ts` `releaseNotes.ts` `nodeRuntimeSupport.ts` `middleware/` `parseApiKeys.ts` `network/` `providerHints.ts` `schemas/` `providerModelAliases.ts` ಜೊತೆಗೆ `services/` `a11yAudit.ts` `components/` hooks/components
+- `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`, `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`, `cors.ts`, `featureFlags.ts`, `fetchTimeout.ts`, `formatting.ts`, `inputSanitizer.ts`, `logger.ts` `hooks/` `machine.ts`, `machineId.ts` `schemas/` `maskEmail.ts` `rateLimiter.ts` `modelCatalogSearch.ts` `releaseNotes.ts` `nodeRuntimeSupport.ts` `parseApiKeys.ts` `network/` `providerHints.ts` `middleware/` `providerModelAliases.ts`, ಜೊತೆಗೆ `services/` `a11yAudit.ts` `components/` hooks/components
 - `components/` — ಡ್ಯಾಶ್ಬೋರ್ಡ್ ಘಟಕ API (`index.tsx` ಬ್ಯಾರೆಲ್: `Button`, `Input`, `Select`, `Modal`, `Card`, `DataTable`, …). ಪ್ರೈಮಿಟಿವ್ಗಳು ಮಾರಾಟವಾದ ಕಿಟ್ನ ಅಡಾಪ್ಟರ್ಗಳಾಗಿವೆ (`packages/ui-kit`, `@omniroute/ui-kit/button` ನಂತಹ ಘಟಕ ಉಪಪಥದಿಂದ ಆಮದು ಮಾಡಿಕೊಳ್ಳಲಾಗುತ್ತದೆ), ಆದ್ದರಿಂದ ಮಾರ್ಕ್ಅಪ್ ಕಿಟ್ನದ್ದಾಗಿರುವಾಗ ಪರದೆಗಳು ತಮ್ಮ ಆಮದುಗಳನ್ನು ಇಟ್ಟುಕೊಳ್ಳುತ್ತವೆ. ಶೆಲ್ `layouts/DashboardLayout.tsx` → `layouts/DashboardShell.tsx` (ಕಿಟ್ `SidebarProvider`/`SidebarInset`) ಜೊತೆಗೆ `Sidebar.tsx` ಮತ್ತು `Header.tsx`; ಐಕಾನ್ಗಳು `Icon.tsx` ಮತ್ತು `constants/iconMap.ts` ಮೂಲಕ ಹೋಗುತ್ತವೆ. `docs/architecture/DESIGN_SYSTEM.md` ನೋಡಿ.
 
 ---
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| ಡೈರೆಕ್ಟರಿ                                               | ಪ್ರಕಾರ                                                                                           |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Node ನೇಟಿವ್ ಟೆಸ್ಟ್ ರನ್ನರ್ ಮೂಲಕ ಯೂನಿಟ್ ಪರೀಕ್ಷೆಗಳು (1821 ಫೈಲ್ಗಳು, ಜೊತೆಗೆ `api/`, `auth/`, `authz/` ಉಪಡೈರೆಕ್ಟರಿಗಳು) |
-| `tests/integration/`                                 | ಕ್ರಾಸ್-ಮಾಡ್ಯೂಲ್ + DB-ಸ್ಥಿತಿ ಪರೀಕ್ಷೆಗಳು                                                                   |
-| `tests/e2e/`                                         | Playwright UI ಪರೀಕ್ಷೆಗಳು                                                                          |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A ಪ್ರೋಟೋಕಾಲ್ e2e                                                                            |
-| `tests/translator/`                                  | ಅನುವಾದಕ-ನಿರ್ದಿಷ್ಟ ಪರೀಕ್ಷೆಗಳು                                                                          |
-| `tests/security/`                                    | ಭದ್ರತಾ ರಿಗ್ರೆಶನ್ಗಳು                                                                                  |
-| `tests/load/`                                        | ಲೋಡ್ / ಒತ್ತಡ ಪರೀಕ್ಷೆಗಳು                                                                             |
-| `tests/golden-set/`                                  | ಅನುವಾದಕ ರಿಗ್ರೆಶನ್ಗಳಿಗಾಗಿ ಉಲ್ಲೇಖ ಔಟ್ಪುಟ್ಗಳು                                                               |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ಬೆಂಬಲ                                                                                            |
+| ಡೈರೆಕ್ಟರಿ                                               | ಟೈಪ್ ಮಾಡಿ                                                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | ನೋಡ್ ಸ್ಥಳೀಯ ಪರೀಕ್ಷಾ ರನ್ನರ್ ಮೂಲಕ ಘಟಕ ಪರೀಕ್ಷೆಗಳು (1821 ಫೈಲ್ಗಳು, ಜೊತೆಗೆ `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | ಕ್ರಾಸ್ ಮಾಡ್ಯೂಲ್ + DB-ರಾಜ್ಯ ಪರೀಕ್ಷೆಗಳು                                                                |
+| `tests/e2e/`                                         | Playwright UI ಪರೀಕ್ಷೆಗಳು                                                                        |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A ಪ್ರೋಟೋಕಾಲ್ e2e                                                                          |
+| `tests/translator/`                                  | ಅನುವಾದಕ-ನಿರ್ದಿಷ್ಟ ಪರೀಕ್ಷೆಗಳು                                                                        |
+| `tests/security/`                                    | ಭದ್ರತಾ ಹಿನ್ನಡೆಗಳು                                                                                 |
+| `tests/load/`                                        | ಲೋಡ್ / ಒತ್ತಡ ಪರೀಕ್ಷೆಗಳು                                                                           |
+| `tests/golden-set/`                                  | ಅನುವಾದಕ ರಿಗ್ರೆಶನ್ಗಳಿಗಾಗಿ ಉಲ್ಲೇಖದ ಔಟ್ಪುಟ್ಗಳು                                                            |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ಬೆಂಬಲ                                                                                          |
 
-ಸಾಮಾನ್ಯ ಕಮಾಂಡ್ಗಳು:
+ಸಾಮಾನ್ಯ ಆಜ್ಞೆಗಳು:
 
-| ಕಮಾಂಡ್                                                    | ಇದು ಚಲಾಯಿಸುವುದು                                                       |
-| -------------------------------------------------------- | -------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Node ಟೆಸ್ಟ್ ರನ್ನರ್ ಮೂಲಕ ಎಲ್ಲಾ `tests/unit/*.test.ts` ಪರೀಕ್ಷೆಗಳು (ಸಮಕಾಲಿಕತೆ 10) |
-| `npm run test:vitest`                                    | Vitest ಸೂಟ್ (MCP, autoCombo, cache)                                   |
-| `npm run test:e2e`                                       | Playwright UI ಸೂಟ್                                                    |
-| `npm run test:protocols:e2e`                             | MCP + A2A ಪ್ರೋಟೋಕಾಲ್ e2e                                               |
-| `npm run test:coverage`                                  | ಕವರೇಜ್ ಗೇಟ್ (≥60% ಸಾಲುಗಳು/ಸ್ಟೇಟ್ಮೆಂಟ್ಗಳು/ಫಂಕ್ಷನ್ಗಳು/ಬ್ರಾಂಚ್ಗಳು)                |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | ಒಂದೇ ಫೈಲ್ನ ರನ್                                                         |
+| ಆಜ್ಞೆ                                                                                                                                           | ಅದು ಏನು ಓಡುತ್ತದೆ                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | ನೋಡ್ ಟೆಸ್ಟ್ ರನ್ನರ್ ಮೂಲಕ ಎಲ್ಲಾ `tests/unit/*.test.ts` (ಕಾನ್ಕರೆನ್ಸಿ 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest ಸೂಟ್ (MCP, autoCombo, ಸಂಗ್ರಹ)                         |
+| `npm run test:e2e`                                                                                                                            | Playwright UI ಸೂಟ್                                          |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A ಪ್ರೋಟೋಕಾಲ್ e2e                                     |
+| `npm run test:coverage`                                                                                                                       | ಕವರೇಜ್ ಗೇಟ್ (≥ 60% lines/statements/functions/branches)      |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | ಏಕ ಫೈಲ್ ರನ್                                                  |
 
 ---
 

@@ -144,42 +144,44 @@ omniroute providers validate
 
 ### 1) Povežite ponudnike in ustvarite ključ API
 
-1. Odprite nadzorno ploščo → `Providers` in povežite vsaj enega ponudnika (OAuth ali ključ API).
+1. Odprite nadzorno ploščo → `Providers` in povežite vsaj enega ponudnika (ključ OAuth ali API ).
 2. Odprite nadzorno ploščo → `Endpoints` in ustvarite ključ API.
-3. (Izbirno) Odprite nadzorno ploščo → `Combos` in nastavite nadomestno verigo.
+3. (Izbirno) Odprite nadzorno ploščo → `Combos` in nastavite rezervno verigo.
 
-### 2) Usmerite svoje orodje za programiranje
-
-```txt
-Osnovni URL: http://localhost:20128/v1
-Ključ API:   [kopirajte s strani Endpoint]
-Model:       if/qwen3.8-max-preview (ali katera koli predpona ponudnika/modela)
-```
-
-Če vaš urejevalnik ne more poslati `Authorization: Bearer ...`, namesto tega uporabite združljivo osnovno pot z žetonom:
+### 2) Usmerite svoje orodje za kodiranje
 
 ```txt
-Osnovni URL:     http://localhost:20128/api/v1/vscode/YOUR_KEY/
-URL modelov:     http://localhost:20128/api/v1/vscode/YOUR_KEY/models
-URL klepeta:     http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
-URL oznak Ollama: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+Base URL: http://localhost:20128/v1
+API Key:  [copy from Endpoint page]
+Model:    if/qwen3.8-max-preview (or any provider/model prefix)
 ```
 
-Deluje z orodji Claude Code, Codex CLI, Cursor, Cline, OpenClaw, OpenCode in SDK-ji, združljivimi z OpenAI.
+Če vaš urejevalnik ne more poslati `Authorization: Bearer ...`, namesto tega uporabite tokenizirano osnovo združljivosti:
+
+```txt
+Base URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/
+Models URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/models
+Chat URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/chat/completions
+Ollama Tags URL: http://localhost:20128/api/v1/vscode/YOUR_KEY/api/tags
+```
+
+Dnevnik zahtev in zgodovina uporabe shranita te poti z `[redacted]` namesto ključa. Obratni proxy ali dnevnik dostopa pred OmniRoute še vedno vidi celoten URL, zato raje uporabite glavo `Authorization` kadar koli jo urednik lahko pošlje.
+
+Deluje s kodo Claude, Codex CLI, Cursor, Cline, OpenClaw, OpenCode in združljivim z OpenAI SDKs.
 
 #### Samodejna konfiguracija z `setup-*`
 
-Namesto ročnega lepljenja osnovnega URL-ja in ključa naj OmniRoute zapiše konfiguracijo posameznega orodja iz aktualnega kataloga modelov. En ukaz na orodje:
+Namesto ročnega lepljenja osnovnega URL in ključa naj OmniRoute napiše lastno konfiguracijo vsakega orodja iz kataloga modelov v živo. En ukaz na orodje:
 
 ```bash
-omniroute setup-codex        # profili ~/.codex/<name>.config.toml
+omniroute setup-codex        # ~/.codex/<name>.config.toml profiles
 omniroute setup-claude       # ~/.claude/profiles/<name>/settings.json
-omniroute setup-opencode     # ~/.config/opencode/opencode.json (združljivo z OpenAI)
-omniroute setup-cline        # nastavitve za Cline CLI in razširitev VS Code
+omniroute setup-opencode     # ~/.config/opencode/opencode.json (openai-compatible)
+omniroute setup-cline        # Cline CLI + VS Code extension settings
 omniroute setup-kilo         # Kilo Code
 omniroute setup-continue     # ~/.continue/config.yaml (Continue / cn)
-omniroute setup-cursor       # izpiše korake v aplikaciji Cursor
-omniroute setup-roo          # uvoz v Roo Code in kazalec autoImport
+omniroute setup-cursor       # prints Cursor's in-app steps
+omniroute setup-roo          # Roo Code import + autoImport pointer
 omniroute setup-crush        # ~/.config/crush/crush.json
 omniroute setup-zed          # ~/.config/zed/settings.json (openai_compatible)
 omniroute setup-goose        # ~/.config/goose/config.yaml
@@ -187,11 +189,11 @@ omniroute setup-aider        # ~/.aider.conf.yml
 omniroute setup-qwen         # ~/.qwen/settings.json + ~/.qwen/.env
 ```
 
-Vsak ukaz sprejema `--remote <url> --api-key <key>` za konfiguriranje lokalnega orodja za uporabo **oddaljenega** OmniRoute in `--dry-run` za predogled. Če želite zagnati CLI z vstavljenimi ustreznimi spremenljivkami okolja, ne da bi se zapisala kakršna koli konfiguracija, uporabite splošni zaganjalnik `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); starejša zaganjalnika za posamezni orodji `omniroute launch` (Claude Code) in `omniroute launch-codex` (Codex) ostajata na voljo.
+Vsak sprejme `--remote <url> --api-key <key>` za konfiguracijo lokalnega orodja proti a** na daljavo** OmniRoute, plus `--dry-run` za predogled. Za zagon CLI z vstavljenim pravim env in brez napisane konfiguracije uporabite generični zaganjalnik `omniroute run <target>` (claude, codex, aider, goose, opencode, qwen, gemini); podedovana zaganjalnika za vsako orodje `omniroute launch` (koda Claude ) in `omniroute launch-codex` (Codex) ostajata na voljo.
 
-Za celotno tabelo (kaj zapiše posamezen ukaz, vse zastavice, lokalna in oddaljena uporaba ter pravila osnovnega URL-ja za `/v1`) glejte **[Integracije CLI](./CLI-INTEGRATIONS.md)**.
+Za celotno tabelo (kaj zapiše vsak ukaz, vsaka zastavica, lokalno proti oddaljenemu, konvencije `/v1` za osnovni URL) glejte** [CLI integracije](./CLI-INTEGRATIONS.md)** .
 
-Za podrobno konfiguracijo posameznih orodij (Claude Code, Codex CLI, Cursor, Cline, OpenClaw, Kilo Code, Copilot in druga) glejte namenski **[vodnik po orodjih CLI](../reference/CLI-TOOLS.md)**.
+Za podrobno konfiguracijo posameznega orodja (koda Claude, Codex CLI, Cursor, Cline, OpenClaw, koda Kilo, Copilot in drugo) glejte namensko** [Vodnik po orodjih CLI](../reference/CLI-TOOLS.md)** .
 
 ---
 
@@ -254,7 +256,7 @@ Ali pa, ko je `mcpTransport` `streamable-http` (nastavite ga na `/dashboard/mcp`
 
 Ključ potuje kot `Authorization: Bearer <api-key>` (glejte [oddaljeni dostop MCP →](../frameworks/MCP-SERVER.md#remote-access-manage-scope-bypass) za oddaljene gostitelje; oddaljeni ključ potrebuje `mcp:connect` in njegove obsege read/write ).
 
-**Celotna dokumentacija MCP :** [strežnik MCP README](../../open-sse/mcp-server/README.md) — 110 orodja, konfiguracije IDE, odjemalci Python/TS/Go. Referenca operaterja za orodja za stiskanje CCR/dedup (označevalci, predpogoji, obsegi po orodjih, paginacija pri iskanju, diagnostika): [Predpogoji za kompresijske motorje → / vodnik za uporabnika](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
+**Celotna dokumentacija MCP :** [MCP strežnik README](../../open-sse/mcp-server/README.md) — orodja, IDE konfiguracije, Python/TS/Go odjemalci. Referenca operaterja za orodja za stiskanje CCR/dedup (označevalci, predpogoji, obsegi po orodjih, paginacija pri iskanju, diagnostika): [Predpogoji za kompresijske motorje → / vodnik za uporabnika](../compression/COMPRESSION_ENGINES.md#prerequisites--operator-guide-ccr--session-dedup).
 
 ### Nastavitev A2A (protokol agent-agent)
 
@@ -272,7 +274,7 @@ curl -X POST http://localhost:20128/a2a \
   -d '{"jsonrpc":"2.0","id":"quickstart","method":"message/send","params":{"skill":"quota-management","messages":[{"role":"user","content":"Give me a short quota summary."}]}}'
 ```
 
-**Celotna dokumentacija A2A :** [A2A strežnik README](../../src/lib/a2a/README.md) — JSON-RPC 2.0, spretnosti, pretakanje, življenjski cikel nalog.
+**Celotna dokumentacija A2A :** [A2A strežnik README](../../src/lib/a2a/README.md) — JSON-RPC 2.0, veščine, pretakanje, življenjski cikel nalog.
 
 ---
 

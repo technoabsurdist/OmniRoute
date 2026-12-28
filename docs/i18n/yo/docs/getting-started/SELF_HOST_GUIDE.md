@@ -10,7 +10,7 @@
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +47,11 @@ Ko si ohun elo irinṣẹ kọ, ko si Node, ko si git clone ti o nilo: o ṣe ig
 
 ## Igbesẹ 1 — Tunto (iṣẹju 1)
 
-Ṣe igbasilẹ awọn faili agbalejo ti ara ẹni meji sinu itọsọna ofo, ti a fi si aami itusilẹ, ki o ṣẹda `.env` rẹ lati inu awoṣe:
+Ṣe igbasilẹ awọn faili agbalejo ara-ẹni meji sinu itọsọna ofo ki o ṣẹda `.env` rẹ lati inu awoṣe naa. Ẹka `main` di itusilẹ tuntun mu:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +84,7 @@ Awọn oniyipada miiran (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUT
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Fa `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB fisinuirindigbindigbin) ati `redis:8.8.5-alpine`, bẹrẹ mejeeji, o si duro fun Redis lati wa ni ilera ṣaaju ki awọn app bata bata.
+Fa `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB fisinuirindigbindigbin) ati `redis:8.8.6-alpine`, bẹrẹ mejeeji, o si duro fun Redis lati wa ni ilera ṣaaju ki awọn app bata bata.
 
 ### Igbesẹ 3 — Jẹri (awọn iṣẹju 30)
 
@@ -204,7 +204,7 @@ Fun TLS / agbegbe kan, ṣiṣe Caddy tabi Traefik ni iwaju ki o fi `APP_BIND_HO
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Awọn faili agbalejo ara-ẹni ko si ninu ilana ilana lọwọlọwọ rẹ. Ṣe igbasilẹ wọn ni akọkọ (wo [Igbesẹ 1](#step-1--configure-1-min) ); wọn ọkọ lati v3.8.51 lori, ki awọn tag-pinned URLs ko tẹlẹ fun v3.8.50 tabi sẹyìn. Lori v3.8.50 lo [sisan `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Awọn faili agbalejo ara-ẹni ko si ninu ilana ilana lọwọlọwọ rẹ. Ṣe igbasilẹ wọn ni akọkọ (wo [Igbesẹ 1](#step-1--configure-1-min) ). Wọn wa fun v3.8.51 ati nigbamii. Lori v3.8.50 lo [sisan `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -249,7 +249,7 @@ Awọn ọna meji lati ṣe atunṣe, laisi iyipada aiyipada ti o ni akọsilẹ
 
 - **`chown` ogun dir** to eiyan ká olumulo ki awọn dè òke ni writable. Aworan naa nṣiṣẹ bi olumulo `node` (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
 - **Jade sinu iwọn didun ti a nṣakoso Docker kan** dipo òke dipọ: ni `docker-compose.selfhost.yml`, sọ asọye laini `- ./data:/app/data` ki o ṣe asọye `- omniroute-data:/app/data` yiyan ni isalẹ rẹ, pẹlu titẹ sii `omniroute-data:` labẹ `volumes:` ipele oke. Ṣe akiyesi pe eyi yipada nibiti data rẹ n gbe:
-  - iwọn didun ti a npè ni titun bẹrẹ** ofo** — lori fifi sori ẹrọ ti o wa tẹlẹ, daakọ `./data` sinu rẹ akọkọ, tabi OmniRoute yoo bata bi apẹẹrẹ tuntun;
+  - a titun ti a npè ni iwọn didun bẹrẹ** ofo** — lori fifi sori ẹrọ ti o wa tẹlẹ, daakọ `./data` sinu rẹ akọkọ, tabi OmniRoute yoo bata bi apẹẹrẹ tuntun;
   - `bin/snapshot-data.sh` ati `bin/restore-data.sh` read/write `./data` lori agbalejo taara, nitorinaa wọn kii yoo rii awọn akoonu iwọn didun ti a darukọ ayafi ti o ba ṣe afẹyinti lọtọ, fun apẹẹrẹ:
 
     ```bash

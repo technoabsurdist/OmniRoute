@@ -28,15 +28,15 @@ omniroute launch --profile glm52  # OmniRoute မှတစ်ဆင့် glm/gl
 
 Claude Code က ဆွေးနွေးထားပါတယ်။**Anthropic မက်ဆေ့ခ်ျများ API** နှင့် ပတ်ဝန်းကျင် ကိန်းရှင်များပါရှိသော စိတ်ကြိုက် အဆုံးမှတ်ကို ညွှန်ပြသည် (၎င်းတွင် `--base-url` အလံ မရှိပါ)။
 
-| ပြောင်းလဲနိုင်သော                            | ရည်ရွယ်ချက်                                                                                             |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `ANTHROPIC_BASE_URL`                         | Gateway root URL (Claude Code သည် `/v1/messages`) တွင်ထည့်သွင်းထားသည်။** `/v1` နောက်ဆက်တွဲမရှိပါ။**     |
-| `ANTHROPIC_AUTH_TOKEN`                       | `Authorization: Bearer …` — အဖြစ် ပို့ပြီး သင်၏ OmniRoute ဝင်ရောက်ခွင့် တိုကင် / API ကီးကို အသုံးပြုပါ။ |
-| `ANTHROPIC_API_KEY`                          | အစားထိုး- `x-api-key` အဖြစ် ပို့သည်။ နှစ်ခုလုံးသတ်မှတ်ပါက `ANTHROPIC_AUTH_TOKEN` အနိုင်ရသည်။            |
-| `ANTHROPIC_MODEL`                            | သတ်သတ်မှတ်မှတ်ပုံစံတစ်ခုကို အတင်းအကြပ်လုပ်ပါ ( `/model` ရွေးချယ်မှုမူရင်းကို လွှမ်းမိုးသည်)             |
-| `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → ဇာတိ `/model` ရွေးသူသည် `claude*`/`anthropic*` မော်ဒယ်များကို `/v1/models` မှ စာရင်းပြုစုသည်။     |
-| `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | တုံ့ပြန်မှုအလိုက် အထွက်တိုကင်များ ထုပ်ပါ (ဥပမာ `65536`)                                                 |
-| `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | အလိုအလျောက်ချုံ့ခြင်းအတွက် တိုကင်အဆင့်                                                                  |
+| ပြောင်းလဲနိုင်သော                                 | ရည်ရွယ်ချက်                                                                                |
+| -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `ANTHROPIC_BASE_URL`                         | Gateway root URL (Claude Code သည် `/v1/messages`) တွင်ထည့်သွင်းထားသည်။** `/v1` နောက်ဆက်တွဲမရှိပါ။**  |
+| `ANTHROPIC_AUTH_TOKEN`                       | `Authorization: Bearer …` — အဖြစ် ပို့ပြီး သင်၏ OmniRoute ဝင်ရောက်ခွင့် တိုကင် / API ကီးကို အသုံးပြုပါ။    |
+| `ANTHROPIC_API_KEY`                          | အစားထိုး- `x-api-key` အဖြစ် ပို့သည်။ နှစ်ခုလုံးသတ်မှတ်ပါက `ANTHROPIC_AUTH_TOKEN` အနိုင်ရသည်။              |
+| `ANTHROPIC_MODEL`                            | သတ်သတ်မှတ်မှတ်ပုံစံတစ်ခုကို အတင်းအကြပ်လုပ်ပါ ( `/model` ရွေးချယ်မှုမူရင်းကို လွှမ်းမိုးသည်)                           |
+| `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → ဇာတိ `/model` ရွေးသူသည် `claude*`/`anthropic*` မော်ဒယ်များကို `/v1/models` မှ စာရင်းပြုစုသည်။ |
+| `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | တုံ့ပြန်မှုအလိုက် အထွက်တိုကင်များ ထုပ်ပါ (ဥပမာ `65536`)                                                |
+| `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | အလိုအလျောက်ချုံ့ခြင်းအတွက် တိုကင်အဆင့်                                                               |
 
 > Env vars များကိုဖတ်သည်။** startup မှာတစ်ကြိမ်** — ၎င်းတို့ကိုပြောင်းလဲပြီးနောက် Claude Code ကိုပြန်လည်စတင်ပါ။
 
@@ -54,12 +54,12 @@ OmniRoute API သော့တစ်ခုစီ၏ တောင်းဆို�
 
 မည်သည့် client ကိုထည့်သွင်းခြင်းမရှိဘဲ မှတ်တမ်းတင်ထားသည်-
 
-| လယ်ကွင်း | အရင်းအမြစ်                                                                                                                                                                       |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| အပိုင်း  | `x-claude-code-session-id` ခေါင်းစီး ( `metadata.user_id.session_id` ကဲ့သို့တူညီသောတန်ဖိုး)၊ စက်ရှင်တစ်ခုစီတွင်တည်ငြိမ်သည်။                                                      |
+| လယ်ကွင်း   | အရင်းအမြစ်                                                                                                                                         |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| အပိုင်း    | `x-claude-code-session-id` ခေါင်းစီး ( `metadata.user_id.session_id` ကဲ့သို့တူညီသောတန်ဖိုး)၊ စက်ရှင်တစ်ခုစီတွင်တည်ငြိမ်သည်။                                              |
 | ပရောဂျက် | `Primary working directory:` လိုင်း Claude ကုဒ်သည် ၎င်း၏ပတ်ဝန်းကျင်တွင် မက်ဆေ့ဂျ်ပေးပို့သည်။ `.claude/worktrees/` အောက်ရှိ worktree ဖိုဒါများကို repository အမည်သို့ ဖြေရှင်းပါ။ |
-| ကိုင်း   | `Current branch:` git status မှ Claude Code သည် ပထမစာတိုဖြင့် ပေးပို့သည်။                                                                                                        |
-| ဖောက်သည် | `user-agent` (`claude-cli/<version>`)                                                                                                                                            |
+| ကိုင်း     | `Current branch:` git status မှ Claude Code သည် ပထမစာတိုဖြင့် ပေးပို့သည်။                                                                                  |
+| ဖောက်သည်  | `user-agent` (`claude-cli/<version>`)                                                                                                            |
 
 Codex (`<environment_context><cwd>`) နှင့် OpenCode (`x-opencode-session`) ကို တူညီသောနည်းဖြင့် အသိအမှတ်ပြုသည်။ သော့တွေနဲ့** မှတ်တမ်းမရှိပါ။** ဖွင့်ထားသည့် session id နှင့် header-supplied project fields များကိုသာ ထားရှိပါ။ prompt (လမ်းကြောင်း၊ အကိုင်းအခက်) မှဖတ်သောဘာမျှမသိမ်းဆည်းပါ။
 
@@ -67,9 +67,9 @@ Codex (`<environment_context><cwd>`) နှင့် OpenCode (`x-opencode-sessi
 
 အလုပ်လုပ်သည့်လမ်းညွှန်သည် စက်များကြားတွင် ကွဲပြားသောကြောင့် တူညီသောသိုလှောင်မှုမှာ မတူညီသောလမ်းကြောင်းများအောက်တွင် ပေါ်လာနိုင်သည်။ ယင်းအစား ပရောဂျက်ကို ပြတ်သားစွာ ပေးပို့ပါ- Claude Code သည် မော်ဒယ်တောင်းဆိုမှုတိုင်းအတွက် `ANTHROPIC_CUSTOM_HEADERS` တွင်ဖော်ပြထားသည့် ခေါင်းစီးများကို ပေါင်းထည့်ကာ ၎င်းတို့ထဲမှ နှစ်ခုကို OmniRoute ဖတ်ပေးသည်-
 
-| ခေါင်းစီး                  | တန်ဖိုး                                                         |
-| -------------------------- | --------------------------------------------------------------- |
-| `x-omniroute-project`      | ပရောဂျက်အမည်၊ ဥပမာ `omniroute`                                  |
+| ခေါင်းစီး                    | တန်ဖိုး                                                      |
+| -------------------------- | --------------------------------------------------------- |
+| `x-omniroute-project`      | ပရောဂျက်အမည်၊ ဥပမာ `omniroute`                              |
 | `x-omniroute-project-repo` | ပုံမှန်အဝေးထိန်း၊ ဥပမာ `github.com/cheaper-inference/OmniRoute` |
 
 နှစ်ခုစလုံးကို ထည့်သွင်းတွက်ချက်ရန်သာ ဖတ်ရသည်။ ၎င်းတို့ကို အထက်ပိုင်းဝန်ဆောင်မှုပေးသူထံ မည်သည့်အခါမျှ မပေးပို့ပါ။
@@ -117,11 +117,11 @@ Default အနေဖြင့် base id များကိုသာ mirror လ�
 
 **၎င်းကို default အားဖြင့် ပိတ်ထားသည်** ပြီး အဆင့်သုံးဆင့် gate ဖြင့် ထိန်းချုပ်ထားသည် (အသေးစိတ်ဆုံးအဆင့်က အနိုင်ရသည်)၊ ထို့ကြောင့် ပုံမှန် OmniRoute သည် Claude Code ကို အသုံးမပြုသော client များအတွက် ၎င်း၏ catalog ကို နှစ်ဆဖြစ်စေခြင်း ဘယ်တော့မှ မရှိပါ:
 
-| အဆင့်    | ဘယ်နေရာတွင်                                                                              |
-| -------- | ---------------------------------------------------------------------------------------- |
-| Model    | Provider detail စာမျက်နှာ → model တစ်ခုချင်းစီအတွက် "Claude Code တွင် ပြသမည်" toggle     |
+| အဆင့်      | ဘယ်နေရာတွင်                                                                    |
+| -------- | --------------------------------------------------------------------------- |
+| Model    | Provider detail စာမျက်နှာ → model တစ်ခုချင်းစီအတွက် "Claude Code တွင် ပြသမည်" toggle   |
 | Provider | Provider detail စာမျက်နှာ → provider-level toggle (၎င်း၏ model အားလုံးကို လွှမ်းခြုံသည်) |
-| Global   | Settings → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (default ပိတ်ထားသည်)            |
+| Global   | Settings → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (default ပိတ်ထားသည်)  |
 
 `EXPOSE_CC_DISCOVERY_ALIASES` environment variable သည် global အဆင့်ကို အတင်းဖွင့်ပေးပြီး dashboard override ထက် ဦးစားပေးပါသည် (ထို့သို့ဖြစ်ပေါ်သောအခါ Feature Flags screen တွင် "environment variable မှတဆင့် active ဖြစ်နေပါသည်" ဟူသော မှတ်ချက်ကို ပြသပါမည်)။ Per-provider နှင့် per-model toggle များသည် ထိုအဆင့်မှတဆင့် ဆက်လက်ချိန်ညှိပေးပါသည် — ဥပမာအားဖြင့် global ပိတ် + Kimi provider ဖွင့်ဆိုပါက Kimi ၏ model များကိုသာ ပြသပါမည်။
 
@@ -163,13 +163,9 @@ Claude tool card (** ဒက်ရှ်ဘုတ် → CLI ကုဒ်** ) သ
 
 ## ပရိုဖိုင်များ (`CLAUDE_CONFIG_DIR`)
 
-Claude Code တွင် **မူရင်းပရိုဖိုင်ဖိုင်များ မရှိပါ** (Codex ၏ `~/.codex/<name>.config.toml` နှင့် မတူပါ)။
-စံနှုန်းနှင့်ကိုက်ညီသော ယန္တရားမှာ `CLAUDE_CONFIG_DIR` ဖြစ်ပြီး ပရိုဖိုင်တစ်ခုစီအတွက် သီးခြား config directory တစ်ခုစီရှိကာ
-တစ်ခုစီတွင် ကိုယ်ပိုင် `settings.json`၊ အထောက်အထားများ၊ မှတ်တမ်းနှင့် cache တို့ရှိသည်။
+Claude Code ရှိတယ်။** မူရင်းပရိုဖိုင်ဖိုင်များမရှိပါ။** ( Codex's `~/.codex/<name>.config.toml` နှင့် မတူပါ။ idiomatic ယန္တရားသည် `CLAUDE_CONFIG_DIR` — တစ်ခုစီတွင် ၎င်း၏ကိုယ်ပိုင် `settings.json`၊ အထောက်အထားများ၊ မှတ်တမ်းနှင့် ကက်ရှ်တစ်ခုစီပါရှိသော သီးခြား config လမ်းညွှန်တစ်ခုဖြစ်သည်။
 
-`omniroute setup-claude` သည် လက်ရှိ `/v1/models` catalog ကို ရယူပြီး model တစ်ခုစီအတွက်
-ပရိုဖိုင်တစ်ခုစီကို `~/.claude/profiles/<name>/settings.json` တွင် ရေးသားကာ
-**`setup-codex` နှင့် တူညီသောအမည်များကို** (`glm52`, `kimi-k27`, `deepseek-pro`, …) ပြန်လည်အသုံးပြုသည်-
+`omniroute setup-claude` တိုက်ရိုက် `/v1/models` ကတ်တလောက်ကို ရယူပြီး `~/.claude/profiles/<name>/settings.json` တွင် မော်ဒယ်တစ်ခုလျှင် ပရိုဖိုင်တစ်ခု ရေးပြီး ၎င်းကို ပြန်သုံးသည်။** `setup-codex` နှင့်တူသည်။** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -186,40 +182,30 @@ Claude Code တွင် **မူရင်းပရိုဖိုင်ဖိ�
 }
 ```
 
-> **Auth token ကို ပရိုဖိုင်ထဲသို့ မည်သည့်အခါမျှ မရေးသားပါ။** `omniroute launch --profile <name>` ဖြင့်
-> စတင်ပါ (၎င်းသည် လက်ရှိ context မှ `ANTHROPIC_AUTH_TOKEN` ကို ထည့်သွင်းပေးသည်)၊ သို့မဟုတ်
-> `ANTHROPIC_AUTH_TOKEN` ကို ကိုယ်တိုင် export လုပ်ပြီး
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` ကို run ပါ။
+> **စစ်မှန်သော တိုကင်ကို ပရိုဖိုင်တွင် ဘယ်သောအခါမှ မရေးပါ။** `omniroute launch --profile <name>` ဖြင့် စတင်ပါ (၎င်းသည် လက်ရှိအခြေအနေမှ `ANTHROPIC_AUTH_TOKEN` ထိုးသွင်းခြင်း) သို့မဟုတ် `ANTHROPIC_AUTH_TOKEN` သင်ကိုယ်တိုင် ထုတ်ယူပြီး `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` ကို ဖွင့်ပါ။
 
-**Model ရှာဖွေတွေ့ရှိပြီးနောက် အလိုအလျောက် sync လုပ်ခြင်း (ရွေးချယ်ဖွင့်နိုင်သည်)။** Provider model
-sync ကြောင့် လက်ရှိ catalog ပြောင်းလဲသည့်အခါတိုင်း OmniRoute သည် အဆိုပါ
-`~/.claude/profiles/<name>/settings.json` ဖိုင်များကို အလိုအလျောက် ပြန်လည်ဖန်တီးနိုင်သည် — ထို့ကြောင့် command ကို
-ထပ်မံ run ရန်မလိုဘဲ အသစ်ထည့်ထားသော/အမည်ပြောင်းထားသော model များအတွက် ပရိုဖိုင်များ ရရှိမည်ဖြစ်သည်။
-၎င်းကို **မူလအားဖြင့် ပိတ်ထားသည်**- **CLI Code dashboard** မှ ("CLI profile
-auto-sync" → Claude Code) ပြောင်းလဲဖွင့်နိုင်သည်၊ သို့မဟုတ် `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` ဟု သတ်မှတ်နိုင်သည်
-(မူလအားဖြင့် ဖွင့်ထားသော `CLI_ALLOW_CONFIG_WRITES` ကိုလည်း လိုက်နာသည်)။ ဖွင့်ထားသည့်အခါ ပရိုဖိုင်ဖိုင်များကိုသာ ရေးသားပြီး
-သင်၏ လက်ရှိ/default Claude config၊ auth သို့မဟုတ် `~/.claude/settings.json` ကို မည်သည့်အခါမျှ မပြောင်းလဲပါ။
+**မော်ဒယ်ရှာဖွေတွေ့ရှိပြီးနောက် အလိုအလျောက် စင့်ခ်လုပ်ခြင်း (ရွေးချယ်မှု)။** OmniRoute ဤတူညီသော `~/.claude/profiles/<name>/settings.json` ဖိုင်များကို ဝန်ဆောင်မှုပေးသူမော်ဒယ်မှ ထပ်တူကျသည့် တိုက်ရိုက်ကက်တလောက် — ကို ပြောင်းလဲသည့်အခါတိုင်း new/renamed မော်ဒယ်များသည် အမိန့်ကို ပြန်မဖွင့်ဘဲ ပရိုဖိုင်များကို အလိုအလျောက် ပြန်ထုတ်ပေးနိုင်သည်။ အဲဒါ** ပုံသေအားဖြင့် ပိတ်သည်။** : မှပြောင်းပါ။**CLI ကုဒ်ဒိုင်ခွက်** ("CLI ပရိုဖိုင် အော်တိုစင့်ခ်လုပ်ခြင်း" → Claude ကုဒ်)၊ သို့မဟုတ် `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` သတ်မှတ်ပါ (၎င်းသည် `CLI_ALLOW_CONFIG_WRITES` ကို default အနေဖြင့်လည်း သတ်မှတ်သည်)။ ဖွင့်ထားသောအခါတွင် ၎င်းသည် ပရိုဖိုင်ဖိုင်များကိုသာ ရေးသားသည်။ သင်၏ active/default Claude config၊ auth သို့မဟုတ် `~/.claude/settings.json` ဘယ်သောအခါမှ မပြောင်းလဲပါ။
 
-### ပရိုဖိုင်များ ဖန်တီးခြင်း + အသုံးပြုခြင်း
+### ပရိုဖိုင်များကို အသုံးပြု၍ + ထုတ်ပေးခြင်း။
 
 ```bash
-# စက်တွင်း OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# အဝေးထိန်း VPS (VPS URL ကို ပရိုဖိုင်တိုင်းတွင် ထည့်သွင်းပေးသည်)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# Provider အချို့သာ
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# ဤ host တွင် မတွေ့ရှိရသော local-CLI provider များ (zcode, auggie, devin-cli-agentic၊
-# codex-app-server) အတွက် ပရိုဖိုင်များကိုလည်း ရေးသားပါ (local target အတွက် မူလအားဖြင့် ကျော်ထားသည်)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# မရေးသားဘဲ အစမ်းကြည့်ရန်
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# ပရိုဖိုင်တစ်ခုကို စတင်ရန်
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

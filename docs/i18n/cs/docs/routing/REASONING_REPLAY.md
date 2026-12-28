@@ -104,7 +104,8 @@ Replay je povolen, když `requiresReasoningReplay(provider, model)` vrátí `tru
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 keep_thinking; varianty `-nothink` zůstávají vyloučeny)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -158,10 +159,11 @@ Mezipaměť zpřístupňuje dva koncové body pod `src/app/api/cache/reasoning/r
 
 - **Čištění:** `cleanupReasoningCache()` vyčistí položky paměti s vypršenou platností a spustí `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Pracovníci zdravotní kontroly to pravidelně volají.
 - **Obnova po havárii:** Po restartu je paměť prázdná, ale DB stále obsahuje položky, které nevypršely. První vyhledávání pro daný `tool_call_id` je DB hit; následné vyhledávání jsou zásahy do paměti.
-- **Poznámka k upgradu:** záznamy přetrvávající před změnou jmenného prostoru provider/model používají předchozí výtah a již se neshodují; zůstávají v SQLite, dokud nevyprší jejich 2h TTL a poté jsou vyčištěny.
+- **Poznámka k upgradu:** záznamy přetrvávající před změnou jmenného prostoru provider/model používají předchozí výtah a již se neshodují; zůstávají v SQLite, dokud nevyprší jejich 2h TTL, a poté jsou vyčištěny.
 - **Žádné uvažování, žádná mezipaměť:** `cacheReasoningFromAssistantMessage` vrátí `0` když zpráva asistenta nemá pole `reasoning_content` / `reasoning`, takže odpovědi bez přemýšlení nic nestojí.
 - **Zápis je také chráněn:** obě volací místa v `chatCore.ts` (bez streamování a streamování) volají `cacheReasoningFromAssistantMessage()` pouze tehdy, když `requiresReasoningReplay(provider, model)` je `true` — stejný predikát kontroly na straně čtení. Instalace, které se nikdy nedotknou poskytovatele přehrávání, přestanou platit za zápis, aktualizaci indexu a try/catch při každé odpovědi nesoucí důvod.
 - **Nepřísní poskytovatelé:** Když `requiresReasoningReplay` je `false` a cílový formát je OpenAI, překladač** proužky** jakékoli pole `reasoning_content` z odchozích zpráv — OpenAI Chat Completions to nepřijímá.
+- **Oportunistické uchování Qwen4:** Výchozí `preserve_thinking` Qwen4 je zapnuto a NVIDIA/Inferway přijímá `reasoning_content` ozvěnu zpět při následném otočení nástroje. Tyto modely uchovávají skutečné client/translated nebo zachycené uvažování v historii nástroje ve formátu OpenAI a přehrají myšlení uložené v mezipaměti o historii nástroje Claude-target, zatímco varianty `-nothink` zůstávají vyloučeny a nestriktní hostitelé nedostávají žádný syntetický zástupný symbol pro vynechání mezipaměti pro žádný cílový formát.
 
 ## Vlastnictví Muse Opaque-Reasoning
 

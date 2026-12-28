@@ -383,7 +383,7 @@ Lietošanas vēstures saglabāšana tiek konfigurēta, izmantojot datu bāzes ie
 
 Pēc noklusējuma lietošanas vēsture tiek saglabāta** 90 dienas** .
 
-Pakalpojumu sniedzēja kvotu momentuzņēmumi tiek tīrīti atsevišķi ar iebūvētu 90 dienu ierobežojumu. Saglabātā vērtība to aizstāj:** Kvotas momentuzņēmumi (dienas)** Datu bāzes iestatījumos akceptē vērtību no 1 līdz 365, un `retention.quotaSnapshots` API akceptē no 1 līdz 3650. Jebkurš saglabājums šajā informācijas paneļa lapā saglabā arī laukā parādīto vērtību.
+Pakalpojumu sniedzēja kvotu momentuzņēmumi tiek tīrīti atsevišķi ar iebūvētu 90 dienu ierobežojumu. Saglabātā vērtība to aizstāj:** Kvotas momentuzņēmumi (dienas)** Datu bāzes iestatījumos akceptē vērtību no 1 līdz 365, un `retention.quotaSnapshots` API akceptē no 1 līdz 3650. Saglabājot datu bāzes iestatījumus informācijas panelī, tiek saglabāta arī šajā laukā parādītā vērtība.
 
 ### Tīrīšana
 
@@ -397,7 +397,7 @@ Vecos ierakstus iztīra `src/lib/db/cleanup.ts`:
 
 | Pieprasījuma likme | 30 dienu uzglabāšana | 90 dienu uzglabāšana |
 | ------------------ | -------------------- | -------------------- |
-| 100 req/day        | ~ 3MB                | ~ 9MB                |
+| 100 req/day        | ~ 3MB                | ~ 9 MB               |
 | 1,000 req/day      | ~ 30 MB              | ~ 90 MB              |
 | 10,000 req/day     | ~ 300 MB             | ~ 900 MB             |
 | 100,000 req/day    | ~ 3GB                | ~ 9GB                |
@@ -455,7 +455,7 @@ Vienmēr iestatiet `quotaLimit`, lai novērstu pārmērīgas izmaksas:
 await updateApiKey(keyId, { quotaLimit: 10_00 }); // $10/month cap
 ```
 
-### 5. Revidējiet labākos patērētājus
+### 5. Auditēt labākos patērētājus
 
 Izmantojiet informācijas paneli vai**`/api/usage/analytics`** grupēt pēc API atslēgas un kārtot pēc izmaksām:
 

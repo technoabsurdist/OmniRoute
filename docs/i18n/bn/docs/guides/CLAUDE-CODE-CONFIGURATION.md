@@ -29,15 +29,15 @@ omniroute launch --profile glm52  # OmniRoute-এর মাধ্যমে glm/g
 
 Claude কোড কথা বলে**Anthropic বার্তা API** এবং এনভায়রনমেন্ট ভেরিয়েবল সহ একটি কাস্টম এন্ডপয়েন্টে নির্দেশিত (এটির কোন `--base-url` পতাকা নেই):
 
-| পরিবর্তনশীল                                  | উদ্দেশ্য                                                                                        |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `ANTHROPIC_BASE_URL`                         | গেটওয়ে রুট URL (Claude কোড `/v1/messages` যুক্ত করে)।** কোনো `/v1` প্রত্যয় নেই।**             |
+| পরিবর্তনশীল                                   | উদ্দেশ্য                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `ANTHROPIC_BASE_URL`                         | গেটওয়ে রুট URL (Claude কোড `/v1/messages` যুক্ত করে)।** কোনো `/v1` প্রত্যয় নেই।**                |
 | `ANTHROPIC_AUTH_TOKEN`                       | `Authorization: Bearer …` — হিসাবে পাঠানো আপনার OmniRoute অ্যাক্সেস টোকেন / API কী ব্যবহার করুন |
-| `ANTHROPIC_API_KEY`                          | বিকল্প: `x-api-key` হিসাবে পাঠানো হয়েছে। উভয় সেট হলে, `ANTHROPIC_AUTH_TOKEN` জিতবে            |
-| `ANTHROPIC_MODEL`                            | একটি নির্দিষ্ট মডেল জোর করে ( `/model` পিকার ডিফল্ট ওভাররাইড করে)                               |
-| `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → নেটিভ `/model` বাছাইকারী `/v1/models` থেকে `claude*`/`anthropic*` মডেলের তালিকা করে       |
-| `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | প্রতি প্রতিক্রিয়া ক্যাপ আউটপুট টোকেন (যেমন `65536`)                                            |
-| `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | স্বয়ংক্রিয় সংকোচনের জন্য টোকেন থ্রেশহোল্ড                                                     |
+| `ANTHROPIC_API_KEY`                          | বিকল্প: `x-api-key` হিসাবে পাঠানো হয়েছে। উভয় সেট হলে, `ANTHROPIC_AUTH_TOKEN` জিতবে           |
+| `ANTHROPIC_MODEL`                            | একটি নির্দিষ্ট মডেল জোর করে ( `/model` পিকার ডিফল্ট ওভাররাইড করে)                              |
+| `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → নেটিভ `/model` বাছাইকারী `/v1/models` থেকে `claude*`/`anthropic*` মডেলের তালিকা করে   |
+| `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | প্রতি প্রতিক্রিয়া ক্যাপ আউটপুট টোকেন (যেমন `65536`)                                              |
+| `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | স্বয়ংক্রিয় সংকোচনের জন্য টোকেন থ্রেশহোল্ড                                                        |
 
 > Env vars পড়া হয়** একবার স্টার্টআপে** — Claude কোড পরিবর্তন করার পর পুনরায় চালু করুন।
 
@@ -55,12 +55,12 @@ OmniRoute প্রতিটি API কী-এর অনুরোধকে গ�
 
 কোন ক্লায়েন্ট সেটআপ ছাড়া কি রেকর্ড করা হয়:
 
-| মাঠ        | উৎস                                                                                                                                                |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| অধিবেশন    | `x-claude-code-session-id` হেডার ( `metadata.user_id.session_id` এর মতো একই মান), প্রতি সেশনে স্থিতিশীল                                            |
-| প্রকল্প    | `Primary working directory:` লাইন Claude কোড তার পরিবেশ বার্তা পাঠায়; `.claude/worktrees/` অধীনে worktree ফোল্ডারগুলি রিপোজিটরির নাম নির্ধারণ করে |
-| শাখা       | গিট স্ট্যাটাস থেকে`Current branch:` Claude কোড প্রথম বার্তার সাথে পাঠায়                                                                           |
-| ক্লায়েন্ট | `user-agent` (`claude-cli/<version>`)                                                                                                              |
+| মাঠ     | উৎস                                                                                                                                           |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| অধিবেশন | `x-claude-code-session-id` হেডার ( `metadata.user_id.session_id` এর মতো একই মান), প্রতি সেশনে স্থিতিশীল                                         |
+| প্রকল্প   | `Primary working directory:` লাইন Claude কোড তার পরিবেশ বার্তা পাঠায়; `.claude/worktrees/` অধীনে worktree ফোল্ডারগুলি রিপোজিটরির নাম নির্ধারণ করে |
+| শাখা    | গিট স্ট্যাটাস থেকে`Current branch:` Claude কোড প্রথম বার্তার সাথে পাঠায়                                                                           |
+| ক্লায়েন্ট | `user-agent` (`claude-cli/<version>`)                                                                                                         |
 
 Codex (`<environment_context><cwd>`) এবং OpenCode (`x-opencode-session`) একইভাবে স্বীকৃত। সঙ্গে চাবি** কোন লগ** শুধুমাত্র সেশন আইডি এবং শিরোনাম সরবরাহকৃত প্রকল্প ক্ষেত্রগুলি রাখা সক্ষম করা হয়েছে; প্রম্পট (পথ, শাখা) থেকে পড়া কিছুই সংরক্ষণ করা হয় না।
 
@@ -68,9 +68,9 @@ Codex (`<environment_context><cwd>`) এবং OpenCode (`x-opencode-session`) �
 
 ওয়ার্কিং ডাইরেক্টরি মেশিনের মধ্যে আলাদা, তাই একই রিপোজিটরি বিভিন্ন পাথের অধীনে দেখাতে পারে। পরিবর্তে প্রজেক্টটি স্পষ্টভাবে পাঠান: Claude কোড প্রতিটি মডেল অনুরোধে `ANTHROPIC_CUSTOM_HEADERS` তে তালিকাভুক্ত যেকোন শিরোনাম যোগ করে এবং OmniRoute তাদের দুটি পড়ে:
 
-| হেডার                      | মান                                                                |
-| -------------------------- | ------------------------------------------------------------------ |
-| `x-omniroute-project`      | প্রকল্পের নাম, যেমন `omniroute`                                    |
+| হেডার                      | মান                                                             |
+| -------------------------- | --------------------------------------------------------------- |
+| `x-omniroute-project`      | প্রকল্পের নাম, যেমন `omniroute`                                   |
 | `x-omniroute-project-repo` | সাধারণীকৃত দূরবর্তী, যেমন `github.com/cheaper-inference/OmniRoute` |
 
 উভয়ই শুধুমাত্র অ্যাট্রিবিউশনের জন্য পড়া হয়; সেগুলি কখনই আপস্ট্রিম প্রদানকারীর কাছে পাঠানো হয় না।
@@ -132,11 +132,11 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 জয়ী হয়), যাতে একটি সাধারণ OmniRoute সেই ক্লায়েন্টদের জন্য কখনোই এর ক্যাটালগ দ্বিগুণ না করে
 যারা Claude Code ব্যবহার করে না:
 
-| স্তর       | কোথায়                                                                      |
-| ---------- | --------------------------------------------------------------------------- |
-| মডেল       | প্রোভাইডার বিস্তারিত পৃষ্ঠা → প্রতি-মডেল "Expose in Claude Code" টগল        |
+| স্তর       | কোথায়                                                                 |
+| --------- | --------------------------------------------------------------------- |
+| মডেল      | প্রোভাইডার বিস্তারিত পৃষ্ঠা → প্রতি-মডেল "Expose in Claude Code" টগল       |
 | প্রোভাইডার | প্রোভাইডার বিস্তারিত পৃষ্ঠা → প্রোভাইডার-স্তরের টগল (এর সব মডেলকে কভার করে) |
-| গ্লোবাল    | Settings → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (ডিফল্ট বন্ধ)      |
+| গ্লোবাল    | Settings → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (ডিফল্ট বন্ধ)  |
 
 `EXPOSE_CC_DISCOVERY_ALIASES` এনভায়রনমেন্ট ভ্যারিয়েবল গ্লোবাল স্তরটি চালু করে
 এবং ড্যাশবোর্ড ওভাররাইডের চেয়ে অগ্রাধিকার পায় (যখন তা করে, Feature Flags স্ক্রিনে
@@ -185,15 +185,11 @@ Claude টুল কার্ড (** ড্যাশবোর্ড → CLI ক�
 
 ---
 
-## প্রোফাইলসমূহ (`CLAUDE_CONFIG_DIR`)
+## প্রোফাইল (`CLAUDE_CONFIG_DIR`)
 
-Claude Code-এ **কোনো নেটিভ প্রোফাইল ফাইল নেই** (Codex-এর `~/.codex/<name>.config.toml`-এর বিপরীতে)।
-প্রচলিত পদ্ধতি হলো `CLAUDE_CONFIG_DIR` — প্রতিটি প্রোফাইলের জন্য একটি পৃথক কনফিগ ডিরেক্টরি,
-যার প্রত্যেকটির নিজস্ব `settings.json`, শংসাপত্র, ইতিহাস ও ক্যাশ থাকে।
+Claude কোড আছে** কোনো নেটিভ প্রোফাইল ফাইল নেই** ( Codex এর `~/.codex/<name>.config.toml` থেকে ভিন্ন)। ইডিওম্যাটিক মেকানিজম হল `CLAUDE_CONFIG_DIR` — প্রোফাইল প্রতি একটি আলাদা কনফিগারেশন ডিরেক্টরি, প্রতিটির নিজস্ব `settings.json`, শংসাপত্র, ইতিহাস এবং ক্যাশে রয়েছে।
 
-`omniroute setup-claude` লাইভ `/v1/models` ক্যাটালগ সংগ্রহ করে এবং
-`~/.claude/profiles/<name>/settings.json`-এ প্রতিটি মডেলের জন্য একটি করে প্রোফাইল লেখে,
-যেখানে **`setup-codex`-এর মতো একই নাম পুনঃব্যবহার করা হয়** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` লাইভ `/v1/models` ক্যাটালগ নিয়ে আসে এবং `~/.claude/profiles/<name>/settings.json` এ মডেল প্রতি একটি প্রোফাইল লেখে, পুনরায় ব্যবহার করে** `setup-codex` হিসাবে একই নাম** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -210,40 +206,30 @@ Claude Code-এ **কোনো নেটিভ প্রোফাইল ফা�
 }
 ```
 
-> **অথ টোকেন কখনোই প্রোফাইলে লেখা হয় না।** চালু করতে
-> `omniroute launch --profile <name>` ব্যবহার করুন (এটি সক্রিয় কনটেক্সট থেকে `ANTHROPIC_AUTH_TOKEN`
-> ইনজেক্ট করে), অথবা নিজেই `ANTHROPIC_AUTH_TOKEN` এক্সপোর্ট করে
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` চালান।
+> **প্রমাণীকরণ টোকেন কখনও প্রোফাইলে লেখা হয় না।** `omniroute launch --profile <name>` দিয়ে লঞ্চ করুন (এটি সক্রিয় প্রসঙ্গ থেকে `ANTHROPIC_AUTH_TOKEN` ইনজেক্ট করে), অথবা নিজে `ANTHROPIC_AUTH_TOKEN` রপ্তানি করুন এবং `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`চালান।
 
-**মডেল আবিষ্কারের পর স্বয়ংক্রিয় সিঙ্ক (ঐচ্ছিক)।** কোনো প্রোভাইডার মডেল
-সিঙ্ক লাইভ ক্যাটালগ পরিবর্তন করলেই OmniRoute স্বয়ংক্রিয়ভাবে একই
-`~/.claude/profiles/<name>/settings.json` ফাইলগুলো পুনরায় তৈরি করতে পারে — ফলে কমান্ডটি আবার
-না চালিয়েই নতুন/নাম পরিবর্তিত মডেলের জন্য প্রোফাইল পাওয়া যায়। এটি **ডিফল্টভাবে বন্ধ থাকে**:
-**CLI Code ড্যাশবোর্ড** থেকে এটি টগল করুন ("CLI প্রোফাইল স্বয়ংক্রিয়-সিঙ্ক" → Claude Code),
-অথবা `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` সেট করুন (এটি `CLI_ALLOW_CONFIG_WRITES`-ও
-মান্য করে, যা ডিফল্টভাবে চালু থাকে)। সক্রিয় থাকলে এটি শুধু প্রোফাইল ফাইল লেখে; আপনার
-সক্রিয়/ডিফল্ট Claude কনফিগ, অথ বা `~/.claude/settings.json` কখনো পরিবর্তন করে না।
+**মডেল আবিষ্কারের পরে অটো-সিঙ্ক (অপ্ট-ইন)।** যখনই একটি প্রদানকারী মডেল সিঙ্ক লাইভ ক্যাটালগ — পরিবর্তন করে তখন OmniRoute এই একই `~/.claude/profiles/<name>/settings.json` ফাইলগুলিকে স্বয়ংক্রিয়ভাবে পুনরুত্থিত করতে পারে যাতে new/renamed মডেলগুলি কমান্ডটি পুনরায় চালানো ছাড়াই প্রোফাইলগুলি পায়৷ এটা** ডিফল্টরূপে বন্ধ** : থেকে টগল করুন**CLI কোড ড্যাশবোর্ড** ("CLI প্রোফাইল স্বয়ংক্রিয়-সিঙ্ক" → Claude কোড), বা `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` সেট করুন (এটি ডিফল্টরূপে `CLI_ALLOW_CONFIG_WRITES` কেও সম্মান করে)। সক্রিয় করা হলে এটি শুধুমাত্র প্রোফাইল ফাইল লেখে; এটি কখনই আপনার active/default Claude কনফিগারেশন, auth, বা `~/.claude/settings.json` পরিবর্তন করে না।
 
-### প্রোফাইল তৈরি + ব্যবহার
+### প্রোফাইল ব্যবহার করে + তৈরি করা হচ্ছে
 
 ```bash
-# লোকাল OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# রিমোট VPS (প্রতিটি প্রোফাইলে VPS URL অন্তর্ভুক্ত করে)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# শুধু কিছু প্রোভাইডার
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# এই হোস্টে শনাক্ত না হওয়া লোকাল-CLI প্রোভাইডারগুলোর (zcode, auggie, devin-cli-agentic,
-# codex-app-server) জন্যও প্রোফাইল লিখুন (লোকাল টার্গেটের ক্ষেত্রে ডিফল্টভাবে এড়িয়ে যাওয়া হয়)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# না লিখে প্রিভিউ দেখুন
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# একটি প্রোফাইল চালু করুন
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

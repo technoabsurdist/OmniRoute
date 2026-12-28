@@ -91,7 +91,7 @@ dan 17). Mengaksesnya melalui terowong awam akan menghasilkan `403` mengikut rek
 
 ## Bahagian belakang penghalaan geganti Axis B — (sebelah penghantaran)
 
-Hanya laluan proksi geganti `/api/v1/relay/chat/completions` memilih hujung belakang penghantaran; permukaan `/api/v1/chat/completions` utama tidak pernah merujuk kepada `routingBackend.ts`.
+Laluan proksi geganti `/api/v1/relay/chat/completions` memilih hujung belakang penghantaran. `/v1/chat/completions` dan `/v1/messages` membaca tetapan yang sama melalui `src/shared/services/bifrost/bifrostRouting.ts` dan menyimpan beberapa permintaan pada saluran paip asli: lihat [titik akhir Bifrost](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **Pemilihan** (`resolveRelayRoutingBackend`): togol env global tunggal — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Jika tidak ditetapkan, `auto` apabila Bifrost dikonfigurasikan + didayakan, jika tidak `ts`.
 - **Kelakuan:**

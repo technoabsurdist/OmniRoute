@@ -93,7 +93,7 @@ pubblika jagħti `403` apposta.
 
 ## Assi B — relay routing backend (naħa tad-dispaċċ)
 
-Ir-relay proxy path `/api/v1/relay/chat/completions` biss jagħżel backend tad-dispaċċ; il-wiċċ prinċipali `/api/v1/chat/completions` qatt ma jikkonsulta `routingBackend.ts`.
+Ir-relay proxy path `/api/v1/relay/chat/completions` jagħżel backend tad-dispaċċ. `/v1/chat/completions` u `/v1/messages` jaqraw l-istess setting permezz ta `src/shared/services/bifrost/bifrostRouting.ts` u jżommu xi talbiet fuq il-pipeline nattiv: ara [Bifrost endpoints](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **Għażla** (`resolveRelayRoutingBackend`): env globali wieħed toggle — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Jekk mhux issettjat, `auto` meta Bifrost huwa kkonfigurat + attivat, inkella `ts`.
 - **Imġieba:**

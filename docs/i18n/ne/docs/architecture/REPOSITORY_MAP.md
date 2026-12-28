@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | फाइल        | उद्देश्य                                                                 |
 | ----------- | --------------------------------------------------------------------- |
 | `AGENTS.md` | प्रत्येक AI सहायकको लागि सत्यको एकल स्रोत: सम्मेलनहरू, गुणस्तर गेटहरू, कडा नियमहरू |
-| `CLAUDE.md` | क्लाउड कोड-विशिष्ट डेल्टा; `AGENTS.md` आयात गर्दछ                          |
+| `CLAUDE.md` | Claude कोड-विशिष्ट डेल्टा; `AGENTS.md` आयात गर्दछ                         |
 | `GEMINI.md` | मिथुन-विशिष्ट डेल्टा; `AGENTS.md` लाई फर्काउँछ                              |
 
 नेस्टेड गाइडहरू पनि तिनीहरूले वर्णन गरेको कोडको छेउमा अवस्थित छन्: `open-sse/services/AGENTS.md` र `src/lib/db/AGENTS.md`।
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | केवल कोर `complexity` + `max-lines-per-function` को साथ स्ट्यान्डअलोन कन्फिगरेसन (परीक्षण द्वारा प्रयोग गरिएको) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier नियम र बहिष्करण                                                                                |
 | `.editorconfig`                           | सम्पादक पूर्वनिर्धारित (२-स्पेस इन्डेन्टेसन)                                                                     |
-| `.markdownlint.json`                      | सल्लाहकार मार्कडाउन लिन्ट (`npm run lint:md`)                                                             |
+| `.markdownlint.json`                      | Advisory markdown lint (`npm run lint:md`), फाइलहरू यो `.markdownlint-cli2.jsonc` मा छोड्छ               |
 | `.vale.ini`                               | सल्लाहकार गद्य लिंट (`npm run lint:prose`), `.vale/` मा शब्दावली                                           |
 
 ### परीक्षण, मूल्याङ्कन र कवरेज
@@ -225,7 +225,7 @@ src/
 
 API मार्गहरू `Route → CORS → Zod validation → optional auth → policy → handler` पछ्याउँछन्; [ARCHITECTURE.md](ARCHITECTURE.md) र [API_REFERENCE.md](../reference/API_REFERENCE.md) हेर्नुहोस्।
 
-रडार स्क्रिनहरू पूर्वनिर्धारित रूपमा देखिने छन्। फिड सिंक रडार वा फ्री टियर स्क्रिनबाट सहमति पछि सुरु हुन्छ। [राडार सक्रियता](../frameworks/RADAR.md#flag-radar_enabled-default-off) हेर्नुहोस्।
+रडार स्क्रिनहरू पूर्वनिर्धारित रूपमा देखिने छन्। फिड सिंक रडार वा फ्री टियर्स स्क्रिनबाट सहमति पछि सुरु हुन्छ। [राडार सक्रियता](../frameworks/RADAR.md#flag-radar_enabled-default-off) हेर्नुहोस्।
 
 ### `src/lib/` — सर्भर पुस्तकालयहरू
 
@@ -268,8 +268,8 @@ API मार्गहरू `Route → CORS → Zod validation → optional aut
 | `db/migrations/`      | संख्यात्मक, idempotent `.sql` माइग्रेसनहरू (लेख्ने समयमा 281 फाइलहरू; `check-migration-numbering.mjs` गार्डहरू नम्बरिङ) |
 | `db/migrationRunner/` | माइग्रेसन धावक                                                                                               |
 | `db/adapters/`        | SQLite ड्राइभर एडेप्टरहरू (better-sqlite3, नोड: sqlite, bun: sqlite, sql.js)                                   |
-| `db/repositories/`    | SQLite रिपोजिटरी कार्यान्वयनहरू (कम्बोज, खेल मैदान प्रिसेटहरू, राउटिंग कन्फिगरेसन)                                     |
-| `db/<domain>.ts`      | लगभग 213 डोमेन मोड्युलहरू (प्रदायकहरू, कम्बोहरू, apiKeys, सेटिङहरू, उपयोग, ...) — सधैं यी सीधा आयात गर्दछ।              |
+| `db/repositories/`    | SQLite रिपोजिटरी कार्यान्वयन (कम्बोज, खेल मैदान प्रिसेट, राउटिङ कन्फिगरेसन)                                         |
+| `db/<domain>.ts`      | लगभग 213 डोमेन मोड्युलहरू (प्रदायकहरू, कम्बोहरू, apiKeys, सेटिङहरू, उपयोग, ...) — यिनीहरूलाई सिधै आयात गर्दछ।           |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -285,7 +285,7 @@ API मार्गहरू `Route → CORS → Zod validation → optional aut
 | `shared/components/`                                           | `packages/ui-kit` — मा ड्यासबोर्ड कम्पोनेन्ट र एडेप्टरहरू [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) हेर्नुहोस्                                                       |
 | `shared/constants/`                                            | प्रदायक सूची (`providers.ts`), मार्ग रणनीतिहरू, CLI उपकरणहरू, आइकन नक्सा, अपस्ट्रीम हेडर अस्वीकारकर्ता, ...                                                    |
 | `shared/validation/`                                           | Zod स्कीमा र प्रमाणीकरण सहयोगीहरू                                                                                                                      |
-| `shared/utils/`                                                | सर्किट ब्रेकर, API-कुञ्जी प्रमाणीकरण, टाइमआउटहरू, सुविधा झण्डाहरू, ...                                                                                        |
+| `shared/utils/`                                                | सर्किट ब्रेकर, एपीआई-कुञ्जी प्रमाणीकरण, टाइमआउटहरू, सुविधा झण्डाहरू, ...                                                                                      |
 | `shared/middleware/`, `network/`, `services/`, `hooks/`        | च्याट प्रवेश मिडलवेयर, नेटवर्क सहयोगीहरू, ग्राहक सेवाहरू, React हुकहरू                                                                                          |
 
 ---

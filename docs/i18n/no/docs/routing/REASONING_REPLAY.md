@@ -104,7 +104,8 @@ Replay er aktivert når `requiresReasoningReplay(provider, model)` returnerer `t
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; `-nothink` varianter forblir ekskludert)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -162,6 +163,7 @@ Cachen viser to endepunkter under `src/app/api/cache/reasoning/route.ts`. Begge 
 - **Ingen resonnement, ingen cache:** `cacheReasoningFromAssistantMessage` returnerer `0` når assistentmeldingen ikke har noe `reasoning_content` / `reasoning` felt, så ikke-tenkende svar koster ingenting.
 - **Skriv er også inngjerdet:** begge kallestedene i `chatCore.ts` (ikke-streaming og streaming) kaller bare `cacheReasoningFromAssistantMessage()` når `requiresReasoningReplay(provider, model)` er `true` — det samme predikatet som lesesiden sjekker. Installasjoner som aldri berører en replay-leverandør slutter å betale for skrivingen, indeksoppdateringen og try/catch for hvert resonnementbærende svar.
 - **Ikke-strenge leverandører:** Når `requiresReasoningReplay` er `false` og målformatet er OpenAI, oversetteren** strimler** ethvert `reasoning_content` felt fra utgående meldinger — OpenAI Chatfullføringer godtar det ikke.
+- **Qwen4 opportunistisk bevaring:** Qwen4s `preserve_thinking` standard er på, og NVIDIA/Inferway aksepterer `reasoning_content` ekkoet tilbake ved oppfølgingsverktøysvinger. Disse modellene beholder ekte client/translated eller fanget resonnement på verktøyhistorikk i OpenAI-format og spiller av bufret tenkning på Claude-målverktøyhistorikk, mens `-nothink` varianter forblir ekskluderte og ikke-strenge verter ikke mottar noen syntetisk plassholder på en cache-miss for noen av målformatene.
 
 ## Muse Opaque-Reasoning Eierskap
 

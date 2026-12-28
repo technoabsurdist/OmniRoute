@@ -10,24 +10,24 @@
 
 ---
 
-## Àkójọ Àwọn Àkòrí
+## Atọka akoonu
 
-- [Àkótán Ìdíyelé](#-pricing-at-a-glance)
-- [Àwọn Ọ̀nà Lílo](#-use-cases)
-- [Ìṣètò Olùpèsè](#-provider-setup)
-- [Ìṣọ̀kan CLI](#-cli-integration)
-- [Ìmúṣiṣẹ́](#-deployment)
-- [Àwọn Módelì Tó Wà](#-available-models)
-- [Àwọn Ẹ̀ya Ìlọsíwájú](#-advanced-features)
-- [Ìdarí Aládàáṣe (Kò nílò ìṣètò)](#-auto-routing-zero-config)
-- [Ìṣọ̀kan MCP & A2A](#-mcp--a2a-integration)
-- [Ètò Àwọn Òye](#-skills-system)
-- [Ètò Ìrántí](#-memory-system)
-- [Àwọn Webhook](#-webhooks)
-- [Àwọn Aṣojú Àwọsánmà](#-cloud-agents)
-- [Ìṣàkóso Nípasẹ̀ Ètò](#-programmatic-management)
-- [CLI Abẹ́nú](#-internal-cli)
-- [Ohun Èlò Orí Kọ̀ǹpútà (Electron)](#-desktop-application-electron)
+- [Ifowoleri ni a kokan](#-pricing-at-a-glance)
+- [Lo Awọn ọran](#-use-cases)
+- [Eto Olupese](#-provider-setup)
+- [CLI Integration](#-cli-integration)
+- [Ifiranṣẹ](#-deployment)
+- [Awọn awoṣe to wa](#-available-models)
+- [To ti ni ilọsiwaju Awọn ẹya ara ẹrọ](#-advanced-features)
+- [Itọnisọna Aifọwọyi (Odo-iṣeto)](#-auto-routing-zero-config)
+- [MCP & A2A Integration](#-mcp--a2a-integration)
+- [Ogbon System](#-skills-system)
+- [Memory System](#-memory-system)
+- [Webhooks](#-webhooks)
+- [Awọn aṣoju awọsanma](#️-cloud-agents)
+- [Isakoso eto](#️-programmatic-management)
+- [CLI](#-internal-cli)
+- [Ohun elo Tabili (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -766,8 +766,8 @@ Yan ìpele kan pato (`mygw`, `acme-proxy`). Ti awọn ibeere si ipade aṣa ba k
 Awọn bọtini wọnyi lọ sinu `providerSpecificData` asopọ (fun apẹẹrẹ nipasẹ `PUT /api/providers/{id}`):
 
 - `toolNameMaxLength` (odidi, 1–1024) — fun awọn ọna asopọ ibaramu ọna kika iwiregbe OpenAI eyiti ẹnu-ọna kọ awọn orukọ irinṣẹ gigun. Awọn orukọ gigun ni a firanṣẹ bi awọn inagijẹ kukuru ati mu pada ni idahun. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go ati Muse Code tẹlẹ inagijẹ orukọ ju awọn ohun kikọ 64 lọ laisi eto. Iye asopọ kan rọpo Azure OpenAI / Azure AI Foundry aiyipada (asopọ Azure kan lẹhin ẹnu-ọna ti o muna) ati ṣeto opin fun ipade ibaramu aṣa; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go ati Muse Code pa opin iforukọsilẹ wọn mọ ki o foju rẹ.
-- `quotaEndpoint` — aaye ipari quota/credits ti ẹnu-ọna, ka fun rinhoho ipin ipin dasibodu ati afisona-kito. Ṣiṣẹ lori mejeeji OpenAI- ati Anthropic-ibaramu awọn isopọ; apẹrẹ ni kikun jẹ akọsilẹ ni `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: ṣeto si `"openai-format"` lati tọju awọn asami `cache_control` onibara ni awọn ibeere kika-kika OpenAI, fun awọn ọna oke ti o gba wọn gẹgẹbi LiteLLM tabi awọn aṣoju ibaramu Anthropic. O wa ni pipa nipasẹ aiyipada. OpenAI-ibaramu awọn isopọ tun ni o ni dasibodu, bi** Kaṣe iṣakoso passthrough** ninu awọn Fikun-un ati Ṣatunkọ awọn ibaraẹnisọrọ asopọ. Aṣayan yẹn ko to lori ara rẹ. Pẹlu** Iṣakoso kaṣe onibara** lori aifọwọyi (aiyipada), awọn asami wa ni ipamọ fun awọn ibeere koodu Claude nikan, ati pe nikan nigbati asopọ tun ṣeto `cache.supportsPromptCaching` si `true`, bi ninu apẹẹrẹ ni isalẹ. Lati tọju wọn fun gbogbo alabara, yan** Fipamọ nigbagbogbo** dipo. `PUT` rọpo gbogbo ohun `cache`, nitorina fi awọn bọtini mejeeji ranṣẹ.
+- `quotaEndpoint` — aaye ipari quota/credits ti ẹnu-ọna, ka fun rinhoho ipin ipin dasibodu ati afisona-kito. Ṣiṣẹ lori mejeeji OpenAI- ati Anthropic-ibaramu awọn isopọ; apẹrẹ kikun ti wa ni akọsilẹ ni `open-sse/services/usage/openaiCompatible.ts`.
+- `cache.cacheControlPassthrough`: ṣeto si `"openai-format"` lati tọju awọn asami `cache_control` onibara ni awọn ibeere kika-kika OpenAI, fun awọn ọna oke ti o gba wọn gẹgẹbi LiteLLM tabi awọn aṣoju ibaramu Anthropic. O wa ni pipa nipasẹ aiyipada. OpenAI-ibaramu awọn isopọ tun ni o ni dasibodu, bi** Kaṣe iṣakoso passthrough** ninu awọn Fikun-un ati Ṣatunkọ awọn ibaraẹnisọrọ asopọ. Aṣayan yẹn ko to lori ara rẹ. Pẹlu** Iṣakoso kaṣe onibara** lori aifọwọyi (aiyipada), awọn asami wa ni ipamọ fun awọn ibeere koodu Claude nikan, ati pe nikan nigbati asopọ tun ṣeto `cache.supportsPromptCaching` si `true`, bi ninu apẹẹrẹ ni isalẹ. Lati tọju wọn fun gbogbo alabara, lọ kuro ni irekọja lori ati ṣeto** Iṣakoso kaṣe onibara** si** Fipamọ nigbagbogbo** . `PUT` rọpo gbogbo ohun `cache`, nitorina fi awọn bọtini mejeeji ranṣẹ.
 
 ```json
 {
@@ -805,7 +805,7 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 Awọn ibeere nikan ti a firanṣẹ si atokọ ti a gba laaye ni gbangba URL gba akọsori `X-OmniRoute-Peer-Trace` naa. Ẹnu-ọna kan kọ apẹẹrẹ ID ti o tun ṣe tabi isuna hop ti o rẹ pẹlu HTTP `508 Loop Detected`; awọn olupese oke lasan gba ko si metadata ẹlẹgbẹ.
 
-Pipin ẹlẹgbẹ kii ṣe ẹda data tabi ikuna agbalejo. Ẹnu-ọna kọọkan tọju ipo SQLite ominira, awọn caches, awọn iṣiro oṣuwọn, ati awọn akoko. Lo aṣoju iyipada ti ilera ti a ṣayẹwo tabi ikuna alabara fun active/passive tabi wiwa active/active, ati pe ko gbe ibi data SQLite kan sinu awọn apẹẹrẹ OmniRoute ṣiṣiṣẹ lọpọlọpọ.
+Pipin ẹlẹgbẹ kii ṣe ẹda data tabi ikuna agbalejo. Ẹnu-ọna kọọkan tọju ipo SQLite ominira, awọn caches, awọn iṣiro oṣuwọn, ati awọn akoko. Lo aṣoju iyipada ti ilera ti a ṣayẹwo tabi ikuna alabara fun active/passive tabi wiwa active/active, ati pe ko gbe data data SQLite kan sinu awọn apẹẹrẹ OmniRoute ṣiṣiṣẹ lọpọlọpọ.
 
 ### Awọn ipa ọna Olupese igbẹhin
 
@@ -1030,7 +1030,7 @@ OmniRoute ṣe imuse resilience ipele olupese pẹlu awọn paati marun:
 
 2. **Itutu Asopọmọra** — Per-auth-Iru iṣeto ni fun asopọ ẹyọkan lẹhin awọn ikuna atunyan:
    - **Mimọ Cooldown** — Ferese itutu agbaiye aiyipada fun awọn ikuna oke ti o ṣee tun gbiyanju
-   - **Lo Awọn Italolobo Tun gbiyanju ni oke** — Bọla `Retry-After` alaṣẹ tabi tun awọn amọran to nigba ti a pese
+   - **Lo Awọn Italolobo Tun gbiyanju ni oke** — Bọla fun `Retry-After` alaṣẹ tabi tun awọn amọran to nigba ti a pese
    - **Max Backoff Igbesẹ** — Ipele ifẹhinti ipari ti o pọju fun awọn ikuna leralera
 3. **Olupese Circuit Fifọ** — Tọpa awọn ikuna olupese lati opin-si-opin, samisi olupese ti o bajẹ ni iloro ikilọ ti iṣeto, o si ṣii fifọ nigbati o ba ti de opin ikuna atunto:
    - **Ibalẹ Ibalẹ** — Awọn ikuna olupese itẹlera ṣaaju titẹ `DEGRADED`
@@ -1096,9 +1096,9 @@ Oju-iwe eto ti ṣeto sinu** 7 awọn taabu** fun irọrun lilọ kiri:
 | **Gbogboogbo**         | Awọn irinṣẹ ibi ipamọ eto, ihuwasi aiyipada, hihan oju eefin Endpoint                                                                                     |
 | **Ifarahan**           | Awọn idari akori (light/dark/system), hihan ẹgbẹ ẹgbẹ, awọn iyipada nronu fun awọn kaadi eefin Cloudflare/Tailscale/ngrok                                 |
 | **AI**                 | Isuna ero (passthrough / auto-strip / custom / adaptive — see [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), eto eto agbaye, awọn iṣiro kaṣe kiakia        |
-| **Aabo**               | awọn eto Login/Password, Iṣakoso Wiwọle IP, API auth fun `/models`, Idilọwọ Olupese, oluso abẹrẹ kiakia                                                   |
+| **Aabo**               | eto Login/Password, Iṣakoso Wiwọle IP, API auth fun `/models`, Dina olupese, oluso abẹrẹ kiakia                                                           |
 | **Ipa ọna**            | Ilana ipa-ọna agbaye (Fikun akọkọ / Yika Robin / P2C / ID / Lilo ti o kere ju / Iṣapeye idiyele), inagijẹ awoṣe kaadi, awọn ẹwọn isubu, awọn abawọn konbo |
-| **Resilience**         | Beere isinyi, itutu asopọ asopọ, atunto fifọ olupese, ati ihuwasi iduro-fun-itutu                                                                         |
+| **Resilience**         | Beere isinyi, itutu asopọ asopọ, atunto fifọ olupese, ati ihuwasi idaduro-duro                                                                            |
 | **To ti ni ilọsiwaju** | Iṣeto aṣoju agbaye (HTTP/SOCKS5), aṣoju aṣoju olupese fun agbekọja                                                                                        |
 
 Gbogboogbo ko ṣe ẹda-iwe kika-nikan ati awọn akọsilẹ kaṣe mọ. Idaduro aaye data ati awọn eto iṣapeye ti wa ni idaduro nipasẹ `/api/settings/database`; imukuro kaṣe afọwọṣe nlo `DELETE /api/cache`. Ibeere ati awọn bọtini awọn ila iwe aṣoju jẹ iṣakoso nipasẹ `CALL_LOGS_TABLE_MAX_ROWS` ati `PROXY_LOGS_TABLE_MAX_ROWS`.
@@ -1141,10 +1141,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` jẹ ọna Deepgram abinibi ati pe o nilo bọtini Deepgram API kan. Ti o ba tunto OpenRouter nikan, lo `openrouter/deepgram/nova-3`.
+Apejuwe naa yan olupese. Nigbati olupese naa ko ni bọtini, ibeere naa lọ si olupese akọkọ ti o sopọ ti o ṣe atokọ awoṣe kanna, nitorinaa `deepgram/nova-3` lọ nipasẹ OpenRouter ti o ba jẹ pe OpenRouter nikan ni bọtini kan.
 
 **Ọrọ-si-ọrọ (igbasilẹ)** awọn olupese:
 
@@ -1190,7 +1190,7 @@ Awọn ọna kika ohun ti o ni atilẹyin fun kikọ silẹ: `mp3`, `wav`, `m4a`
 | **Ti o kere julọ-Lo** | Awọn ipa ọna si awoṣe pẹlu awọn ibeere aipẹ diẹ (nlo awọn metiriki konbo) |
 | **Iṣapeye iye owo**   | Awọn ọna si awoṣe ti o wa lawin (nlo tabili idiyele)                      |
 
-Awọn aipe konbo agbaye le ṣeto sinu** Dasibodu → Eto → afisona → Konbo aiyipada** . Awọn akoko ibi-afẹde Konbo jogun akoko akoko ibeere lọwọlọwọ nipasẹ aiyipada. Lo** Akoko ibi-afẹde (awọn iṣẹju-aaya)** lori awọn aseku konbo tabi konbo ẹni kọọkan nikan nigbati opin ibi-afẹde kukuru kan yẹ ki o fa ipadasẹhin yiyara.
+Awọn aipe konbo agbaye le ṣeto sinu** Dasibodu → Eto → afisona → Konbo aiyipada** . Awọn akoko ibi-afẹde Konbo jogun akoko akoko ibeere lọwọlọwọ nipasẹ aiyipada. Lo** Akoko ibi-afẹde (awọn iṣẹju-aaya)** lori awọn aseku konbo tabi konbo kọọkan nikan nigbati opin ibi-afẹde kukuru kan yẹ ki o fa ipadabọ yiyara.
 
 Awọn iṣapeye konbo airi-idairi ti wa ni ijade. Fi silẹ** Awọn iṣapeye aipe-odo** alaabo lati ṣe idiwọ awọn ẹya airi wọnyi lati awọn ibi-afẹde ipadasẹhin ere-ije, fo awọn ibi-afẹde ti o da lori itan-akọọlẹ TTFT, tabi titẹkuro awọn ibeere isubu; muu jẹ ki o ngbanilaaye hedging tunto, awọn fo TTFT asọtẹlẹ, ati funmorawon fallback ti n ṣiṣẹ lati ṣowo iṣotitọ routing/request fun airi iru kekere.
 
@@ -1207,7 +1207,7 @@ Wiwọle nipasẹ** Dasibodu → Health** . Akopọ ilera eto akoko gidi pẹlu 
 | **Ipo System**                 | Akoko ipari, ẹya, lilo iranti, ilana data                           |
 | **Ilera Olupese**              | Olupese agbaye onipin-ajo akoko asiko isise                         |
 | **Awọn idiwọn Oṣuwọn**         | Awọn itutu asopọ asopọ ti nṣiṣe lọwọ fun akọọlẹ pẹlu akoko to ku    |
-| **Awọn titiipa ti nṣiṣe lọwọ** | Awọn titiipa awoṣe-dopin ti nṣiṣe lọwọ ati awọn imukuro igba diẹ    |
+| **Awọn titiipa ti nṣiṣe lọwọ** | Awọn titiipa awoṣe dopin ti nṣiṣe lọwọ ati awọn imukuro igba diẹ    |
 | **Kaṣe Ibuwọlu**               | Awọn iṣiro kaṣe idinkukuro (awọn bọtini ti nṣiṣe lọwọ, oṣuwọn lilu) |
 | **Lairi Telemetry**            | akopọ lairi p50/p95/p99 fun olupese                                 |
 
@@ -1246,19 +1246,19 @@ Olulana-laifọwọyi jẹ apejuwe ni kikun ni [AUTO-COMBO.md](../routing/AUTO-C
 
 ---
 
-## 🔌 Ìṣọ̀kan MCP & A2A
+## 🔌 MCP & A2A Integration
 
-OmniRoute jẹ́ **server MCP** (Model Context Protocol) àti **server A2A** (Agent-to-Agent JSON-RPC 2.0). IDE tàbí ibi ìgbàlejò agent èyíkéyìí tó bá MCP mu lè pe àwọn irinṣẹ́ OmniRoute ní tààrà — kò nílò wrapper àfikún.
+OmniRoute jẹ mejeeji ẹya**MCP** (Awoṣe Ilana Ilana) ati ẹya**A2A** (Aṣoju-si-Aṣoju JSON-RPC 2.0). Eyikeyi MCP-ibaramu IDE tabi agbalejo aṣoju le pe awọn irinṣẹ OmniRoute taara — ko si afikun murasilẹ ti o nilo.
 
-### Àwọn ọ̀nà ìgbékalẹ̀ MCP
+### MCP awọn gbigbe
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **HTTP tí a lè ṣàn**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (fún àwọn plugin IDE tí ó fẹ́ràn stdio)
+- **Sisanwọle HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (fun awọn afikun IDE ti o fẹ stdio)
 
-### So Claude Desktop pọ̀
+### So Claude Ojú-iṣẹ
 
-Ṣàtúnṣe `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) tàbí èyí tó bá a dọ́gba lórí Windows/Linux:
+Ṣatunkọ `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) tabi deede lori Windows/Linux:
 
 ```json
 {
@@ -1271,13 +1271,13 @@ OmniRoute jẹ́ **server MCP** (Model Context Protocol) àti **server A2A** (Ag
 }
 ```
 
-### So Cursor / Continue / VS Code MCP pọ̀
+### So Cursor / Tẹsiwaju / VS koodu MCP
 
-Lo URL SSE `http://localhost:20128/api/mcp/sse` àti kọ́kọ́rọ́ API Bearer tí a ṣẹ̀dá nínú **Dashboard → API Keys**.
+Lo SSE URL `http://localhost:20128/api/mcp/sse` ati bọtini API Bearer ti a ṣejade ninu** Dasibodu → API Awọn bọtini** .
 
-### Àwọn ààlà-àṣẹ
+### Awọn aaye
 
-MCP ń ṣàlàyé àwọn ààlà-àṣẹ 32 tí a dárúkọ lọ́wọ́lọ́wọ́. A lè fi kọ́kọ́rọ́ Bearer kọ̀ọ̀kan mọ́ àwọn ààlà-àṣẹ pàtó — wo [MCP-SERVER.md](../frameworks/MCP-SERVER.md) fún àkójọ àṣẹ àti irinṣẹ́ tó jẹ́ ìtọ́kasí pàtàkì, àti [A2A-SERVER.md](../frameworks/A2A-SERVER.md) fún schema JSON-RPC.
+MCP asọye ti a npè ni scopes. Bọtini Oluduro kọọkan le ni opin si awọn aaye kan pato — wo [MCP-SERVER.md](../frameworks/MCP-SERVER.md) fun iwọn alaṣẹ ati akojo oja irinṣẹ ati [A2A-SERVER.md](../frameworks/A2A-SERVER.md) fun ero JSON-RPC.
 
 ---
 

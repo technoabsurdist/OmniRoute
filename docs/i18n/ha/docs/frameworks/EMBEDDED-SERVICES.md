@@ -210,7 +210,7 @@ suka kunna a lokaci guda.
 
 ## 4. API reference
 
-Duk hanyoyin karkashin `/api/services/` sune**LOCAL_ONLY** (madogara kawai, ƙaƙƙarfan doka #17). Buƙatun waɗanda ba a dawo da dawowa ba suna karɓar `403 LOCAL_ONLY` ba tare da la'akari da alamar tauth ba.
+Duk hanyoyin karkashin `/api/services/` sune**LOCAL_ONLY** (loopback kawai, hard rule #17). Buƙatun waɗanda ba a dawo da dawowa ba suna karɓar `403 LOCAL_ONLY` ba tare da la'akari da alamar tauth ba.
 
 ### 4.1 9 Maɓallan ƙarshen na'ura mai ba da hanya tsakanin hanyoyin sadarwa (hanyoyi 11)
 
@@ -224,7 +224,7 @@ Sanya 9Router daga npm. Ya kirkiro `DATA_DIR/services/9router/` da `package.json
 { "version": "latest" }
 ```
 
-| Filin     | Nau'in   | Tsohuwar   | Bayani                                 |
+| Filin     | Nau'in   | Default    | Bayani                                 |
 | --------- | -------- | ---------- | -------------------------------------- |
 | `version` | `string` | `"latest"` | npm version tag ko semver don shigarwa |
 
@@ -391,10 +391,10 @@ rafin SSE na rajistan ayyukan kai tsaye daga 9Router's stdout/stderr buffer zobe
 
 **Sigar tambaya:**
 
-| Param    | Nau'in    | Tsohuwar | Bayani                                                   |
-| -------- | --------- | -------- | -------------------------------------------------------- |
-| `tail`   | `integer` | 200      | Layukan tarihi nawa ne za a fara aikawa (max 1000)       |
-| `filter` | `string`  | babu     | Tace-masa-hankali mai rahusa (babu regex — ReDoS-lafiya) |
+| Param    | Nau'in    | Default | Bayani                                                   |
+| -------- | --------- | ------- | -------------------------------------------------------- |
+| `tail`   | `integer` | 200     | Layukan tarihi nawa ne za a fara aikawa (max 1000)       |
+| `filter` | `string`  | babu    | Tace-masa-hankali mai rahusa (babu regex — ReDoS-lafiya) |
 
 **abubuwan da SSE faru:**
 
@@ -471,6 +471,16 @@ Bifrost shine Go AI-gateway relay backend (`@maximhq/bifrost`). Yana amfani da s
 
 **Wutar wayar tarho:** Lokacin da ba a saita `BIFROST_BASE_URL` ba kuma misalin Bifrost da ake kulawa yana gudana, `getBifrostRoutingConfig()` (a cikin `routingBackend.ts`) yana amfani da `http://127.0.0.1:{port}` ta atomatik azaman tushen relay URL. Bayyanar `BIFROST_BASE_URL` env koyaushe yana ɗaukar fifiko.
 
+**Bukatun da ke kan bututun na asali:** Bifrost ya zaɓi asusun mai ba da kansa. Bukatun da ke buƙatar asusun ko bayanan OmniRoute ana yin su ta hanyar OmniRoute da kanta. A kan `/v1/chat/completions` da `/v1/messages` suna ɗauke da kai `X-Routing-Fallback: bifrost-ineligible`, kuma idan `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- ana kunna sakewa (buƙatar PII, amsa PII ko takaddun shaida);
+- ƙugiya kafin buƙatun duniya ko plugin ɗin yana aiki;
+- maɓalli ya kashe, ko buƙatar tana ɗauke da `x-omniroute-no-log`;
+- samfurin shine hanyar haɗin gwiwa ko hanyar `auto`, ko maɓalli ko buƙatar gyara wani samfurin;
+- maɓallin API ya ƙyale ko fifita asusu, wakili mai fita, wuraren waha, iyaka akan zaman lokaci guda, kasafin kuɗi (nasa, ƙungiyarsa ko ƙungiyarsa), iyakar alama, ko keɓaɓɓen maɓalli na minti ɗaya ko kowane wata.
+
+Irin wannan buƙatar yana buƙatar asusun mai bayarwa a cikin OmniRoute; asusun da ke akwai kawai a cikin tsarin Bifrost baya yi masa hidima. Ana bincika samfura, wuraren ƙarewa, jadawalin da iyakar buƙatun maɓalli kafin a kira motar gefe.
+
 ---
 
 ### 4.5 Madaidaicin Dario (hanyoyi 12)
@@ -536,7 +546,7 @@ Akwatin waƙa yana da siffar ƙarshen ƙarshen mux — babu hanyar `rotate-key`,
 | `POST` | `/api/services/singbox/auto-restart-adopted` | Juya sake kunnawa ta atomatik don tsarin da aka ɗauka (wanda ya riga ya kasance). |
 | `GET`  | `/api/services/singbox/logs`                 | wutsiya log ɗin SSE (ta hanyar haɗin `[name]/logs` mai ƙarfi)                     |
 
-**waya TPROXY :** `ensureSingboxTproxy()` (`src/mitm/tproxy/setup.ts`) ya rubuta `config.json` kuma ya fara mai kulawa kafin `applyTproxy()` ya sanya ka'idojin tacewar zaɓi TPROXY. Idan mai kulawa ya ɓace ko ya kasa isa `running`, yanzu yana yin rajista a matakin kuskure (maimakon yin shiru ya haɗiye gazawar) don haka ma'aikaci zai iya gaya wa an yi amfani da dokokin TPROXY ba tare da mai sauraren aiki a bayansu ba.
+**waya TPROXY :** `ensureSingboxTproxy()` (`src/mitm/tproxy/setup.ts`) ya rubuta `config.json` kuma ya fara mai kulawa kafin `applyTproxy()` ya sanya ka'idojin tacewar zaɓi TPROXY. Idan mai kulawa ya ɓace ko ya kasa isa `running`, yanzu yana yin rajista a matakin kuskure (maimakon yin shiru ya haɗiye gazawar) don haka ma'aikaci zai iya gaya wa dokokin TPROXY an yi amfani da su ba tare da mai sauraren aiki a bayansu ba.
 
 ---
 
@@ -556,9 +566,7 @@ Wannan wakili:
 - Yanke `set-cookie`, `content-security-policy`, `x-frame-options`, `cross-origin-*` daga amsawa
 - Yana sake rubuta martanin HTML don allurar `<base href>` kuma ya daidaita cikakkun hanyoyi (`/foo` → `/dashboard/.../embed/foo`)
 
-Ɗaukaka WebSocket don dashboard ɗin da aka haɗa ana sarrafa su ta hanyar uwar garken aboki akan tashar da aka keɓe (duba `src/lib/services/embedWsProxy.ts`).
-
-Ana ba da izini kowane haɓakawa kafin buɗe rami, tare da ƙa'idodi iri ɗaya da hanyar hanyar HTTP : dole ne abokin gaba ya zama madauki ba tare da wani madaidaicin isar da wakili ba, `Origin` mai bincike dole ne ya zama asalin dashboard (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` ya tsawaita madaidaicin madauki), kuma mai kiran yana buƙatar zaman dashboard ko maɓallin API mai sarrafawa sai dai idan ba za a iya shiga dashboard ba.
+Ɗaukaka WebSocket don dashboard ɗin da aka haɗa ana sarrafa su ta hanyar uwar garken aboki akan tashar da aka keɓe (duba `src/lib/services/embedWsProxy.ts`). Ana ba da izini kowane haɓakawa kafin buɗe rami, tare da ƙa'idodi iri ɗaya da hanyar haɗin HTTP : dole ne ɗan'uwan ya zama madauki ba tare da wani madaidaicin turawa na baya ba, `Origin` mai bincike dole ne ya zama asalin dashboard (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` ya tsawaita madaidaicin madauki), kuma mai kiran yana buƙatar zaman dashboard ko maɓallin API mai sarrafa kansa sai dai idan ba za a iya shigar da dashboard ba.
 
 **Tsaro:** Hannun hanyoyin wakili an rarraba su ƙarƙashin `LOCAL_ONLY_API_PREFIXES` kuma ana iya samun su daga madauki. Maharin da ya sami JWT ta hanyar ramin Cloudflare/Ngrok ba zai iya zama wakili a cikin ayyukan da aka haɗa ba.
 

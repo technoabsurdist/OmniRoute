@@ -405,17 +405,19 @@ Traduzzjonijiet komuni:
 
 ---
 
-## Server MCP
+## MCP Server
 
-`open-sse/mcp-server/` jimplimenta s-server tal-**Model Context Protocol**:
+`open-sse/mcp-server/` timplimenta l** Mudell tal-Protokoll tal-Kuntest** server:
 
-- **110 għodod** (ġestjoni tal-fornituri, combos, memorja, cache, kompressjoni, proxy, ħiliet, gamification, plugins, Notion, Obsidian, corpus lokali)
-- **3 transports**: stdio, SSE, Streamable HTTP
-- **33 scopes** għal awtorizzazzjoni granulari
+- **Għodda** (ġestjoni tal-fornitur, combos, memorja, cache, kompressjoni, proxy, ħiliet, gamification, plugins, Notion, Obsidian, corpus lokali)
+- **3 trasporti** : stdio, SSE, Streamable HTTP
+- **Ambiti** għal awtorizzazzjoni ta’ qamħa fin
 
-### Reġistrazzjoni tal-Għodod
+[MCP-SERVER.md](MCP-SERVER.md) għandu l-għadd attwali tal-għodda.
 
-L-għodod jiġu rreġistrati bħala files awtonomi f'`open-sse/mcp-server/tools/`, u kull wieħed jesporta isem, schema, handler, u scope:
+### Reġistrazzjoni tal-Għodda
+
+Għodod huma rreġistrati bħala fajls waħedhom `open-sse/mcp-server/tools/`, kull wieħed jesporta isem, skema, handler, u skop:
 
 ```ts
 // open-sse/mcp-server/tools/getHealth.ts
@@ -431,22 +433,22 @@ export default {
 };
 ```
 
-### Transports
+### Trasporti
 
 ```ts
-// stdio (użu tas-CLI)
+// stdio (CLI usage)
 startMcpStdio(server);
 
-// SSE (streaming ibbażat fuq HTTP)
+// SSE (HTTP-based streaming)
 startMcpSse(server, port);
 
-// Streamable HTTP (MCP modern)
+// Streamable HTTP (modern MCP)
 startMcpStreamable(server, port);
 ```
 
 ### Awtorizzazzjoni
 
-Kull sejħa lil għodda tgħaddi minn kontrolli tal-scope (`open-sse/mcp-server/auth/`):
+Kull sejħa għall-għodda tgħaddi minn kontrolli tal-ambitu (`open-sse/mcp-server/auth/`):
 
 ```ts
 if (!hasScope(apiKey, "providers:read")) {
@@ -488,13 +490,13 @@ Dan jittratta:
 
 `open-sse/config/` iżomm is-saff tal-konfigurazzjoni:
 
-| Fajl                           | Għan                                                     |
-| ------------------------------ | -------------------------------------------------------- |
-| `providerRegistry.ts`          | Reġistru tal-mudell taċ-chat fuq il-katalgu 541-fornitur |
-| `providerModels.ts`            | Psewdonimi tal-mudell, mapping tal-format                |
-| `constants.ts`                 | Timeouts, limiti, kodiċi tal-istatus                     |
-| `defaultThinkingSignature.ts`  | Default Claude thinking firma                            |
-| `modelStrip.ts` (fis-servizzi) | Tqaxxir tal-kamp għal kull fornitur                      |
+| Fajl                           | Għan                                                         |
+| ------------------------------ | ------------------------------------------------------------ |
+| `providerRegistry.ts`          | Reġistru tal-mudell taċ-chat fuq il-katalgu ta' 541 fornitur |
+| `providerModels.ts`            | Psewdonimi tal-mudell, mapping tal-format                    |
+| `constants.ts`                 | Timeouts, limiti, kodiċi tal-istatus                         |
+| `defaultThinkingSignature.ts`  | Default Claude thinking firma                                |
+| `modelStrip.ts` (fis-servizzi) | Tqaxxir tal-kamp għal kull fornitur                          |
 
 ### Skema tar-Reġistru tal-Fornitur
 
@@ -511,7 +513,7 @@ interface ProviderConfig {
 }
 ```
 
-Il-validazzjoni Zod fit-tagħbija tal-modulu tiżgura l-konfigurazzjonijiet kollha tal-fornitur huma validi.
+Il-validazzjoni Zod fit-tagħbija tal-modulu tiżgura li l-konfigurazzjonijiet kollha tal-fornitur huma validi.
 
 ---
 

@@ -75,7 +75,7 @@ Tất cả các tệp được theo dõi tại thư mục gốc của kho lưu t
 | Tài liệu    | Mục đích                                                                          |
 | ----------- | --------------------------------------------------------------------------------- |
 | `AGENTS.md` | Nguồn sự thật duy nhất cho mọi trợ lý AI : quy ước, cổng chất lượng, Quy tắc cứng |
-| `CLAUDE.md` | vùng đồng bằng cụ thể của Mã Claude; nhập khẩu `AGENTS.md`                        |
+| `CLAUDE.md` | Claude Code–specific deltas; imports `AGENTS.md`                                  |
 | `GEMINI.md` | vùng đồng bằng dành riêng cho Song Tử; quay lại `AGENTS.md`                       |
 
 Hướng dẫn lồng nhau cũng tồn tại bên cạnh mã mà chúng mô tả: `open-sse/services/AGENTS.md` và `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Hướng dẫn lồng nhau cũng tồn tại bên cạnh mã mà chúng mô tả
 | `eslint.complexity.config.mjs`            | Cấu hình độc lập chỉ có lõi `complexity` + `max-lines-per-function` (được sử dụng bởi các thử nghiệm)          |
 | `prettier.config.mjs` / `.prettierignore` | quy tắc và loại trừ Prettier                                                                                   |
 | `.editorconfig`                           | Mặc định của trình soạn thảo (thụt lề 2 dấu cách)                                                              |
-| `.markdownlint.json`                      | Tư vấn giảm giá (`npm run lint:md`)                                                                            |
+| `.markdownlint.json`                      | lint đánh dấu tư vấn (`npm run lint:md`), lưu trữ nó bỏ qua trong `.markdownlint-cli2.jsonc`                   |
 | `.vale.ini`                               | Tư vấn văn xuôi (`npm run lint:prose`), từ vựng trong `.vale/`                                                 |
 
 ### Kiểm tra, đánh giá và bảo hiểm
@@ -153,7 +153,7 @@ Hướng dẫn lồng nhau cũng tồn tại bên cạnh mã mà chúng mô tả
 | `.gitleaks.toml`                             | quy tắc và danh sách cho phép quét bí mật của gitleaks                                            |
 | `.trivyignore`                               | Các biện pháp hạn chế rủi ro được chấp nhận đối với quá trình quét hình ảnh vùng chứa             |
 | `.zizmor.yml`                                | Cấu hình kiểm tra bảo mật zizmor GitHub Actions                                                   |
-| `socket.yml`                                 | Cấu hình ứng dụng Socket.dev (đường dẫn bỏ qua; không phải cổng CI )                              |
+| `socket.yml`                                 | Cấu hình ứng dụng Socket.dev (đường dẫn bị bỏ qua; không phải cổng CI )                           |
 | `sonar-project.properties`                   | cấu hình dự án SonarQube/SonarCloud                                                               |
 | `knip.json`                                  | Knip cấu hình files/exports/deps không được sử dụng (nguồn cấp dữ liệu `npm run check:dead-code`) |
 | `.size-limit.json`                           | Ngân sách quy mô gói                                                                              |
@@ -220,7 +220,7 @@ src/
 | `app/(dashboard)/dashboard/`                                        | Một thư mục cho mỗi phần bảng điều khiển (nhà cung cấp, tổ hợp, nhật ký, mức sử dụng, chi phí, bộ đệm, nén, bộ nhớ, sân chơi, công cụ tìm kiếm, cài đặt, công cụ,…)                               |
 | `app/(dashboard)/home/`                                             | Màn hình chính và các tiện ích của nó                                                                                                                                                             |
 | `app/docs/`                                                         | Trình xem tài liệu hiển thị các phần Fumadocs được liệt kê trong `source.config.ts`                                                                                                               |
-| `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | Bố cục gốc, mục gốc (chuyển hướng), tệp kê khai PWA, CSS toàn cầu                                                                                                                                 |
+| `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | Bố cục gốc, mục nhập gốc (chuyển hướng), tệp kê khai PWA, CSS toàn cầu                                                                                                                            |
 | `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | Ranh giới lỗi và dự phòng                                                                                                                                                                         |
 
 các tuyến đường API theo `Route → CORS → Zod validation → optional auth → policy → handler`; xem [ARCHITECTURE.md](ARCHITECTURE.md) và [API_REFERENCE.md](../reference/API_REFERENCE.md).

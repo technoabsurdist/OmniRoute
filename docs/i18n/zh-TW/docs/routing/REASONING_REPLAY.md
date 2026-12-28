@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 
 ## 提供者/型號檢測
 
-當`requiresReasoningReplay(provider, model)`返回`true`時啟用重播。此函數檢查`open-sse/services/reasoningCache.ts`中的兩個列表。
+Replay is enabled when `requiresReasoningReplay(provider, model)` returns `true`. The function checks two lists in `open-sse/services/reasoningCache.ts`.
 
 **提供者IDs （精確匹配，不區分大小寫）：**
 
@@ -100,11 +100,12 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - `/deepseek-r1/i`
 - `/deepseek-reasoner/i`
 - `/deepseek-chat/i`
-- `/deepseek[-/]?v4[-.]flash/i`和`/deepseek[-/]?v4[-.]pro/i` （V4 Flash/Pro，可選`-free`後綴）
+- `/deepseek[-/]?v4[-.]flash/i` and `/deepseek[-/]?v4[-.]pro/i` (V4 Flash / Pro, optional `-free` suffix)
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` （Qwen4 keep_thinking； `-nothink`變體保持排除）
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -156,12 +157,13 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 
 ## 操作注意事項
 
-- **清理：** `cleanupReasoningCache()`清除過期的記憶體條目並執行`DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`。健康檢查人員會定期撥打此電話。
+- **清理：** `cleanupReasoningCache()` purges expired memory entries and runs `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Health-check workers call this periodically.
 - **崩潰恢復：**重新啟動後，記憶體為空，但DB仍保留未過期的條目。給定`tool_call_id`的第一次查找是DB命中；隨後的查找是記憶體命中。
 - **升級注意事項：**在provider/model名稱空間更改之前保留的條目使用先前的摘要並且不再匹配；它們會留在SQLite中，直到 2 小時TTL到期，然後被清理掉。
-- **沒有推理，沒有快取：**當助手訊息沒有`reasoning_content` / `reasoning`欄位時， `cacheReasoningFromAssistantMessage`返回`0` ，因此非思考回應不需要任何成本。
+- **No reasoning, no cache:**當助手訊息沒有`reasoning_content` / `reasoning`欄位時， `cacheReasoningFromAssistantMessage`返回`0` ，因此非思考回應不需要任何成本。
 - **寫入也被門控：** `chatCore.ts`中的兩個呼叫站點（非流式和流式）僅在`requiresReasoningReplay(provider, model)`是`true` —時呼叫`cacheReasoningFromAssistantMessage()`讀取端檢查的謂詞相同。從未觸及重播提供者的安裝將停止為每個帶有推理的回應的寫入、索引更新和try/catch付費。
-- **非嚴格提供者：**當`requiresReasoningReplay`為`false`且目標格式為OpenAI時，翻譯器**條狀**傳出訊息中的任何`reasoning_content`欄位— OpenAI聊天完成不接受它。
+- **非嚴格提供者：** When `requiresReasoningReplay` is `false` and the target format is OpenAI, the translator**條狀**傳出訊息中的任何`reasoning_content`欄位— OpenAI聊天完成不接受它。
+- **Qwen4 opportunistic preservation:** Qwen4 的`preserve_thinking`預設會打開， NVIDIA/Inferway接受後續工具輪迴回顯的`reasoning_content` 。這些模型在 OpenAI 格式工具歷史上保留真實的client/translated或捕獲的推理，並在 Claude 目標工具歷史上重播快取的思考，而`-nothink`變體保持排除狀態，並且非嚴格主機不會在任一目標格式的快取未命中時收到合成佔位符。
 
 ## Muse 不透明推理所有權
 

@@ -382,7 +382,7 @@ Tá coinneáil staire úsáide cumraithe trí na Socruithe Bunachar Sonraí sa U
 
 De réir réamhshocraithe, coinnítear stair úsáide le haghaidh** 90 lá** .
 
-Scuabtar grianghraif chuóta an tsoláthraí ar leithligh, le scoith ionsuite de 90 lá. Cuirtear luach sábháilte ina ionad:** Grianghraif Cuóta (laethanta)** sna Socruithe Bunachar Sonraí glacann sé 1 go 365, agus glacann `retention.quotaSnapshots` sa API 1 go 3650. Stórálann aon shábháil ar an leathanach painéal sin an luach a thaispeántar sa réimse freisin.
+Scuabtar grianghraif chuóta an tsoláthraí ar leithligh, le scoith ionsuite de 90 lá. Cuirtear luach sábháilte ina ionad:** Grianghraif Cuóta (laethanta)** i Socruithe an Bhunachair Sonraí glacann sé le 1 go 365, agus glacann `retention.quotaSnapshots` sa API 1 go 3650. Nuair a shábhálann tú na Socruithe Bunachar Sonraí ar an deais stórálann sé an luach a thaispeántar sa réimse sin freisin.
 
 ### Glanta
 

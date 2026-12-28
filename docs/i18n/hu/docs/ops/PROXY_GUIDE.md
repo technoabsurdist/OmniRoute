@@ -12,16 +12,16 @@ Az OmniRoute teljes funkcionalitású proxykezelő rendszert tartalmaz, amellyel
 
 ## Tartalomjegyzék
 
-- [Miért érdemes proxykat használni?](#why-use-proxies)
-- [Az architektúra áttekintése](#architecture-overview)
-- [Négyszintű proxyrendszer](#4-level-proxy-system)
-- [Proxyregiszter (CRUD)](#proxy-registry-crud)
-- [Az 1proxy ingyenes piactere](#1proxy-free-proxy-marketplace)
-- [Proxyrotáció](#proxy-rotation)
-- [Észlelés elleni védelem és rejtett működés](#anti-detection--stealth)
-- [Felsőbb szintű proxymódok](#upstream-proxy-modes)
-- [Vezérlőpult felhasználói felülete](#dashboard-ui)
-- [API-referencia](#api-reference)
+- [Miért használjunk proxykat?](#why-use-proxies)
+- [Építészet áttekintése](#architecture-overview)
+- [4 szintű proxy rendszer](#4-level-proxy-system)
+- [Proxy Registry (CRUD)](#proxy-registry-crud)
+- [1proxy ingyenes piactér](#1proxy-free-proxy-marketplace)
+- [Proxy forgatás](#rotation-strategies)
+- [Anti-Detection & Stealth](#anti-detection--stealth)
+- [Upstream proxy módok](#upstream-proxy-modes)
+- [Műszerfal UI](#dashboard-ui)
+- [API Referencia](#api-reference)
 - [Környezeti változók](#environment-variables)
 - [Hibaelhárítás](#troubleshooting)
 

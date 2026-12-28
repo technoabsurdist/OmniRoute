@@ -268,7 +268,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 **O que acontece a seguir** (`open-sse/services/sensenovaQuotaFetcher.ts`):
 
-- O leitor de quotas troca o token de atualização em `https://signin.sensecore.cn/oauth2/token` por um token de acesso à consola (cerca de 3 horas, ou o `expires_in` que a consola devolve) e escreve os `sensenovaRefreshToken`, `sensenovaAccessToken` e `sensenovaAccessTokenExpiresAt` rodados de volta para a ligação.
+- O leitor de quotas troca o token de atualização em `https://signin.sensecore.cn/oauth2/token` por um token de acesso à consola (cerca de 3 horas ou o `expires_in` que a consola devolve) e escreve os `sensenovaRefreshToken`, `sensenovaAccessToken` e `sensenovaAccessTokenExpiresAt` rodados de volta para a ligação.
 - A consola roda o token de atualização em cada troca e invalida a anterior, por isso não armazene o mesmo token em duas ligações ou duas instâncias OmniRoute.
 - O saldo provém de `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; o pool padrão da conta é reportado como duas janelas, `5h` e `7d`.
 
@@ -378,11 +378,11 @@ Os dados de utilização aumentam ~ 1 a 10 KB por pedido. Em escala, isto pode s
 
 ### Configurações de retenção
 
-A retenção do histórico de utilização é configurada através das Definições da base de dados no UI ou via `/api/settings/database`.
+A retenção do histórico de utilização é configurada através das Definições da base de dados no UI ou através do `/api/settings/database`.
 
 Por predefinição, o histórico de utilização é retido para** 90 dias** .
 
-Os instantâneos da quota do fornecedor são varridos separadamente, com um limite integrado de 90 dias. Um valor guardado substitui-o:** Instantâneos de cota (dias)** nas Definições da base de dados aceita de 1 a 365 e `retention.quotaSnapshots` no API aceita de 1 a 3650. Qualquer gravação nesta página do painel também armazena o valor apresentado no campo.
+Os instantâneos da quota do fornecedor são varridos separadamente, com um limite integrado de 90 dias. Um valor guardado substitui-o:** Instantâneos de cota (dias)** nas Definições da Base de Dados aceita de 1 a 365 e `retention.quotaSnapshots` no API aceita de 1 a 3650. Guardar as Definições da Base de Dados no painel também armazena o valor apresentado neste campo.
 
 ### Limpar
 
@@ -396,8 +396,8 @@ Os registos antigos são limpos por `src/lib/db/cleanup.ts`:
 
 | Taxa de solicitação | Armazenamento de 30 dias | Armazenamento de 90 dias |
 | ------------------- | ------------------------ | ------------------------ |
-| 100 req/day         | ~ 3MB                    | ~ 9 MB                   |
-| 1,000 req/day       | ~ 30 MB                  | ~ 90MB                   |
+| 100 req/day         | ~ 3 MB                   | ~ 9MB                    |
+| 1,000 req/day       | ~ 30MB                   | ~ 90MB                   |
 | 10,000 req/day      | 300 MB ~                 | ~ 900 MB                 |
 | 100,000 req/day     | ~ 3GB                    | ~ 9GB                    |
 

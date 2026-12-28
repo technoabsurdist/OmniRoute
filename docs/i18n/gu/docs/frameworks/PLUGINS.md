@@ -75,18 +75,20 @@ export function register(program, ctx) {
 }
 ```
 
+`--base-url`, `--context` અને `--api-key` એ `omniroute` ના વિકલ્પો છે. તમારા આદેશમાં તેમને ફરીથી જાહેર કરશો નહીં: ઉપરની જેમ તેમને `cmd.optsWithGlobals()` થી વાંચો.
+
 ## પ્લગઇન કોન્ટેક્સ્ટ API
 
 `register(program, ctx)` ને આપવામાં આવતો `ctx` ઑબ્જેક્ટ:
 
-| પ્રોપર્ટી                    | પ્રકાર           | વર્ણન                                                   |
-| ---------------------------- | ---------------- | ------------------------------------------------------- |
-| `ctx.apiFetch(path, opts)`   | `async function` | OmniRoute સર્વર પર અધિકૃત fetch                         |
+| પ્રોપર્ટી                      | પ્રકાર            | વર્ણન                                               |
+| ---------------------------- | ---------------- | -------------------------------------------------- |
+| `ctx.apiFetch(path, opts)`   | `async function` | OmniRoute સર્વર પર અધિકૃત fetch                      |
 | `ctx.emit(data, opts)`       | `function`       | `--output` ફ્લૅગ અનુસાર table/json/jsonl/csv માં આઉટપુટ |
-| `ctx.t(key)`                 | `async function` | i18n અનુવાદ લુકઅપ                                       |
-| `ctx.withSpinner(label, fn)` | `async function` | async fn ને ora સ્પિનર વડે રૅપ કરે છે                   |
-| `ctx.baseUrl`                | `string`         | નિર્ધારિત બેઝ URL                                       |
-| `ctx.apiKey`                 | `string \| null` | આપવામાં આવી હોય તો API કી                               |
+| `ctx.t(key)`                 | `async function` | i18n અનુવાદ લુકઅપ                                    |
+| `ctx.withSpinner(label, fn)` | `async function` | async fn ને ora સ્પિનર વડે રૅપ કરે છે                    |
+| `ctx.baseUrl`                | `string`         | નિર્ધારિત બેઝ URL                                    |
+| `ctx.apiKey`                 | `string \| null` | આપવામાં આવી હોય તો API કી                           |
 
 ## શોધ
 

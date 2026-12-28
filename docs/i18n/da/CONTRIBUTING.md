@@ -166,7 +166,7 @@ Scopes (v3.8): `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `ci`, 
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -224,7 +224,7 @@ Dækningsnoter:
 
 Før du åbner en PR, skal du bruge [Bidrags Gyldne Vej](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) til at køre den fokuserede løkke for det, du har ændret. Den fulde enhedssuite (sønderdelt i CI, se [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ), Vitest, dækningsgulvet og skralde (se "Dækningsnoter" ovenfor), og produktionsopbygningen er CI ansvar — at køre dem lokalt tilføjer intet signal, som PR -tjek ikke allerede vil give dig, og på mindre maskiner kan det mætte værten (#8084):
 
-- Kør testfilerne, der dækker din ændring: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- Kør testfilerne, der dækker din ændring: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - Kør `npm run lint`
 - Inkluder eller opdater automatiske test i den samme PR, når produktionskoden ændres
 - I `node:test` filer skal du sætte hver `await` på øverste niveau (såsom `await import(...)`) før den første `test()` / `describe()`: under `--test-force-exit`, test registreret efter den kan stille og roligt aldrig køre (#18045; håndhæves af `npm run check:test-tla-order`)
@@ -236,7 +236,7 @@ Aktuel teststatus:** 122 enhedstestfiler** dækker:
 - Udbyder oversættere og formatkonvertering
 - Hastighedsbegrænsning, kredsløbsafbryder og modstandsdygtighed
 - Semantisk cache, idempotens, fremskridtssporing
-- Databaseoperationer og skema (21 DB moduler)
+- Database operationer og skema
 - OAuth flows og autentificering
 - API -slutpunktsvalidering (Zod v4)
 - MCP serverværktøjer og håndhævelse af omfang
@@ -293,7 +293,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -311,7 +311,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -403,7 +403,7 @@ Skriv enhedstests i `tests/unit/`, som som minimum dækker:
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. Åbn PR og føj `Closes #<issue>` til dens beskrivelse.

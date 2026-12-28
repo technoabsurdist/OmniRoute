@@ -728,7 +728,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **I-rerank ang mga node ng provider:** `POST /v1/rerank` ay nagruruta din sa mga node ng provider na katugma sa OpenAI (oMLX, vLLM, Infinity, TEI sa likod ng isang gateway, …) na tinutugunan bilang `<node-prefix>/<model>`. Ang mga loopback node (`localhost`, `127.0.0.1`, `172.16.0.0/12`) ay palaging kwalipikado, at gayundin ang mga hostname na inilista ng operator sa `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (hal. isang Docker/Compose service name gaya ng `http://reranker:8080/v1`; ang mga ito ay direktang tinatawag, hindi kailanman sa pamamagitan ng `HTTP(S)_PROXY` o naka-pin na proxy ng koneksyon). Ang mga node sa anumang iba pang host — a LAN box o Tailscale peer — ay karapat-dapat lamang kapag pinagana ng operator ang `RERANK_REMOTE_PROVIDER_NODES` feature flag** at** ang base URL ng node ay pumasa sa patakaran ng provider outbound URL (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Tinatawag ng rerank step ng memory engine ang rutang ito sa loopback, kaya ang parehong panuntunan ay namamahala `rerankProviderModel` sa mga setting ng Memory.
 >
-> **Mga hugis ng lokal na server:** ang node ay tinatawag sa `<base>/v1/rerank` at, sa 404, sa `<base>/rerank` (Infinity, TEI). Dala ng upstream body ang Cohere/OpenAI spelling (`documents`, `return_documents`) at ang TEI spelling (`texts`, `return_text`), at ang upstream na tugon ay na-normalize sa Cohere envelope: TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` mula sa manipis na mga gateway, at Voyage-style `{data: [...]}` lahat ay bumalik sa client bilang `{results: [{index, relevance_score, document?}]}` at `top_n`
+> **Mga hugis ng lokal na server:** ang node ay tinatawag sa `<base>/v1/rerank` at, sa 404, sa `<base>/rerank` (Infinity, TEI). Ang isang batayang URL na ang landas ay nagtatapos na sa `/rerank` o `/reranks` ay tinatawag na as-is — na nagsasama ng `/v1/rerank` doon ay magbubunga ng dobleng landas (`…/v1/reranks/v1/rerank`) na 404s. Dala ng upstream body ang Cohere/OpenAI spelling (`documents`, `return_documents`) at ang TEI spelling (`texts`, `return_text`), at ang upstream na tugon ay na-normalize sa Cohere envelope: TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` mula sa manipis na mga gateway, at Voyage-style `{data: [...]}` lahat ay babalik sa client bilang `{results: [{index, relevance_score, document?}]}` at `top_n`
 
 > **Pagtuklas ng provider-node:** ang mga modelo sa isang OpenAI-compatible na provider node ay lilitaw sa `GET /v1/models` sa ilalim ng node prefix. Ang mga hilera na walang metadata ng endpoint (karaniwang para sa mga lokal na listahan `/v1/models` ) ay nagmamana ng `apiType` ng node, kaya ang mga modelo ng isang `embeddings` node ay `type: "embedding"` at ang mga modelo ng isang `rerank` node ay `type: "rerank"` sa halip na mag-default sa chat; inuuna pa rin ang tahasang `supportedEndpoints` sa isang naka-sync o manu-manong idinagdag na row.
 
@@ -752,11 +752,11 @@ POST /v1/decisions {
 }
 ```
 
-Sa `/v1/decisions` ang allowlist ng modelo ng API key, ang kategorya ng `decisions` endpoint, badyet at saklaw ng koneksyon ay sinusuri bago basahin ang anumang kredensyal. Ang kredensyal ay ang nakaimbak na `openai` na koneksyon sa loob ng saklaw ng key (hindi kailanman isang environment key); ang isang connection base URL ay pinarangalan lamang kapag ito ay isang `http(s)` URL na walang mga kredensyal, query o fragment na hindi tumuturo sa OmniRoute na ito. Aalis ang tawag sa parehong binabantayang transportasyon gaya ng `decision` auto-router ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ): provider outbound guard, walang rettry, walang redirect, 5 s timeout at 64 KB answer cap (mas malaking sagot ay 502). Ang mga katawan ng kahilingan ay limitado sa 4 MiB. Ang bawat tawag ay nagpapadala ng bagong `Idempotency-Key`. Dala ng mga error ang upstream status lang, hindi ang katawan nito, ang URL, ang key o ang prompt.
+Sa `/v1/decisions` ang allowlist ng modelo ng API key, ang kategorya ng `decisions` endpoint, badyet at saklaw ng koneksyon ay sinusuri bago basahin ang anumang kredensyal. Ang kredensyal ay ang nakaimbak na `openai` na koneksyon sa loob ng saklaw ng key (hindi kailanman isang environment key); ang isang connection base URL ay pinarangalan lamang kapag ito ay isang `http(s)` URL na walang mga kredensyal, query o fragment na hindi tumuturo sa OmniRoute na ito. Aalis ang tawag sa parehong binabantayang transportasyon gaya ng `decision` auto-router ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ): provider outbound guard, walang rettry, walang redirect, 5 s timeout at 64 KB answer cap (mas malaking sagot ay 502). Ang mga katawan ng kahilingan ay limitado sa 4 MiB. Nagpapadala ang bawat tawag ng bagong `Idempotency-Key`. Dala ng mga error ang upstream status lamang, hindi ang katawan nito, ang URL, ang key o ang prompt.
 
 ### Background at Persistent na mga tugon
 
-Ang patuloy na mode ay nagbibigay-daan sa isang sinusuportahang modelo na patuloy na mangatwiran sa isang kahilingan sa Mga Tugon nang hanggang 24 na oras. Naka-off ito maliban kung hinihiling ito ng kahilingan, at maaari nitong pataasin ang paggamit. Gumagana ito sa `openai` na koneksyon at sa [Codex app-server provider](../guides/CODEX-APP-SERVER-PROVIDER.md#persistent-mode).
+Ang patuloy na mode ay nagbibigay-daan sa isang sinusuportahang modelo na patuloy na mangatwiran sa isang kahilingan sa Mga Tugon nang hanggang 24 na oras. Naka-off ito maliban kung hihilingin ito ng kahilingan, at maaari nitong taasan ang paggamit. Gumagana ito sa `openai` na koneksyon at sa [Codex app-server provider](../guides/CODEX-APP-SERVER-PROVIDER.md#persistent-mode).
 
 ```bash
 POST /v1/responses {
@@ -767,7 +767,7 @@ POST /v1/responses {
 }
 ```
 
-Para sa koneksyong OpenAI, ginagawang `reasoning.experimental.persistent.deadline: "24h"` ng OmniRoute `persistent_mode: true` at idinaragdag ang `clock` tool kapag nawawala ito. Maaari mo ring ipadala `reasoning.experimental.persistent` sa iyong sarili. Ang `"24h"` lang ang tinatanggap na deadline. Gumagana lang `reasoning.effort: "persistent"` sa Codex app-server. Ang isang nakapirming `reasoning.effort`, `truncation` o `conversation` sa parehong kahilingan ay nagbabalik ng 400, at gayundin ang isang provider na hindi sumusuporta sa mode.
+Para sa koneksyong OpenAI, ginagawang `reasoning.experimental.persistent.deadline: "24h"` ng OmniRoute `persistent_mode: true` at idinaragdag ang `clock` tool kapag nawawala ito. Maaari mo ring ipadala `reasoning.experimental.persistent` sa iyong sarili. `"24h"` ang tanging tinatanggap na deadline. Gumagana lang `reasoning.effort: "persistent"` sa Codex app-server. Ang isang nakapirming `reasoning.effort`, `truncation` o `conversation` sa parehong kahilingan ay nagbabalik ng 400, at gayundin ang isang provider na hindi sumusuporta sa mode.
 
 Upang sundan ang isang tugon sa pamamagitan ng id nito, gawin ito gamit ang `background: true` at walang streaming. Sa Codex app-server nangangailangan din ito ng Persistent mode. Ang mga naka-stream na tugon ay hindi sinusubaybayan, kaya ang mga rutang ito ay nagbabalik ng 404 para sa kanila. Sa OpenAI, gumamit ng koneksyon sa default na base URL at isang modelo ng catalog na sumusuporta sa Mga Tugon API: isang kahilingan na kailangang ipadala OmniRoute sa pamamagitan ng Mga Pagkumpleto ng Chat ay nawawala `background` at nakumpleto sa orihinal na tawag.
 
@@ -1577,7 +1577,7 @@ Ang modelo ng channel (`latest` = v3 hanggang sa 4.0 GA, `next` = rc, `nightly` 
 
 ---
 
-## Transkripsiyon ng Audio
+## Transkripsyon ng Audio
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1585,64 +1585,39 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Mag-transcribe ng mga audio file gamit ang anumang naka-configure na STT provider. Pinipili ng unang
-segment ng path ang native provider (`openai/…`, `deepgram/…`). Gumagamit ang mga gateway na
-nagre-re-export ng modelo ng ibang vendor ng qualified id
-(`openrouter/deepgram/nova-3`).
+I-transcribe ang mga audio file gamit ang anumang naka-configure na STT provider. Pinipili ng unang bahagi ng path ang katutubong provider (`openai/…`, `deepgram/…`). Ang mga gateway na muling nag-e-export ng modelo ng isa pang vendor ay gumagamit ng isang kwalipikadong id (`openrouter/deepgram/nova-3`).
 
-Piliin ang **Codex Transcribe (OAuth)** sa tab na **Speech to Text**, o ipadala ang
-`model=cx/transcribe` (gumagana rin ang `codex/transcribe`). Muling ginagamit ng OmniRoute ang
-umiiral na Codex OAuth connection at ipinapadala ang recording sa internal transcription endpoint
-ng ChatGPT.
+Pumili**Codex Transcribe (OAuth)** sa** Speech to Text** tab, o magpadala ng `model=cx/transcribe` ( gumagana din ang `codex/transcribe` ). OmniRoute ay muling gumagamit ng isang umiiral Codex OAuth na koneksyon at ipinapadala ang pag-record sa panloob na transcription endpoint ng ChatGPT.
 
-> **Hindi opisyal na endpoint.** Hindi ito dokumentadong OpenAI API. Ipinapadala ang audio sa
-> OpenAI sa ilalim ng Codex OAuth account (sa pamamagitan ng naka-configure na proxy ng
-> connection), at maaaring magbago o tumigil sa paggana ang endpoint nang walang abiso. Opt-in
-> lamang ito batay sa modelo: hindi kailanman awtomatikong pinipili ang `cx/transcribe`. Gamitin
-> lamang ito para sa audio na awtorisado kang ipadala sa OpenAI.
+> **Hindi opisyal na endpoint.** Ito ay hindi isang dokumentadong OpenAI API. Ang audio ay ipinapadala sa OpenAI sa ilalim ng Codex OAuth account (sa pamamagitan ng naka-configure na proxy ng koneksyon), at ang endpoint ay maaaring magbago o huminto sa paggana nang walang abiso. Ito ay opt-in sa pamamagitan ng modelo lamang: `cx/transcribe` ay hindi kailanman awtomatikong napili. Gamitin lamang ito para sa audio na awtorisado kang ipadala sa OpenAI.
 
-Tumatanggap ang modelong ito ng multipart `file` na hanggang 25 MiB at 120 segundo. Ang opsyonal na
-`response_format` ay `json` (default, na may field na `text`) o `text`. Hindi sinusuportahan ang
-language, prompts, timestamps, at mga format ng subtitle. Kino-convert ng FFmpeg ang audio nang
-lokal sa mono 16 kHz PCM16 WAV. Dapat nasa `PATH` ang FFmpeg: hindi ito kasama sa default na Docker
-image, kaya mag-build gamit ang `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Kung walang FFmpeg,
-mabibigo ang request na may 503.
+Tumatanggap ang modelong ito ng multipart `file` hanggang 25 MiB at 120 segundo. Ang opsyonal `response_format` ay `json` (default, na may `text` field) o `text`. Hindi sinusuportahan ang mga format ng wika, mga prompt, timestamp, at subtitle. lokal na kino-convert ng FFmpeg ang audio sa mono 16 kHz PCM16 WAV. FFmpeg ay dapat na nasa `PATH`: ang default Docker na imahe ay hindi kasama dito, kaya bumuo gamit ang `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Kung walang FFmpeg ang kahilingan ay nabigo sa 503.
 
-**Request:**
+**Kahilingan:**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**Response:**
+**Tugon:**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Mga halimbawa ng model id:** `openai/whisper-1` (nangangailangan ng OpenAI key),
-`openrouter/deepgram/nova-3` (nangangailangan ng OpenRouter key),
-`deepgram/nova-3` (nangangailangan ng native Deepgram key). Ang isang bare
-`deepgram/nova-3` request ay **hindi** gumagamit ng OpenRouter.
+**Mga halimbawang id ng modelo:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Pinipili ng prefix ang provider. Kapag walang susi ang provider na iyon, mapupunta ang kahilingan sa unang konektadong provider na naglilista ng parehong modelo at hindi nakaharang ang iyong API key, kaya dumaan `deepgram/nova-3` sa OpenRouter kung may key lang ang OpenRouter. Nananatili ang audio para sa isang custom na provider sa provider na iyon.
 
 **Mga sinusuportahang format:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** transkripsiyon sa file mode sa Gemini Live
-WebSocket (nangangailangan ng Gemini API key). Kino-convert ang upload sa 16 kHz mono PCM gamit ang
-`ffmpeg` (dapat nasa `PATH`, maliban kung ang file ay isa nang 16 kHz mono PCM WAV), ini-stream sa
-session, at ibinabalik ang pinal na teksto bilang `{ "text": "..." }`. Ipinapasa ang opsyonal na
-`language` at `prompt` form fields. Mga limitasyon: ang mga upload na lampas 25 MiB o decoded audio
-na mas mahaba sa 10 minuto ay sasagot ng `413`; papatayin ang conversion na tumatakbo nang lampas
-60 s at sasagot ng `504`. Ipinapadala lamang ang API key sa `x-goog-api-key` header, hindi kailanman
-sa WebSocket URL.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** gamitin ang `json` format na may `gpt-transcribe`. Ito ay tumatagal ng paulit-ulit na `languages[]` at `keywords[]` form field; isang `language` ang ipinapasa bilang `languages[]`. Para sa mga timestamp, `verbose_json`, `srt` o `vtt`, gamitin `whisper-1`, na magsasara OpenAI sa 2027-02-26 kasama ng `/v1/audio/translations`.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** transkripsyon ng file-mode sa Gemini Live WebSocket (nangangailangan ng Gemini API key). Ang pag-upload ay na-convert sa 16 kHz mono PCM na may `ffmpeg` (dapat ay nasa `PATH`, maliban kung ang file ay isa nang 16 kHz mono PCM WAV), na-stream sa session at ibinalik ang na-finalize na text bilang `{ "text": "..." }`. Ang mga opsyonal na field ng `language` at `prompt` form ay ipinapasa. Mga Limitasyon: mga pag-upload na higit sa 25 MiB o na-decode na audio na mas mahaba sa 10 minuto sagot `413`; ang isang conversion na tumatakbo nang mas mahaba sa 60 s ay pinapatay at sinasagot `504`. Ang API key ay ipinadala sa `x-goog-api-key` header lamang, hindi kailanman sa WebSocket URL.
 
 ---
 

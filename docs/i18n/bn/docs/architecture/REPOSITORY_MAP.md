@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | ফাইল        | উদ্দেশ্য                                                               |
 | ----------- | -------------------------------------------------------------------- |
 | `AGENTS.md` | প্রতিটি AI সহকারীর জন্য সত্যের একক উৎস: সম্মেলন, গুণমানের দরজা, কঠিন নিয়ম |
-| `CLAUDE.md` | ক্লড কোড-নির্দিষ্ট ডেল্টা; `AGENTS.md` আমদানি করে                        |
+| `CLAUDE.md` | Claude কোড-নির্দিষ্ট ডেল্টা; `AGENTS.md` আমদানি করে                     |
 | `GEMINI.md` | মিথুন-নির্দিষ্ট ব-দ্বীপ; `AGENTS.md` দিকে ইঙ্গিত করে                      |
 
 নেস্টেড গাইডগুলি তাদের বর্ণনা করা কোডের পাশেও বিদ্যমান: `open-sse/services/AGENTS.md` এবং `src/lib/db/AGENTS.md`।
@@ -109,15 +109,15 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### লিন্ট এবং বিন্যাস
 
-| ফাইল                                      | উদ্দেশ্য                                                                                       |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `eslint.config.mjs`                       | প্রধান ESLint ফ্ল্যাট কনফিগারেশন (`npm run lint`, `config/quality/eslint-suppressions.json` সহ) |
-| `eslint.complexity-ratchets.config.mjs`   | একটি ESLint পাসে জটিলতা এবং জ্ঞানীয়-জটিলতা র্যাচেট দ্বারা ব্যবহৃত স্বতন্ত্র কনফিগারেশন               |
-| `eslint.complexity.config.mjs`            | শুধুমাত্র কোর `complexity` + `max-lines-per-function` সহ স্বতন্ত্র কনফিগারেশন (পরীক্ষা দ্বারা ব্যবহৃত) |
-| `prettier.config.mjs` / `.prettierignore` | Prettier নিয়ম এবং বর্জন                                                                       |
-| `.editorconfig`                           | এডিটর ডিফল্ট (2-স্পেস ইন্ডেন্টেশন)                                                               |
-| `.markdownlint.json`                      | উপদেষ্টা মার্কডাউন লিন্ট (`npm run lint:md`)                                                    |
-| `.vale.ini`                               | উপদেষ্টা গদ্য লিন্ট (`npm run lint:prose`), `.vale/` এ শব্দভাণ্ডার                                |
+| ফাইল                                      | উদ্দেশ্য                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `eslint.config.mjs`                       | প্রধান ESLint ফ্ল্যাট কনফিগারেশন (`npm run lint`, `config/quality/eslint-suppressions.json` সহ)  |
+| `eslint.complexity-ratchets.config.mjs`   | একটি ESLint পাসে জটিলতা এবং জ্ঞানীয়-জটিলতা র্যাচেট দ্বারা ব্যবহৃত স্বতন্ত্র কনফিগারেশন                |
+| `eslint.complexity.config.mjs`            | শুধুমাত্র কোর `complexity` + `max-lines-per-function` সহ স্বতন্ত্র কনফিগারেশন (পরীক্ষা দ্বারা ব্যবহৃত)  |
+| `prettier.config.mjs` / `.prettierignore` | Prettier নিয়ম এবং বর্জন                                                                        |
+| `.editorconfig`                           | এডিটর ডিফল্ট (2-স্পেস ইন্ডেন্টেশন)                                                                |
+| `.markdownlint.json`                      | উপদেষ্টা মার্কডাউন লিন্ট (`npm run lint:md`), ফাইলগুলি এটি `.markdownlint-cli2.jsonc` এ এড়িয়ে যায় |
+| `.vale.ini`                               | উপদেষ্টা গদ্য লিন্ট (`npm run lint:prose`), `.vale/` এ শব্দভাণ্ডার                                 |
 
 ### পরীক্ষা, মূল্যায়ন এবং কভারেজ
 
@@ -140,7 +140,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `Dockerfile`                      | মাল্টি-স্টেজ ইমেজ (`builder` → `runner-base` → `runner-web` / `runner-cli*`)  |
 | `Dockerfile.bun`                  | Bun রানটাইমে বিকল্প চিত্র ( `docker-publish.yml` দ্বারা নির্মিত)                |
 | `docker-compose.yml`              | প্রোফাইলের সাথে ডিফল্ট রচনা করুন (বেস, ওয়েব, ক্লি, হোস্ট, মেমরি, ক্লিপ্রোক্সাপি, …) |
-| `docker-compose.prod.yml`         | পোর্ট 20130 এ পৃথক উৎপাদন-স্ন্যাপশট উদাহরণ                                      |
+| `docker-compose.prod.yml`         | পোর্ট 20130 এ পৃথক উত্পাদন-স্ন্যাপশট উদাহরণ                                      |
 | `docker-compose.selfhost.yml`     | এক-কমান্ড লুপব্যাক স্ব-হোস্ট ( `.env.selfhost.example` এর সাথে জোড়া)             |
 | `docker-compose.ollama-local.yml` | Docker OmniRoute একজন হোস্ট-নেটিভ Ollama সাথে কথা বলছে                       |
 | `.dockerignore`                   | Docker বিল্ড-প্রসঙ্গ বর্জন                                                      |
@@ -236,7 +236,7 @@ API রুট `Route → CORS → Zod validation → optional auth → policy �
 | ডাটাবেস                   | `db/` — ডোমেন মডিউল, `migrations/`, `adapters/`, `repositories/`, `migrationRunner/`                                | [`src/lib/db/AGENTS.md`](../../src/lib/db/AGENTS.md), [DATABASE_GUIDE.md](../ops/DATABASE_GUIDE.md)                                            |
 | ব্যবহার, কোটা এবং খরচ      | `usage/`, `quota/`, `spend/`                                                                                        | [QUOTA_SHARE.md](../routing/QUOTA_SHARE.md), [COST_TRACKING.md](../guides/COST_TRACKING.md)                                                    |
 | প্রদানকারী এবং মডেল        | `providers/`, `providerModels/`, `modelValidation/`, `catalog/`, `radar/`, `freeProxyProviders/`                    | [RADAR.md](../frameworks/RADAR.md), [MODEL-VALIDATION.md](../guides/MODEL-VALIDATION.md)                                                       |
-| OAuth এবং প্রমাণপত্রাদি     | `oauth/` (প্রদানকারী/, পরিষেবা/, utils/), `zed-oauth/`, `copilot/`, `cursor/`, `credentialHealth/`                   | `resolvePublicCred()` (অপারেটর ডক, সর্বজনীনভাবে পরিবেশিত হয় না)                                                                                 |
+| OAuth এবং প্রমাণপত্রাদি     | `oauth/` (providers/, services/, utils/), `zed-oauth/`, `copilot/`, `cursor/`, `credentialHealth/`                  | `resolvePublicCred()` (অপারেটর ডক, সর্বজনীনভাবে পরিবেশিত হয় না)                                                                                 |
 | নিরাপত্তা এবং শাসন         | `guardrails/`, `compliance/`, `pii/`, `security/`                                                                   | [GUARDRAILS.md](../security/GUARDRAILS.md), [COMPLIANCE.md](../security/COMPLIANCE.md)                                                         |
 | এজেন্ট বৈশিষ্ট্য             | `a2a/`, `acp/`, `cloudAgent/`, `memory/`, `skills/`, `agentSkills/`                                                 | [AGENT_PROTOCOLS_GUIDE.md](../frameworks/AGENT_PROTOCOLS_GUIDE.md), [MEMORY.md](../frameworks/MEMORY.md), [SKILLS.md](../frameworks/SKILLS.md) |
 | প্লাগইন এবং পরিষেবা        | `plugins/`, `services/` (এমবেডেড-সার্ভিস ইনস্টলার এবং সুপারভাইজার)                                                     | [PLUGINS.md](../frameworks/PLUGINS.md), [EMBEDDED-SERVICES.md](../frameworks/EMBEDDED-SERVICES.md)                                             |
@@ -262,14 +262,14 @@ API রুট `Route → CORS → Zod validation → optional auth → policy �
 
 ### `src/lib/db/` — ডাটাবেস
 
-| পথ                    | উদ্দেশ্য                                                                                               |
-| --------------------- | ---------------------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL জার্নালিং)                                                           |
-| `db/migrations/`      | সংখ্যাযুক্ত, অদম্য `.sql` মাইগ্রেশন (লেখার সময় 281 ফাইল; `check-migration-numbering.mjs` গার্ড সংখ্যায়ন)    |
-| `db/migrationRunner/` | মাইগ্রেশন রানার                                                                                       |
-| `db/adapters/`        | SQLite ড্রাইভার অ্যাডাপ্টার (better-sqlite3, নোড: sqlite, বান: sqlite, sql.js)                          |
-| `db/repositories/`    | SQLite সংগ্রহস্থল বাস্তবায়ন (কম্বোস, খেলার মাঠের প্রিসেট, রাউটিং কনফিগ)                                   |
-| `db/<domain>.ts`      | প্রায় 213টি ডোমেন মডিউল (প্রোভাইডার, কম্বোস, apiKeys, সেটিংস, ব্যবহার, …) — সর্বদা এগুলি সরাসরি আমদানি করে |
+| পথ                    | উদ্দেশ্য                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL জার্নালিং)                                                            |
+| `db/migrations/`      | সংখ্যাযুক্ত, অদম্য `.sql` মাইগ্রেশন (লেখার সময় 281 ফাইল; `check-migration-numbering.mjs` গার্ড সংখ্যায়ন)     |
+| `db/migrationRunner/` | মাইগ্রেশন রানার                                                                                        |
+| `db/adapters/`        | SQLite ড্রাইভার অ্যাডাপ্টার (better-sqlite3, নোড: sqlite, বান: sqlite, sql.js)                           |
+| `db/repositories/`    | SQLite সংগ্রহস্থল বাস্তবায়ন (কম্বোস, খেলার মাঠ প্রিসেট, রাউটিং কনফিগ)                                      |
+| `db/<domain>.ts`      | প্রায় 213টি ডোমেইন মডিউল (প্রোভাইডার, কম্বোস, apiKeys, সেটিংস, ব্যবহার, …) — সর্বদা এগুলি সরাসরি আমদানি করে |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -282,7 +282,7 @@ API রুট `Route → CORS → Zod validation → optional auth → policy �
 | `server/authz/`                                                | অনুমোদন পাইপলাইন এবং রুট গার্ড (`routeGuard.ts`) — দেখুন [AUTHZ_GUIDE.md](AUTHZ_GUIDE.md), [ROUTE_GUARD_TIERS.md](../security/ROUTE_GUARD_TIERS.md) |
 | `server/origin/`, `server/cors/`                               | Public/MCP/WS অরিজিন রেজোলিউশন এবং CORS — [CORS.md](../security/CORS.md) দেখুন                                                                   |
 | `server/ws/`                                                   | লাইভ ড্যাশবোর্ড WebSocket সার্ভার                                                                                                                  |
-| `shared/components/`                                           | `packages/ui-kit` — এর উপর ড্যাশবোর্ড উপাদান এবং অ্যাডাপ্টার [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) দেখুন                                              |
+| `shared/components/`                                           | `packages/ui-kit` — এর উপর ড্যাশবোর্ড উপাদান এবং অ্যাডাপ্টার দেখুন [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)                                              |
 | `shared/constants/`                                            | প্রোভাইডার ক্যাটালগ (`providers.ts`), রাউটিং কৌশল, CLI টুলস, আইকন ম্যাপ, আপস্ট্রিম হেডার ডিনালিস্ট, …                                                  |
 | `shared/validation/`                                           | Zod স্কিমা এবং বৈধতা সহায়ক                                                                                                                       |
 | `shared/utils/`                                                | সার্কিট ব্রেকার, API-কী প্রমাণীকরণ, টাইমআউট নিয়ে আসা, বৈশিষ্ট্য পতাকা, …                                                                             |

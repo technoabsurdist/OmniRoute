@@ -44,9 +44,9 @@ server (decrypt + validate config, reconcile cursor)
 | `OMNIROUTE_LOG_EXPORT_RUN_TIMEOUT_MS`         | 900000 | 대상별 벽시계 제한           |
 | `OMNIROUTE_LOG_EXPORT_CHILD_MAX_OLD_SPACE_MB` | 1024   | MB 의 하위 V8 이전 공간 제한 |
 
-Invalid/non-positive/non-integer 값은 기본값을 사용합니다. 힙 설정은 전체 RSS 제한이 아닙니다. 매우 큰 배치는 여전히 하위 메모리를 소모하고 안전하게 실행에 실패할 수 있습니다. 1024 MB 기본값은 BigQuery 의 바이트 단위 JSON 직렬화를 포함하여 본문이 활성화된 512 KiB 아티팩트의 기본 500행 배치에 대한 헤드룸을 남겨둡니다. 10000행 본문 배치를 안전하게 만들지는 않습니다. V8 힙 고갈은 조치 가능한 실패를 기록합니다. 배치 크기를 낮추거나 `OMNIROUTE_LOG_EXPORT_CHILD_MAX_OLD_SPACE_MB` 높입니다. 커서는 마지막으로 확인된 배치에 남아 있습니다. 역사적인 inline/disk 몸체는 현대 아티팩트 캡으로 덮이지 않습니다. 운영자는 특히 메모리가 제한된 컨테이너 내에서 RSS 대해 별도로 예산을 책정해야 합니다.
+Invalid/non-positive/non-integer 값은 기본값을 사용합니다. 힙 설정은 전체 RSS 제한이 아닙니다. 매우 큰 배치는 여전히 하위 메모리를 소모하고 안전하게 실행에 실패할 수 있습니다. 1024 MB 기본값은 BigQuery 의 바이트 단위 JSON 직렬화를 포함하여 본문이 활성화된 512 KiB 아티팩트의 기본 500행 배치에 대한 헤드룸을 남겨둡니다. 10000행 본문 배치를 안전하게 만들지는 않습니다. V8 힙 고갈은 조치 가능한 실패를 기록합니다. 배치 크기를 낮추거나 `OMNIROUTE_LOG_EXPORT_CHILD_MAX_OLD_SPACE_MB` 높입니다. 커서는 마지막으로 확인된 배치에 남아 있습니다. 역사적인 inline/disk 본체는 현대 아티팩트 캡으로 덮이지 않습니다. 운영자는 특히 메모리가 제한된 컨테이너 내에서 RSS 대해 별도로 예산을 책정해야 합니다.
 
-자식은 해결된 `DATA_DIR`, `NODE_ENV`, 명시적 `TZ` (레거시 파일 이름 로컬 시간 해상도), `ELECTRON_RUN_AS_NODE` (있는 경우) 및 다음 아웃바운드 입력( `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` (및 해당 소문자 형식), `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS`, `NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, `SSL_CERT_DIR`)만 상속합니다. 전역 Undici 디스패처는 `NO_PROXY` 포함하여 서버의 순수 환경 프록시 확인 및 로컬 호스트 우회 규칙을 공유합니다. `proxyFetch.ts` 또는 해당 DB/feature 플래그를 가져오지 않습니다. 프록시 자격 증명은 전달된 출력 및 기록된 오류에서 수정됩니다. 대상 자격 증명은 하나의 시작 IPC 메시지로만 이동하며 argv 또는 환경에서는 전송되지 않습니다. output/error 전달에는 접두사가 붙고 삭제됩니다. 각 cron 실행 시 Node의 SQLite 경고 반복을 피하기 위해 하위 exec 인수에서는 `ExperimentalWarning` 만 비활성화됩니다. 다른 경고 유형은 계속 표시됩니다.
+자식은 해결된 `DATA_DIR`, `NODE_ENV`, 명시적 `TZ` (레거시 파일 이름 로컬 시간 해상도), `ELECTRON_RUN_AS_NODE` (있는 경우) 및 다음 아웃바운드 입력( `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` (및 해당 소문자 형식), `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS`, `NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, `SSL_CERT_DIR`)만 상속합니다. 전역 Undici 디스패처는 `NO_PROXY` 포함하여 서버의 순수 환경 프록시 확인 및 로컬 호스트 우회 규칙을 공유합니다. `proxyFetch.ts` 또는 해당 DB/feature 플래그를 가져오지 않습니다. 프록시 자격 증명은 전달된 출력 및 기록된 오류에서 수정됩니다. 대상 자격 증명은 하나의 시작 IPC 메시지로만 이동하며 argv 또는 환경에서는 전송되지 않습니다. output/error 전달에는 접두사가 붙고 삭제됩니다. 각 크론 실행 시 Node의 SQLite 경고 반복을 피하기 위해 하위 exec 인수에서는 `ExperimentalWarning` 만 비활성화됩니다. 다른 경고 유형은 계속 표시됩니다.
 
 대상 모듈은 Next.js/server-only 종속성 없이 가져올 수 있어야 합니다. 기존 BigQuery 구현은 이미 해당 계약을 충족합니다. 액세스 토큰 캐시는 실행 전체가 아닌 하위 실행에 대해서만 지속됩니다. 노드는 지원되는 런타임(`package.json` 엔진)입니다. 최선의 지원되지 않는 Bun 호환성 경로( `src/lib/db/core.ts` / 어댑터의 `bun:sqlite` 및 `Dockerfile.bun`)가 있으므로 내보내기가 해당 경로에서 중단되어서는 안 됩니다. Bun 에서 내보내기는 이전 진행 중인 경로를 유지하고 일회성 경고를 내보냅니다. 하위 heap/timeout 격리를 사용할 수 없습니다. 이벤트 루프 및 OOM 격리를 위해 노드를 사용하세요.
 
@@ -68,7 +68,11 @@ Invalid/non-positive/non-integer 값은 기본값을 사용합니다. 힙 설정
 | `pipeline_error`                 | 실패한 호출에 대한 파이프라인 수준 오류 세부정보           |
 | `bodies_truncated`               | 위의 필드 중 하나라도 `maxBodyBytes` 에 도달하면 참입니다. |
 
-프롬프트 내용이므로** 기본적으로 꺼짐** 의도적으로 목적지별로 선택합니다. 내보내기와 `getCallLogById` 세부 정보 확인을 공유하기 때문에 대시보드에 표시되는 내용은 페이로드가 작성될 때 이미 PII로 삭제되고 비밀로 수정되었으며 `noLog` API 키를 사용한 호출은 페이로드를 전혀 저장하지 않으므로 내보낼 것이 없습니다.
+프롬프트 내용이므로** 기본적으로 꺼짐** 의도적으로 목적지별로 선택합니다. 내보내기와 `getCallLogById` 세부 해상도를 공유하기 때문에 배송되는 것은 대시보드에 표시됩니다. 수정은 통화를 내보낼 때가 아니라 통화가 기록될 때 발생합니다.
+
+- **신임장:** `api_key`, `authorization` 및 `password` 와 같은 필드는 `[REDACTED]` 로 저장됩니다. 프롬프트에 붙여넣은 키는 필드가 아닌 텍스트이므로 입력한 대로 저장됩니다.
+- **개인 데이터:** 기본적으로 수신된 상태로 저장됩니다. `PII_RESPONSE_SANITIZATION` 켜져 있으면 `redact` (기본 모드) 또는 `block` 모드에서 선택한 종류가** 대시보드 → 설정 → 보안 → PII 마스킹** 요청과 응답에서 마스킹됩니다. `PII_REDACTION_ENABLED` 만으로는 충분하지 않습니다. 공급자에게 보낸 요청을 마스크하는 반면, 클라이언트가 보낸 요청과 응답은 수신된 대로 저장됩니다. 플래그를 켜도 이미 기록된 통화는 변경되지 않습니다.
+- **로그가 없는 키:** `noLog` API 키로 호출하면 페이로드가 전혀 저장되지 않으므로 내보낼 것이 없습니다.
 
 페이로드는 파일 시스템 아티팩트에서 행별로 읽혀지므로 이를 요청한 대상에 대해서만 하이드레이션이 실행됩니다. 누락되거나 손상된 아티팩트는 배치가 실패하고 커서가 묶이는 대신 null 페이로드로 요약을 내보냅니다.
 

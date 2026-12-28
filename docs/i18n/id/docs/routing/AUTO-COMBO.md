@@ -29,6 +29,8 @@ Tidak diperlukan pembuatan kombo. Gunakan `auto` atau varian `auto/` langsung di
 
 Varian bobot mempertahankan kekakuan LKGP, sehingga `fast` dan `cheap` mengekspresikan preferensi daripada menjamin latensi atau harga terendah pada setiap permintaan. `auto/chaos` membuat beberapa panggilan upstream. `auto/thrifty` dapat menggunakan kapasitas berbayar; kembalinya kuota paket bergantung pada kelayakan yang diperbarui dan waktu tunggu koneksi, bukan hanya waktu penyetelan ulang. Lihat [Perutean langganan pertama](./SUBSCRIPTION_LADDER.md).
 
+Kode Claude memiliki urutannya sendiri di `auto` biasa : Claude Soneta melakukan hingga dua kali percobaan, yang kedua di akun lain jika ada, dan kemudian permintaan dilanjutkan dalam urutan biasa, dimulai dengan penyedia lain jika ada yang sesuai dengan permintaan. Model Soneta yang terlalu kecil untuk permintaan, atau tidak diketahui untuk membaca gambarnya, tidak akan didahulukan. Percakapan tetap menggunakan model Soneta yang sama saat ia menjawab. Memilih a** Varian Otomatis Default** selain "Penyedia Baik yang Terakhir Diketahui" (Pengaturan Perutean → ) menonaktifkan ini, tetapi default tersebut berlaku untuk `auto` biasa dari setiap klien. Klien lain dan rute `auto/…` menjaga pesanan mereka. Ketika Vision Bridge memindahkan permintaan gambar ke model vision, hal itu tetap diutamakan.
+
 ### Kategori × Tier Komposisi (`auto/<category>:<tier>`)
 
 Sufiks gaya OpenRouter terpisah** rute seperti apa** (kategori) dari** bagaimana mengoptimalkannya** (tingkat), sehingga Anda dapat menyusunnya dengan bebas (#4235 Fase B, `open-sse/services/autoCombo/suffixComposition.ts`):
@@ -44,9 +46,9 @@ Sufiks gaya OpenRouter terpisah** rute seperti apa** (kategori) dari** bagaimana
 | `auto/vision`          | model berkemampuan penglihatan dengan bobot kualitas pertama                 |
 | `auto/multimodal:free` | model berkemampuan multimoda, hanya tingkat gratis                           |
 
-Setiap `auto/<category>[:<tier>]` yang valid diselesaikan berdasarkan permintaan; subset yang dikurasi diiklankan di `/v1/models` dan dasbor (`AUTO_SUFFIX_VARIANTS` di `open-sse/services/autoCombo/builtinCatalog.ts`). penyaringan Category/tier adalah** gagal-ditutup secara default** : jika tidak ada model yang memenuhi syarat yang cocok, kombo virtual memiliki kumpulan kosong dan pemecah obrolan mengembalikan HTTP 503 (`src/sse/handlers/chatHelpers.ts`). Filternya adalah `narrowPoolByCategoryTier` di `open-sse/services/autoCombo/virtualFactory.ts`.
+Setiap `auto/<category>[:<tier>]` yang valid diselesaikan berdasarkan permintaan; subset yang dikurasi diiklankan di `/v1/models` dan dasbor (`AUTO_SUFFIX_VARIANTS` di `open-sse/services/autoCombo/builtinCatalog.ts`). penyaringan Category/tier adalah** gagal-ditutup secara default** : jika tidak ada model yang memenuhi syarat yang cocok, rute [ditolak dengan HTTP 503](#when-an-auto-route-is-refused-http-503). Filternya adalah `narrowPoolByCategoryTier` di `open-sse/services/autoCombo/virtualFactory.ts`.
 
-`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` mengembalikan fallback category/tier lama ke kumpulan penuh ketika filter tidak cocok dengan apa pun; ini dapat menghilangkan tingkat atau batasan kemampuan yang diminta. Filter kelompok model tidak pernah menggunakan fallback tersebut, dan perutean khusus langganan masih memerlukan kapasitas terverifikasi yang disertakan dalam paket.
+`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` mengembalikan fallback category/tier lama ke kumpulan penuh ketika filter tidak cocok dengan apa pun; ini dapat menghilangkan tingkat atau batasan kemampuan yang diminta. Filter kelompok model tidak pernah menggunakan fallback tersebut, perutean khusus langganan masih memerlukan kapasitas terverifikasi yang disertakan dalam paket, dan rute yang ditutup oleh pengaturan operator atau dengan pengecualian akun kunci API tetap ditutup.
 
 > **Kecerdasan model langsung:** kebugaran perutean otomatis diinformasikan melalui siaran langsung** Arena ELO** peringkat +** model.dev** data tingkat ketika tanda `ARENA_ELO_SYNC_ENABLED` aktif (jika tidak, kembali ke peta kebugaran statis).
 
@@ -73,6 +75,8 @@ model: "auto/cheap"           # favor lower catalog cost
 5. Membangun a** kombo maya** dalam memori (tidak disimpan di DB)
 6. Rute menggunakan strategi profil bobot + LKGP varian yang dipilih
 
+Model khusus panggilan alat OpenRouter yang dikenal (ScaleDown Toolcall dan Toolcall Fast) dikecualikan dari kandidat yang ditemukan secara otomatis, termasuk penggantian katalog: model tersebut tidak dapat menghasilkan jawaban teks final. Permintaan model langsung dan target kombo yang dikonfigurasi secara eksplisit tetap tersedia.
+
 **Properti utama:**
 
 - ✅** Selalu aktif:** Tidak perlu beralih, tidak perlu membuat kombo, tidak perlu konfigurasi
@@ -81,15 +85,46 @@ model: "auto/cheap"           # favor lower catalog cost
 - ✅** Sadar multi-akun:** Kandidat provider/model yang logis mempertahankan daftar akun yang memenuhi syarat
 - ✅** Tidak diperlukan kombo yang disimpan:** Konfigurasi virtual tetap berada di memori; metrik perutean normal dan status waktu proses masih dapat bertahan
 
+### Ketika rute `auto` ditolak (HTTP 503)
+
+Beberapa rute `auto` adalah** tertutup** : ketika tidak ada yang bisa melayaninya, OmniRoute menjawab HTTP 503 alih-alih mengisi rute dari katalog aktif lainnya. Permintaan tersebut tidak sampai ke penyedia, dan model fallback global juga tidak menjawabnya. Rute kosong ditutup ketika:
+
+- itu memfilter berdasarkan keluarga model (`auto/glm`), berdasarkan kemampuan (`auto/vision`) atau berdasarkan tingkat `free`/`pro` (`auto/coding:free`), atau `auto/subscription`;
+- pengaturan operator memutuskan siapa yang dapat melayani: `freeAccessPolicy: "strict"` selalu melakukan itu, dan `hidePaidModels`, daftar visibilitas model dan `excludeTosAvoid` melakukannya ketika mereka melewati model akun yang terhubung, bahkan yang dijeda atau yang `auto` tinggalkan;
+- kunci API mengecualikan akun di saluran itu (lihat bagian selanjutnya).
+
+Rute kosong lainnya masih diperluas ke koneksi aktif.
+
+Ketika hanya pembacaan kuota yang hilang yang membuat rute tertutup tetap kosong, permintaan akan meminta kuota terlebih dahulu, dan memperbarui masa masuk akun yang sudah habis masa berlakunya jika perlu. Ia menunggu hingga 2,5 detik, lalu memeriksa kembali rutenya sebelum ditolak.
+
+Rute yang ditutup hanya dengan pengaturan atau kunci, tanpa filternya sendiri, juga menunggu model terkunci kembali, hingga 90 detik secara default, tetapi hanya untuk kunci [yang ditunggu oleh kombo](../architecture/RESILIENCE_GUIDE.md#combo-cooldown-aware-retry). Kunci yang ditinggalkan oleh 429 dari penyedia tanpa batasan per model di OmniRoute (OpenAI atau Mistral, misalnya) bukan salah satunya. Untuk pemblokiran seperti itu, dan untuk akun yang dijeda, penolakannya langsung terjadi dan memakan waktu tersisa.
+
+Pesan tersebut memberikan alasannya tanpa menyebutkan nama akun. Alasannya hanya terlihat pada akun yang dapat digunakan kuncinya:
+
+| Alasan                                                                    | Apa yang membantu                                                                                                        |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Sisa kuota belum diketahui                                                | Coba lagi sebentar lagi; jika terus, masuk lagi ke akun                                                                  |
+| Akun yang cocok dijeda                                                    | Coba lagi saat jeda berakhir                                                                                             |
+| Akun yang cocok tidak memiliki sisa kuota                                 | Coba lagi setelah reset                                                                                                  |
+| Akun yang terhubung milik penyedia bertanda ToS "hindari"                 | Aktifkan "Sertakan penyedia bertanda ToS: hindari secara otomatis" di halaman Kombo, atau minta modelnya secara langsung |
+| Pengaturan perutean saat ini, atau kuncinya, tidak meninggalkan siapa pun | Ubah, atau sambungkan akun lain                                                                                          |
+| Tidak ada penyedia terhubung yang cocok                                   | Hubungkan satu, atau gunakan rute lain                                                                                   |
+
+Ketika penantian diketahui, jawabannya membawa `Retry-After`. `x-should-retry: false` memberitahu klien untuk tidak mengulangi permintaan tersebut, karena waktu tunggunya tidak diketahui atau lebih dari 60 detik. Permintaan streaming yang menunggu mungkin koneksinya sudah terbuka: permintaan tersebut menerima alasan yang sama seperti peristiwa kesalahan, tanpa header ini.
+
+Model alias rute `auto` mendapat penolakan yang sama, kuota tunggu yang sama, dan akun yang dikecualikan sama. Ini mungkin ditolak sekaligus jika rute itu sendiri akan menunggu model yang terkunci.
+
+Sebuah langkah dari kombo yang disimpan tidak ditolak: ketika rutenya kosong, langkah berikutnya akan menjawab, dan jika tidak ada langkah yang bisa, model fallback global masih dapat menolaknya. Langkah `auto` biasa menunggu kuota terlebih dahulu; langkah `auto/…` tidak. Akun-akun yang kuncinya dikecualikan dari suatu rute juga tidak ikut serta sebagai sebuah langkah, dan sebagai model fallback global.
+
 ### Kontrol kandidat per kunci (#7819, Level 1 + 2)
 
 `GET /v1/auto-combo/{channel}/candidates` (`{channel}` = akhiran setelah `auto/`, atau `auto` literal untuk saluran dasar) adalah a** hanya baca** titik akhir yang mencantumkan kumpulan kandidat saluran `auto/*` saat ini yang dihiasi dengan kemampuan jangkauan langsung, menggunakan kembali bacaan ketahanan yang ada (tidak pernah menjadi pemecah mentah `state`):
 
 - penyedia pemutus arus — `getCircuitBreaker(provider).getStatus()` / `.canExecute()`
-- cooldown koneksi — `rateLimitedUntil` / `testStatus` pada baris `provider_connections` yang terselesaikan
+- cooldown koneksi — `rateLimitedUntil` / `testStatus` pada baris `provider_connections` yang terselesaikan (status `unavailable` dapat bertahan lebih lama dari jeda sekitar satu menit, sementara rute sudah menggunakan akun)
 - penguncian model — `isModelLocked(provider, connectionId, model)`
 
-Setiap kandidat juga membawa bendera `excluded` kunci API ini. Pengecualian disimpan per kunci API ( tabel `auto_candidate_overrides`, migrasi `128`) — OmniRoute adalah penyewa tunggal tanpa tabel `users`, jadi `apiKeyId` adalah identitas per pemanggil terdekat — dan diterapkan pada titik tersedak kumpulan kandidat di `open-sse/services/autoCombo/virtualFactory.ts` melalui `filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`) yang murni dan telah diuji unit. Filternya adalah** gagal-terbuka** : kegagalan pencarian apiKeyId/channel atau DB yang tidak disetel membuat kumpulan tidak terfilter, sehingga operator tanpa konfigurasi override akan melihat perutean byte-identik dengan sebelum fitur ini.
+Setiap kandidat juga membawa bendera `excluded` kunci API ini. Pengecualian disimpan per kunci API ( tabel `auto_candidate_overrides`, migrasi `128`) — OmniRoute adalah penyewa tunggal tanpa tabel `users`, jadi `apiKeyId` adalah identitas per pemanggil terdekat — dan diterapkan pada titik tersedak kumpulan kandidat di `open-sse/services/autoCombo/virtualFactory.ts` melalui `filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`) yang murni dan telah diuji unit. Filternya adalah** gagal-terbuka** : kegagalan pencarian apiKeyId/channel atau DB yang tidak disetel membuat kumpulan tidak terfilter, sehingga operator tanpa konfigurasi override akan melihat perutean byte-identik dengan sebelum fitur ini. Setelah kunci mengecualikan akun di saluran, kumpulan kosong tetap kosong di sana: permintaan [ditolak](#when-an-auto-route-is-refused-http-503) alih-alih mencapai akun yang dikecualikan.
 
 **Ditunda untuk masalah tindak lanjut:** bobot per kandidat + pengurutan eksplisit ( — Level 3 dimasukkan ke jalur strategi weighted/priority yang ada) dan menyematkan strategi `combo.ts` tertentu per saluran `auto/*` (Level 4). Lihat rencana #7819 untuk pertanyaan terbuka tentang apakah penggantian harus tetap per kunci API atau menjadi global dengan model penyewa tunggal.
 
@@ -297,7 +332,7 @@ mesin kombo OmniRoute mendukung** 22 strategi perutean** (dideklarasikan dalam `
 
 ⭐ = Baru di v3.8.0 · 🧬 = Baru di v3.8.36
 
-Strategi `jev` membuat panggilan TypeSafe berbayar hanya ketika `COMBO_JEV_STRATEGY_ENABLED` diaktifkan. Kunci TypeSafe yang disimpan saja tidak mengaktifkannya. Dengan dimatikannya bendera, kombo akan menjaga perintah operator tanpa melakukan panggilan tersebut (`open-sse/services/combo/jevAsk.ts`).
+Strategi `jev` membuat panggilan TypeSafe berbayar hanya ketika `COMBO_JEV_STRATEGY_ENABLED` diaktifkan. Kunci TypeSafe yang disimpan saja tidak mengaktifkannya. Dengan dimatikannya bendera, kombo akan menjaga perintah operator tanpa melakukan panggilan tersebut (`open-sse/services/combo/jevAsk.ts`). Ketika OmniRoute tidak menemukan teks pengguna untuk dikirim, kombo juga menyimpan pesanan tersebut tanpa panggilan. Itu hanya terbaca `messages`, `input` dan `prompt`, jadi ini mencakup pencarian, pengambilan halaman, pemeringkatan ulang, permintaan penyematan yang `input` adalah daftar, dan gambar dalam percakapan tanpa teks.
 
 ### Urutan prioritas dan kompatibilitas permintaan
 
@@ -312,14 +347,15 @@ Opsi ini hanya mengubah urutan. Itu tidak pernah menaikkan `max_tokens` klien, j
 - Permintaan format OpenAI ditujukan ke target format Claude dengan anggaran pemikiran numerik. Penerjemah menambahkan anggaran tersebut ke `max_tokens`, hingga batas atas target (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` diatur di atas nilai yang diminta. OmniRoute kemudian menaikkan `max_tokens` ke lantai itu, hingga ke langit-langit target.
 
-Empat hal membatasi perubahan:
+Lima hal membatasi perubahan:
 
 - Target yang ditetapkan untuk maju hanya jika kuota sudah habis akan tetap bertahan, dan tidak ada target berikutnya yang bergerak lebih maju darinya.
 - Dalam kombo `weighted`, target yang langkahnya berbobot `0` tidak pernah bergerak maju. Itu tetap merupakan cadangan.
 - Target dengan jendela konteks yang tidak diketahui tidak pernah melewati jendela yang diketahui cocok.
+- Tidak ada target yang berpindah dari satu kelompok konteks ke kelompok konteks lainnya. Ketika permintaan diperkirakan melampaui batas konteks target yang diketahui, target yang sesuai dengan penggantian konteks tersimpan akan membentuk grup yang berada di depan grup yang hanya ada di katalog, bahkan tanpa ruang keluaran tersisa. `priority` dan `auto` membagi grup hanya ketika perkiraan berada di atas penggantian konteks manual tetapi tidak lebih dari lima kali lipatnya (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` menyimpan pesanan yang disimpan.
 
-Opsi ini tidak berpengaruh pada kombo `round-robin`, `jev`, `fusion` dan `pipeline`. Itu juga tidak menyusun ulang entri kombo yang menjalankan kombo bersarang dengan `nestedComboMode: "execute"`; kombo bersarang mengikuti pengaturannya sendiri. Dalam strategi seperti `cost-optimized`, `least-used` dan `random`, afinitas prompt-cache dijalankan kemudian dan dapat menyusun ulang target lagi.
+Opsi ini tidak berpengaruh pada kombo `round-robin`, `jev`, `fusion` dan `pipeline`. Itu juga tidak menyusun ulang entri kombo yang menjalankan kombo bersarang dengan `nestedComboMode: "execute"`; kombo bersarang mengikuti pengaturannya sendiri. Dalam strategi seperti `cost-optimized`, `least-used` dan `random`, afinitas prompt-cache dijalankan kemudian dan dapat menyusun ulang target lagi. Di `context-relay` itu terjadi hanya ketika klien mengirim `prompt_cache_key`, di tingkat atas atau di `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Secara terpisah, jika `evalRouting` diaktifkan, hasil evaluasi terkini yang memenuhi syarat dapat menyusun ulang target sebelum filter kompatibilitas dijalankan.
 
@@ -352,7 +388,7 @@ Kombo `pipeline` dengan setidaknya dua model dapat ikut serta dalam perutean pla
 }
 ```
 
-Ini adalah anggaran karakter JSON berseri yang dipilih oleh operator, bukan jendela konteks token atau batas hulu yang dijamin. Model persisnya IDs mengesampingkan model default. Di atas ambang batas, pemadatan menghilangkan definisi pahat yang identik, memangkas bukti pahat yang terlalu besar dengan intisari, dan membuang grup riwayat lengkap yang lama menuju rasio target. Ini menyimpan instruksi system/developer, permintaan pengguna terbaru, putaran alat terakhir termasuk calls/results paralel, dan instruksi perutean utama Gemini. Petunjuk tingkat atas dan pengaturan alat dipertahankan. Penanda kelalaian mencatat riwayat yang dihapus; ini adalah pemangkasan deterministik, bukan ringkasan semantik. Jika konteks yang disematkan masih melebihi anggaran, permintaan akan menampilkan 413 sebelum menghubungi model. Dengan pemadatan yang dinonaktifkan atau di bawah ambang batas, permintaan akan lolos tanpa perubahan.
+Ini adalah anggaran karakter JSON berseri yang dipilih oleh operator, bukan jendela konteks token atau batas upstream yang dijamin. Model persisnya IDs mengesampingkan model default. Di atas ambang batas, pemadatan menghilangkan definisi pahat yang identik, memangkas bukti pahat yang terlalu besar dengan intisari, dan membuang grup riwayat lengkap yang lama menuju rasio target. Ini menyimpan instruksi system/developer, permintaan pengguna terbaru, putaran alat terakhir termasuk calls/results paralel, dan instruksi perutean utama Gemini. Petunjuk tingkat atas dan pengaturan alat dipertahankan. Penanda kelalaian mencatat riwayat yang dihapus; ini adalah pemangkasan deterministik, bukan ringkasan semantik. Jika konteks yang disematkan masih melebihi anggaran, permintaan akan menampilkan 413 sebelum menghubungi model. Dengan pemadatan yang dinonaktifkan atau di bawah ambang batas, permintaan akan lolos tanpa perubahan.
 
 Pada kelanjutan hasil alat, OmniRoute juga menghentikan eksekusi ketika dua putaran selesai berturut-turut mengulangi pemanggilan alat yang sama dengan hasil yang tidak berubah, atau ketika setiap hasil yang ditandai secara eksplisit dalam dua putaran berturut-turut gagal. Hasil yang diubah mengizinkan panggilan berulang (misalnya, polling). Penjaga mengatur ulang berdasarkan permintaan pengguna baru, mengelompokkan panggilan paralel ke dalam satu putaran, dan mendukung Anthropic, Penyelesaian Obrolan, Respons, dan riwayat Gemini. Perencana menerima alasannya dan memiliki jawaban akhir meskipun meminta putaran alat lain.
 
@@ -375,7 +411,7 @@ Pelaksana dapat mengeluarkan beberapa panggilan independen dalam satu respons. P
 Round-robin bersifat batch, bukan satu permintaan per langkah:
 
 - `stickyRoundRobinLimit` (konfigurasi kombo, lalu `comboStickyRoundRobinLimit`, lalu `settings.stickyRoundRobinLimit`, default** 3** ) mempertahankan target yang sama untuk banyak keberhasilan berturut-turut sebelum diputar. Atur penggantian kombo ke `1` untuk rotasi satu permintaan. Editor kombo menunjukkan nilai efektif dan dari lapisan mana nilai tersebut berasal.
-- `connectionAwareExpansion` (konfigurasi kombo, lalu pengaturan, default** PALSU** ) memperluas setiap langkah tingkat penyedia menjadi target per akun sebelum rotasi. Strategi Grup-B (prioritas, berbobot, round-robin, acak, p2c, paling jarang digunakan, dioptimalkan biaya, lkgp, isi terlebih dahulu, acak ketat, dioptimalkan konteks, dioptimalkan cache, relai konteks, fusion, pipeline, jev) mempertahankan tampilan tingkat penyedia hingga strategi ini aktif. Editor kombo menampilkan warisan / hidup / mati; mewarisi menggunakan default global (mati).
+- `connectionAwareExpansion` (konfigurasi kombo, lalu pengaturan, default** PALSU** ) memperluas setiap langkah tingkat penyedia menjadi target per akun sebelum rotasi. Strategi Grup-B (prioritas, berbobot, round-robin, acak, p2c, paling jarang digunakan, dioptimalkan biaya, lkgp, isi dulu, acak ketat, dioptimalkan konteks, dioptimalkan cache, relai konteks, fusion, pipeline, jev) mempertahankan tampilan tingkat penyedia hingga strategi ini diaktifkan. Editor kombo menampilkan warisan / hidup / mati; mewarisi menggunakan default global (mati).
 - Perutean lokalitas prompt-cache (`promptCacheAffinityEnabled`, default** BENAR** ) menyusun ulang koneksi yang disematkan sehingga kunci cache yang cocok tetap berada di satu akun. Ini lebih diutamakan daripada round-robin dan rotasi berbobot pada langkah-langkah yang dipasangi pin per akun. Matikan di bawah Pengaturan → Combo default jika Anda memerlukan rotasi yang ketat. Tidak ada penggantian per kombo.
 
 Untuk rotasi multi-akun pada satu model, lebih disukai** satu langkah akun dinamis** (kosong `connectionId`, seluruh kumpulan) dengan batas lengket `1`, bukan tiga `connectionId` yang disematkan. Langkah-langkah yang disematkan ditambah afinitas diciutkan ke akun yang sama meskipun penghitung RR maju.
@@ -520,7 +556,9 @@ Pembuat kandidat menggunakan kembali baris katalog khusus dan tersinkronisasi ya
 
 ## Eksplorasi Bandit
 
-5% permintaan (dapat dikonfigurasi) dirutekan ke provider acak untuk eksplorasi. Dinonaktifkan dalam mode insiden.
+5% permintaan (dapat dikonfigurasi) dialihkan ke penyedia acak untuk eksplorasi. Dinonaktifkan dalam mode insiden.
+
+Percakapan yang telah memiliki akun yang dapat digunakan tidak mengambil bagian dalam pengundian acak: baik eksplorasi maupun rotasi di antara skor yang hampir sama tidak akan memindahkannya, karena perpindahan memerlukan cache prompt upstream. Ini mengubah model ketika skor kandidat lain setidaknya 0,1 lebih tinggi, atau ketika akunnya dijeda, kehabisan kuota, atau di luar daftar kunci API. Percakapan baru masih berlangsung, begitu pula setiap permintaan saat `disableSessionStickiness` aktif. Ini berlaku untuk router `rules` dan `score`.
 
 ## API
 
@@ -552,7 +590,7 @@ curl -X POST http://localhost:20128/api/combos \
 Kombo `strategy: "auto"` yang bertahan dapat menyetel `config.routerStrategy` (atau `config.auto.routerStrategy` lama) ke salah satu dari:
 
 - `rules` — penilaian tertimbang default
-- `score` — memilih skor tertimbang terkonfigurasi tertinggi. Ikatan yang tepat mempertahankan urutan kandidat yang terkonfigurasi; sampel `explorationRate` yang ada dari kumpulan peringkat penuh.
+- `score` — memilih skor tertimbang terkonfigurasi tertinggi. Ikatan yang tepat mempertahankan urutan kandidat yang terkonfigurasi; sampel `explorationRate` yang ada dari kumpulan peringkat penuh. Percakapan yang sedang berlangsung akan tetap mengikuti modelnya kecuali percakapan lain mendapat skor setidaknya 0,1 lebih tinggi.
 - `cost` / `eco` — penyedia kesehatan termurah
 - `latency` / `fast` — latensi p95 terendah dengan penalti keandalan
 - `sla-aware` / `sla` — lebih memilih kandidat yang memenuhi latensi p95, tingkat kesalahan, dan biaya opsional SLOs
@@ -796,11 +834,11 @@ Bidang (divalidasi oleh skema ketat saat menyimpan dan lagi pada waktu permintaa
 
 **Apa yang keluar dari kotak itu.** Hanya teks pesan pengguna terakhir (hingga 8000 karakter; chat/Claude `messages` atau Responses `input`) dan menu id model beserta deskripsinya. Jangan pernah meminta sistem, Responses `instructions`, alat, riwayat, header, atau data akun. Panggilan jaringan melewati penjaga keluar penyedia tanpa percobaan ulang, tanpa pengalihan, dan batas respons 64 KB. Panggilan `combo-model` bersifat non-streaming, bebas alat, `temperature: 0`, dengan anggaran 256 token; keputusan yang dimulai di dalam panggilan keputusan ditolak.
 
-**Perilaku kegagalan** adalah kegagalan terbuka: kegagalan apa pun ditentukan oleh keputusan `rules`, dan alasannya berbunyi `decision(<decider>): fallback (<reason>)`, dengan `<reason>` salah satu dari `disabled`, `not_configured`, `missing_credential`, `timeout`, `http_error`, `invalid_response`, `out_of_menu`, `refused`, `cooldown`, `network_error`, `recursion`, `low_confidence`, `single_option` atau `no_user_text`. Setelah batas waktu, kesalahan HTTP, atau kesalahan jaringan, titik akhir dilewati selama 30 detik. Pilihan yang berhasil berbunyi `decision(<decider>): selected <model> from <n>; confidence <c> (<rules reason>)`. Tidak ada URL, key, prompt atau upstream body yang mencapai log.
+**Perilaku kegagalan** adalah fail-open: kegagalan apa pun ditentukan oleh keputusan `rules`, dan alasannya berbunyi `decision(<decider>): fallback (<reason>)`, dengan `<reason>` salah satu dari `disabled`, `not_configured`, `missing_credential`, `timeout`, `http_error`, `invalid_response`, `out_of_menu`, `refused`, `cooldown`, `network_error`, `recursion`, `low_confidence`, `single_option` atau `no_user_text`. Setelah batas waktu, kesalahan HTTP, atau kesalahan jaringan, titik akhir dilewati selama 30 detik. Pilihan yang berhasil berbunyi `decision(<decider>): selected <model> from <n>; confidence <c> (<rules reason>)`. Tidak ada URL, key, prompt atau upstream body yang mencapai log.
 
 Pembuat kombo menampilkan bidang ini ketika strategi router adalah `decision`, dengan deskripsi yang dihasilkan sebagai placeholder dan a** Keputusan tes** tombol yang memanggil `POST /api/combos/decision-preview` satu kali dengan pengaturan yang belum disimpan (bendera yang sama).
 
-**Kapan harus digunakan** : lalu lintas dengan tingkat kesulitan campuran yang Anda inginkan agar tingkatannya dipilih per permintaan oleh pengklasifikasi yang Anda pilih, bukan oleh Nadir secara spesifik.
+**Kapan harus digunakan** : lalu lintas dengan tingkat kesulitan campuran yang Anda inginkan agar tingkatannya dipilih per permintaan oleh pengklasifikasi yang Anda pilih, bukan oleh Nadir secara khusus.
 
 **Alias** : `decision` (tanpa alias)
 

@@ -84,7 +84,7 @@ A ƙasa bakin kofa mai bayarwa yana** ba** la'akari da sanyaya; nasara ta share 
 
 - OAuth : 5s
 - API-key tushe: 3s
-- API-key 429: ya fi son `Retry-After` na sama /sake saitin rubutun sake saitin headers/parseable
+- API-key 429: ya fi son sake saitin rubutu `Retry-After` /reset headers/parseable
 - Baya: `baseCooldownMs * 2 ** failureIndex`
 
 **Mai bayarwa ya sake gwada jinkiri.** Shafin daki-daki na mai bayarwa yana da a** Sake gwada jinkiri** zaɓi (Auto, 15s har zuwa 1h). Yana adana `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1-21600, ta hanyar `PATCH /api/resilience`). Lokacin da kuskuren iyaka-ƙididdigar ba ta ɗauke da alamar sake gwadawa na sama ba, wannan ƙimar ta maye gurbin sikelin koma baya ga mai bayarwa kuma ta sake saita `backoffLevel` zuwa 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Gabatarwa ga kuskuren iyakataccen ƙima, mafi girma na farko: alamar sake gwadawa na sama, sannan kowane haɗin `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, sannan kowane mai bayarwa ya sake gwada jinkiri, sannan env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, sa'an nan madaidaicin koma baya. Auto yana cire filin. Yana rinjayar kawai dalilin iyaka-ƙididdigar ƙima, ba za a taɓa yin jihohi ba.
@@ -105,9 +105,9 @@ A ƙasa bakin kofa mai bayarwa yana** ba** la'akari da sanyaya; nasara ta share 
 
 **Sigina na jinkiri don zaɓin asusun `p2c`.** Kowane yunƙurin da aka aika yana yin rikodin lokacinsa-zuwa-byte-farko da sakamakon kowane haɗin gwiwa (kuma kowane tsarin haɗin + ) a cikin taga mai jujjuyawa cikin ƙwaƙwalwar ajiya: samfuran 20 na ƙarshe a cikin mintuna 15 (`open-sse/services/connectionLatencyTracker.ts`, rubuta daga `safeLogEvents()` a `src/sse/handlers/chatHelpers.ts`). Lokacin da `resilienceSettings.p2cLatency.weight` ya kasance sama da `0` (kewayon 0-20, tsoho `0` = kashe), `compareP2CConnections()` a cikin `src/sse/services/auth.ts` yana ƙara maki `weight` ga kowane ɗan takarar biyu. Rabin abin ya zo daga latency a matsayin rabo ga ɗan takara mafi sauri (sau biyu kamar jinkirin ɗaukar cikakken rabin) da rabi daga ƙimar kuskuren birgima. Kalmar tana aiki ne kawai lokacin da 'yan takarar biyu ke da aƙalla samfurori 3, don haka ba a hukunta sabbin asusu ba, kuma rufin sa ya tsaya ƙasa da hukuncin da aka katange da ƙima. Wannan dokar tana nufin jinkirin asusu yana ci gaba da cin nasara akan wanda ba a taɓa gwadawa ba, don haka wanda ba a gwada shi ba zai taɓa samun samfuransa na farko. `p2cLatency.oneSidedFloorMs` (kewayon 0-600000, tsoho `0` = kashe) ya fita cikin kwatancen gefe ɗaya: lokacin da ɗan takara ɗaya kawai yana da samfurori 3, yana ɗaukar hukuncin latency idan matsakaicin TTFB ɗinsa yana sama da bene, an auna shi da ƙasa (sau biyu bene ya ɗauki cikakken rabin), da rabin kuskurensa. Ba a taɓa hukunta ɗan takarar da ba a yi shari’a ba. Ba ya ƙara da'ira na kansa: gazawar asusun har yanzu ana sarrafa su ta hanyar sanyaya, kullewa da yadudduka masu karyawa. Saita shi da `PATCH /api/resilience` `{ "p2cLatency": { "weight": 10 } }`, ko `{ "p2cLatency": { "weight": 10, "oneSidedFloorMs": 20000 } }` don ƙara bene mai gefe ɗaya.
 
-**Firam ɗin tunani zata sake farawa kasafin rumbun abun ciki.** Samfurin tunani na iya yin tunani na mintuna kafin alamar bayyanarsa ta farko: Claude rafi `thinking_delta` firam ɗin waɗanda rubutun tunaninsu na iya zama fanko, kuma Amsoshin API suna raɗawa abu ɗaya bayan ɗaya. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) yana gane waɗannan firam ɗin, kuma mai sa ido ya sake farawa kasafin kuɗin sa akan kowanne maimakon soke juyowa. Har yanzu ba su fito da samfuri ba, don haka juyowar da ta ƙare da tunani kawai har yanzu ana ba da rahoton a matsayin fanko, da juyowar da ta daina tunani sai kawai ta aika bugun zuciya har yanzu tana tafiya mai tsaro.
+**Firam ɗin tunani zata sake farawa kasafin rumbun abun ciki.** Samfurin tunani na iya yin tunani na mintuna kafin alamar bayyanarsa ta farko: Claude rafi `thinking_delta` firam ɗin waɗanda rubutun tunaninsu na iya zama fanko, kuma Amsoshin API suna raɗawa abu ɗaya bayan ɗaya. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) yana gane waɗannan firam ɗin, kuma mai sa ido ya sake farawa kasafin kuɗinsa akan kowanne maimakon soke juyowa. Har yanzu ba su fito da samfuri ba, don haka juyowar da ta ƙare da tunani kawai har yanzu ana ba da rahoton a matsayin fanko, da juyowar da ta daina tunani sai kawai ta aika bugun zuciya har yanzu tana tafiya mai tsaro.
 
-Kiro's binary firam ɗin `reasoningContentEvent` tare da sa hannu mara wofi suna adana wannan aikin tunani ta wurin mai zartarwa azaman `reasoning_content` delta mara komai. Ba a tura sa hannun ba. Metadata, firam ɗin da ba su cika ba da sa hannun wofi ba sa sake farawa kasafin abun ciki; Har yanzu ana amfani da lokacin ƙarewar rafi mai zaman kanta da sokewar abokin ciniki (`open-sse/executors/kiro/reasoning.ts`).
+Kiro's binary firam ɗin `reasoningContentEvent` tare da sa hannu mara wofi suna adana wannan aikin tunani ta wurin mai zartarwa azaman `reasoning_content` delta mara komai. Ba a tura sa hannun ba. Metadata, firam ɗin da ba su cika ba da sa hannun wofi ba sa sake farawa kasafin abun ciki; ana amfani da lokacin ƙarewar rafi mai zaman kanta da kuma sokewar abokin ciniki har yanzu (`open-sse/executors/kiro/reasoning.ts`).
 
 **Jihohin ƙarshe (NOT cooldowns):**
 
@@ -117,7 +117,7 @@ Kiro's binary firam ɗin `reasoningContentEvent` tare da sa hannu mara wofi suna
 
 Waɗannan suna ci gaba har sai bayanan shaidar sun canza ko mai aiki ya sake saita su. Kar a sake rubuta jihohin tasha tare da yanayin sanyi na wucin gadi.
 
-**Rage farfadowa:** lokacin da `rateLimitedUntil` ta wuce, haɗin zai sake cancanta. A cikin nasarar amfani, `clearAccountError()` yana share duk filayen kuskure.
+**Rage farfadowa:** lokacin da `rateLimitedUntil` ya wuce, haɗin zai sake cancanta. A cikin nasarar amfani, `clearAccountError()` yana share duk filayen kuskure.
 
 ### Ficewar sanyaya ta hanyar haɗin kai (`disableCooling`, #2997)
 
@@ -206,7 +206,7 @@ Masu gadin koma baya: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/bank
 
 - ƙuduri TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Sabbin fil: `fill-first`, `priority` da `cost-optimized` sun sanya sabon zama zuwa asusun farko da suka cancanta a cikin tsari mai fifiko (tsallewar asusu a iyakar kuɗin su), don haka ƙananan abubuwan da suka fi dacewa suna zama kasawa-kawai. Sauran dabarun asusu suna saka shi zuwa mafi ƙarancin asusu da aka yi amfani da su kwanan nan (`startsNewSessionsOnLru()`).
+- Sabbin fil: `fill-first`, `priority` da `cost-optimized` sun sanya sabon zama zuwa asusun farko da suka cancanta a cikin tsari mai fifiko (tsallewar asusu a iyakar kuɗin su), don haka ƙananan abubuwan da suka fi dacewa suna zama kasawa-kawai. `expiry-first` tare da `expiryFirstOrder: "deadline"` suna saka shi zuwa asusun wanda adadin sa ya fara sake saitawa. Sauran dabarun asusu, da `expiry-first` a cikin tsohuwar tsari `rate`, saka shi zuwa mafi ƙarancin asusu da aka yi amfani da shi (`startsNewSessionsOnLru()`).
 - Fitar da kai (jini, kowane mai bayarwa): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Tebur mai tsayi: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Saita: `sessionAffinityTtlMs` ( TTL na duniya a cikin ms, `0` yana hana) — `src/lib/db/settings.ts`. An sake masa suna daga Codex-only `codexSessionAffinityTtlMs` ta ƙaura `124_generic_session_affinity_ttl.sql`, wanda ke ɗaukar kowane Codex TTL da aka saita a baya azaman sabon tsoho.
@@ -219,7 +219,7 @@ Ba a taɓa tura shugabannin zaman-dangi guda uku masu aiwatar da — na sama sun
 
 **Iyakar:** buƙatun abokin ciniki ɗaya (kowane maƙasudin buƙatun haduwa yana raba shi). Ficewa; babu ko `any-account` yana kiyaye tsohowar gazawar.
 
-**Manufar:** lokacin da asusun ya ba da amsa tare da sokewa-class 401 (`token_invalidated`, `token_revoked`, alamar refresh da aka ƙi, asusun da ba a kunna ba), tsohowar hanyar sadarwa ta sake mayar da buƙatun akan asusu na gaba. Don kujerun OAuth waɗanda ke raba filin aiki guda ɗaya na sama (misali kujerun ChatGPT Business/Team da yawa), waɗanda ke sake yin magana da ta fara akan kujerar da aka soke akan kujerar 'yan uwa na filin aiki iri ɗaya. Ma'aikatan da za su gwammace fitowar 401 na iya iyakancewa ko kashe wannan gazawar.
+**Manufar:** lokacin da asusun ya ba da amsa tare da sokewa-class 401 (`token_invalidated`, `token_revoked`, alamar refresh da aka ƙi, asusun da ba a kunna ba), tsohowar hanyar sadarwa ta sake mayar da buƙatun akan asusu na gaba. Don kujerun OAuth waɗanda ke raba filin aiki guda ɗaya na sama (misali kujerun ChatGPT Business/Team da yawa), waɗanda ke sake yin magana da ta fara akan kujerar da aka soke akan kujerar 'yan uwa na filin aiki iri ɗaya. Masu aiki waɗanda zasu gwammace fitowar 401 na iya iyakancewa ko kashe wannan gazawar.
 
 - Saitin: `revokedCredentialFailover: { mode, providers }` — `mode` shine `any-account` (tsoho), `other-workspace` (tsalle asusu tare da `providerSpecificData.workspaceId` iri ɗaya, ƙimar Codex ta aika azaman `chatgpt-account-id`) ko `none` (babu wani asusun mai bayarwa; abokin ciniki yana samun 401). `providers` ya ƙetare `mode` kowane id na mai bayarwa. Tsari: `src/shared/validation/settingsSchemas.ts`; ƙuduri: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
 - Ƙaddamarwa: `src/sse/handlers/chat/revokedCredentialFailover.ts` (mai rarrabawa da gadin buƙatun), wanda aka haɗa shi zuwa `handleSingleModelChat` a cikin `src/sse/handlers/chat.ts`. Ana amsa haɗakar da keɓaɓɓun tubalan masu gadin a cikin gida tare da `revoked_credential_failover_blocked`, lambar da ta dace da buƙatun, don haka asusun da bai taɓa bugawa ba ya sanyaya.
@@ -239,7 +239,7 @@ Zagayowar rayuwa shine `POST /api/v1/session-leases` tare da ayyukan JSON `acqui
 
 Idan tsarin zirga-zirga na yau da kullun yana da ƴan takarar da suka cancanta amma kowane ɗan takara na kyauta yana shagaltar da shi ta hanyar haya mai aiki na waje, OmniRoute ya dawo da HTTP `429`, lambar iyawar haya-babu samuwa, yanayin jiran aiki, da `Retry-After` mai iyaka da aka samo daga ƙarshen ƙarshen ƙarshe. Cancantar fanko na yau da kullun ba jayayyar hayar ba ce kuma tana kiyaye tatsuniyoyi na kuskuren hanyar da ke akwai.
 
-Hanyoyin da ke da alaƙa sun kasance dabam:
+Hanyoyin da ke da alaƙa sun kasance daban:
 
 - Zama zaman OAuth tsari ne mai sauƙi na rarrabawa na gida don asusun OAuth.
 - Semaphores na asusu suna ba da izinin buƙatu-kwance kuma suna ƙare lokacin da buƙata ta cika.

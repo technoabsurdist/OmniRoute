@@ -46,10 +46,10 @@ Turn N+1 (client sends follow-up):
 
 הנתיב החם משתמש ב- `Map` בזיכרון (LRU-by-creation) המגובה בטבלת SQLite להתאוששות מהתרסקות ולראות לוח המחוונים.
 
-| שִׁכבָה | יישום                                       | מַטָרָה                                     |
-| ------- | ------------------------------------------- | ------------------------------------------- |
-| זֵכֶר   | `Map` `open-sse/services/reasoningCache.ts` | חיפושים מהירים, פינוי המבוגר ביותר בגיל 200 |
-| DB      | שולחן `reasoning_cache` (`src/lib/db/`)     | נמשך לאורך אתחול מחדש, מניע סטטיסטיקות      |
+| שִׁכבָה | יישום                                       | מַטָרָה                                        |
+| ---- | ------------------------------------------- | ------------------------------------------- |
+| זֵכֶר  | `Map` `open-sse/services/reasoningCache.ts` | חיפושים מהירים, פינוי המבוגר ביותר בגיל 200 |
+| DB   | שולחן `reasoning_cache` (`src/lib/db/`)     | נמשך לאורך אתחול מחדש, מניע סטטיסטיקות      |
 
 כותבים הולכים לשניהם. קריאות מתייעצות תחילה בזיכרון, ואז נופלים בחזרה ל- DB (היטים DB מקודמים בחזרה לזיכרון). כשלי DB אינם קטלניים — המטמון בזיכרון ממשיך לשרת את הנתיב החם.
 
@@ -104,7 +104,8 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; גרסאות `-nothink` לא נכללות)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -114,13 +115,13 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 
 המטמון חושף שתי נקודות קצה תחת `src/app/api/cache/reasoning/route.ts`. שניהם דורשים אימות ניהול (`isAuthenticated` מ- `@/shared/utils/apiAuth`).
 
-| שִׁיטָה | נקודת קצה                                                 | תֵאוּר                                       |
-| ------- | --------------------------------------------------------- | -------------------------------------------- |
-| GET     | `/api/cache/reasoning`                                    | סטטיסטיקה + מעומדים                          |
-| GET     | `/api/cache/reasoning?provider=deepseek&model=...&limit=` | רישום מסונן (`limit` clamped to `[1, 200]`)  |
-| DELETE  | `/api/cache/reasoning`                                    | נקה הכל (זיכרון + DB) ואפס את ספירת hit/miss |
-| DELETE  | `/api/cache/reasoning?provider=deepseek`                  | נקה רק ערכים עבור ספק אחד                    |
-| DELETE  | `/api/cache/reasoning?toolCallId=call_abc`                | מחק ערך בודד                                 |
+| שִׁיטָה   | נקודת קצה                                                 | תֵאוּר                                         |
+| ------ | --------------------------------------------------------- | -------------------------------------------- |
+| GET    | `/api/cache/reasoning`                                    | סטטיסטיקה + מעומדים                          |
+| GET    | `/api/cache/reasoning?provider=deepseek&model=...&limit=` | רישום מסונן (`limit` clamped to `[1, 200]`)  |
+| DELETE | `/api/cache/reasoning`                                    | נקה הכל (זיכרון + DB) ואפס את ספירת hit/miss |
+| DELETE | `/api/cache/reasoning?provider=deepseek`                  | נקה רק ערכים עבור ספק אחד                    |
+| DELETE | `/api/cache/reasoning?toolCallId=call_abc`                | מחק ערך בודד                                 |
 
 **צורת תגובה של GET :**
 
@@ -162,6 +163,7 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - **אין נימוקים, אין מטמון:** `cacheReasoningFromAssistantMessage` מחזירה `0` כאשר להודעת המסייע אין שדה `reasoning_content` / `reasoning`, כך שתגובות שאינן חושבות עולות דבר.
 - **גם הכתיבה סגורה:** שני אתרי השיחות ב- `chatCore.ts` (לא סטרימינג וסטרימינג) קוראים `cacheReasoningFromAssistantMessage()` רק כאשר `requiresReasoningReplay(provider, model)` הוא `true` — אותו ערך הבדיקה בצד הקריאה. התקנות שלעולם לא נוגעות בספק החוזר מפסיקות לשלם עבור הכתיבה, עדכון האינדקס וה- try/catch על כל תגובה נושאת היגיון.
 - **ספקים לא קפדניים:** כאשר `requiresReasoningReplay` הוא `false` ופורמט היעד הוא OpenAI, המתרגם** רצועות** כל שדה `reasoning_content` מהודעות יוצאות — OpenAI השלמת צ'אט אינו מקבל זאת.
+- **שימור אופורטוניסטי של Qwen4:** ברירת המחדל של `preserve_thinking` של Qwen4 מופעלת, ו- NVIDIA/Inferway קבל `reasoning_content` הדהוד בחזרה בסיבובי הכלים הבאים. מודלים אלה שומרים על היגיון אמיתי client/translated או נלכד בהיסטוריית הכלים בפורמט OpenAI ומשחזרים חשיבה בקובץ שמור בהיסטוריית הכלים של Claude-target, בעוד שגרסאות `-nothink` נשארות לא נכללות ומארחים לא קפדניים לא מקבלים שום מציין מיקום סינתטי בהחמצת מטמון עבור כל פורמט היעד.
 
 ## Muse Opaque-Reasoning Ownership
 

@@ -19,7 +19,7 @@ Objektivno poređenje karakteristika u odnosu na popularne AI rutere otvorenog k
 | **Tier 1/2/3 rezervni (pretplata →→ besplatno)**      |                ✅ + UI                |      priručnik       |        n/a        |  priručnik  |
 | **Kompresija tokena**                                 | 12 motora (RTK + Caveman + LLMLingua) |       nijedan        |      nijedan      |   nijedan   |
 | **Multimodalna generacija (speech/music/video)**      |                  ✅                   |          ❌          |      prolaz       |     ❌      |
-| **Ugrađeni MCP server**                               |        ✅ 110 alata, 33 dometa        |          ❌          |        ❌         |     ❌      |
+| **Ugrađeni MCP server**                               |        ✅ sa opsegom po ključu        |          ❌          |        ❌         |     ❌      |
 | **A2A protokol**                                      |             ✅ 6 vještina             |          ❌          |        ❌         |     ❌      |
 | **Memorija (FTS5 + vektor)**                          |                  ✅                   |          ❌          |        ❌         |     ❌      |
 | **Zaštitne ograde (PII, injekcija, vizija)**          |                  ✅                   |      djelomično      |        ❌         | ✅ plaćeno  |
@@ -29,7 +29,7 @@ Objektivno poređenje karakteristika u odnosu na popularne AI rutere otvorenog k
 | **Eval framework**                                    |              ✅ ugrađen               |          ❌          |        ❌         |  ⚠ plaćeno  |
 | **MITM proxy (presreće Cursor/Antigravity)**          |           ✅ cross-platform           |          ❌          |        ❌         |     ❌      |
 | **CLI sa sistemskom trakom (bez Electron)**           |                  ✅                   |          ❌          |        n/a        |     n/a     |
-| **CLI stroj-ID auto-auth**                            |                  ✅                   |          ❌          |        n/a        |     n/a     |
+| **CLI strojni ID auto-auth**                          |                  ✅                   |          ❌          |        n/a        |     n/a     |
 | **Dashboard**                                         |              Next.js 16               |       osnovni        |     vlasnički     |  vlasnički  |
 | **i18n**                                              |             **67 lokala**             |          ❌          |        ❌         |      ⚠      |
 | **Vještine javnog agenta (SKILL.md)**                 |                 ✅ 45                 |          ❌          |        ❌         |     ❌      |

@@ -725,7 +725,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Susun semula nod pembekal:** `POST /v1/rerank` juga laluan ke nod penyedia serasi OpenAI (oMLX, vLLM, Infinity, TEI di belakang get laluan, …) yang dialamatkan sebagai `<node-prefix>/<model>`. Nod gelung balik (`localhost`, `127.0.0.1`, `172.16.0.0/12`) sentiasa layak, begitu juga nama hos yang disenaraikan oleh operator dalam `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (cth nama perkhidmatan Docker/Compose seperti `http://reranker:8080/v1`; ini dipanggil terus, tidak pernah melalui `HTTP(S)_PROXY` atau proksi yang disematkan sambungan). Nod pada mana-mana hos lain kotak — a LAN atau Tailscale peer — layak hanya apabila pengendali mendayakan bendera ciri `RERANK_REMOTE_PROVIDER_NODES`** dan** URL asas nod melepasi dasar URL keluar pembekal (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Langkah penarafan semula enjin memori memanggil laluan ini melalui gelung balik, jadi peraturan yang sama mengawal `rerankProviderModel` dalam tetapan Memori.
 >
-> **Bentuk pelayan tempatan:** nod dipanggil pada `<base>/v1/rerank` dan, pada 404, pada `<base>/rerank` (Infiniti, TEI). Badan hulu membawa kedua-dua ejaan Cohere/OpenAI (`documents`, `return_documents`) dan ejaan TEI (`texts`, `return_text`), dan tindak balas huluan dinormalkan kepada sampul Cohere : TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` dari pintu masuk nipis dan `{data: [...]}` gaya Voyage, semuanya kembali kepada klien sebagai `{results: [{index, relevance_score, document?}]}` dan `top_n`
+> **Local server shapes:** the node is called at `<base>/v1/rerank` and, on 404, at `<base>/rerank` (Infinity, TEI). A base URL whose path already ends in `/rerank` or `/reranks` is called as-is — appending `/v1/rerank` there would produce a doubled path (`…/v1/reranks/v1/rerank`) that 404s. The upstream body carries both the Cohere/OpenAI spelling (`documents`, `return_documents`) and the TEI spelling (`texts`, `return_text`), and the upstream response is normalized to the Cohere envelope: TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` from thin gateways, and Voyage-style `{data: [...]}` all come back to the client as `{results: [{index, relevance_score, document?}]}`, sorted by score and capped at `top_n`.
 
 > **Penemuan nod pembekal:** model pada nod pembekal serasi OpenAI muncul dalam `GET /v1/models` di bawah awalan nod. Baris yang tidak membawa metadata titik akhir (biasa untuk penyenaraian `/v1/models` tempatan) mewarisi `apiType` nod, jadi model nod `embeddings` ialah `type: "embedding"` dan model nod `rerank` ialah `type: "rerank"` dan bukannya lalai untuk bersembang; `supportedEndpoints` eksplisit pada baris yang disegerakkan atau ditambah secara manual masih diutamakan.
 
@@ -764,7 +764,7 @@ POST /v1/responses {
 }
 ```
 
-Untuk sambungan OpenAI, OmniRoute menukar `persistent_mode: true` kepada `reasoning.experimental.persistent.deadline: "24h"` dan menambah alat `clock` apabila ia tiada. Anda juga boleh menghantar `reasoning.experimental.persistent` sendiri. `"24h"` ialah satu-satunya tarikh akhir yang diterima. `reasoning.effort: "persistent"` hanya berfungsi pada pelayan aplikasi Codex. `reasoning.effort`, `truncation` atau `conversation` tetap dalam permintaan yang sama mengembalikan 400, dan begitu juga pembekal yang tidak menyokong mod.
+Untuk sambungan OpenAI, OmniRoute menukar `persistent_mode: true` kepada `reasoning.experimental.persistent.deadline: "24h"` dan menambah alat `clock` apabila ia tiada. Anda juga boleh menghantar `reasoning.experimental.persistent` sendiri. `"24h"` ialah satu-satunya tarikh akhir yang diterima. `reasoning.effort: "persistent"` hanya berfungsi pada pelayan aplikasi Codex. `reasoning.effort` tetap , `truncation` atau `conversation` dalam permintaan yang sama mengembalikan 400, dan begitu juga pembekal yang tidak menyokong mod.
 
 Untuk mengikuti respons mengikut idnya, ciptakannya dengan `background: true` dan tanpa penstriman. Pada pelayan aplikasi Codex ini juga memerlukan mod Persistent. Respons yang distrim tidak dijejaki, jadi laluan ini mengembalikan 404 untuk mereka. Pada OpenAI, gunakan sambungan dengan URL asas lalai dan model katalog yang menyokong Responses API: permintaan yang OmniRoute perlu hantar melalui Chat Completions kehilangan `background` dan selesai dalam panggilan asal.
 
@@ -1561,27 +1561,13 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Transkripsikan fail audio menggunakan mana-mana penyedia STT yang dikonfigurasikan. Segmen laluan pertama
-memilih penyedia natif (`openai/…`, `deepgram/…`). Gateway yang mengeksport semula model
-vendor lain menggunakan id yang berkelayakan
-(`openrouter/deepgram/nova-3`).
+Transkripsikan fail audio menggunakan mana-mana pembekal STT yang dikonfigurasikan. Segmen laluan pertama memilih pembekal asli (`openai/…`, `deepgram/…`). Gerbang yang mengeksport semula model vendor lain menggunakan id yang layak (`openrouter/deepgram/nova-3`).
 
-Pilih **Codex Transcribe (OAuth)** dalam tab **Pertuturan kepada Teks**, atau hantar
-`model=cx/transcribe` (`codex/transcribe` juga berfungsi). OmniRoute menggunakan semula sambungan Codex OAuth
-sedia ada dan menghantar rakaman kepada titik akhir transkripsi dalaman ChatGPT.
+Pilih**Codex Transkripsikan (OAuth)** dalam** Ucapan kepada Teks** tab, atau hantar `model=cx/transcribe` (`codex/transcribe` juga berfungsi). OmniRoute menggunakan semula sambungan Codex OAuth sedia ada dan menghantar rakaman ke titik akhir transkripsi dalaman ChatGPT.
 
-> **Titik akhir tidak rasmi.** Ini bukan API OpenAI yang didokumenkan. Audio dihantar kepada
-> OpenAI di bawah akaun Codex OAuth (melalui proksi yang dikonfigurasikan untuk sambungan tersebut), dan
-> titik akhir ini boleh berubah atau berhenti berfungsi tanpa notis. Ia adalah pilihan berdasarkan model sahaja:
-> `cx/transcribe` tidak pernah dipilih secara automatik. Gunakannya hanya untuk audio yang anda diberi kuasa untuk
-> hantar kepada OpenAI.
+> **Titik akhir tidak rasmi.** Ini bukan OpenAI API yang didokumenkan. Audio dihantar ke OpenAI di bawah akaun Codex OAuth (melalui proksi yang dikonfigurasikan sambungan), dan titik akhir boleh berubah atau berhenti berfungsi tanpa notis. Ia mengikut serta mengikut model sahaja: `cx/transcribe` tidak pernah dipilih secara automatik. Gunakannya hanya untuk audio yang anda dibenarkan hantar ke OpenAI.
 
-Model ini menerima `file` multipart sehingga 25 MiB dan 120 saat. `response_format` pilihan
-ialah `json` (lalai, dengan medan `text`) atau `text`. Bahasa,
-gesaan, cap masa dan format sari kata tidak disokong. FFmpeg menukar
-audio secara setempat kepada WAV PCM16 mono 16 kHz. FFmpeg mesti berada dalam `PATH`: imej Docker
-lalai tidak menyertakannya, jadi bina dengan `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`.
-Tanpa FFmpeg, permintaan akan gagal dengan 503.
+Model ini menerima `file` berbilang bahagian sehingga 25 MiB dan 120 saat. `response_format` pilihan ialah `json` (lalai, dengan medan `text` ) atau `text`. Bahasa, gesaan, cap masa dan format sari kata tidak disokong. FFmpeg menukar audio secara setempat kepada mono 16 kHz PCM16 WAV. FFmpeg mestilah pada `PATH`: imej Docker lalai tidak menyertakannya, jadi bina dengan `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Tanpa FFmpeg permintaan gagal dengan 503.
 
 **Permintaan:**
 
@@ -1589,34 +1575,25 @@ Tanpa FFmpeg, permintaan akan gagal dengan 503.
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**Respons:**
+**jawapan:**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Id model contoh:** `openai/whisper-1` (memerlukan kunci OpenAI),
-`openrouter/deepgram/nova-3` (memerlukan kunci OpenRouter),
-`deepgram/nova-3` (memerlukan kunci Deepgram natif). Permintaan
-`deepgram/nova-3` tanpa awalan tidak menggunakan OpenRouter.
+**Contoh id model:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Awalan memilih pembekal. Apabila pembekal itu tidak mempunyai kunci, permintaan pergi ke pembekal pertama yang disambungkan yang menyenaraikan model yang sama dan kunci API anda tidak disekat, jadi `deepgram/nova-3` melalui OpenRouter jika hanya OpenRouter mempunyai kunci. Audio untuk pembekal tersuai kekal dengan pembekal itu.
 
 **Format yang disokong:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** transkripsi mod fail melalui WebSocket Gemini Live
-(memerlukan kunci API Gemini). Muat naik ditukar kepada PCM mono 16 kHz dengan `ffmpeg`
-(mesti berada dalam `PATH`, melainkan fail tersebut sudah merupakan WAV PCM mono 16 kHz), distrim ke sesi dan
-teks yang dimuktamadkan dikembalikan sebagai `{ "text": "..." }`. Medan borang `language` dan `prompt` pilihan
-dihantar semula. Had: muat naik melebihi 25 MiB atau audio dinyahkod yang lebih panjang daripada 10 minit menjawab
-`413`; penukaran yang berjalan lebih daripada 60 saat dihentikan dan menjawab `504`. Kunci API dihantar
-hanya dalam pengepala `x-goog-api-key`, tidak pernah dalam URL WebSocket.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** gunakan format `json` dengan `gpt-transcribe`. Ia memerlukan medan borang `languages[]` dan `keywords[]` berulang; satu `language` dimajukan sebagai `languages[]`. Untuk cap masa, `verbose_json`, `srt` atau `vtt`, gunakan `whisper-1`, yang OpenAI ditutup pada 2027-02-26 bersama-sama dengan `/v1/audio/translations`.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** transkripsi mod fail di atas Gemini Live WebSocket (memerlukan kunci Gemini API ). Muat naik ditukar kepada 16 kHz mono PCM dengan `ffmpeg` (mesti pada `PATH`, melainkan fail itu sudah pun 16 kHz mono PCM WAV), distrim ke sesi dan teks yang dimuktamadkan dikembalikan sebagai `{ "text": "..." }`. Medan borang `language` dan `prompt` pilihan dimajukan. Had: muat naik melebihi 25 MiB atau audio dinyahkod lebih lama daripada 10 minit menjawab `413`; penukaran yang berjalan lebih lama daripada 60 s dimatikan dan menjawab `504`. Kekunci API dihantar dalam pengepala `x-goog-api-key` sahaja, tidak sekali-kali dalam WebSocket URL.
 
 ---
 

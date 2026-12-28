@@ -12,22 +12,22 @@ Komplett guide för att konfigurera leverantörer, skapa kombinationer, integrer
 
 ## Innehållsförteckning
 
-- [Prisöversikt](#-pricing-at-a-glance)
+- [Prissättning i en överblick](#-pricing-at-a-glance)
 - [Användningsfall](#-use-cases)
-- [Konfiguration av leverantörer](#-provider-setup)
-- [CLI-integration](#-cli-integration)
-- [Driftsättning](#-deployment)
+- [Leverantörsinställningar](#-provider-setup)
+- [CLI integration](#-cli-integration)
+- [Spridning](#-deployment)
 - [Tillgängliga modeller](#-available-models)
 - [Avancerade funktioner](#-advanced-features)
-- [Automatisk dirigering (ingen konfiguration)](#-auto-routing-zero-config)
-- [MCP- och A2A-integration](#-mcp--a2a-integration)
-- [Kompetenssystem](#-skills-system)
+- [Auto-routing (nollkonfiguration)](#-auto-routing-zero-config)
+- [MCP & A2A integration](#-mcp--a2a-integration)
+- [Färdighetssystem](#-skills-system)
 - [Minnessystem](#-memory-system)
 - [Webhooks](#-webhooks)
-- [Molnagenter](#-cloud-agents)
-- [Programmatisk hantering](#-programmatic-management)
-- [Internt CLI](#-internal-cli)
-- [Skrivbordsapplikation (Electron)](#-desktop-application-electron)
+- [Molnagenter](#️-cloud-agents)
+- [Programmatic Management](#️-programmatic-management)
+- [Inre CLI](#-internal-cli)
+- [Skrivbordsapplikation (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -715,7 +715,7 @@ Eller använd Dashboard:** Leverantörer → [Provider] → anpassade modeller**
 Anmärkningar:
 
 - OpenRouter och OpenAI/Anthropic-compatible -leverantörer hanteras från** Tillgängliga modeller** endast. Manuell tillägg, import och automatisk synkronisering hamnar i samma lista med tillgängliga modeller, så det finns ingen separat avsnitt för anpassade modeller för dessa leverantörer.
-- De** Anpassade modeller** sektionen är avsedd för leverantörer som inte exponerar hanterade importer av tillgängliga modeller.
+- De** Anpassade modeller** sektionen är avsedd för leverantörer som inte exponerar hanterad import av tillgängliga modeller.
 
 ### Inbyggd Anthropic med en anpassad Messages-slutpunkt
 
@@ -725,7 +725,7 @@ Slutpunkten gäller endast API nycklar. En Claude OAuth token (`sk-ant-oat…`) 
 
 ### Anpassade OpenAI-kompatibla leverantörer
 
-Vilken gateway som helst som talar OpenAI API (en proxy, vLLM, en tredjepartsaggregator) kan läggas till som sin egen leverantörsnod:
+Vilken gateway som helst som talar OpenAI API (en självvärdad proxy, vLLM, en tredjepartsaggregator) kan läggas till som sin egen leverantörsnod:
 
 1. **Leverantörer → Lägg till OpenAI kompatibel** .
 2. **Namn** : en displayetikett för noden.
@@ -746,13 +746,13 @@ prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (
 
 Välj ett distinkt prefix (`mygw`, `acme-proxy`). Om förfrågningar till en anpassad nod misslyckas med ett fel som namnger en inbyggd leverantör eller dess autentiseringsuppgifter, kontrollera om nodens prefix är reserverat: noder som sparats innan den här regeln existerade lagras fortfarande, men deras prefix leder till den inbyggda leverantören. Redigera noden och ge den ett nytt prefix.
 
-#### Per-anslutning gateway-alternativ
+#### Gatewayalternativ per anslutning
 
 Dessa nycklar går i en anslutnings `providerSpecificData` (till exempel via `PUT /api/providers/{id}`):
 
 - `toolNameMaxLength` (heltal, 1–1024) — för OpenAI -chattformatkompatibla anslutningar vars gateway avvisar långa verktygsnamn. Längre namn skickas som korta alias och återställs i svaret. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go och Muse Code alias redan över 64 tecken utan inställning. Ett anslutningsvärde ersätter Azure OpenAI / Azure AI Foundry-standarden (en Azure-anslutning bakom en striktare gateway) och anger gränsen för en anpassad kompatibel nod; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go och Muse Code behåller sin registergräns och ignorerar den.
 - `quotaEndpoint` — gatewayens quota/credits slutpunkt, läs för instrumentpanelens kvotremsa och kvotmedveten routing. Fungerar på både OpenAI- och Anthropic-kompatibla anslutningar; den fullständiga formen dokumenteras i `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: ställ in den på `"openai-format"` för att behålla klientens `cache_control` markörer i OpenAI-formatförfrågningar, för uppströms som accepterar dem som LiteLLM eller Anthropic-kompatibla proxyservrar. Den är avstängd som standard. OpenAI-kompatibla anslutningar har det också i instrumentpanelen, som** Genomföring av cachekontroll** i dialogrutan Lägg till och Redigera anslutning. Det alternativet räcker inte i sig. Med** Klientcachekontroll** på automatisk (standard) hålls markörer endast för Claude -kodförfrågningar, och endast när anslutningen också ställer in `cache.supportsPromptCaching` till `true`, som i exemplet nedan. För att behålla dem för varje kund, välj** Bevara alltid** i stället. `PUT` ersätter hela `cache` objektet, så skicka båda nycklarna.
+- `cache.cacheControlPassthrough`: ställ in den på `"openai-format"` för att behålla klientens `cache_control` markörer i OpenAI-formatförfrågningar, för uppströms som accepterar dem som LiteLLM eller Anthropic-kompatibla proxyservrar. Den är avstängd som standard. OpenAI-kompatibla anslutningar har det också i instrumentpanelen, som** Genomföring av cachekontroll** i dialogrutan Lägg till och Redigera anslutning. Det alternativet räcker inte i sig. Med** Klientcachekontroll** på automatisk (standard) hålls markörer endast för Claude -kodförfrågningar, och endast när anslutningen också ställer in `cache.supportsPromptCaching` till `true`, som i exemplet nedan. För att behålla dem för varje kund, lämna genomgången på och ställ in** Klientcachekontroll** till** Bevara alltid** . `PUT` ersätter hela `cache` objektet, så skicka båda nycklarna.
 
 ```json
 {
@@ -1081,7 +1081,7 @@ Inställningssidan är organiserad i** 7 flikar** för enkel navigering:
 | **Allmän**      | Systemlagringsverktyg, standardbeteende, synlighet för slutpunktstunnel                                                                                           |
 | **Utseende**    | Temakontroller (light/dark/system), sidofältssynlighet, panelväxlar för Cloudflare/Tailscale/ngrok -tunnelkort                                                    |
 | **AI**          | Tänkande budget (passthrough / auto-strip / anpassad / adaptiv — se [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), global systemprompt, prompt cachestatistik      |
-| **Säkerhet**    | Login/Password inställningar, IP åtkomstkontroll, API auth för `/models`, Provider Blocking, prompt-injection guard                                               |
+| **Säkerhet**    | Login/Password inställningar, IP åtkomstkontroll, API auth för `/models`, leverantörsblockering, prompt-injektionsskydd                                           |
 | **Routing**     | Global routingstrategi (Fill First / Round Robin / P2C / Random / Minst använd / Kostnadsoptimerad), jokerteckenmodellalias, reservkedjor, kombinationsstandarder |
 | **Elasticitet** | Begärkö, nedkylning av anslutning, konfiguration av leverantörsbrytare och beteende för att vänta på nedkylning                                                   |
 | **Avancerad**   | Global proxykonfiguration (HTTP/SOCKS5), åsidosättande av proxy per leverantör                                                                                    |
@@ -1126,10 +1126,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` är den ursprungliga Deepgram-rutten och behöver en Deepgram API -nyckel. Om endast OpenRouter är konfigurerat, använd `openrouter/deepgram/nova-3`.
+Prefixet väljer leverantören. När den leverantören inte har någon nyckel, går begäran till den första anslutna leverantören som listar samma modell, så `deepgram/nova-3` går igenom OpenRouter om bara OpenRouter har en nyckel.
 
 **Tal-till-text (transkription)** leverantörer:
 
@@ -1231,19 +1231,19 @@ Den automatiska routern beskrivs fullständigt i [AUTO-COMBO.md](../routing/AUTO
 
 ---
 
-## 🔌 MCP- och A2A-integration
+## 🔌 MCP & A2A integration
 
-OmniRoute är både en **MCP-server** (Model Context Protocol) och en **A2A-server** (Agent-to-Agent JSON-RPC 2.0). Alla MCP-kompatibla IDE:er och agentvärdar kan anropa OmniRoute-verktyg direkt — inget extra omslag krävs.
+OmniRoute är både en**MCP -server** (Model Context Protocol) och en**A2A server** (Agent-to-Agent JSON-RPC 2.0). Alla MCP-kompatibla IDE eller agentvärdar kan anropa OmniRoute verktyg direkt — utan extra omslag krävs.
 
-### MCP-transporter
+### MCP transporter
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Strömningsbar HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (för IDE-insticksprogram som föredrar stdio)
+- **Strömbar HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (för IDE -plugins som föredrar stdio)
 
 ### Anslut Claude Desktop
 
-Redigera `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) eller motsvarande fil i Windows/Linux:
+Redigera `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) eller motsvarande på Windows/Linux:
 
 ```json
 {
@@ -1256,13 +1256,13 @@ Redigera `~/Library/Application Support/Claude/claude_desktop_config.json` (macO
 }
 ```
 
-### Anslut Cursor / Continue / VS Code MCP
+### Anslut Cursor / Fortsätt / VS Kod MCP
 
-Använd SSE-URL:en `http://localhost:20128/api/mcp/sse` och en Bearer-API-nyckel som skapats under **Kontrollpanel → API-nycklar**.
+Använd SSE URL `http://localhost:20128/api/mcp/sse` och en bärare API -nyckel genererad i** Tangenter för instrumentbrädan → API** .
 
 ### Omfattningar
 
-MCP definierar för närvarande 32 namngivna omfattningar. Varje Bearer-nyckel kan begränsas till specifika omfattningar — se [MCP-SERVER.md](../frameworks/MCP-SERVER.md) för den auktoritativa förteckningen över omfattningar och verktyg samt [A2A-SERVER.md](../frameworks/A2A-SERVER.md) för JSON-RPC-schemat.
+MCP definierar namngivna scopes. Varje bärarnyckel kan begränsas till specifika scopes — se [MCP-SERVER.md](../frameworks/MCP-SERVER.md) för auktoritativ scope och verktygsinventering och [A2A-SERVER.md](../frameworks/A2A-SERVER.md) för JSON-RPC-schemat.
 
 ---
 

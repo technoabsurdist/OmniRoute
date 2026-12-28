@@ -167,7 +167,7 @@ Protokol tafsilotlari uchun [A2A-SERVER.md](./A2A-SERVER.md) fayliga qarang.
 | `omni-sync-cloud`      | sinxronlash-bulut      | Bulutli sinxronlash                          |
 | `omni-db-backups`      | db-zaxira nusxalari    | Ma'lumotlar bazasi zaxira nusxalari          |
 | `omni-webhooks`        | vebhuklar              | Webhook voqea dispetcheri                    |
-| `omni-mcp`             | mcp                    | MCP serveri (110 ta asbob, 3 ta transport)   |
+| `omni-mcp`             | mcp                    | MCP serveri (stdio, SSE, HTTP oqimi)         |
 | `omni-agents-a2a`      | agents-a2a             | A2A agent protokoli                          |
 | `omni-version-manager` | versiya menejeri       | Versiya va yangilanishlarni boshqarish       |
 | `omni-inference`       | xulosa chiqarish       | To'g'ridan-to'g'ri xulosalar / to'ldirishlar |

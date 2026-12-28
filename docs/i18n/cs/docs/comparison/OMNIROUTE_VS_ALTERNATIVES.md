@@ -19,7 +19,7 @@ Objektivní srovnání funkcí vs populární open-source AI routery.
 | **Tier 1/2/3 záložní (předplatné → levné → zdarma)** |                     ✅ + UI                     |       manuál       |        n/a        |    manuál    |
 | **Komprese tokenu**                                  | 12motorový zásobník (RTK + Caveman + LLMLingua) |       žádný        |       žádný       |    žádný     |
 | **Multimodální generace (speech/music/video)**       |                       ✅                        |         ❌         |     průchozí      |      ❌      |
-| **Vestavěný server MCP**                             |         ✅ 110 nástrojů, 33 zaměřovačů          |         ❌         |        ❌         |      ❌      |
+| **Vestavěný server MCP**                             |              ✅ s rozsahy na klíč               |         ❌         |        ❌         |      ❌      |
 | **protokol A2A**                                     |                 dovednosti ✅ 6                 |         ❌         |        ❌         |      ❌      |
 | **Paměť (FTS5 + vektor)**                            |                       ✅                        |         ❌         |        ❌         |      ❌      |
 | **Zábradlí (PII, injekce, vidění)**                  |                       ✅                        |      částečný      |        ❌         | ✅ zaplaceno |

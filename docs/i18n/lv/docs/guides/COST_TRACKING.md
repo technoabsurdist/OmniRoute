@@ -43,11 +43,12 @@ Tā kā šis skaitlis ir aptuvens novērtējums:
 Izmaksas nāk no apvienotās cenu tabulas [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), šajā prioritātes secībā (** augstākais pirmais** ):
 
 1. **Lietotājs ignorē** — cenas, kas iestatītas informācijas panelī vai izmantojot `PATCH /api/pricing` ( `pricing` nosaukumvieta).
-2. **model.dev sinhronizācija** — cenas, kas iegūtas no `https://models.dev/api.json` ( `models_dev_pricing` nosaukumvietas).
-3. **LiteLLM sinhronizācija** — cenas, kas iegūtas no LiteLLM publiskās `model_prices_and_context_window.json` ( `pricing_synced` nosaukumvietas).
-4. **Cietkodētie noklusējuma iestatījumi** — likmes nosūtītas [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
+2. **Pakalpojumu sniedzēju katalogs** — cena, ko pakalpojumu sniedzējs publicē savam modelim `/v1/models`, kas tiek saglabāta kopā ar modeļu sarakstu, kad tas tiek importēts vai sinhronizēts. Tikai pakalpojumu sniedzējiem, kuru reģistra ierakstā ir iestatīts `catalogPricing`, jo katalogos nav vienotas vienības. Šodien tas ir FreeTheAi. Ja kontiem tiek rādītas atšķirīgas modeļa cenas, tiek izmantota katra veida augstākā likme.
+3. **model.dev sinhronizācija** — cenas, kas iegūtas no `https://models.dev/api.json` ( `models_dev_pricing` nosaukumvietas).
+4. **LiteLLM sinhronizācija** — cenas, kas iegūtas no LiteLLM publiskās `model_prices_and_context_window.json` ( `pricing_synced` nosaukumvietas).
+5. **Cietkodētie noklusējuma iestatījumi** — likmes nosūtītas [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
 
-Tam pašam provider/model vērtības no augstākas prioritātes slāņiem pārraksta atbilstošos laukus zemākajos slāņos; lauki, kas nav augšējā slānī, joprojām var nākt no apakšējā slāņa. Pasūtījums ir fiksēts pat tad, ja vienlaikus tiek izpildīti abi neatkarīgie sinhronizācijas darbi. `GET /api/pricing?includeSources=1` atgriež `pricing` un `sourceMap`, kuru katra modeļa etiķetes (`user`, `modelsDev`, `litellm`, `default`) identificē augstākās prioritātes slāni, kas satur šo modeli.
+Tam pašam provider/model vērtības no augstākas prioritātes slāņiem pārraksta atbilstošos laukus zemākajos slāņos; lauki, kas nav augšējā slānī, joprojām var nākt no apakšējā slāņa. Pasūtījums ir fiksēts pat tad, ja vienlaikus tiek izpildīti abi neatkarīgie sinhronizācijas darbi. `GET /api/pricing?includeSources=1` atgriež `pricing` un `sourceMap`, kuru katra modeļa etiķetes (`user`, `catalog`, `modelsDev`, `litellm`, `default`) identificē augstākās prioritātes slāni, kas satur šo modeli.
 
 **LiteLLM sinhronizācija** ir izvēlēta, pēc noklusējuma atspējota. Tās vides mainīgie (skatiet [`.env.example`](../../.env.example) ) ir:
 
@@ -96,7 +97,7 @@ Izmaksas dod priekšroku precīzai pakalpojumu sniedzēja norādītai maksai (`p
 
 - Veiksmīgiem `/v1/ocr` pieprasījumiem tiek izmantots augšējais `usage_info.pages_processed`, nevis pieprasītais lapu diapazons vai atgriezto lapas objektu skaits. Aprēķins ir lapas × `ocr_cost_per_page` (absolūtais USD/page,** nē** USD/million).
 - Pieprasījumiem ar dokumentu vai norobežojošo lodziņu anotācijām ir nepieciešams atsevišķs `ocr_cost_per_annotated_page` tarifs. Bez tā izmaksas paliek nezināmas; parastais OCR tarifs netiek klusībā aizstāts.
-- LiteLLM sync kartē savu augšupējo `annotation_cost_per_page` lauku uz `ocr_cost_per_annotated_page`, saglabājot absolūto USD/page vērtību un tikai anotāciju ierakstus, tostarp skaidru nulli. Prioritāte ir nodrošinātajam kanoniskajam laukam; nederīgās aizstājvārdu vērtības tiek ignorētas. Lietotāja cenu ignorēšana saglabā savu parasto prioritāti. Skatiet [LiteLLMOCR cenu atslēgas](https://docs.litellm.ai/docs/providers/mistral_batches#batch-ocr-cost-tracking).
+- LiteLLM sync kartē savu augšupējo `annotation_cost_per_page` lauku uz `ocr_cost_per_annotated_page`, saglabājot absolūto USD/page vērtību un tikai anotāciju ierakstus, tostarp skaidru nulli. Priekšroka tiek dota piegādātajam kanoniskajam laukam; nederīgās aizstājvārdu vērtības tiek ignorētas. Lietotāju cenu ignorēšana saglabā savu parasto prioritāti. Skatiet [LiteLLMOCR cenu atslēgas](https://docs.litellm.ai/docs/providers/mistral_batches#batch-ocr-cost-tracking).
 - OCR lietojums saglabā lapu skaitu, vienības cenu, aprēķinātās USD izmaksas, API atslēgu un izvēlēto savienojumu. Lapas nekad netiek attēlotas kā marķieri. Zvanu žurnālos ir ietverti norēķinu metadati, nevis dokumenta URLs, PDF baiti vai izvilkts teksts.
 - Veiksmīgi `/v1/embeddings` pieprasījumi reģistrē vienu lietojuma rindu katrā fiziskajā paketē, tostarp atsevišķas partijas, kas pabeigtas tajā pašā milisekundē. Pakalpojumu sniedzēja ziņotajām maksām ir prioritāte pār simboliskām aplēsēm; kombinētie iesaiņotāji nepievieno maksu.
 - Šīs maksas ir iekļautas lietojuma vēsturē, izmaksu analīzē, provider/account logos, API atslēgas tēriņu limitos, pieprasījumu izmaksu virsgrāmatā un ikdienas lietošanas apkopojumos. Atslēgas bez reģistrēšanas saglabā skaitlisko uzskaiti, nesaglabājot avota tekstu.
@@ -107,54 +108,40 @@ Izmaksas dod priekšroku precīzai pakalpojumu sniedzēja norādītai maksai (`p
 ### Runa un attēli
 
 - Veiksmīgiem `/v1/audio/transcriptions`, `/v1/audio/speech` un attēlu ģenerēšanas mēģinājumiem ir kopīga skaitliskā uzskaite. Tiešajiem un kombinētajiem zvaniem ir zvanītāja API taustiņš un izvēlētais savienojums; kombinētais iesaiņotājs nekad nepievieno otro debetu.
-- Pakalpojumu sniedzēja ziņotais USD pārspēj kataloga aprēķinu, tostarp skaidru nulles maksu. OpenRouterJSON `usage.cost` ir normalizēts uz `cost_usd`. Pretējā gadījumā izmērītajiem marķieriem tiek izmantotas marķiera cenas, transkripcijas sekundēs tiek izmantotas sekundes cenas, runas ievadei tiek izmantots Unikoda rakstzīmju skaits, un vienotas cenas attēlos tiek izmantots faktiski atgrieztais skaitlis, nevis pieprasītais `n`.
+- Pakalpojumu sniedzēja ziņotais USD pārspēj kataloga aprēķinu, tostarp skaidru nulles maksu. OpenRouterJSON `usage.cost` ir normalizēts uz `cost_usd`. Pretējā gadījumā izmērītajiem marķieriem tiek izmantotas marķiera cenas, transkripcijas sekundēs tiek izmantotas sekundes cenas, runas ievadei tiek izmantots unikoda rakstzīmju skaits, un vienotas cenas attēlos tiek izmantots faktiski atgrieztais skaitlis, nevis pieprasītais `n`.
 - Binārajam OpenRouter TTS nav JSON lietojuma pamatteksta. Kad audio ir pabeigts vai zvanītājs atceļ, OmniRoute vaicā tā ģenerēšanas ID** tas pats** konfigurēta OpenRouter izcelsme. EU pieprasījums nekad neatgriežas globālajā izcelsmē. Šis ir ierobežots, tikai lasāms uzmeklējums; sintēze netiek atkārtoti mēģināta uzskaitei. Norēķinu ieraksti var parādīties pēc tam, kad audio ir beidzies: uzmeklēšanas atkārtotie mēģinājumi tiek veikti fonā aptuveni 52 sekundes, ieskaitot tīkla termiņus.
 - Šīs uzmeklēšanas laikā audio atbildei ir `X-OmniRoute-Cost-Status: pending` un nav atbildes maksas galvenes. Tās pēdējā maksa pēc saskaņošanas parādās lietošanas vēsturē, analīzē un atslēgu grāmatā. Ja metadati nav pieejami, tiek izmantots konfigurēts tarifa momentuzņēmums; pretējā gadījumā izmaksas paliek nezināmas.
 - Sekunžu, rakstzīmju un attēlu skaitam ir atsevišķi norēķinu vienības lauki, nekad nav norādīti viltoti marķieri. Grāmatvedība saglabā tikai skaitlisko lietojumu, nevis runas tekstu, atšifrējumus vai attēlu baitus. Esošie bezcenas attēlu izņēmumi ir nemainīgi: patiesi trūkstošais attēla tarifs nebloķē ierobežotu atslēgu, un atbildē tiek izlaista izmaksu galvene, nevis paziņots, ka zvans ir bezmaksas. Cenu noteikšanas veikala kļūmes gadījumā joprojām tiek saglabāti lietojuma pierādījumi, lai veiktu izpildi bez atteices.
 
-Neviens vēsturisks speech/image lādiņš nav izdomāts vai aizpildīts. Pakalpojumu sniedzēja norēķini joprojām ir atsauce rēķiniem un zvaniem, par kuriem netika ziņots.
+Neviens vēsturisks speech/image lādiņš nav izdomāts vai aizpildīts. Pakalpojumu sniedzēja norēķini joprojām ir atsauce rēķiniem un zvaniem, par kuriem maksa netika ziņots.
 
 ---
 
 ## Informācijas panelis: lapa Izmaksas
 
-Lapa **Izmaksas** atrodas ceļā `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Tās galvenais skats ir cilne **Izmaksu pārskats**
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-kas ielādē visus datus no `GET /api/usage/analytics`.
+The** Izmaksas** lapa dzīvo `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Tās galvenais skats ir** Izmaksu pārskats** cilne (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), kas ielādē visu no `GET /api/usage/analytics`.
 
-Tajā tiek rādīts:
+Ko tas parāda:
 
-- **Izdevumu elementi** — aptuvenie izdevumi periodiem _Šodien (1d)_, _7d_, _30d_ un atlasītajam
-  periodam. Diapazona atlasītājs: `7d`, `30d`, `90d`, `all`.
-- **Galvenie rādītāji** — pieprasījumu skaits periodā, aktīvie nodrošinātāji, aktīvie modeļi un vidējās
-  izmaksas par pieprasījumu.
-- **Izmaksu pārlūks** — kārtojama un filtrējama tabula, kas grupēta pēc **nodrošinātāja**, **modeļa**,
-  **API atslēgas**, **konta** vai **pakalpojuma līmeņa** un ietver izmaksas, pieprasījumus, tokenus, vidējās
-  izmaksas par pieprasījumu un procentuālo daļu no kopējā apjoma.
-- **Tokenu lietojums** — kopējais / ievades / izvades tokenu skaits un ievades:izvades attiecība.
-- **Maršrutēšanas efektivitāte** — rezerves maršrutēšanas reižu skaits, tās īpatsvars un pieprasītā modeļa pārklājums.
-- **Mēneša prognoze** — prognozē izdevumus mēneša beigās, izmantojot neseno dienas vidējo rādītāju.
-- **Periodu salīdzinājums** — procentuālās izmaiņas starp perioda pirmo un otro pusi.
-- **Diagrammas** — izmaksu tendence pa dienām, nodrošinātāju daļas (sektoru diagramma), galvenie nodrošinātāji, populārākie modeļi, izmaksas
-  pēc API atslēgas, izmaksas pēc konta, nedēļas lietojuma modelis un aktivitātes siltumkarte.
-- **Eksportēšana** — pašreizējā perioda datu lejupielāde **CSV** vai **JSON** formātā (pogas tiek parādītas,
-  tiklīdz ir izmaksu dati, kas nav nulle).
+- **Tērēt flīzes** — aptuvenie tēriņi _šodien (1d)_, _7d_, _30d_ un atlasītajā logā. Diapazona atlasītājs: `7d`, `30d`, `90d`, `all`.
+- **Virsraksta metrika** — pieprasījumi logā, aktīvie pakalpojumu sniedzēji, aktīvie modeļi, vidējā maksa par pieprasījumu.
+- **Izmaksu pētnieks** — sortable/filterable tabula, kas sagrupēta pēc** pakalpojumu sniedzējs** ,** modelis** ,**API atslēga** ,** kontu** , vai** pakalpojumu līmenis** , ar izmaksām, pieprasījumiem, marķieriem, vidējo cost/request un kopējo procentuālo daļu.
+- **Token izmantošana** — kopējais / ievades / izvades marķieri un ievades: izvades attiecība.
+- **Maršrutēšanas efektivitāte** — atkāpšanās skaits, atkāpšanās līmenis un pieprasītā modeļa pārklājums.
+- **Mēneša prognoze** — līdz šim šī mēneša tēriņus, kā arī pēdējo dienas vidējo rādītāju katrai mēnesī atlikušajai dienai.
+- **Periodu salīdzinājums** — % izmaiņas starp loga pirmo un otro pusi.
+- **Diagrammas** — dienas izmaksu tendence, pakalpojumu sniedzēja daļa (pīrāgs), populārākie pakalpojumu sniedzēji, labākie modeļi, izmaksas pēc API atslēgas, izmaksas pēc konta, iknedēļas lietošanas modelis un aktivitāšu siltuma karte.
+- **Eksportēt** — lejupielādēt pašreizējo logu kā**CSV** vai**JSON** (pogas parādās, kad ir dati par izmaksām, kas nav nulles).
 
-Ja nav trafika ar noteiktu cenu, rindās `$0` vietā tiek rādīta etiķete "Mantots / Bezmaksas",
-atspoguļojot ietaupījumu uzskaites modeli.
+Ja nav maksas datplūsmas, rindas tiek renderētas kā apzīmējums “Mantojums/bezmaksas”, nevis `$0`, atspoguļojot taupīšanas izsekošanas modeli.
 
-### Saistītās Izmaksu apakšlapas
+### Saistīto izmaksu apakšlapas
 
-Izmaksu sadaļā ir pieejamas arī šādas lapas (visas zem `/dashboard/costs/`):
+Izmaksu apgabalā atrodas arī (visi zem `/dashboard/costs/`):
 
-- **Cenu noteikšana** (`/dashboard/costs/pricing`) — katra modeļa cenu skatīšana un pārrakstīšana (attēlo
-  koplietoto cenu noteikšanas cilni).
-- **Budžets** (`/dashboard/costs/budget`) — izdevumu ierobežojumu iestatīšana katram tvērumam (attēlo koplietoto
-  Budžeta cilni).
-- **Kvotas koplietošana** (`/dashboard/costs/quota-share`) — koplietoto kvotu kopas un izlietojuma ātruma
-  skati.
+- **Cenu noteikšana** (`/dashboard/costs/pricing`) — skatīt un ignorēt katra modeļa cenas (renderē koplietoto cilni Cenas).
+- **Budžets** (`/dashboard/costs/budget`) — iestata tēriņu ierobežojumus katrai jomai (renderē koplietojamo cilni Budžets).
+- **Kvotas daļa** (`/dashboard/costs/quota-share`) — koplietojamo kvotu kopas un degšanas ātruma skati.
 
 ---
 
@@ -164,7 +151,7 @@ Visām šīm darbībām ir nepieciešama pārvaldības autentifikācija (loopbac
 
 ### Lietojuma un izmaksu analīze
 
-| Metode | Gala punkts              | Mērķis                                                                                                                                                                  |
+| Metode | Galapunkts               | Mērķis                                                                                                                                                                  |
 | ------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET`  | `/api/usage/analytics`   | Pilna cost/usage analītika: kopsavilkums, dienas tendence, pēc provider/model/API key/account/tier. Vaicājums: `range`, `startDate`, `endDate`, `apiKeyIds`, `presets`. |
 | `GET`  | `/api/usage/utilization` | Katra nodrošinātāja kvotas izlietojums laika gaitā. Vaicājums: `range` (`1h`/`24h`/`7d`/`30d`), `provider`.                                                             |
@@ -175,7 +162,7 @@ Visām šīm darbībām ir nepieciešama pārvaldības autentifikācija (loopbac
 
 ### Budžeti
 
-| Metode | Gala punkts              | Mērķis                                                                                                     |
+| Metode | Galapunkts               | Mērķis                                                                                                     |
 | ------ | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | `GET`  | `/api/usage/budget`      | Izmaksu kopsavilkums + budžeta pārbaude vienai API atslēgai (nepieciešams `apiKeyId` vaicājuma parametrs). |
 | `POST` | `/api/usage/budget`      | Iestatiet daily/weekly/monthly USD ierobežojumus + brīdinājuma slieksni API taustiņam.                     |
@@ -185,20 +172,20 @@ Visām šīm darbībām ir nepieciešama pārvaldības autentifikācija (loopbac
 
 ### Cenu noteikšana
 
-| Metode   | Gala punkts             | Mērķis                                                                                                                                                                 |
-| -------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Apvienotā četru slāņu cenu noteikšana (lietotājs, modeļi.dev, LiteLLM, noklusējuma iestatījumi). `?includeSources=1` atgriež `pricing` + `sourceMap`.                  |
-| `PATCH`  | `/api/pricing`          | Ignorēt `{ provider: { model: { input, output, cached, … } } }` cenas.                                                                                                 |
-| `DELETE` | `/api/pricing`          | Noņemt lietotāja cenu ignorēšanu (pēc izvēles, izmantojot `?provider=&model=` tvērumu); sinhronizētie tarifi vai iebūvētie noklusējuma iestatījumi paliek kā rezerves. |
-| `GET`    | `/api/pricing/defaults` | Rādīt noklusējuma per-1M atkāpšanās rādītājus.                                                                                                                         |
-| `GET`    | `/api/pricing/models`   | Cenas noteiktas pēc modeļa.                                                                                                                                            |
-| `POST`   | `/api/pricing/sync`     | Aktivizējiet manuālu sinhronizāciju no ārējiem avotiem (LiteLLM).                                                                                                      |
-| `GET`    | `/api/pricing/sync`     | Pašreizējais sinhronizācijas statuss.                                                                                                                                  |
-| `DELETE` | `/api/pricing/sync`     | Notīrīt tikai LiteLLM sinhronizētās cenas (`pricing_synced`); modeļi.dev dati ir atsevišķi.                                                                            |
+| Metode   | Galapunkts              | Mērķis                                                                                                                                                                                |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/pricing`          | Apvienotā piecu slāņu cenu noteikšana (lietotājs, pakalpojumu sniedzēju katalogs, models.dev, LiteLLM, noklusējuma iestatījumi). `?includeSources=1` atgriež `pricing` + `sourceMap`. |
+| `PATCH`  | `/api/pricing`          | Ignorēt `{ provider: { model: { input, output, cached, … } } }` cenas.                                                                                                                |
+| `DELETE` | `/api/pricing`          | Noņemt lietotāja cenu ignorēšanu (pēc izvēles, izmantojot `?provider=&model=` tvērumu); sinhronizētie tarifi vai iebūvētie noklusējuma iestatījumi paliek kā rezerves.                |
+| `GET`    | `/api/pricing/defaults` | Rādīt noklusējuma per-1M atkāpšanās rādītājus.                                                                                                                                        |
+| `GET`    | `/api/pricing/models`   | Cenas noteiktas pēc modeļa.                                                                                                                                                           |
+| `POST`   | `/api/pricing/sync`     | Aktivizējiet manuālu sinhronizāciju no ārējiem avotiem (LiteLLM).                                                                                                                     |
+| `GET`    | `/api/pricing/sync`     | Pašreizējais sinhronizācijas statuss.                                                                                                                                                 |
+| `DELETE` | `/api/pricing/sync`     | Notīrīt tikai LiteLLM sinhronizētās cenas (`pricing_synced`); modeļi.dev dati ir atsevišķi.                                                                                           |
 
 ### Citi ar izmaksām saistīti galapunkti
 
-| Metode | Gala punkts                   | Mērķis                                                                                     |
+| Metode | Galapunkts                    | Mērķis                                                                                     |
 | ------ | ----------------------------- | ------------------------------------------------------------------------------------------ |
 | `GET`  | `/api/free-tier/summary`      | Bezmaksas modeļa marķiera kopsummas, izmantotas šajā mēnesī un atlikušās bezmaksas kvotas. |
 | `GET`  | `/api/quota/pools/[id]/usage` | Izmantošana dalītai kvotu kopai.                                                           |
@@ -218,7 +205,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Kolonnas: grupa, pieprasījumi, marķieri in/out, izmaksas (USD) un % no kopsummas. Beigās tiek izdrukāta kopējā summa (nospiesta ar `--quiet` vai `--output json`).
@@ -227,18 +214,18 @@ Kolonnas: grupa, pieprasījumi, marķieri in/out, izmaksas (USD) un % no kopsumm
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Palaidiet `omniroute usage agy` ierīcē, kurā pierakstāties pakalpojumā Antigravity CLI. Tas pārsūta [vietējās kvotas pārskatu](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) no `agy usage`. Gan `--json`, gan `--output json` atgriež sākotnējo JSON atbildi. Pārskats pieder kontam, kurā esat pierakstījies vietējā CLI. Iegādāto kredītu atlikumiem atveriet vietējo [`/credits` paneli](https://antigravity.google/docs/cli/commands/credits/). Kredīta izmantošana ir izvēlēta. Iespējojiet [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) Antigravity CLI iestatījumos piemērotam personīgajam kontam, lai tērētu kredītus pēc plāna kvotas beigām.
@@ -251,7 +238,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` skan `GET /api/pricing/defaults`. Lai rediģētu atsevišķu modeļu cenas, izmantojiet** Cenu noteikšana** informācijas paneļa lapa vai `PATCH /api/pricing`.

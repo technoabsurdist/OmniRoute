@@ -104,7 +104,8 @@ Cumasaítear athimirt nuair a fhilleann `requiresReasoningReplay(provider, model
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; fanann leagan `-nothink` eisiata)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -156,12 +157,13 @@ Nochtann an taisce dhá chríochphointe faoi `src/app/api/cache/reasoning/route.
 
 ## Nótaí Oibriúcháin
 
-- **Glanta:** Glanann `cleanupReasoningCache()` iontrálacha cuimhne imithe in éag agus ritheann `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Glaonn oibrithe seiceála sláinte air seo go tréimhsiúil.
+- **Glanta:** Glanann `cleanupReasoningCache()` iontrálacha cuimhne atá imithe in éag agus ritheann `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Glaonn oibrithe seiceála sláinte air seo go tréimhsiúil.
 - **Aisghabháil tuairteála:** Tar éis atosú, tá an chuimhne folamh ach tá iontrálacha neamhéagtha fós ag an DB. Is é an chéad chuardach le haghaidh `tool_call_id` tugtha ná buille DB ; is amas cuimhne iad cuardaigh ina dhiaidh sin.
-- **Nóta uasghrádaithe:** úsáideann iontrálacha a d’fhan roimh an athrú ainmspás provider/model an achoimre roimhe sin agus ní meaitseálann siad a thuilleadh; fanann siad i SQLite go dtí go dtéann a 2 h TTL in éag agus go ndéantar iad a ghlanadh suas ansin.
+- **Nóta uasghrádaithe:** úsáideann iontrálacha a d’fhan roimh an athrú ainmspás provider/model an achoimre roimhe sin agus ní meaitseálann siad a thuilleadh; fanann siad i SQLite go dtí go n-éagann a 2 h TTL agus go ndéantar iad a ghlanadh suas ansin.
 - **Gan réasúnaíocht, gan taisce:** Filleann `cacheReasoningFromAssistantMessage` `0` nuair nach bhfuil aon réimse `reasoning_content` / `reasoning` ag teachtaireacht an chúntóra, mar sin ní chosnaíonn freagraí neamhsmaoinimh rud ar bith.
-- **Tá geata ag scríobh freisin:** Ní ghlaonn an dá shuíomh glaonna in `chatCore.ts` (neamhshruthaithe agus sruthú) ach ar `cacheReasoningFromAssistantMessage()` nuair a bhíonn `requiresReasoningReplay(provider, model)` `true` — mar an gcéanna leis na seiceálacha taobh léite. Ní stopann suiteálacha nach dteagmháil le soláthraí athimeartha go brách ag íoc as an scríobh, an nuashonrú innéacs, agus an try/catch ar gach freagra réasúnaíochta.
+- **Tá geata ag scríobh freisin:** Ní ghlaonn an dá shuíomh glaonna in `chatCore.ts` (neamhshruthaithe agus sruthú) ach ar `cacheReasoningFromAssistantMessage()` nuair a bhíonn `requiresReasoningReplay(provider, model)` `true` — mar an gcéanna leis na seiceálacha taobh léite. Ní stopann suiteálacha nach mbíonn teagmháil le soláthraí athimeartha go brách ag íoc as an scríobh, an nuashonrú innéacs, agus an try/catch ar gach freagra réasúnaíochta.
 - **Soláthraithe neamhdhian:** Nuair is `requiresReasoningReplay` é `false` agus is é OpenAI, an t-aistritheoir an spriocfhormáid** stiallacha** ní ghlacann aon réimse `reasoning_content` ó theachtaireachtaí amach — OpenAI Críochnaithe Comhrá leis.
+- **Caomhnú faille Qwen4:** Tá réamhshocrú `preserve_thinking` Qwen4 ar siúl, agus glacann NVIDIA/Inferway le `reasoning_content` macalla ar ais ar chasadh uirlisí leantacha. Coinníonn na samhlacha seo fíor- client/translated nó réasúnaíocht gafa ar stair uirlisí formáid OpenAI agus athsheinntear smaointeoireacht thaisce ar stair uirlisí sprioc-Sprioc Claude, cé go bhfanann leagan `-nothink` eisiata agus ní fhaigheann óstaigh neamhdhian aon áitshealbhóir sintéiseach ar chailleann taisce do cheachtar den dá spriocfhormáid.
 
 ## Úinéireacht Teimhneach-Réasúnach Muse
 

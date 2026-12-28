@@ -4,16 +4,16 @@
 
 ---
 
-> **Fil-qosor**: OmniRoute juża **SQLite bil-ġurnalar WAL** bħala l-ħażna primarja tiegħu, b’kriptaġġ **AES-256-GCM** għad-data maħżuna għal oqsma sensittivi. Din il-gwida tkopri l-iskema, il-migrazzjonijiet, il-backup/irkupru, u l-proċeduri operattivi.
+> **TL;DR** : OmniRoute juża**SQLite ma WAL journaling** bħala maħżen primarju tagħha, bil**AES-256-GCM** encryption waqt il-mistrieħ għal oqsma sensittivi. Din il-gwida tkopri l-iskema, migrazzjonijiet, backup/recovery, u runbooks operattivi.
 
 **Sorsi:**
 
-- `src/lib/db/core.ts` — istanza unika + SCHEMA_SQL (17-il tabella bażi)
-- `src/lib/db/migrationRunner.ts` — migrazzjonijiet bil-verżjonijiet
-- `src/lib/db/migrations/` — 167 fajl SQL bil-verżjonijiet
-- `src/lib/db/encryption.ts` — funzjonijiet ta’ għajnuna għall-kriptaġġ
-- `src/lib/db/backup.ts` — esportazzjoni/importazzjoni tal-backup
-- `src/lib/db/healthCheck.ts` — dijanjostika tal-istat tas-sistema
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (tabelli bażi)
+- `src/lib/db/migrationRunner.ts` — versioned migrations
+- `src/lib/db/migrations/` — versioned SQL files
+- `src/lib/db/encryption.ts` — encryption helpers
+- `src/lib/db/backup.ts` — backup export/import
+- `src/lib/db/healthCheck.ts` — health diagnostics
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Arkitettura tal-Moduli tad-Dominju
+## Arkitettura tal-Modulu tad-Dominju
 
-Id-database ta' OmniRoute għandha **110 moduli TypeScript tal-ogħla livell** f'`src/lib/db/`. Kull modulu tad-dominju:
+Il-kodiċi tad-database ta'OmniRoute jgħix f'moduli TypeScript tal-ogħla livell `src/lib/db/`. Kull modulu tad-dominju:
 
-- Huwa responsabbli għal tabella speċifika waħda jew aktar
-- Jesporta funzjonijiet CRUD ittajpjati
-- Qatt ma jaċċessa t-tabelli ta' modulu ieħor
-- Juża `getDbInstance()` minn `core.ts` biex jaċċessa d-DB
+- Jippossjedi tabelli speċifiċi waħda jew aktar
+- Esportazzjonijiet ittajpjat funzjonijiet CRUD
+- Qatt ma tmiss it-tabelli ta' modulu ieħor
+- Juża `getDbInstance()` minn `core.ts` biex jaċċessa ż DB
 
-### Il-110 Moduli tad-DB tal-Ogħla Livell
+### Moduli DB tal-Oghla Livell
 
-OmniRoute għandu **110 fajls TypeScript tal-ogħla livell** f'`src/lib/db/`. Hawn taħt hawn kampjun tal-moduli ewlenin; ara l-lista tad-direttorju għal-lista sħiħa:
+Hawn taħt hemm kampjun tal-moduli ewlenin; ara d-direttorju `src/lib/db/` għal-lista kompleta:
 
-| Modulu                  | Tabelli                                                        | Responsabbiltà                                                                             |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `providers.ts`          | `provider_connections`                                         | Reġistrazzjoni u kredenzjali tal-fornituri permezz ta' OAuth/API key                       |
-| `models.ts`             | `key_value` (data tal-mudelli)                                 | Definizzjonijiet, kapaċitajiet u prezzijiet tal-mudelli                                    |
-| `combos.ts`             | `combos`                                                       | Konfigurazzjonijiet u ordni tar-routing tal-combos                                         |
-| `apiKeys.ts`            | `api_keys`                                                     | Ċiklu tal-ħajja tal-API keys, scopes u traċċar tal-kwoti                                   |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfigurazzjoni tas-sistema u maħżen KV kondiviż                                           |
-| `backup.ts`             | —                                                              | Operazzjonijiet ta' esportazzjoni/importazzjoni tal-backup                                 |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurazzjonijiet tal-proxy u regoli tar-routing                                         |
-| `prompts.ts`            | `prompt_templates`                                             | Mudelli ta' prompts li jistgħu jerġgħu jintużaw u verżjonar                                |
-| `webhooks.ts`           | `webhooks`                                                     | Abbonamenti u logs tal-webhooks immexxija minn avvenimenti                                 |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Reġistrazzjoni tal-awditjar għal kull request (fakultattiva, volum għoli)                  |
-| `domainState.ts`        | `domain_*` (5 tabelli)                                         | Baġits tad-dominju, circuit breakers, lockouts, ktajjen ta' fallback u storja tal-ispejjeż |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API keys fil-whitelist għal MCP/A2A                                                        |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Użu storiku tal-kwoti                                                                      |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Jimmappja l-mudelli għall-combos predefiniti                                               |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Stat persistenti speċifiku għas-CLI                                                        |
-| `encryption.ts`         | —                                                              | Helpers għall-kriptaġġ/dekriptaġġ tal-fields                                               |
-| `readCache.ts`          | —                                                              | Cache fil-memorja għal operazzjonijiet b'ħafna qari                                        |
-| `secrets.ts`            | `key_value` (entrati kriptati)                                 | Ħażna kriptata tas-sigrieti                                                                |
-| `stateReset.ts`         | —                                                              | Tħassir/reset tal-istat tad-DB għall-ittestjar                                             |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Kuntest tas-sessjoni għat-trasferiment bejn l-aġenti                                       |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Traċċar tal-użu                                                                            |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfigurazzjoni tal-kompressjoni                                                           |
+| Modulu                  | Tabelli                                                        | Responsabbiltà                                                                          |
+| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API key provider reġistrazzjoni u kredenzjali                                     |
+| `models.ts`             | `key_value` (data tal-mudell)                                  | Definizzjonijiet tal-mudell, kapaċitajiet, prezzijiet                                   |
+| `combos.ts`             | `combos`                                                       | Konfigurazzjonijiet ta 'routing Combo u ordnijiet                                       |
+| `apiKeys.ts`            | `api_keys`                                                     | ċiklu tal-ħajja taċ-ċavetta API, ambiti, traċċar tal-kwota                              |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfigurazzjoni tas-sistema u maħżen KV kondiviż                                        |
+| `backup.ts`             | —                                                              | Backup export/import operazzjonijiet                                                    |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurazzjonijiet tal-prokura u regoli tar-routing                                    |
+| `prompts.ts`            | `prompt_templates`                                             | Mudelli fil-pront li jistgħu jerġgħu jintużaw, verżjonijiet                             |
+| `webhooks.ts`           | `webhooks`                                                     | Abbonamenti u zkuk tal-webhook immexxija mill-avvenimenti                               |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Logging tal-awditjar għal kull talba (fakultattiv, volum għoli)                         |
+| `domainState.ts`        | `domain_*`                                                     | Baġits ta 'dominju, circuit breakers, lockouts, ktajjen ta' riżerva, storja ta 'spejjeż |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Whitelisted API keys for MCP/A2A                                                        |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Użu storiku tal-kwota                                                                   |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Ippjana mudelli għal defaults combo                                                     |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Stat persistenti speċifiku għall-CLI                                                    |
+| `encryption.ts`         | —                                                              | Helpers ghal encrypting/decrypting fields                                               |
+| `readCache.ts`          | —                                                              | Cache fil-memorja għal ops li jinqraw ħafna                                             |
+| `secrets.ts`            | `key_value` (entrati encrypted)                                | Ħażna sigrieta kriptata                                                                 |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB stat għall-ittestjar                                                      |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Il-kuntest tas-sessjoni għall-għoti tal-aġent                                           |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Traċċar tal-użu                                                                         |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfigurazzjoni tal-kompressjoni                                                        |
 
-### Konfini tal-Moduli
+### Konfini tal-Modulu
 
-Regola arkitettonika ewlenija: **il-moduli ma jaċċessawx direttament it-tabelli ta' xulxin**. Biex taħdem bid-data ta' modulu ieħor, importa l-funzjoni minn dak il-modulu.
+Regola arkitettonika ewlenija:** il-moduli ma jaċċessawx it-tabelli ta' xulxin direttament** . Biex taħdem ma 'data ta' modulu ieħor, importa l-funzjoni minn dak il-modulu.
 
 ```ts
-// ❌ ĦAŻIN: SQL dirett minn modulu ieħor
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ TAJJEB: uża l-funzjoni tal-modulu providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Din ir-regola tiġi infurzata permezz tar-rieżami tal-code — m'hemm l-ebda verifika statika, iżda l-ksur jiġi mmarkat.
+Din ir-regola hija infurzata minn reviżjoni tal-kodiċi — m'hemm l-ebda kontroll statiku, iżda vjolazzjonijiet huma mmarkati.
 
 ---
 
-## Skema Bażi (17-il tabella)
+## Skema Bażi
 
-`core.ts` jiddefinixxi s-17-il tabella bażi f’`SCHEMA_SQL`. Dawn jinħolqu mill-migrazzjoni `001_initial_schema.sql` u jiffurmaw l-iskema ewlenija.
+`core.ts` jiddefinixxi t-tabelli bażi `SCHEMA_SQL` u joħloqhom meta jiftaħ id-database, qabel ma jibdew il-migrazzjonijiet. Il-migrazzjoni `001_initial_schema.sql` hija għalhekk irreġistrata bħala diġà applikata.
 
-### Tabelli Ewlenin (maħluqa fil-migrazzjoni inizjali)
+### Tabelli tal-qalba
 
-| Tabella                    | Għan                                                | Kolonni ewlenin                                                         |
-| -------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Kredenzjali tal-fornitur (kriptaġġati)              | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Informazzjoni dwar ir-routing tan-nodi tal-fornitur | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Ħażna KV ġenerali                                   | `namespace`, `key`, `value`                                             |
-| `combos`                   | Definizzjonijiet tal-kombinazzjonijiet tar-routing  | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Ċwievet tal-API għall-gateway                       | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Metadata tal-bażi tad-data                          | `key`, `value`                                                          |
-| `usage_history`            | Rekords tal-użu tat-talbiet                         | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Payloads u tweġibiet tat-talbiet                    | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Logs tat-talbiet tal-proxy                          | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Ktajjen mill-mudell għall-fornitur                  | `model`, `chain`                                                        |
-| `domain_budgets`           | Baġits tal-infiq għal kull dominju                  | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Storja tar-risettjar tal-baġit                      | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Traċċar tal-ispejjeż għal kull dominju              | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Stat tal-limitu tar-rata tad-dominju                | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Stat tas-circuit breaker għal kull dominju          | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Cache tat-tweġibiet tal-LLM                         | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Snapshots storiċi tal-kwota                         | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Tabella                    | Għan                                              | Kolonni ewlenin                                                         |
+| -------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Kredenzjali tal-fornitur (kriptjati)              | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Informazzjoni dwar ir-rotta tan-node tal-fornitur | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | General KV store                                  | `namespace`, `key`, `value`                                             |
+| `combos`                   | Definizzjonijiet ta' kombinazzjoni tar-rotot      | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API ċwievet għall-gateway                         | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Metadata tad-database                             | `key`, `value`                                                          |
+| `usage_history`            | Itlob rekords tal-użu                             | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Itlob payloads u tweġibiet                        | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Reġistri tat-talbiet tal-prokura                  | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Ktajjen minn mudell għal fornitur                 | `model`, `chain`                                                        |
+| `domain_budgets`           | Baġits jonfqu għal kull dominju                   | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Storja mill-ġdid tal-baġit                        | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Traċċar tal-ispiża għal kull dominju              | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Stat tal-limitu tar-rata tad-dominju              | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Stat ta' circuit breaker għal kull dominju        | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM rispons cache                                 | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Snapshots storiċi tal-kwota                       | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API mudelli ewlenin                               | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Tabelli Addizzjonali (miżjuda minn migrazzjonijiet sussegwenti)
+### Tabelli Addizzjonali (miżjuda minn migrazzjonijiet aktar tard)
 
 Migrazzjonijiet sussegwenti jżidu tabelli bħal:
 
-- `cli_tool_state` (migrazzjoni 011) — stat tal-għodda CLI
-- Tabelli `mcp_*` — awditjar tas-server MCP
-- Tabelli `a2a_*` — stat tal-kompiti A2A
-- Tabelli `usage_*` — traċċar tal-użu
-- Tabelli `plugin_*` — sistema tal-plugins
-- `skill_executions` — storja tal-eżekuzzjoni tal-ħiliet
-- Tabelli `memory_*` — sistema tal-memorja
-- Tabelli `compression_*` — sistema tal-kompressjoni
-- Tabelli `webhook_*` — log tal-konsenja tal-webhooks
-- Tabelli `acp_*` — Protokoll tal-Klijent tal-Aġent
-- Tabelli `oneproxy_*` — suq ta’ 1proxy
-- `proxy_assignments` — rabtiet tal-ambitu tal-proxy
-- `detailed_call_artifacts` — metadata tal-artefatti tal-log tas-sejħiet
-- `quota_alert_history` — awditjar tat-twissijiet dwar il-kwota
-- `command_code_auth_sessions` — sessjonijiet OAuth ta’ Command Code
+- `cli_tool_state` (migrazzjoni 011) — CLI tool state
+- `mcp_*` tables — MCP server audit
+- `a2a_*` tables — A2A task state
+- `usage_*` tables — usage tracking
+- `plugin_*` tables — plugin system
+- `skill_executions` — skill execution history
+- `memory_*` tables — memorja sistema
+- `compression_*` tabelli — sistema ta 'kompressjoni
+- `webhook_*` tables — webhook delivery log
+- `acp_*` tables — Agent Client Protocol
+- `oneproxy_*` tables — 1proxy marketplace
+- `proxy_assignments` — proxy scope bindings
+- `detailed_call_artifacts` — metadata artifacts log tas-sejħiet
+- `quota_alert_history` — quota alert audit
+- `command_code_auth_sessions` — Kmand Code OAuth sessjonijiet
 
-Il-lista sħiħa ta’ madwar 30+ tabella tinsab f’`src/lib/db/migrations/`.
+Il-lista sħiħa tat-tabelli tinsab fi `src/lib/db/migrations/`.
 
 ---
 
@@ -579,16 +580,16 @@ Jekk jirritorna xi ħaġa oħra għajr `ok`, **ieqaf uża d-database immedjatame
 
 ## Irkupru minn Diżastru
 
-### Xenarju 1: Il-Fajl WAL Intilef
+### Xenarju 1: WAL File Mitluf
 
-Il-fajl `-wal` huwa nieqes, iżda `-shm` u d-DB prinċipali għadhom intatti:
+Il-fajl `-wal` huwa nieqes iżda `-shm` u DB prinċipali huma intatti:
 
 ```bash
-# Jirkupra awtomatikament mal-ftuħ li jmiss
+# Recovers automatically on next open
 omniroute
 ```
 
-Jekk SQLite ma jkunx jista’ jirkupra awtomatikament:
+Jekk SQLite ma tistax tirkupra awtomatikament:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Xenarju 2: Il-Fajl tad-DB Prinċipali Ġarrab Ħsara
+### Xenarju 2: Main DB File Korrotta
 
 Irrestawra mill-backup:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` iniżżel biss arkivju sħiħ `.tar.gz` minn server li jkun qed jaħdem
-(`GET /api/db-backups/exportAll`, hija meħtieġa kredenzjali ta’ operatur); ma jirrestawra xejn.
+`omniroute sync pull [outPath]` jniżżel biss arkivju `.tar.gz` sħiħ minn server li jkun qed jaħdem (`GET /api/db-backups/exportAll`, kredenzjali tal-operatur meħtieġa); ma tirrestawra xejn.
 
-### Xenarju 3: Iċ-Ċavetta tal-Kriptaġġ Intilfet
+### Xenarju 3: Ċavetta ta' Encryption Mitlufa
 
-**L-ebda rkupru mhu possibbli** mingħajr iċ-ċavetta. Il-kampijiet kriptati ma jistgħux jinqraw. Erġa’ żid il-fornituri kollha manwalment bi kredenzjali ġodda.
+**Ebda rkupru possibbli** mingħajr iċ-ċavetta. L-oqsma encrypted ma jistgħux jinqraw. Erġa' żid il-fornituri kollha manwalment b'kredenzjali ġodda.
 
-> **Mitigazzjoni**: Dejjem agħmel backup separat taċ-ċavetta tal-kriptaġġ, idealment f’maniġer tal-passwords jew KMS.
+> **Mitigazzjoni** : Dejjem agħmel backup taċ-ċavetta tal-kriptaġġ separatament, idealment f'maniġer tal-password jew KMS.
 
-### Xenarju 4: Id-Diska Mimlija
+### Xenarju 4: Disk Sħiħ
 
-SQLite se jirritorna żbalji `SQLITE_FULL`. Illibera spazju fuq id-diska, imbagħad:
+SQLite se jirritorna żbalji `SQLITE_FULL`. Spazju ħieles fuq id-diska, imbagħad:
 
 ```bash
-# Oħloq checkpoint tal-WAL biex tillibera l-ispazju
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,7 +722,7 @@ Biex tevita dan, dejjem ittestja l-migrazzjonijiet fuq kopja l-ewwel.
 
 ## Ara Wkoll
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — tabelli tal-użu
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — monitoraġġ tal-istat
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — fluss tar-rilaxx
-- Sors: `src/lib/db/` (80+ fajl, ~25K linja ta’ kodiċi)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — usage tables
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — sorveljanza tas-saħħa
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — release flow
+- Sors: `src/lib/db/`

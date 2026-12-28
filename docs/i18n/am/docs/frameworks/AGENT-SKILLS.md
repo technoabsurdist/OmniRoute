@@ -147,30 +147,30 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 
 ### API ችሎታ (23)
 
-| ID                     | አካባቢ                | የመግቢያ ነጥብ                         |
-| :--------------------- | :------------------ | :-------------------------------- |
-| `omni-auth`            | ኦውት                 | Auth + ክፍለ ጊዜ አስተዳደር              |
-| `omni-providers`       | አቅራቢዎች              | የአቅራቢ ግንኙነት አስተዳደር                |
-| `omni-models`          | ሞዴሎች                | የሞዴል ካታሎግ እና ችሎታዎች                |
-| `omni-combos-routing`  | combos-መንገድ         | ጥምር የማዞሪያ ስልቶች                    |
-| `omni-api-keys`        | api-keys            | API ቁልፍ አስተዳደር                    |
-| `omni-usage-logs`      | የአጠቃቀም-ምዝግብ ማስታወሻዎች | የአጠቃቀም እና የወጪ ምዝግብ ማስታወሻዎች        |
-| `omni-budget`          | በጀት                 | የበጀት ጠባቂዎች                        |
-| `omni-settings`        | ቅንብሮች               | ዓለም አቀፍ ቅንብሮች                     |
-| `omni-proxies`         | ፕሮክሲዎች              | ተኪ ገንዳ አስተዳደር                     |
-| `omni-cache`           | መሸጎጫ                | የትርጉም + ፈጣን መሸጎጫ                  |
-| `omni-compression`     | መጭመቅ                | የአውድ መጭመቂያ ሞተሮች                   |
-| `omni-context-rtk`     | አውድ-rtk             | RTK መጭመቂያ                         |
-| `omni-resilience`      | የመቋቋም ችሎታ           | የወረዳ የሚላተም + cooldowns            |
-| `omni-cli-tools`       | cli-መሳሪያዎች          | CLI መሳሪያዎች REST proxy             |
-| `omni-tunnels`         | ዋሻዎች                | ዋሻ አስተዳደር                         |
-| `omni-sync-cloud`      | ማመሳሰል-ደመና           | የደመና ማመሳሰል                        |
-| `omni-db-backups`      | db-ምትኬዎች            | የውሂብ ጎታ ምትኬዎች                     |
-| `omni-webhooks`        | የድር መንጠቆዎች          | Webhook ክስተት ላኪ                   |
-| `omni-mcp`             | mcp                 | MCP አገልጋይ (110 መሳሪያዎች ፣ 3 ማጓጓዣዎች) |
-| `omni-agents-a2a`      | agents-a2a          | A2A ወኪል ፕሮቶኮል                     |
-| `omni-version-manager` | ስሪት-አቀናባሪ           | ስሪት እና የዝማኔ አስተዳደር                |
-| `omni-inference`       | ማመዛዘን               | ቀጥተኛ ማጠቃለያ / ማጠናቀቅ                |
+| ID                     | አካባቢ                | የመግቢያ ነጥብ                        |
+| :--------------------- | :------------------ | :------------------------------- |
+| `omni-auth`            | ኦውት                 | Auth + ክፍለ ጊዜ አስተዳደር             |
+| `omni-providers`       | አቅራቢዎች              | የአቅራቢ ግንኙነት አስተዳደር               |
+| `omni-models`          | ሞዴሎች                | የሞዴል ካታሎግ እና ችሎታዎች               |
+| `omni-combos-routing`  | combos-መንገድ         | ጥምር የማዞሪያ ስልቶች                   |
+| `omni-api-keys`        | api-keys            | API ቁልፍ አስተዳደር                   |
+| `omni-usage-logs`      | የአጠቃቀም-ምዝግብ ማስታወሻዎች | የአጠቃቀም እና የወጪ ምዝግብ ማስታወሻዎች       |
+| `omni-budget`          | በጀት                 | የበጀት ጠባቂዎች                       |
+| `omni-settings`        | ቅንብሮች               | ዓለም አቀፍ ቅንብሮች                    |
+| `omni-proxies`         | ፕሮክሲዎች              | ተኪ ገንዳ አስተዳደር                    |
+| `omni-cache`           | መሸጎጫ                | የትርጉም + ፈጣን መሸጎጫ                 |
+| `omni-compression`     | መጭመቅ                | የአውድ መጭመቂያ ሞተሮች                  |
+| `omni-context-rtk`     | አውድ-rtk             | RTK መጭመቂያ                        |
+| `omni-resilience`      | የመቋቋም ችሎታ           | የወረዳ የሚላተም + cooldowns           |
+| `omni-cli-tools`       | cli-መሳሪያዎች          | CLI መሳሪያዎች REST proxy            |
+| `omni-tunnels`         | ዋሻዎች                | ዋሻ አስተዳደር                        |
+| `omni-sync-cloud`      | ማመሳሰል-ደመና           | የደመና ማመሳሰል                       |
+| `omni-db-backups`      | db-ምትኬዎች            | የውሂብ ጎታ ምትኬዎች                    |
+| `omni-webhooks`        | የድር መንጠቆዎች          | Webhook ክስተት ላኪ                  |
+| `omni-mcp`             | mcp                 | MCP አገልጋይ (stdio፣ SSE፣ HTTP ዥረት) |
+| `omni-agents-a2a`      | agents-a2a          | A2A ወኪል ፕሮቶኮል                    |
+| `omni-version-manager` | ስሪት-አቀናባሪ           | ስሪት እና የዝማኔ አስተዳደር               |
+| `omni-inference`       | ማመዛዘን               | ቀጥተኛ ማጠቃለያ / ማጠናቀቅ               |
 
 ### CLI ችሎታ (21)
 

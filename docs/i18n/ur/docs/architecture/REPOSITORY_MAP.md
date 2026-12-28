@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | فائل        | مقصد                                                                    |
 | ----------- | ----------------------------------------------------------------------- |
 | `AGENTS.md` | ہر AI اسسٹنٹ کے لیے سچائی کا واحد ذریعہ: کنونشنز، کوالٹی گیٹس، سخت اصول |
-| `CLAUDE.md` | کلاڈ کوڈ – مخصوص ڈیلٹا؛ `AGENTS.md` درآمد کرتا ہے۔                      |
+| `CLAUDE.md` | Claude کوڈ- مخصوص ڈیلٹا؛ `AGENTS.md` درآمد کرتا ہے۔                     |
 | `GEMINI.md` | جیمنی مخصوص ڈیلٹا؛ واپس `AGENTS.md` کی طرف اشارہ کرتا ہے۔               |
 
 نیسٹڈ گائیڈز بھی اس کوڈ کے آگے موجود ہیں جو وہ بیان کرتے ہیں: `open-sse/services/AGENTS.md` اور `src/lib/db/AGENTS.md`۔
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | صرف کور `complexity` + `max-lines-per-function` کے ساتھ اسٹینڈ اسٹون ترتیب (ٹیسٹ کے ذریعہ استعمال کیا جاتا ہے) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier قواعد اور اخراج                                                                                       |
 | `.editorconfig`                           | ایڈیٹر ڈیفالٹس (2-اسپیس انڈینٹیشن)                                                                             |
-| `.markdownlint.json`                      | ایڈوائزری مارک ڈاون لنٹ (`npm run lint:md`)                                                                    |
+| `.markdownlint.json`                      | ایڈوائزری مارک ڈاون لنٹ (`npm run lint:md`)، فائلیں یہ `.markdownlint-cli2.jsonc` میں چھوڑ دیتی ہیں۔           |
 | `.vale.ini`                               | مشورتی نثر لنٹ (`npm run lint:prose`)، `.vale/` میں ذخیرہ الفاظ                                                |
 
 ### ٹیسٹ، تشخیص اور کوریج
@@ -170,7 +170,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `.env.selfhost.example`     | `docker-compose.selfhost.yml` کے لیے سانچہ                           |
 | `.env.homolog.example`      | ہومولوگیشن رنر کے لیے سانچہ (`npm run homolog`)                      |
 | `.env.devin-bridge.example` | Devin پل سیٹ اپ کے لیے env فائل کی مثال                              |
-| `.i18n-state.json`          | ترجمے کی بڑھتی ہوئی حالت (ماخذ ہیشز فی دستاویز اور مقامی)            |
+| `.i18n-state.json`          | ترجمے کی بڑھتی ہوئی حالت (ماخذ ہیشز فی دستاویز اور لوکیل)            |
 | `news.json`                 | ڈیش بورڈ کے ذریعے پڑھا جانے والا مقامی اعلان فیڈ (اسکیما v2)         |
 
 ---
@@ -265,7 +265,7 @@ API راستے `Route → CORS → Zod validation → optional auth → policy �
 | راستہ                 | مقصد                                                                                                                    |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `db/core.ts`          | `getDbInstance()` سنگلٹن (WAL جرنلنگ)                                                                                   |
-| `db/migrations/`      | نمبر دار، غیرمعمولی `.sql` منتقلی (تحریر کے وقت 281 فائلیں؛ `check-migration-numbering.mjs` گارڈز نمبرنگ)               |
+| `db/migrations/`      | شمار شدہ، غیرمعمولی `.sql` منتقلی (تحریر کے وقت 281 فائلیں؛ `check-migration-numbering.mjs` گارڈز نمبرنگ)               |
 | `db/migrationRunner/` | نقل مکانی کرنے والا                                                                                                     |
 | `db/adapters/`        | SQLite ڈرائیور اڈاپٹر (better-sqlite3, node: sqlite , bun: sqlite , sql.js)                                             |
 | `db/repositories/`    | SQLite ریپوزٹری کے نفاذ (combos، کھیل کے میدان کے پیش سیٹ، روٹنگ کی تشکیل)                                              |
@@ -286,7 +286,7 @@ API راستے `Route → CORS → Zod validation → optional auth → policy �
 | `shared/constants/`                                            | فراہم کنندہ کیٹلاگ (`providers.ts`)، روٹنگ کی حکمت عملی، CLI ٹولز، آئیکن میپ، اپ اسٹریم ہیڈر ڈینی لسٹ، …                                             |
 | `shared/validation/`                                           | Zod اسکیما اور توثیق مددگار                                                                                                                          |
 | `shared/utils/`                                                | سرکٹ بریکر، API-key auth، بازیافت ٹائم آؤٹ، فیچر فلیگ، …                                                                                             |
-| `shared/middleware/`, `network/`, `services/`, `hooks/`        | چیٹ ایڈمیشن مڈل ویئر، نیٹ ورک ہیلپرز، کلائنٹ سروسز، React ہکس                                                                                        |
+| `shared/middleware/`, `network/`, `services/`, `hooks/`        | چیٹ داخلہ مڈل ویئر، نیٹ ورک مددگار، کلائنٹ کی خدمات، React ہکس                                                                                       |
 
 ---
 

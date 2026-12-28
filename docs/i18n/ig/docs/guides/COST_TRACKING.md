@@ -43,13 +43,14 @@ N'ihi na ọnụọgụ ahụ bụ atụmatụ:
 Ọnụ ahịa na-abịa site na tebụl ọnụahịa ejikọtara na [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), n'usoro nke ụzọ a (** mbụ kacha elu** ):
 
 1. **Onye ọrụ gafere** ọnụ ahịa — edobere na dashboard ma ọ bụ site na `PATCH /api/pricing` (ebe aha `pricing` ).
-2. **ụdị.dev mmekọrịta** ọnụahịa — enwetara site na `https://models.dev/api.json` (ebe aha `models_dev_pricing` ).
-3. **LiteLLM sync** ọnụ ahịa — sitere na `model_prices_and_context_window.json` ọha LiteLLM(ebe aha `pricing_synced` ).
-4. **Edebere koodu siri ike** ọnụego — ebugara na [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
+2. **Katalọgụ onye na-eweta** — ọnụahịa onye na-eweta na-ebipụta maka ụdị nke ya na `/v1/models`, echekwara ya na ndepụta ụdị mgbe ebubata ma ọ bụ mekọrịta ya. Naanị maka ndị na-enye ndị ntinye ndekọ aha ha setịpụrụ `catalogPricing`, n'ihi na katalọgụ ekwenyeghị na unit ahụ. Taa nke ahụ bụ FreeTheAi. Mgbe akaụntụ hụrụ ọnụ ahịa dị iche iche maka ihe nlereanya, a na-eji ọnụego kachasị elu nke ụdị ọ bụla.
+3. **ụdị.dev mmekọrịta** ọnụahịa — enwetara site na `https://models.dev/api.json` (ebe aha `models_dev_pricing` ).
+4. **LiteLLM sync** ọnụ ahịa — sitere na `model_prices_and_context_window.json` ọha LiteLLM(ebe aha `pricing_synced` ).
+5. **Edebere koodu siri ike** ọnụego — ebugara na [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
 
-Maka otu provider/model, ụkpụrụ sitere na ọkwa dị elu-ebute ụzọ na-edegharị ubi dakọtara na ọkwa dị ala; Oghere ndị na-anọghị na oyi akwa dị elu ka nwere ike isi na oyi akwa dị ala pụta. A na-edozi usoro ahụ ọbụlagodi mgbe ọrụ mmekọrịta abụọ nke onwe ha na-arụ n'otu oge. `GET /api/pricing?includeSources=1` na-eweghachi `pricing` na `sourceMap`, nke akara ụdịdị ha (`user`, `modelsDev`, `litellm`, `default`) na-achọpụta oyi akwa kacha dị mkpa nwere ụdị ahụ.
+Maka otu provider/model, ụkpụrụ sitere na ọkwa dị elu-ebute ụzọ na-edegharị ubi dakọtara na ọkwa dị ala; Oghere ndị na-anọghị na oyi akwa dị elu ka nwere ike isi na oyi akwa dị ala pụta. A na-edozi usoro ahụ ọbụlagodi mgbe ọrụ mmekọrịta abụọ nke onwe ha na-arụ n'otu oge. `GET /api/pricing?includeSources=1` na-eweghachi `pricing` na `sourceMap`, nke akara ngosi nke ụdị ya (`user`, `catalog`, `modelsDev`, `litellm`, `default`) na-achọpụta oyi akwa kachasị elu nwere ụdị ahụ.
 
-**LiteLLM sync** abanyela, enwere nkwarụ site na ndabara. Ngbanwe gburugburu ya (lee [`.env.example`](../../.env.example) ) bụ:
+**LiteLLM sync** bụ Nwepu-nbanye, nwere nkwarụ na ndabara. Ngbanwe gburugburu ya (lee [`.env.example`](../../.env.example) ) bụ:
 
 | Env var                 | Ọdabara   | Ebumnuche                                                                        |
 | ----------------------- | --------- | -------------------------------------------------------------------------------- |
@@ -59,10 +60,10 @@ Maka otu provider/model, ụkpụrụ sitere na ọkwa dị elu-ebute ụzọ na
 
 **ụdị.dev mmekọrịta** dị iche na mmekọrịta LiteLLM ma nweekwa nkwarụ na ndabara. Kwado ya na Ntọala (models.dev sync) ma ọ bụ jiri mgbanwe ndị a:
 
-| Env var                    | Ọdabara      | Ebumnuche                                                                                                                                  |
-| -------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `MODELS_DEV_SYNC_ENABLED`  | _(Edobeghi)_ | Ewepụghị ntọala na-esogharị ngbanwe ntọala; `1/true/on/yes` na-agbanyụ ma gbanyụọ `0/false/off/no` (ọbụlagodi na ntọala na-enyere ya aka). |
-| `MODELS_DEV_SYNC_INTERVAL` | `86400`      | Model.dev ndabara na nkeji oge mmekọrịta na sekọnd (kwa ụbọchị).                                                                           |
+| Env var                    | Ọdabara      | Ebumnuche                                                                                                                            |
+| -------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `MODELS_DEV_SYNC_ENABLED`  | _(Edobeghi)_ | Iweghachite na-esochi ngbanwe ntọala; `1/true/on/yes` na-agbanyụ ma gbanyụọ `0/false/off/no` (ọbụlagodi na ntọala na-enyere ya aka). |
+| `MODELS_DEV_SYNC_INTERVAL` | `86400`      | Model.dev ndabara na nkeji oge mmekọrịta na sekọnd (kwa ụbọchị).                                                                     |
 
 `PRICING_SYNC_SOURCES` eme** ọ bụghị** mee ka ụdịdị.dev; ọ na-ejikwa naanị LiteLLM mmekọrịta. Ihichapụ onye ọrụ mbugharị anaghị ekpochapụ oghere aha synced ; oyi akwa ọnụahịa dịnụ na-adị irè. Maka ụdị akwụghị ụgwọ, lelee ma ntọala mmekọrịta yana `sourceMap` tupu ịtinye mbugharị akwụkwọ ntuziaka.
 
@@ -87,16 +88,16 @@ A na-ebu ụzọ hazie aha ụdịdị (ntụgharị ụzọ ndị na-eweta ụz
 
   | Env var                             | Ọdabara | Ebumnuche                               |
   | ----------------------------------- | ------- | --------------------------------------- |
-  | `OMNIROUTE_SPEND_FLUSH_INTERVAL_MS` | `60000` | Ghichaa nkeji oge n'ime millisekọnd.    |
+  | `OMNIROUTE_SPEND_FLUSH_INTERVAL_MS` | `60000` | Ghichaa oge n'ime millisekọnd.          |
   | `OMNIROUTE_SPEND_MAX_BUFFER_SIZE`   | `1000`  | Ndenye kacha echekwabara tupu ịsachapụ. |
 
 Ọnụ ego na-ahọrọ kpọmkwem ụgwọ a na-akọ na onye na-eweta (`provider_cost_usd`), wee nweta ọnụ ahịa ọnụahịa katalọgụ (`calculated_cost_usd`), wee nwetaghachi akara ngosi site na katalọgụ dị ugbu a. A naghị akwụkwa ụgwọ echekwabara ọzọ site na ọnụọgụ akara ha. Ahịrị naanị token ka na-agbanwe mgbe ọnụahịa katalọgụ ha gbanwere.
 
 ### OCR na ntinye
 
-- Arịrịọ `/v1/ocr` na-aga nke ọma na-eji `usage_info.pages_processed` elu, ọ bụghị oke ihu akwụkwọ a rịọrọ ma ọ bụ ọnụọgụ nke ihe ibe eweghachiri. Atụmatụ ahụ bụ ibe × `ocr_cost_per_page` ( USD/page zuru oke ,** ọ bụghị** USD/million).
+- Arịrịọ `/v1/ocr` na-aga nke ọma na-eji `usage_info.pages_processed` elu, ọ bụghị oke ihu akwụkwọ a rịọrọ ma ọ bụ ọnụọgụ nke ihe ibe eweghachiri. Atụmatụ ahụ bụ ibe × `ocr_cost_per_page` ( USD/page zuru oke,** ọ bụghị** USD/million).
 - Arịrịọ nwere nkọwa akwụkwọ ma ọ bụ bounding-box chọrọ tarifu `ocr_cost_per_annotated_page` dị iche. Na-enweghị ya, ọnụ ahịa na-anọgide na-amaghị; A naghị edochi tarifu OCR nkịtị.
-- LiteLLM mekọrịta maapụ mpaghara `annotation_cost_per_page` nke elu ya ka ọ bụrụ `ocr_cost_per_annotated_page`, na-ejigide uru USD/page zuru oke yana ndenye naanị nkọwa, gụnyere efu efu. A na-enye ubi canonical na-ebute ụzọ; eleghara ụkpụrụ utu aha na-ezighi ezi anya. Mbufe ọnụ ahịa onye ọrụ na-ejigide ụzọ ha kwesịrị ekwesị. Hụ [igodo ọnụahịa LiteLLM's OCR](https://docs.litellm.ai/docs/providers/mistral_batches#batch-ocr-cost-tracking).
+- LiteLLM mekọrịta maapụ mpaghara `annotation_cost_per_page` nke elu ya ka ọ bụrụ `ocr_cost_per_annotated_page`, na-ejigide uru USD/page zuru oke yana ndenye naanị nkọwa, gụnyere efu efu. A na-enye ubi canonical na-ebute ụzọ; eleghara ụkpụrụ utu aha na-ezighi ezi anya. Ịkwụ ụgwọ ọnụahịa onye ọrụ na-ejigide ụzọ ha kwesịrị ekwesị. Hụ [igodo ọnụahịa LiteLLM's OCR](https://docs.litellm.ai/docs/providers/mistral_batches#batch-ocr-cost-tracking).
 - ojiji OCR na-echekwa ọnụ ọgụgụ ibe, ọnụ ahịa otu, ọnụ ahịa USD gbakọọ, igodo API na njikọ ahọpụtara. Agaghị egosipụta ibe dị ka akara. Ndekọ oku nwere metadata ịgba ụgwọ, ọ bụghị akwụkwọ URLs, PDF bytes ma ọ bụ ederede ewepụtara.
 - Arịrịọ `/v1/embeddings` na-aga nke ọma dekọọ otu ahịrị ojiji n'otu ogbe anụ ahụ, gụnyere batches dị iche iche emechara n'otu millisecond. Ụgwọ ndị na-enye ndị na-eweta akụkọ na-ebute ụzọ karịa atụmatụ token; ihe mkpuchi combo anaghị atụkwasị ụgwọ.
 - Akụkọ ihe eji eme ihe, nyocha ọnụ ahịa, windo provider/account, oke imefu igodo API, akwụkwọ ndekọ ọnụ ahịa arịrịọ na mpịakọta ojiji kwa ụbọchị gụnyere ụgwọ ndị a. Igodo enweghị ndekọ na-ejigide ndekọ ọnụọgụgụ na-ejigideghị ederede isi mmalite.
@@ -112,48 +113,35 @@ Nke a bụ naanị ndekọ ego n'ihu. Enweghị ike iwulite oku OCR/embedding oc
 - N'oge nleba anya ahụ, nzaghachi ọdịyo nwere `X-OmniRoute-Cost-Status: pending` na enweghị isi okwu nzaghachi-ọnụ. Ebubo ikpeazụ ya pụtara na akụkọ ojiji, nyocha na akwụkwọ ndekọ aha mgbe emechara ya. Ọ bụrụ na metadata adịghị, a na-eji foto tarifu ahaziri ahazi; ma ọ bụghị ya, ọnụ ahịa na-anọ amaghị.
 - Sekọnd, mkpụrụedemede na ọnụ ọgụgụ onyonyo nwere ngalaba ịgba ụgwọ dị iche iche, ọ dịghị mgbe ọnụọgụ token adịgboroja. Akaụntụ na-ejigide naanị ojiji ọnụọgụ, ọ bụghị ederede okwu, transcript ma ọ bụ bytes onyonyo. Mwepu onyonyo enweghị ọnụ ahịa dị adị anaghị agbanwe agbanwe: tarifu onyonyo efu na-efu adịghị ekpochi igodo nwere oke ọhụrụ, yana nzaghachi na-ewepụ nkụnye eji isi mee ọnụ ahịa karịa ikwuwapụta oku a n'efu. Ọdịda ụlọ ahịa ọnụahịa ka na-ejigide ihe akaebe ojiji maka mmanye emechiri emechi.
 
-Enweghị ụgwọ speech/image akụkọ ihe mere eme echepụtara ma ọ bụ mejuo azụ. Ịgba ụgwọ ndị na-enye ndị na-eweta ọrụ ka bụ ntụaka maka akwụkwọ ọnụahịa yana maka oku nke akwụghị ụgwọ ya.
+Ọ nweghị ụgwọ speech/image akụkọ ihe mere eme echepụtara ma ọ bụ mejupụta azụ. Ịgba ụgwọ ndị na-enye ndị na-eweta ọrụ ka bụ ntụaka maka akwụkwọ ọnụahịa yana maka oku nke akwụghị ụgwọ ya.
 
 ---
 
-## Dashboard: ibe Costs
+## Dashboard: ibe ọnụ ahịa
 
-Ibe **Costs** dị na `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Nlele ya bụ isi bụ taabụ **Cost Overview**
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-nke na-ebunye ihe niile site na `GET /api/usage/analytics`.
+Nke** Ọnụ ego** ibe ebi na `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Isi echiche ya bụ** Nchịkọta ọnụ ahịa** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), nke na-ebu ihe niile site na `GET /api/usage/analytics`.
 
 Ihe ọ na-egosi:
 
-- **Taịl mmefu** — ego mmefu e mere atụmatụ ya maka _Taa (1d)_, _7d_, _30d_, na
-  oge ahọpụtara. Ihe nhọpụta oke oge: `7d`, `30d`, `90d`, `all`.
-- **Metrik ndị bụ isi** — arịrịọ n'ime oge ahụ, ndị na-eweta ọrụ na-arụ ọrụ, ụdịdị na-arụ ọrụ,
-  nkezi ọnụahịa kwa arịrịọ.
-- **Cost Explorer** — tebụl enwere ike ịhazi/nzacha nke a chịkọtara dịka **onye na-eweta ọrụ**, **ụdịdị**,
-  **API key**, **akaụntụ**, ma ọ bụ **ọkwa ọrụ**, yana ọnụahịa, arịrịọ, token, nkezi
-  ọnụahịa/arịrịọ, na pasent nke oke mkpokọta.
-- **Ojiji token** — mkpokọta / token ntinye / token mmepụta na oke ntinye:mmepụta.
-- **Ịrụmọrụ routing** — ọnụọgụ fallback, ọnụego fallback, na mkpuchi ụdịdị a rịọrọ.
-- **Amụma kwa ọnwa** — na-eme atụmatụ mmefu ruo ngwụcha ọnwa site na nkezi kwa ụbọchị n'oge na-adịbeghị anya.
-- **Ntụnyere oge** — mgbanwe pasent n'etiti ọkara mbụ na ọkara nke abụọ nke oge ahụ.
-- **Chaatị** — usoro ọnụahịa kwa ụbọchị, oke onye na-eweta ọrụ (pai), ndị na-eweta ọrụ kacha elu, ụdịdị kacha elu, ọnụahịa
-  dịka API key, ọnụahịa dịka akaụntụ, ụkpụrụ ojiji kwa izu, na heatmap mmemme.
-- **Mbupụ** — budata oge dị ugbu a dịka **CSV** ma ọ bụ **JSON** (bọtịnụ ndị ahụ na-apụta
-  ozugbo enwere data ọnụahịa karịrị efu).
+- **Wepụta taịlị** — mere atụmatụ imefu maka _Taa (1d)_, _7d_, _30d_, yana windo ahọpụtara. Nhọrọ mpaghara: `7d`, `30d`, `90d`, `all`.
+- **metrik isi okwu** arịrịọ — na mpio, ndị na-enye ọrụ, ụdị arụ ọrụ, nkezi ọnụ ahịa kwa arịrịọ.
+- **Ọnụ ahịa Explorer** — a sortable/filterable okpokoro agbakọtara** onye na-eweta** ,** ihe nlereanya** ,** igodo API** ,** akaụntụ** , ma ọ bụ** ọkwa ọrụ** , na ọnụ ahịa, arịrịọ, akara ngosi, avg cost/request, na òkè nke mkpokọta %.
+- **Ojiji token** ngụkọta — / ntinye / mmepụta akara na ntinye: oke mmepụta.
+- **Ịrụ ọrụ nhazi** — ngụghachi azụ, ọnụego ndaghachi azụ, yana mkpuchi ihe nlereanya achọrọ.
+- **Amụma kwa ọnwa** — mmefu nke ọnwa a ruo ugbu a, gbakwunyere nkezi kwa ụbọchị na nso nso a maka ụbọchị ọ bụla fọdụrụ n'ọnwa ahụ.
+- **Ntụnyere oge** — % mgbanwe n'etiti nkera mbụ na nke abụọ nke windo.
+- **Chart** — na-eri ọnụ kwa ụbọchị, òkè onye na-eweta (achịcha), ndị na-eweta kacha elu, ụdị kachasị elu, ọnụ ahịa site na igodo API, ọnụ ahịa site na akaụntụ, ụkpụrụ ojiji kwa izu, na map okpomọkụ.
+- **Mbupụ** — budata windo dị ugbu a dị ka**CSV** ma ọ bụ**JSON** (bọtịnụ ndị ahụ na-apụta ozugbo enwere data ọnụ ahịa na-abụghị efu).
 
-Mgbe enweghị okporo ụzọ akwụnyere ọnụahịa, ahịrị na-egosi akara "Nke ochie / N'efu" kama `$0`,
-nke na-egosipụta ụdị savings-tracker.
+Mgbe enweghị ọnụ ahịa okporo ụzọ, ahịrị na-eme ka akara "Legacy / Free" kama `$0`, na-egosipụta ụdị nchekwa ego-tracker.
 
-### Ibe nta Costs ndị metụtara ya
+### Ọnụ ego ndị emetụtara ibe ibe
 
-Mpaghara Costs nwekwara ihe ndị a (ha niile dị n'okpuru `/dashboard/costs/`):
+Mpaghara ọnụ ahịa na-akwadokwa (niile n'okpuru `/dashboard/costs/`):
 
-- **Pricing** (`/dashboard/costs/pricing`) — lee ma gbanwee ọnụahịa kwa ụdịdị (na-egosi
-  taabụ Pricing a na-ekekọrịta).
-- **Budget** (`/dashboard/costs/budget`) — tọọ oke mmefu kwa scope (na-egosi taabụ
-  Budget a na-ekekọrịta).
-- **Quota Share** (`/dashboard/costs/quota-share`) — pool quota a na-ekekọrịta na nlele burn-rate.
+- **Ịnye ọnụ ahịa** (`/dashboard/costs/pricing`) nlele — wee wezuga ọnụahịa ụdịrị ọ bụla (na-enye taabụ ọnụahịa nkekọrịta).
+- **mmefu ego** (`/dashboard/costs/budget`) — setịpụrụ oke mmefu ego ọ bụla (na-akọwapụta taabụ Budget nkekọrịta).
+- **Oke òkè** (`/dashboard/costs/quota-share`) — ọdọ mmiri nkekọrịta oke na nlele ọnụego ọkụ.
 
 ---
 
@@ -184,16 +172,16 @@ Ihe ndị a niile chọrọ nyocha njikwa (loopback/JWT, site na `requireManagem
 
 ### Ịnye ọnụ ahịa
 
-| Usoro    | Ebe njedebe             | Ebumnuche                                                                                                                                                   |
-| -------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Ejikọtara ọnụ ọnụ ahịa oyi akwa anọ (onye ọrụ, model.dev, LiteLLM, ndabara). `?includeSources=1` na-alaghachi `pricing` + `sourceMap`.                      |
-| `PATCH`  | `/api/pricing`          | Wepụ ọnụahịa maka `{ provider: { model: { input, output, cached, … } } }`.                                                                                  |
-| `DELETE` | `/api/pricing`          | Wepu ihe nbibi nke ọnụ ahịa onye ọrụ (nhọrọ nke `?provider=&model=` kpuchiri ya); Ọnụego emekọrịtara ma ọ bụ ndabara arụnyere n'ime ka dị ka ndaghachi azụ. |
-| `GET`    | `/api/pricing/defaults` | Gosi ndabara ndabara ndabara per-1M.                                                                                                                        |
-| `GET`    | `/api/pricing/models`   | E ji ihe nlereanya kpọchiri ọnụ ahịa.                                                                                                                       |
-| `POST`   | `/api/pricing/sync`     | Kpalite mmekọrịta akwụkwọ ntuziaka sitere na isi mmalite mpụga (LiteLLM).                                                                                   |
-| `GET`    | `/api/pricing/sync`     | Ọkwa mmekọrịta dị ugbu a.                                                                                                                                   |
-| `DELETE` | `/api/pricing/sync`     | Kpochapụ naanị ọnụ ahịa emekọrịtara ọnụ LiteLLM (`pricing_synced`); model.dev data dị iche.                                                                 |
+| Usoro    | Ebe njedebe             | Ebumnuche                                                                                                                                                      |
+| -------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/pricing`          | Ejikọtara ọnụ ọnụ ahịa oyi akwa ise (onye ọrụ, katalọgụ onye na-eweta, model.dev, LiteLLM, defined). `?includeSources=1` na-alaghachi `pricing` + `sourceMap`. |
+| `PATCH`  | `/api/pricing`          | Wepụ ọnụahịa maka `{ provider: { model: { input, output, cached, … } } }`.                                                                                     |
+| `DELETE` | `/api/pricing`          | Wepu ihe nbibi nke ọnụ ahịa onye ọrụ (nhọrọ nke `?provider=&model=` kpuchiri ya); Ọnụego emekọrịtara ma ọ bụ ndabara arụnyere n'ime ka dị ka ndaghachi azụ.    |
+| `GET`    | `/api/pricing/defaults` | Gosi ndabara ndabara ndabara per-1M.                                                                                                                           |
+| `GET`    | `/api/pricing/models`   | E ji ihe nlereanya kpọchiri ọnụ ahịa.                                                                                                                          |
+| `POST`   | `/api/pricing/sync`     | Kpalite mmekọrịta akwụkwọ ntuziaka sitere na isi mmalite mpụga (LiteLLM).                                                                                      |
+| `GET`    | `/api/pricing/sync`     | Ọkwa mmekọrịta dị ugbu a.                                                                                                                                      |
+| `DELETE` | `/api/pricing/sync`     | Kpochapụ naanị ọnụ ahịa emekọrịtara ọnụ LiteLLM (`pricing_synced`); model.dev data dị iche.                                                                    |
 
 ### Ebe njedebe ndị ọzọ bara uru
 
@@ -217,7 +205,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Ogidi: otu, arịrịọ, akara in/out, ọnụ ahịa (USD), na % nke mkpokọta. A na-ebipụta nnukwu ahịrị na njedebe (jiri `--quiet` ma ọ bụ `--output json` kwụsịrị).
@@ -226,18 +214,18 @@ Ogidi: otu, arịrịọ, akara in/out, ọnụ ahịa (USD), na % nke mkpokọt
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Gbaa `omniroute usage agy` na igwe ebe ị na-abanye na Antigravity CLI. Ọ na-ebuga [akụkọ oke ala](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) sitere na `agy usage`. Ma `--json` na `--output json` na-eweghachi nzaghachi JSON nke ala. Akụkọ a bụ nke akaụntụ abanyela na CLI mpaghara ahụ. Maka nguzozi kredit zụrụ, mepee [panel `/credits`](https://antigravity.google/docs/cli/commands/credits/) nke ala. Iji kredit bụ Nwepu. Kwado [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) na ntọala Antigravity CLI maka akaụntụ nkeonwe tozuru oke iji mefu kredit mgbe oke atụmatụ gị gwụchara.
@@ -250,7 +238,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` na-agụ `GET /api/pricing/defaults`. Iji dezie ọnụ ahịa ụdị onye ọ bụla, jiri ya** Ịnye ọnụ ahịa** ibe dashboard ma ọ bụ `PATCH /api/pricing`.

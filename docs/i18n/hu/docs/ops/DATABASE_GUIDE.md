@@ -4,16 +4,16 @@
 
 ---
 
-> **TL;DR**: Az OmniRoute elsődleges adattárként **WAL naplózást használó SQLite-ot** alkalmaz, az érzékeny mezők nyugalmi állapotú titkosításához pedig **AES-256-GCM** titkosítást használ. Ez az útmutató az adatbázissémát, a migrációkat, a biztonsági mentést és helyreállítást, valamint az üzemeltetési eljárásokat ismerteti.
+> **TL;DR** : OmniRoute használ**SQLite WAL naplózással** mint elsődleges üzlete, a**AES-256-GCM** nyugalmi titkosítás az érzékeny mezőkhöz. Ez az útmutató lefedi a sémát, az áttelepítéseket, backup/recovery és a működési runbookokat.
 
 **Források:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 alaptábla)
-- `src/lib/db/migrationRunner.ts` — verziózott migrációk
-- `src/lib/db/migrations/` — 167 verziózott SQL-fájl
-- `src/lib/db/encryption.ts` — titkosítási segédfüggvények
-- `src/lib/db/backup.ts` — biztonsági mentések exportálása/importálása
-- `src/lib/db/healthCheck.ts` — állapotdiagnosztika
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (alaptáblázatok)
+- `src/lib/db/migrationRunner.ts` — verziójú migráció
+- `src/lib/db/migrations/` — verziójú SQL fájlok
+- `src/lib/db/encryption.ts` — titkosítási segítők
+- `src/lib/db/backup.ts` — biztonsági mentés export/import
+- `src/lib/db/healthCheck.ts` — egészségügyi diagnosztika
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Tartományi modularchitektúra
+## Domain modul architektúra
 
-Az OmniRoute adatbázisa **110 legfelső szintű TypeScript-modult** tartalmaz a `src/lib/db/` könyvtárban. Minden tartományi modul:
+OmniRoute adatbáziskódja `src/lib/db/` legfelső szintű TypeScript moduljaiban él. Minden domain modul:
 
-- Egy vagy több konkrét táblát kezel
-- Típusbiztos CRUD-függvényeket exportál
-- Soha nem fér hozzá más modulok tábláihoz
-- A `core.ts` fájlból származó `getDbInstance()` függvényt használja az adatbázis eléréséhez
+- Egy vagy több meghatározott táblázat tulajdonosa
+- A beírt CRUD függvényeket exportálja
+- Soha ne érintse meg egy másik modul asztalait
+- `getDbInstance()` használja `core.ts` ből a DB eléréséhez
 
-### A 110 legfelső szintű adatbázismodul
+### Legfelső szintű DB modulok
 
-Az OmniRoute **110 legfelső szintű TypeScript-fájlt** tartalmaz a `src/lib/db/` könyvtárban. Az alábbiakban az alapvető modulokból látható egy válogatás; a teljes lista a könyvtár tartalomjegyzékében található:
+Az alábbiakban egy minta látható az alapvető modulokból; lásd a `src/lib/db/` könyvtárat a teljes listáért:
 
-| Modul                   | Táblák                                                         | Felelősségi kör                                                                         |
-| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Szolgáltatók regisztrációja és hitelesítő adatai OAuth/API-kulcs alapján                |
-| `models.ts`             | `key_value` (modelladatok)                                     | Modelldefiníciók, képességek, árazás                                                    |
-| `combos.ts`             | `combos`                                                       | Kombinált útválasztási konfigurációk és sorrend                                         |
-| `apiKeys.ts`            | `api_keys`                                                     | API-kulcsok életciklusa, hatókörei és kvótakövetése                                     |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Rendszerkonfiguráció és megosztott kulcs-érték-tároló                                   |
-| `backup.ts`             | —                                                              | Biztonsági mentések exportálási/importálási műveletei                                   |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxykonfigurációk és útválasztási szabályok                                            |
-| `prompts.ts`            | `prompt_templates`                                             | Újrafelhasználható prompt-sablonok és verziókezelés                                     |
-| `webhooks.ts`           | `webhooks`                                                     | Eseményvezérelt webhook-feliratkozások és naplók                                        |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Kérésenkénti auditnaplózás (opcionális, nagy adatmennyiségű)                            |
-| `domainState.ts`        | `domain_*` (5 tábla)                                           | Tartományi keretek, áramkör-megszakítók, kizárások, tartalékláncok és költségelőzmények |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Engedélyezési listán szereplő API-kulcsok az MCP/A2A számára                            |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Korábbi kvótahasználat                                                                  |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Modellek hozzárendelése alapértelmezett kombinációkhoz                                  |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-specifikus állandó állapot                                                          |
-| `encryption.ts`         | —                                                              | Segédfüggvények mezők titkosításához/visszafejtéséhez                                   |
-| `readCache.ts`          | —                                                              | Memórián belüli gyorsítótár az olvasásintenzív műveletekhez                             |
-| `secrets.ts`            | `key_value` (titkosított bejegyzések)                          | Titkosított bizalmasadat-tárolás                                                        |
-| `stateReset.ts`         | —                                                              | Az adatbázis-állapot törlése/visszaállítása teszteléshez                                |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Munkamenet-környezet az ügynökátadáshoz                                                 |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Használatkövetés                                                                        |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Tömörítési konfiguráció                                                                 |
+| Modul                   | Táblázatok                                                     | Felelősség                                                                      |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API kulcs szolgáltató regisztrációja és hitelesítő adatai                 |
+| `models.ts`             | `key_value` (modelladatok)                                     | Modelldefiníciók, képességek, árazás                                            |
+| `combos.ts`             | `combos`                                                       | Kombinált útválasztási konfigurációk és rendelés                                |
+| `apiKeys.ts`            | `api_keys`                                                     | API kulcs életciklusa, hatókörei, kvótakövetés                                  |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Rendszerkonfiguráció és megosztott KV áruház                                    |
+| `backup.ts`             | —                                                              | export/import műveletek biztonsági mentése                                      |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxy konfigurációk és útválasztási szabályok                                   |
+| `prompts.ts`            | `prompt_templates`                                             | Újrafelhasználható prompt sablonok, verziókezelés                               |
+| `webhooks.ts`           | `webhooks`                                                     | Eseményvezérelt webhook-előfizetések és naplók                                  |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Kérelemenkénti naplózás (nem kötelező, nagy mennyiség)                          |
+| `domainState.ts`        | `domain_*`                                                     | Domain költségvetések, megszakítók, kizárások, tartalék láncok, költségtörténet |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Az engedélyezőlistán szereplő API billentyűk MCP/A2A hez                        |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Történelmi kvótahasználat                                                       |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Modellek leképezése a kombinált alapértékekre                                   |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-specifikus állandó állapot                                                  |
+| `encryption.ts`         | —                                                              | Segédek encrypting/decrypting mezőkhöz                                          |
+| `readCache.ts`          | —                                                              | Memórián belüli gyorsítótár az olvasást igénylő műveletekhez                    |
+| `secrets.ts`            | `key_value` (titkosított bejegyzések)                          | Titkosított titkos tárhely                                                      |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB állapot teszteléshez                                              |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Munkamenet kontextus az ügynök átadáshoz                                        |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Használat nyomon követése                                                       |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Tömörítési konfig                                                               |
 
-### Modulhatárok
+### Modul határai
 
-Alapvető architekturális szabály: **a modulok nem férnek hozzá közvetlenül egymás tábláihoz**. Egy másik modul adatainak használatához az adott modul függvényét kell importálni.
+Egy alapvető építészeti szabály:** a modulok nem férnek hozzá közvetlenül egymás tábláihoz** . Egy másik modul adatainak kezeléséhez importálja a függvényt abból a modulból.
 
 ```ts
-// ❌ HELYTELEN: közvetlen SQL-lekérdezés egy másik modulból
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ HELYES: a providers modul függvényének használata
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Ezt a szabályt kódellenőrzéssel tartatják be — statikus ellenőrzés nincs, de a szabálysértéseket megjelölik.
+Ezt a szabályt a kódellenőrzés kényszeríti ki — nincs statikus ellenőrzés, de a megsértéseket megjelöli.
 
 ---
 
-## Alapséma (17 tábla)
+## Alapséma
 
-A `core.ts` definiálja a 17 alaptáblát a `SCHEMA_SQL` változóban. Ezeket a `001_initial_schema.sql` migráció hozza létre, és ezek alkotják az alapvető sémát.
+`core.ts` meghatározza az alaptáblázatokat `SCHEMA_SQL` ben, és létrehozza azokat az adatbázis megnyitásakor, az áttelepítések futtatása előtt. A `001_initial_schema.sql` migrációt ezért a rendszer már alkalmazottként rögzíti.
 
-### Alaptáblák (a kezdeti migráció hozza létre)
+### Alaptáblázatok
 
-| Tábla                      | Rendeltetés                                  | Fő oszlopok                                                             |
-| -------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Szolgáltatói hitelesítő adatok (titkosítva)  | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Szolgáltatói csomópontok útválasztási adatai | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Általános kulcs-érték-tároló                 | `namespace`, `key`, `value`                                             |
-| `combos`                   | Útválasztási kombinációk definíciói          | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | API-kulcsok az átjáróhoz                     | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Adatbázis-metaadatok                         | `key`, `value`                                                          |
-| `usage_history`            | Kéréshasználati rekordok                     | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Kérések tartalma és válaszai                 | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Proxykérések naplói                          | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Modell–szolgáltató tartalékláncok            | `model`, `chain`                                                        |
-| `domain_budgets`           | Tartományonkénti költségkeretek              | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Költségkeret-visszaállítási előzmények       | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Tartományonkénti költségkövetés              | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Tartományi sebességkorlátozás állapota       | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Áramkör-megszakító állapota tartományonként  | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM-válaszok gyorsítótára                    | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Korábbi kvótapillanatképek                   | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Táblázat                   | Cél                                            | Kulcsoszlopok                                                           |
+| -------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Szolgáltató hitelesítő adatai (titkosítva)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Szolgáltató csomópont-útválasztási információi | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Általános KV bolt                              | `namespace`, `key`, `value`                                             |
+| `combos`                   | Útválasztási kombinált definíciók              | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API kulcsok az átjáróhoz                       | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Adatbázis metaadatok                           | `key`, `value`                                                          |
+| `usage_history`            | Kérjen használati nyilvántartást               | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Kérjen rakományt és válaszokat                 | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Proxy kérések naplói                           | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Modell-szolgáltató láncok                      | `model`, `chain`                                                        |
+| `domain_budgets`           | Domainenkénti költségkeretek                   | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Költségkeret-visszaállítási előzmények         | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Domainenkénti költségkövetés                   | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Domainsebesség-korlát állapota                 | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | A megszakító állapota tartományonként          | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM válasz gyorsítótár                         | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Történelmi kvóta pillanatképek                 | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API kulcssablonok                              | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### További táblák (későbbi migrációk adják hozzá)
+### További táblák (későbbi áttelepítésekkel hozzáadva)
 
-A későbbi migrációk többek között az alábbi táblákat adják hozzá:
+A későbbi áttelepítések olyan táblázatokat adnak hozzá, mint például:
 
-- `cli_tool_state` (011-es migráció) — a CLI-eszköz állapota
-- `mcp_*` táblák — MCP-kiszolgálók auditálása
-- `a2a_*` táblák — A2A-feladatok állapota
-- `usage_*` táblák — használatkövetés
-- `plugin_*` táblák — beépülőmodul-rendszer
-- `skill_executions` — készség-végrehajtási előzmények
+- `cli_tool_state` (migráció 011) — CLI eszköz állapota
+- `mcp_*` táblák — MCP szerver audit
+- `a2a_*` táblák — A2A feladat állapota
+- `usage_*` táblázatok — használat követése
+- `plugin_*` táblázatok — bővítményrendszer
+- `skill_executions` — készség végrehajtás története
 - `memory_*` táblák — memóriarendszer
-- `compression_*` táblák — tömörítési rendszer
-- `webhook_*` táblák — webhook-kézbesítési napló
-- `acp_*` táblák — Agent Client Protocol
-- `oneproxy_*` táblák — 1proxy piactér
-- `proxy_assignments` — proxy-hatókörök hozzárendelései
-- `detailed_call_artifacts` — hívásnapló-melléktermékek metaadatai
-- `quota_alert_history` — kvótariasztások auditnaplója
-- `command_code_auth_sessions` — Command Code OAuth-munkamenetek
+- `compression_*` táblázatok — tömörítési rendszer
+- `webhook_*` táblázatok — webhook kézbesítési napló
+- `acp_*` tables — Agent Client Protocol
+- `oneproxy_*` táblázatok — 1proxy piactér
+- `proxy_assignments` — proxy hatókör kötések
+- `detailed_call_artifacts` — hívásnapló műtermékek metaadatai
+- `quota_alert_history` — kvóta riasztás audit
+- `command_code_auth_sessions` — Parancskód OAuth szekciók
 
-A több mint 30 táblát tartalmazó teljes lista a `src/lib/db/migrations/` könyvtárban található.
+A táblázatok teljes listája `src/lib/db/migrations/` nyelven található.
 
 ---
 
@@ -576,16 +577,16 @@ Ha az `ok` értéktől eltérő eredményt ad vissza, **azonnal hagyja abba az a
 
 ## Katasztrófa utáni helyreállítás
 
-### 1. forgatókönyv: A WAL-fájl elveszett
+### 1. forgatókönyv: WAL fájl elveszett
 
-A `-wal` fájl hiányzik, de a `-shm` fájl és a fő adatbázis sértetlen:
+A `-wal` fájl hiányzik, de `-shm` és a fő DB sértetlen:
 
 ```bash
-# A következő megnyitáskor automatikusan helyreáll
+# Recovers automatically on next open
 omniroute
 ```
 
-Ha az SQLite nem tudja automatikusan helyreállítani:
+Ha SQLite nem tud automatikusan helyreállni:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -593,29 +594,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### 2. forgatókönyv: A fő adatbázisfájl megsérült
+### 2. forgatókönyv: A fő DB fájl sérült
 
-Állítsa helyre biztonsági mentésből:
+Visszaállítás biztonsági másolatból:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-Az `omniroute sync pull [outPath]` csak egy teljes `.tar.gz` archívumot tölt le egy futó szerverről
-(`GET /api/db-backups/exportAll`, operátori hitelesítő adatok szükségesek); nem állít helyre semmit.
+`omniroute sync pull [outPath]` csak egy teljes `.tar.gz` archívumot tölt le egy futó szerverről (`GET /api/db-backups/exportAll`, operátori hitelesítés szükséges); nem állít vissza semmit.
 
 ### 3. forgatókönyv: A titkosítási kulcs elveszett
 
-A kulcs nélkül **nem lehetséges a helyreállítás**. A titkosított mezők olvashatatlanok. Adja hozzá újra manuálisan az összes szolgáltatót új hitelesítő adatokkal.
+**A helyreállítás nem lehetséges** kulcs nélkül. A titkosított mezők olvashatatlanok. Adjon hozzá minden szolgáltatót manuálisan új hitelesítő adatokkal.
 
-> **Kockázatcsökkentés**: Mindig készítsen külön biztonsági mentést a titkosítási kulcsról, lehetőleg egy jelszókezelőben vagy KMS-ben.
+> **Enyhítés** : Mindig külön készítsen biztonsági másolatot a titkosítási kulcsról, ideális esetben jelszókezelőben vagy KMS ban.
 
-### 4. forgatókönyv: Megtelt a lemez
+### 4. forgatókönyv: A lemez megtelt
 
-Az SQLite `SQLITE_FULL` hibákat ad vissza. Szabadítson fel lemezterületet, majd futtassa a következőt:
+SQLite `SQLITE_FULL` hibákat ad vissza. Szabad lemezterület, majd:
 
 ```bash
-# WAL-ellenőrzőpont létrehozása a lemezterület felszabadításához
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -721,5 +721,5 @@ Ennek megelőzéséhez a migrációkat először mindig egy másolaton tesztelje
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — használati táblák
 - [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — állapotfigyelés
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — kiadási folyamat
-- Forrás: `src/lib/db/` (több mint 80 fájl, ~25 ezer kódsor)
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — elengedési áramlás
+- Forrás: `src/lib/db/`

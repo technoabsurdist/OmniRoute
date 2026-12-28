@@ -4,16 +4,16 @@
 
 ---
 
-> **Kurzfassung**: OmniRoute verwendet **SQLite mit WAL-Journaling** als primären Datenspeicher und **AES-256-GCM** zur Verschlüsselung vertraulicher Felder im Ruhezustand. Dieser Leitfaden behandelt das Schema, Migrationen, Sicherung/Wiederherstellung und betriebliche Runbooks.
+> **TL;DR** : OmniRoute verwendet**SQLite mit WAL -Journaling** als Hauptgeschäft mit**AES-256-GCM** Verschlüsselung im Ruhezustand für sensible Felder. In diesem Leitfaden werden Schema, Migrationen, backup/recovery und operative Runbooks behandelt.
 
 **Quellen:**
 
-- `src/lib/db/core.ts` — Singleton + SCHEMA_SQL (17 Basistabellen)
+- `src/lib/db/core.ts` — Singleton + SCHEMA_SQL (Basistabellen)
 - `src/lib/db/migrationRunner.ts` — versionierte Migrationen
-- `src/lib/db/migrations/` — 167 versionierte SQL-Dateien
-- `src/lib/db/encryption.ts` — Hilfsfunktionen für die Verschlüsselung
-- `src/lib/db/backup.ts` — Export/Import von Sicherungen
-- `src/lib/db/healthCheck.ts` — Zustandsdiagnose
+- `src/lib/db/migrations/` — versionierte SQL Dateien
+- `src/lib/db/encryption.ts` — -Verschlüsselungshelfer
+- `src/lib/db/backup.ts` — Backup export/import
+- `src/lib/db/healthCheck.ts` — Gesundheitsdiagnose
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Architektur der Domänenmodule
+## Domänenmodularchitektur
 
-Die Datenbank von OmniRoute umfasst **110 TypeScript-Module auf oberster Ebene** in `src/lib/db/`. Jedes Domänenmodul:
+Der Datenbankcode von OmniRoute befindet sich in TypeScript -Modulen der obersten Ebene in `src/lib/db/`. Jedes Domänenmodul:
 
-- Ist für eine oder mehrere bestimmte Tabellen zuständig
-- Exportiert typisierte CRUD-Funktionen
-- Greift niemals auf die Tabellen eines anderen Moduls zu
-- Verwendet `getDbInstance()` aus `core.ts`, um auf die Datenbank zuzugreifen
+- Besitzt eine oder mehrere bestimmte Tabellen
+- Exportiert typisierte CRUD -Funktionen
+- Berührt niemals die Tische eines anderen Moduls
+- Verwendet `getDbInstance()` von `core.ts`, um auf DB zuzugreifen
 
-### Die 110 DB-Module auf oberster Ebene
+### DB -Module der obersten Ebene
 
-OmniRoute verfügt über **110 TypeScript-Dateien auf oberster Ebene** in `src/lib/db/`. Nachfolgend finden Sie eine Auswahl der Kernmodule; die vollständige Liste finden Sie in der Verzeichnisauflistung:
+Nachfolgend finden Sie eine Auswahl der Kernmodule. Die vollständige Liste finden Sie im `src/lib/db/` -Verzeichnis:
 
-| Modul                   | Tabellen                                                       | Zuständigkeit                                                                 |
-| ----------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Registrierung und Anmeldedaten von Anbietern per OAuth/API-Schlüssel          |
-| `models.ts`             | `key_value` (Modelldaten)                                      | Modelldefinitionen, Fähigkeiten und Preise                                    |
-| `combos.ts`             | `combos`                                                       | Konfigurationen und Reihenfolge des Combo-Routings                            |
-| `apiKeys.ts`            | `api_keys`                                                     | Lebenszyklus von API-Schlüsseln, Geltungsbereiche und Kontingentverfolgung    |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Systemkonfiguration und gemeinsam genutzter KV-Speicher                       |
-| `backup.ts`             | —                                                              | Operationen zum Exportieren und Importieren von Sicherungen                   |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxy-Konfigurationen und Routing-Regeln                                      |
-| `prompts.ts`            | `prompt_templates`                                             | Wiederverwendbare Prompt-Vorlagen und Versionierung                           |
-| `webhooks.ts`           | `webhooks`                                                     | Ereignisgesteuerte Webhook-Abonnements und Protokolle                         |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Audit-Protokollierung pro Anfrage (optional, hohes Volumen)                   |
-| `domainState.ts`        | `domain_*` (5 Tabellen)                                        | Domänenbudgets, Leistungsschalter, Sperren, Fallback-Ketten und Kostenverlauf |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Zulässige API-Schlüssel für MCP/A2A                                           |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historische Kontingentnutzung                                                 |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Zuordnung von Modellen zu Combo-Standardeinstellungen                         |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-spezifischer persistenter Zustand                                         |
-| `encryption.ts`         | —                                                              | Hilfsfunktionen zum Ver- und Entschlüsseln von Feldern                        |
-| `readCache.ts`          | —                                                              | In-Memory-Cache für leseintensive Operationen                                 |
-| `secrets.ts`            | `key_value` (verschlüsselte Einträge)                          | Verschlüsselte Speicherung geheimer Daten                                     |
-| `stateReset.ts`         | —                                                              | Löschen/Zurücksetzen des Datenbankzustands für Tests                          |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Sitzungskontext für die Übergabe zwischen Agenten                             |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Nutzungsverfolgung                                                            |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Komprimierungskonfiguration                                                   |
+| Modul                   | Tische                                                         | Verantwortung                                                                    |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | Registrierung und Anmeldeinformationen OAuth/API -Schlüsselanbieters             |
+| `models.ts`             | `key_value` (Modelldaten)                                      | Modelldefinitionen, Funktionen, Preise                                           |
+| `combos.ts`             | `combos`                                                       | Combo-Routing-Konfigurationen und -Reihenfolge                                   |
+| `apiKeys.ts`            | `api_keys`                                                     | API Schlüssellebenszyklus, Bereiche, Kontingentverfolgung                        |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Systemkonfiguration und gemeinsamer KV Speicher                                  |
+| `backup.ts`             | —                                                              | export/import Vorgänge sichern                                                   |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxy-Konfigurationen und Routing-Regeln                                         |
+| `prompts.ts`            | `prompt_templates`                                             | Wiederverwendbare Eingabeaufforderungsvorlagen, Versionierung                    |
+| `webhooks.ts`           | `webhooks`                                                     | Ereignisgesteuerte Webhook-Abonnements und Protokolle                            |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Audit-Protokollierung pro Anfrage (optional, hohes Volumen)                      |
+| `domainState.ts`        | `domain_*`                                                     | Domain-Budgets, Leistungsschalter, Aussperrungen, Fallback-Ketten, Kostenverlauf |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API -Schlüssel für MCP/A2A auf der Whitelist                                     |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historische Kontingentnutzung                                                    |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Ordnen Sie Modelle Combo-Standardwerten zu                                       |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-spezifischer persistenter Zustand                                            |
+| `encryption.ts`         | —                                                              | Helfer für encrypting/decrypting Felder                                          |
+| `readCache.ts`          | —                                                              | In-Memory-Cache für leseintensive Vorgänge                                       |
+| `secrets.ts`            | `key_value` (verschlüsselte Einträge)                          | Verschlüsselter geheimer Speicher                                                |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB Status zum Testen                                                  |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Sitzungskontext für die Agentenübergabe                                          |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Nutzungsverfolgung                                                               |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Komprimierungskonfiguration                                                      |
 
 ### Modulgrenzen
 
-Eine zentrale Architekturregel lautet: **Module greifen nicht direkt auf die Tabellen anderer Module zu**. Um mit den Daten eines anderen Moduls zu arbeiten, importieren Sie die Funktion aus diesem Modul.
+Eine zentrale Architekturregel:** Module greifen nicht direkt auf die Tabellen anderer zu** . Um mit den Daten eines anderen Moduls zu arbeiten, importieren Sie die Funktion aus diesem Modul.
 
 ```ts
-// ❌ FALSCH: direktes SQL aus einem anderen Modul
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ RICHTIG: Funktion des providers-Moduls verwenden
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Diese Regel wird bei Code-Reviews durchgesetzt — es gibt keine statische Prüfung, Verstöße werden jedoch beanstandet.
+Diese Regel wird durch die Codeüberprüfung erzwungen — es keine statische Prüfung gibt, aber Verstöße werden gekennzeichnet.
 
 ---
 
-## Basisschema (17 Tabellen)
+## Basisschema
 
-`core.ts` definiert die 17 Basistabellen in `SCHEMA_SQL`. Diese werden durch die Migration `001_initial_schema.sql` erstellt und bilden das Kernschema.
+`core.ts` definiert die Basistabellen in `SCHEMA_SQL` und erstellt sie beim Öffnen der Datenbank, bevor die Migrationen ausgeführt werden. Die Migration `001_initial_schema.sql` wird daher als bereits angewendet erfasst.
 
-### Kerntabellen (in der initialen Migration erstellt)
+### Kerntabellen
 
-| Tabelle                    | Zweck                                     | Schlüsselspalten                                                        |
-| -------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Provider-Anmeldedaten (verschlüsselt)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Routing-Informationen für Provider-Knoten | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Allgemeiner KV-Speicher                   | `namespace`, `key`, `value`                                             |
-| `combos`                   | Definitionen von Routing-Kombinationen    | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | API-Schlüssel für das Gateway             | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Datenbankmetadaten                        | `key`, `value`                                                          |
-| `usage_history`            | Datensätze zur Anfragenutzung             | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Anfrage-Payloads und Antworten            | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Protokolle von Proxy-Anfragen             | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Modell-zu-Provider-Ketten                 | `model`, `chain`                                                        |
-| `domain_budgets`           | Ausgabenbudgets pro Domäne                | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Verlauf der Budgetzurücksetzungen         | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Kostenverfolgung pro Domäne               | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Ratenbegrenzungsstatus der Domäne         | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Circuit-Breaker-Status pro Domäne         | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Cache für LLM-Antworten                   | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Historische Kontingent-Snapshots          | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Tisch                      | Zweck                                         | Schlüsselspalten                                                        |
+| -------------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Provider-Zugangsdaten (verschlüsselt)         | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Informationen zum Routing des Anbieterknotens | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Allgemeiner KV Laden                          | `namespace`, `key`, `value`                                             |
+| `combos`                   | Routing-Combo-Definitionen                    | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API -Schlüssel für das Gateway                | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Datenbankmetadaten                            | `key`, `value`                                                          |
+| `usage_history`            | Nutzungsaufzeichnungen anfordern              | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Fordern Sie Nutzlasten und Antworten an       | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Proxy-Anfrageprotokolle                       | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Modell-zu-Anbieter-Ketten                     | `model`, `chain`                                                        |
+| `domain_budgets`           | Ausgabenbudgets pro Domain                    | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Verlauf der Budgetrücksetzungen               | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Kostenverfolgung pro Domain                   | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Status der Domain-Ratenbegrenzung             | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Status des Leistungsschalters pro Domäne      | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM -Antwortcache                             | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Historische Quoten-Schnappschüsse             | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API -Schlüsselvorlagen                        | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Zusätzliche Tabellen (durch spätere Migrationen hinzugefügt)
+### Zusätzliche Tabellen (hinzugefügt durch spätere Migrationen)
 
-Nachfolgende Migrationen fügen unter anderem folgende Tabellen hinzu:
+Nachfolgende Migrationen fügen Tabellen hinzu wie:
 
-- `cli_tool_state` (Migration 011) — Status des CLI-Tools
-- `mcp_*`-Tabellen — MCP-Server-Audit
-- `a2a_*`-Tabellen — A2A-Aufgabenstatus
-- `usage_*`-Tabellen — Nutzungsverfolgung
-- `plugin_*`-Tabellen — Plugin-System
-- `skill_executions` — Ausführungsverlauf von Skills
-- `memory_*`-Tabellen — Speichersystem
-- `compression_*`-Tabellen — Komprimierungssystem
-- `webhook_*`-Tabellen — Webhook-Zustellungsprotokoll
-- `acp_*`-Tabellen — Agent Client Protocol
-- `oneproxy_*`-Tabellen — 1proxy-Marktplatz
-- `proxy_assignments` — Bindungen des Proxy-Gültigkeitsbereichs
-- `detailed_call_artifacts` — Metadaten zu Artefakten von Aufrufprotokollen
-- `quota_alert_history` — Audit von Kontingentwarnungen
-- `command_code_auth_sessions` — Command Code-OAuth-Sitzungen
+- `cli_tool_state` (Migration 011) — CLI Tool-Status
+- `mcp_*` Tabellen, — MCP Server-Audit
+- `a2a_*` Tabellen — A2A -Aufgabenstatus
+- `usage_*` Tabellen — -Nutzungsverfolgung
+- `plugin_*` Tabellen — Plugin-System
+- `skill_executions` — Skill-Ausführungsverlauf
+- `memory_*` Tabellen — -Speichersystem
+- `compression_*` Tabellen — -Komprimierungssystem
+- `webhook_*` Tabellen — Webhook-Übermittlungsprotokoll
+- `acp_*` Tabellen — Agent Client Protocol
+- `oneproxy_*` Tabellen — 1proxy Marktplatz
+- `proxy_assignments` — Proxy-Bereichsbindungen
+- `detailed_call_artifacts` — Anrufprotokoll-Artefakte-Metadaten
+- `quota_alert_history` — Quotenwarnungsprüfung
+- `command_code_auth_sessions` — Befehlscode OAuth Sitzungen
 
-Die vollständige Liste mit über 30 Tabellen befindet sich in `src/lib/db/migrations/`.
+Die vollständige Liste der Tabellen finden Sie in `src/lib/db/migrations/`.
 
 ---
 
@@ -578,16 +579,16 @@ Wenn etwas anderes als `ok` zurückgegeben wird, **beenden Sie die Verwendung de
 
 ## Notfallwiederherstellung
 
-### Szenario 1: WAL-Datei verloren
+### Szenario 1: WAL Datei verloren
 
-Die `-wal`-Datei fehlt, aber `-shm` und die Hauptdatenbank sind intakt:
+Die `-wal` Datei fehlt, aber `-shm` und Haupt DB sind intakt:
 
 ```bash
-# Wird beim nächsten Öffnen automatisch wiederhergestellt
+# Recovers automatically on next open
 omniroute
 ```
 
-Falls SQLite keine automatische Wiederherstellung durchführen kann:
+Wenn SQLite keine automatische Wiederherstellung durchführen kann:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -595,29 +596,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Szenario 2: Hauptdatenbankdatei beschädigt
+### Szenario 2: Haupt DB -Datei beschädigt
 
-Aus einer Sicherung wiederherstellen:
+Aus Backup wiederherstellen:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` lädt lediglich ein vollständiges `.tar.gz`-Archiv von einem laufenden Server herunter
-(`GET /api/db-backups/exportAll`, Anmeldedaten eines Operators erforderlich); es stellt nichts wieder her.
+`omniroute sync pull [outPath]` lädt nur ein vollständiges `.tar.gz` Archiv von einem laufenden Server herunter (`GET /api/db-backups/exportAll`, Operator-Anmeldeinformationen erforderlich); es stellt nichts wieder her.
 
 ### Szenario 3: Verschlüsselungsschlüssel verloren
 
-Ohne den Schlüssel ist **keine Wiederherstellung möglich**. Die verschlüsselten Felder sind nicht lesbar. Fügen Sie alle Anbieter manuell mit neuen Anmeldedaten erneut hinzu.
+**Keine Wiederherstellung möglich** ohne Schlüssel. Die verschlüsselten Felder sind nicht lesbar. Fügen Sie alle Anbieter manuell mit neuen Anmeldeinformationen erneut hinzu.
 
-> **Vorbeugung**: Sichern Sie den Verschlüsselungsschlüssel immer separat, idealerweise in einem Passwortmanager oder KMS.
+> **Schadensbegrenzung** : Sichern Sie den Verschlüsselungsschlüssel immer separat, idealerweise in einem Passwort-Manager oder KMS.
 
-### Szenario 4: Datenträger voll
+### Szenario 4: Festplatte voll
 
-SQLite gibt `SQLITE_FULL`-Fehler zurück. Geben Sie Speicherplatz frei und führen Sie anschließend Folgendes aus:
+SQLite gibt `SQLITE_FULL` Fehler zurück. Freier Speicherplatz, dann:
 
 ```bash
-# WAL-Prüfpunkt erstellen, um Speicherplatz freizugeben
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,6 +722,6 @@ Um dies zu vermeiden, testen Sie Migrationen immer zuerst an einer Kopie.
 ## Siehe auch
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — Nutzungstabellen
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — Systemzustandsüberwachung
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — Veröffentlichungsablauf
-- Quelle: `src/lib/db/` (mehr als 80 Dateien, ca. 25.000 Codezeilen)
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — Gesundheitsüberwachung
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — Release-Flow
+- Quelle: `src/lib/db/`

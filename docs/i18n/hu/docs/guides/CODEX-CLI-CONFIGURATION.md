@@ -286,47 +286,36 @@ codex -p chat     # cx/gpt-5.5, nincs beállított ráfordítás (kiszolgálói 
 
 ---
 
-## Profilok automatikus létrehozása az `omniroute setup-codex` használatával
+## Profilok automatikus generálása `omniroute setup-codex` segítségével
 
-Ha az OmniRoute-ot VPS-en futtatja, automatikusan létrehozhat profilfájlokat az aktuális modellkatalógusból:
+Ha a OmniRoute VPS n futtatja, akkor automatikusan létrehozhat profilfájlokat az élő modellkatalógusból:
 
 ```bash
-# VPS-ről (a helyi OmniRoute-ot használja a 20128-as porton)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Bármely gépről — adja meg a VPS címét
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Előnézet fájlok írása nélkül
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Csak GLM- és Kimi-profilok létrehozása
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Írás egy egyéni könyvtárba
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-A parancs lekéri a `/v1/models` végpontot, az ismert modellekhez finomhangolt profilokat használ, a többi kompatibilis szöveges modellnél pedig a katalógus metaadataira támaszkodik, majd mindegyikhez létrehozza a `~/.codex/<name>.config.toml` fájlt. A művelet idempotens — biztonságosan újrafuttatható.
+A parancs lekéri `/v1/models`, hangolt profilokat használ az ismert modellekhez, visszatér a katalógus metaadataihoz más kompatibilis szövegmodelleknél, és mindegyikhez `~/.codex/<name>.config.toml` ír. Idempotens — biztonságosan újrafutható.
 
-Ha az alapul szolgáló `config.toml` nem tartalmaz `model_providers.omniroute`-definíciót, az explicit
-`setup-codex` ezt a definíciót minden létrehozott felüldefiniáló fájlba belefoglalja a kiválasztott
-helyi vagy távoli végpont használatával. Az alapfájlt változatlanul hagyja. A meglévő szolgáltatói
-definíció öröklődik, beleértve annak végpont- és hitelesítési beállításait is. Érvénytelen
-alap-TOML esetén a létrehozás még a profilok írása előtt leáll.
+Ha az alap `config.toml` nincs `model_providers.omniroute` -definíciója, az explicit `setup-codex` tartalmazza ezt a definíciót minden egyes generált átfedésben, a kiválasztott helyi vagy távoli végpont használatával. Az alapfájlt változatlanul hagyja. Egy meglévő szolgáltató-definíció öröklődik, beleértve a végpontját és a hitelesítési beállításait. Érvénytelen alap TOML leállítja a generálást a profilok írása előtt.
 
-Ha megadja az `--api-key` kapcsolót vagy az `OMNIROUTE_API_KEY` változót, az újonnan definiált szolgáltató az
-`env_key = "OMNIROUTE_API_KEY"` beállításra hivatkozik; maga a kulcs soha nem kerül mentésre vagy megjelenítésre az
-előnézetben. Állítsa be ezt a változót abban a környezetben, ahol a Codexet elindítja. Megadott
-kulcs nélkül az új definíció nem követel meg kulcsot, így olyan OmniRoute-példányhoz használható,
-amely hitelesítés nélküli kérések fogadására van beállítva.
+`--api-key` vagy `OMNIROUTE_API_KEY` megadásakor az újonnan definiált szolgáltató `env_key = "OMNIROUTE_API_KEY"` re hivatkozik; maga a kulcs soha nem kerül mentésre vagy nyomtatásra az előnézetben. Állítsa be ezt a változót abban a környezetben, ahol elindítja Codex. A megadott kulcs nélkül az új definíciónak nincs kulcskövetelménye a nem hitelesített kérések elfogadására konfigurált OmniRoute példányhoz.
 
-Az alább ismertetett, külön engedélyezhető automatikus katalógusszinkronizálás megőrzi a felüldefiniáló fájlban már
-meglévő szolgáltatói definíciókat, de nem hoz létre új szolgáltatói beállításokat; először konfigurálja a szolgáltatót
-explicit beállítással vagy az irányítópulton. A meglévő szolgáltatói beállítások nem jelennek meg
-a próbaüzem előnézetében, mert üzemeltető által kezelt hitelesítő adatokat tartalmazhatnak.
+Az alábbiakban ismertetett feliratkozási katalógus automatikus szinkronizálása megőrzi a már egy fedvényben lévő szolgáltatói definíciókat, de nem indítja el az új szolgáltatói beállításokat; először konfigurálja a szolgáltatót explicit beállítással vagy az irányítópulttal. A meglévő szolgáltatói beállításokat a rendszer kihagyja a szárazon futtatott előnézetekből, mert üzemeltető által kezelt hitelesítési adatokat tartalmazhatnak.
 
-Az OmniRoute ezeket a profilfájlokat **automatikusan is szinkronizálhatja**, miután egy sikeres szolgáltatói modellfelderítés vagy -importálás módosítja az aktuális katalógust. Ez a funkció **külön engedélyezendő, és alapértelmezés szerint ki van kapcsolva**: kapcsolja be a **CLI Code irányítópulton** („CLI-profilok automatikus szinkronizálása” → Codex), vagy állítsa be az `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` értéket (figyelembe veszi az alapértelmezés szerint bekapcsolt `CLI_ALLOW_CONFIG_WRITES` beállítást is). Ha engedélyezve van, kizárólag különálló `~/.codex/*.config.toml` profilfájlokat ír; soha nem módosítja az aktív/alapértelmezett `~/.codex/config.toml` fájlt, a Codex-lb beállításait, a hitelesítést vagy a szolgáltató kiválasztását.
+OmniRoute is tud** automatikus szinkronizálás** ugyanezek a profilfájlok, miután egy sikeres szolgáltatói modell discovery/import megváltoztatta az élő katalógust. Ez van** alapértelmezés szerint engedélyezni és kikapcsolni** : váltsd át a**CLI kód irányítópult** ("CLI profile auto-Sync" → Codex), vagy állítsa be `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` ( `CLI_ALLOW_CONFIG_WRITES` is tiszteletben tartja, alapértelmezés szerint be van kapcsolva). Ha engedélyezve van, csak különálló `~/.codex/*.config.toml` profilfájlokat ír; soha nem változtatja meg a active/default `~/.codex/config.toml`, a Codex-lb beállításait, a hitelesítést vagy a szolgáltató kiválasztását.
 
 ---
 

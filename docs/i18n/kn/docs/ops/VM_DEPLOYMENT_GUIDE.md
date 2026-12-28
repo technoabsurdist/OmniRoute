@@ -12,14 +12,14 @@ Cloudflare ಮೂಲಕ ನಿರ್ವಹಿಸಲಾದ ಡೊಮೇನ್ನ�
 
 ## ಪೂರ್ವಾಪೇಕ್ಷಿತಗಳು
 
-| ಅಂಶ        | ಕನಿಷ್ಠ                         | ಶಿಫಾರಸು ಮಾಡಿರುವುದು |
-| ---------- | ------------------------------ | ------------------ |
-| **CPU**    | 1 vCPU                         | 2 vCPU             |
-| **RAM**    | 1 GB                           | 2 GB               |
-| **ಡಿಸ್ಕ್** | 10 GB SSD                      | 25 GB SSD          |
-| **OS**     | Ubuntu 22.04 LTS               | Ubuntu 24.04 LTS   |
-| **ಡೊಮೇನ್** | Cloudflare ನಲ್ಲಿ ನೋಂದಾಯಿಸಿದ್ದು | —                  |
-| **Docker** | Docker Engine 24+              | Docker 27+         |
+| ಅಂಶ        | ಕನಿಷ್ಠ                      | ಶಿಫಾರಸು ಮಾಡಿರುವುದು |
+| ---------- | ------------------------- | ---------------- |
+| **CPU**    | 1 vCPU                    | 2 vCPU           |
+| **RAM**    | 1 GB                      | 2 GB             |
+| **ಡಿಸ್ಕ್**    | 10 GB SSD                 | 25 GB SSD        |
+| **OS**     | Ubuntu 22.04 LTS          | Ubuntu 24.04 LTS |
+| **ಡೊಮೇನ್**  | Cloudflare ನಲ್ಲಿ ನೋಂದಾಯಿಸಿದ್ದು | —                |
+| **Docker** | Docker Engine 24+         | Docker 27+       |
 
 **ಪರೀಕ್ಷಿಸಲಾದ ಪೂರೈಕೆದಾರರು**: Akamai (Linode), DigitalOcean, Vultr, Hetzner, AWS Lightsail.
 
@@ -27,14 +27,14 @@ Cloudflare ಮೂಲಕ ನಿರ್ವಹಿಸಲಾದ ಡೊಮೇನ್ನ�
 
 ## 1. VM ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ
 
-### 1.1 ಇನ್ಸ್ಟೆನ್ಸ್ ರಚಿಸಿ
+### 1.1 ನಿದರ್ಶನವನ್ನು ರಚಿಸಿ
 
-ನೀವು ಆದ್ಯತೆ ನೀಡುವ VPS ಪೂರೈಕೆದಾರರಲ್ಲಿ:
+ನಿಮ್ಮ ಆದ್ಯತೆಯ VPS ಪೂರೈಕೆದಾರರಲ್ಲಿ:
 
-- Ubuntu 24.04 LTS ಆಯ್ಕೆಮಾಡಿ
-- ಕನಿಷ್ಠ ಪ್ಲಾನ್ (1 vCPU / 1 GB RAM) ಆಯ್ಕೆಮಾಡಿ
-- ಪ್ರಬಲವಾದ root ಪಾಸ್ವರ್ಡ್ ಹೊಂದಿಸಿ ಅಥವಾ SSH ಕೀ ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ
-- **ಸಾರ್ವಜನಿಕ IP** ಅನ್ನು ಗುರುತಿಸಿಟ್ಟುಕೊಳ್ಳಿ (ಉದಾ., `203.0.113.10`)
+- ಉಬುಂಟು 24.04 LTS ಆಯ್ಕೆಮಾಡಿ
+- ಕನಿಷ್ಠ ಯೋಜನೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ (1 vCPU / 1 GB RAM)
+- ಬಲವಾದ ರೂಟ್ ಪಾಸ್ವರ್ಡ್ ಅನ್ನು ಹೊಂದಿಸಿ ಅಥವಾ SSH ಕೀಯನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ
+- ಗಮನಿಸಿ** ಸಾರ್ವಜನಿಕ IP** (ಉದಾ, `203.0.113.10`)
 
 ### 1.2 SSH ಮೂಲಕ ಸಂಪರ್ಕಿಸಿ
 
@@ -48,13 +48,13 @@ ssh root@203.0.113.10
 apt update && apt upgrade -y
 ```
 
-### 1.4 Docker ಅನ್ನು ಸ್ಥಾಪಿಸಿ
+### 1.4 Docker ಸ್ಥಾಪಿಸಿ
 
 ```bash
-# ಅವಲಂಬನೆಗಳನ್ನು ಸ್ಥಾಪಿಸಿ
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# ಅಧಿಕೃತ Docker ರೆಪೊಸಿಟರಿಯನ್ನು ಸೇರಿಸಿ
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -69,18 +69,18 @@ apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 apt install -y nginx
 ```
 
-### 1.6 ಫೈರ್ವಾಲ್ (UFW) ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ
+### 1.6 ಫೈರ್ವಾಲ್ ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ (UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (ಮರುನಿರ್ದೇಶನ)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **ಸಲಹೆ**: ಗರಿಷ್ಠ ಭದ್ರತೆಗಾಗಿ, ಪೋರ್ಟ್ಗಳು 80 ಮತ್ತು 443 ಅನ್ನು Cloudflare IP ಗಳಿಗೆ ಮಾತ್ರ ನಿರ್ಬಂಧಿಸಿ. [ಸುಧಾರಿತ ಭದ್ರತೆ](#advanced-security) ವಿಭಾಗವನ್ನು ನೋಡಿ.
+> **ಸಲಹೆ** : ಗರಿಷ್ಠ ಭದ್ರತೆಗಾಗಿ, 80 ಮತ್ತು 443 ಪೋರ್ಟ್ಗಳನ್ನು Cloudflare IPs ಗೆ ಮಾತ್ರ ನಿರ್ಬಂಧಿಸಿ. [ಸುಧಾರಿತ ಭದ್ರತಾ](#6-advanced-security) ವಿಭಾಗವು nginx ನಲ್ಲಿ ವಿಶ್ವಾಸಾರ್ಹ ಪ್ರಾಕ್ಸಿ ವಿಳಾಸಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡುತ್ತದೆ, ಆದರೆ ಈ ಪೋರ್ಟ್ಗಳಿಗೆ ಪ್ರವೇಶವನ್ನು ನಿರ್ಬಂಧಿಸುವುದಿಲ್ಲ. ಆ ಫೈರ್ವಾಲ್ ನಿರ್ಬಂಧವನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಅನ್ವಯಿಸಿ.
 
 ---
 
@@ -268,9 +268,9 @@ nginx -t && systemctl reload nginx
 
 Cloudflare ಡ್ಯಾಶ್ಬೋರ್ಡ್ → DNS ನಲ್ಲಿ:
 
-| ಪ್ರಕಾರ | ಹೆಸರು  | ವಿಷಯ                   | ಪ್ರಾಕ್ಸಿ ಮಾಡಲಾಗಿದೆ |
-| ------ | ------ | ---------------------- | ------------------ |
-| A      | `llms` | `203.0.113.10` (VM IP) | ✅ ಸಕ್ರಿಯ          |
+| ಪ್ರಕಾರ | ಹೆಸರು   | ವಿಷಯ                    | ಪ್ರಾಕ್ಸಿ ಮಾಡಲಾಗಿದೆ |
+| ----- | ------ | ---------------------- | ------------- |
+| A     | `llms` | `203.0.113.10` (VM IP) | ✅ ಸಕ್ರಿಯ       |
 
 ### 4.2 SSL ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ
 
@@ -412,12 +412,12 @@ npx wrangler deploy
 
 ## ಪೋರ್ಟ್ ಸಾರಾಂಶ
 
-| ಪೋರ್ಟ್ | ಸೇವೆ        | ಪ್ರವೇಶ                       |
-| ------ | ----------- | ---------------------------- |
-| 22     | SSH         | ಸಾರ್ವಜನಿಕ (fail2ban ಜೊತೆಗೆ)  |
-| 80     | nginx HTTP  | HTTPS ಗೆ ಮರುನಿರ್ದೇಶನ         |
-| 443    | nginx HTTPS | Cloudflare Proxy ಮೂಲಕ        |
-| 20128  | OmniRoute   | Localhost ಮಾತ್ರ (nginx ಮೂಲಕ) |
+| ಪೋರ್ಟ್  | ಸೇವೆ         | ಪ್ರವೇಶ                       |
+| ----- | ----------- | --------------------------- |
+| 22    | SSH         | ಸಾರ್ವಜನಿಕ (fail2ban ಜೊತೆಗೆ)     |
+| 80    | nginx HTTP  | HTTPS ಗೆ ಮರುನಿರ್ದೇಶನ           |
+| 443   | nginx HTTPS | Cloudflare Proxy ಮೂಲಕ       |
+| 20128 | OmniRoute   | Localhost ಮಾತ್ರ (nginx ಮೂಲಕ) |
 
 ## ಕಡಿಮೆ ಮೆಮೊರಿ / ಸಣ್ಣ VPS ಆಪ್ಟಿಮೈಸೇಶನ್
 

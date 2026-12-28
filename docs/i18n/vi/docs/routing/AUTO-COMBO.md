@@ -14,20 +14,22 @@ Không cần tạo combo. Sử dụng `auto` hoặc một biến thể `auto/` t
 
 ### Ví dụ nhanh
 
-| người mẫu ID        | Hành vi                                                                                                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `auto`              | Mô hình nhà cung cấp đủ điều kiện, chiến lược LKGP và trọng số cân bằng                                                                                                        |
-| `auto/coding`       | Trọng số chất lượng hàng đầu cho các tác vụ mã hóa                                                                                                                             |
-| `auto/fast`         | Ưu tiên các nhà cung cấp có độ trễ thấp hơn và lành mạnh hơn                                                                                                                   |
-| `auto/cheap`        | Trọng lượng tiết kiệm chi phí: ưu tiên giá theo danh mục thấp hơn; giữ độ dính LKGP, không phải là loại đầu tiên rẻ nhất                                                       |
-| `auto/subscription` | Chỉ hạn ngạch bao gồm gói, được xác minh trực tiếp; một nhóm trống trả về HTTP 503, không bao giờ là dự phòng bị tính phí                                                      |
-| `auto/thrifty`      | đăng ký → không cần chìa khóa → miễn phí → giá rẻ → cao cấp, mỗi lần một bậc; có thể lập hoá đơn                                                                               |
-| `auto/offline`      | Ưu tiên tính khả dụng của hạn ngạch và tình trạng của nhà cung cấp (gói `offline-friendly` ); không suy luận ngoại tuyến, các yêu cầu — vẫn được chuyển đến nhà cung cấp từ xa |
-| `auto/smart`        | Trọng số chất lượng hàng đầu với tỷ lệ thăm dò 10%                                                                                                                             |
-| `auto/lkgp`         | LKGP rõ ràng, có cùng trọng số với `auto` mặc định                                                                                                                             |
-| `auto/chaos`        | Bảng điều khiển song song với một mô hình cho mỗi nhà cung cấp, tối đa năm mô hình theo mặc định, trả về một câu trả lời                                                       |
+| người mẫu ID        | Hành vi                                                                                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`              | Mô hình nhà cung cấp đủ điều kiện, chiến lược LKGP và trọng số cân bằng                                                                                                      |
+| `auto/coding`       | Trọng số chất lượng hàng đầu cho các tác vụ mã hóa                                                                                                                           |
+| `auto/fast`         | Ưu tiên các nhà cung cấp có độ trễ thấp hơn và lành mạnh hơn                                                                                                                 |
+| `auto/cheap`        | Trọng lượng tiết kiệm chi phí: ưu tiên giá theo danh mục thấp hơn; giữ độ dính LKGP, không phải là loại đầu tiên rẻ nhất                                                     |
+| `auto/subscription` | Chỉ hạn ngạch bao gồm gói, được xác minh trực tiếp; một nhóm trống trả về HTTP 503, không bao giờ là dự phòng bị tính phí                                                    |
+| `auto/thrifty`      | đăng ký → không cần chìa khóa → miễn phí → giá rẻ → cao cấp, mỗi lần một bậc; có thể lập hoá đơn                                                                             |
+| `auto/offline`      | Ưu tiên tính sẵn có của hạn ngạch và tình trạng của nhà cung cấp (gói `offline-friendly` ); không suy luận ngoại tuyến, các yêu cầu — vẫn được chuyển đến nhà cung cấp từ xa |
+| `auto/smart`        | Trọng số chất lượng hàng đầu với tỷ lệ thăm dò 10%                                                                                                                           |
+| `auto/lkgp`         | LKGP rõ ràng, có cùng trọng số với `auto` mặc định                                                                                                                           |
+| `auto/chaos`        | Bảng điều khiển song song với một mô hình cho mỗi nhà cung cấp, tối đa năm mô hình theo mặc định, trả về một câu trả lời                                                     |
 
 Các biến thể trọng lượng duy trì độ dính LKGP, do đó `fast` và `cheap` thể hiện các tùy chọn thay vì đảm bảo độ trễ hoặc mức giá thấp nhất cho mọi yêu cầu. `auto/chaos` thực hiện nhiều cuộc gọi ngược dòng. `auto/thrifty` có thể sử dụng dung lượng trả phí; việc quay trở lại hạn mức gói phụ thuộc vào khả năng đủ điều kiện được gia hạn và thời gian hồi chiêu của kết nối, chứ không chỉ thời gian đặt lại. Xem [Định tuyến đăng ký đầu tiên](./SUBSCRIPTION_LADDER.md).
+
+Mã Claude có thứ tự riêng trên `auto` đơn giản: Claude Sonnet có tối đa hai lần thử, lần thứ hai trên một tài khoản khác nếu có, sau đó yêu cầu sẽ tiếp tục theo thứ tự thông thường, bắt đầu với một nhà cung cấp khác nếu nhà cung cấp đó phù hợp với yêu cầu. Một mô hình Sonnet quá nhỏ so với yêu cầu hoặc không thể đọc được hình ảnh của nó sẽ không được ưu tiên trước. Một cuộc trò chuyện sẽ giữ nguyên mô hình Sonnet trong khi trả lời. Chọn một** Biến thể tự động mặc định** ngoài "Nhà cung cấp tốt được biết đến lần cuối" (Cài đặt định tuyến → ) sẽ tắt tính năng này, nhưng mặc định đó áp dụng cho `auto` đơn giản từ mọi khách hàng. Các khách hàng khác và các tuyến `auto/…` giữ nguyên trật tự của họ. Khi Vision Bridge chuyển yêu cầu hình ảnh sang mô hình tầm nhìn, điều đó vẫn được ưu tiên hàng đầu.
 
 ### Danh mục Thành phần cấp × (`auto/<category>:<tier>`)
 
@@ -44,9 +46,9 @@ Các hậu tố kiểu OpenRouter riêng biệt** loại tuyến đường nào*
 | `auto/vision`          | các mẫu có khả năng quan sát tốt với quả cân có chất lượng hàng đầu         |
 | `auto/multimodal:free` | các mẫu có khả năng đa phương thức, chỉ có bậc miễn phí                     |
 
-Mọi `auto/<category>[:<tier>]` hợp lệ đều được giải quyết theo yêu cầu; một tập hợp con được tuyển chọn được quảng cáo trong `/v1/models` và trang tổng quan (`AUTO_SUFFIX_VARIANTS` trong `open-sse/services/autoCombo/builtinCatalog.ts`). lọc Category/tier là** không đóng theo mặc định** : nếu không có mô hình đủ điều kiện nào khớp thì tổ hợp ảo có một nhóm trống và trình phân giải trò chuyện sẽ trả về HTTP 503 (`src/sse/handlers/chatHelpers.ts`). Bộ lọc là `narrowPoolByCategoryTier` trong `open-sse/services/autoCombo/virtualFactory.ts`.
+Mọi `auto/<category>[:<tier>]` hợp lệ đều được giải quyết theo yêu cầu; một tập hợp con được tuyển chọn được quảng cáo trong `/v1/models` và trang tổng quan (`AUTO_SUFFIX_VARIANTS` trong `open-sse/services/autoCombo/builtinCatalog.ts`). lọc Category/tier là** không đóng theo mặc định** : nếu không có mô hình đủ điều kiện nào phù hợp, tuyến đường sẽ bị [từ chối với HTTP 503](#when-an-auto-route-is-refused-http-503). Bộ lọc là `narrowPoolByCategoryTier` trong `open-sse/services/autoCombo/virtualFactory.ts`.
 
-`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` khôi phục dự phòng category/tier kế thừa về nhóm đầy đủ khi bộ lọc không khớp với gì; điều này có thể loại bỏ hạn chế về cấp độ hoặc khả năng được yêu cầu. Bộ lọc dòng mô hình không bao giờ sử dụng dự phòng đó và định tuyến chỉ đăng ký vẫn yêu cầu dung lượng bao gồm gói đã được xác minh.
+`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` khôi phục dự phòng category/tier cũ về nhóm đầy đủ khi bộ lọc không khớp với gì; điều này có thể loại bỏ hạn chế về cấp độ hoặc khả năng được yêu cầu. Các bộ lọc dòng mô hình không bao giờ sử dụng dự phòng đó, định tuyến chỉ dành cho đăng ký vẫn yêu cầu dung lượng bao gồm gói đã được xác minh và tuyến đường được đóng bởi cài đặt của nhà điều hành hoặc bằng loại trừ tài khoản của khóa API vẫn đóng.
 
 > **Thông tin mô hình trực tiếp:** việc tập thể dục tự động định tuyến được thông báo trực tiếp** Đấu trường ELO** bảng xếp hạng +** mô hình.dev** dữ liệu cấp độ khi cờ `ARENA_ELO_SYNC_ENABLED` được bật (nếu không sẽ quay trở lại bản đồ thể dục tĩnh).
 
@@ -73,6 +75,8 @@ model: "auto/cheap"           # favor lower catalog cost
 5. Xây dựng một** kết hợp ảo** trong bộ nhớ (không được lưu trữ trong DB)
 6. Các tuyến đường sử dụng chiến lược + LKGP hồ sơ trọng lượng của biến thể đã chọn
 
+Các mô hình chỉ gọi công cụ OpenRouter đã biết (ScaleDown Toolcall và Toolcall Fast) được loại trừ khỏi các ứng cử viên được phát hiện tự động, bao gồm cả dự phòng danh mục: chúng không thể tạo ra câu trả lời văn bản cuối cùng. Yêu cầu mô hình trực tiếp và mục tiêu kết hợp được định cấu hình rõ ràng vẫn có sẵn.
+
 **Thuộc tính chính:**
 
 - ✅** Luôn bật:** Không cần chuyển đổi, không tạo kết hợp, không cần cấu hình
@@ -81,15 +85,46 @@ model: "auto/cheap"           # favor lower catalog cost
 - ✅** Nhận biết nhiều tài khoản:** Các ứng cử viên provider/model hợp lý giữ lại danh sách tài khoản được phép đủ điều kiện
 - ✅** Không cần lưu combo:** Cấu hình ảo vẫn còn trong bộ nhớ; số liệu định tuyến thông thường và trạng thái thời gian chạy vẫn có thể tồn tại
 
+### Khi tuyến đường `auto` bị từ chối (HTTP 503)
+
+Một số tuyến đường `auto` là** đóng cửa** : khi không ai có thể phục vụ họ, OmniRoute trả lời HTTP 503 thay vì lấp đầy tuyến đường từ phần còn lại của danh mục đang hoạt động. Yêu cầu không đến được nhà cung cấp nào và mô hình dự phòng toàn cầu cũng không trả lời yêu cầu đó. Một tuyến đường trống sẽ bị đóng khi:
+
+- nó lọc theo họ mô hình (`auto/glm`), theo khả năng (`auto/vision`) hoặc theo cấp `free`/`pro` (`auto/coding:free`), hoặc là `auto/subscription`;
+- cài đặt của nhà điều hành quyết định ai có thể phân phát: `freeAccessPolicy: "strict"` luôn thực hiện và `hidePaidModels`, danh sách hiển thị mô hình và `excludeTosAvoid` thực hiện khi họ bỏ qua mô hình tài khoản được kết nối, thậm chí cả mô hình bị tạm dừng hoặc `auto` bị loại bỏ;
+- khóa API loại trừ tài khoản trên kênh đó (xem phần tiếp theo).
+
+Bất kỳ tuyến trống nào khác vẫn mở rộng đến các kết nối đang hoạt động.
+
+Khi chỉ đọc hạn ngạch bị thiếu để trống tuyến đường đã đóng, trước tiên, yêu cầu sẽ yêu cầu hạn ngạch, gia hạn thông tin đăng nhập đã hết hạn của tài khoản nếu cần. Nó đợi tối đa 2,5 giây, sau đó kiểm tra lại tuyến đường trước khi bị từ chối.
+
+Một tuyến đường chỉ được đóng bằng cài đặt hoặc bằng phím, không có bộ lọc riêng, cũng chờ một mô hình bị khóa quay lại, tối đa 90 giây theo mặc định, nhưng chỉ đối với các khóa [mà tổ hợp chờ đợi](../architecture/RESILIENCE_GUIDE.md#combo-cooldown-aware-retry). Khóa do 429 để lại từ một nhà cung cấp không có giới hạn cho mỗi mô hình trong OmniRoute ( ví dụ:OpenAI hoặc Mistral) không phải là một trong số đó. Đối với việc khóa như vậy và đối với tài khoản bị tạm dừng, việc từ chối là ngay lập tức và kéo dài thời gian còn lại.
+
+Tin nhắn đưa ra lý do mà không nêu tên tài khoản. Lý do chỉ xem xét các tài khoản mà khóa có thể sử dụng:
+
+| Lý do                                                                          | Điều gì giúp ích                                                                                                      |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Hạn ngạch còn lại vẫn chưa được biết                                           | Hãy thử lại ngay; nếu vẫn tiếp tục, hãy đăng nhập lại vào tài khoản                                                   |
+| Các tài khoản phù hợp đã bị tạm dừng                                           | Hãy thử lại khi quá trình tạm dừng kết thúc                                                                           |
+| Các tài khoản phù hợp không còn hạn ngạch                                      | Hãy thử lại sau khi thiết lập lại                                                                                     |
+| Các tài khoản được kết nối thuộc về các nhà cung cấp được đánh dấu ToS "tránh" | Bật "Bao gồm các nhà cung cấp được đánh dấu ToS: tránh trong tự động" trên trang Combo hoặc yêu cầu trực tiếp mô hình |
+| Cài đặt định tuyến hiện tại hoặc khóa không để lại ai                          | Thay đổi chúng hoặc kết nối một tài khoản khác                                                                        |
+| Không có nhà cung cấp được kết nối nào phù hợp                                 | Kết nối một hoặc sử dụng một tuyến đường khác                                                                         |
+
+Khi biết được sự chờ đợi, câu trả lời sẽ mang `Retry-After`. `x-should-retry: false` yêu cầu khách hàng không lặp lại yêu cầu vì thời gian chờ không xác định hoặc lâu hơn 60 giây. Một yêu cầu phát trực tuyến đã chờ có thể đã mở kết nối: yêu cầu này nhận được lý do tương tự như một sự kiện lỗi nhưng không có các tiêu đề này.
+
+Bí danh mô hình của tuyến `auto` cũng bị từ chối tương tự, chờ hạn ngạch giống nhau và các tài khoản bị loại trừ tương tự. Nó có thể bị từ chối ngay lập tức khi tuyến đường đó sẽ chờ một mô hình bị khóa.
+
+Một bước của tổ hợp được lưu trữ không bị từ chối: khi lộ trình của nó trống thì bước tiếp theo sẽ trả lời và nếu không có bước nào có thể thì mô hình dự phòng chung vẫn có thể. Bước `auto` đơn giản chờ hạn ngạch trước; một bước `auto/…` thì không. Các tài khoản mà khóa bị loại khỏi một tuyến đường cũng nằm ngoài tuyến đường đó dưới dạng một bước và dưới dạng mô hình dự phòng toàn cầu.
+
 ### Kiểm soát ứng viên theo từng khóa (#7819, Cấp 1 + 2)
 
 `GET /v1/auto-combo/{channel}/candidates` (`{channel}` = hậu tố sau `auto/` hoặc `auto` theo nghĩa đen cho kênh cơ sở) là một** chỉ đọc** điểm cuối liệt kê nhóm ứng cử viên hiện tại của kênh `auto/*` được trang trí bằng khả năng tiếp cận trực tiếp, sử dụng lại các lần đọc khả năng phục hồi hiện có (không bao giờ là bộ ngắt thô `state`):
 
 - nhà cung cấp cầu dao — `getCircuitBreaker(provider).getStatus()` / `.canExecute()`
-- thời gian hồi chiêu kết nối — `rateLimitedUntil` / `testStatus` trên hàng `provider_connections` đã giải quyết
+- thời gian hồi chiêu kết nối — `rateLimitedUntil` / `testStatus` trên hàng `provider_connections` đã giải quyết (trạng thái `unavailable` có thể tồn tại lâu hơn thời gian tạm dừng khoảng một phút, trong khi các tuyến đường đã sử dụng tài khoản)
 - mô hình khóa — `isModelLocked(provider, connectionId, model)`
 
-Mỗi ứng cử viên cũng mang cờ `excluded` của khóa API này. Các loại trừ được lưu trữ trên mỗi khóa API ( bảng `auto_candidate_overrides`, di chuyển `128`) — OmniRoute là đối tượng thuê đơn lẻ không có bảng `users`, vì vậy `apiKeyId` là danh tính thực gần nhất của mỗi người gọi — và được thực thi tại điểm nghẽn nhóm ứng viên trong `open-sse/services/autoCombo/virtualFactory.ts` thông qua `filterExcludedCandidates()` thuần túy, đã được kiểm tra đơn vị (`open-sse/services/autoCombo/candidateOverrides.ts`). Bộ lọc là** mở không thành công** : cả hai lỗi tra cứu apiKeyId/channel hoặc DB không được đặt đều khiến nhóm không được lọc, do đó, toán tử không có cấu hình ghi đè sẽ thấy định tuyến byte giống hệt trước tính năng này.
+Mỗi ứng cử viên cũng mang cờ `excluded` của khóa API này. Các loại trừ được lưu trữ trên mỗi khóa API ( bảng `auto_candidate_overrides`, di chuyển `128`) — OmniRoute là đối tượng thuê đơn lẻ không có bảng `users`, vì vậy `apiKeyId` là danh tính thực gần nhất của mỗi người gọi — và được thực thi tại điểm nghẽn nhóm ứng viên trong `open-sse/services/autoCombo/virtualFactory.ts` thông qua `filterExcludedCandidates()` thuần túy, đã được kiểm tra đơn vị (`open-sse/services/autoCombo/candidateOverrides.ts`). Bộ lọc là** mở không thành công** : cả hai lỗi tra cứu apiKeyId/channel hoặc DB không được đặt đều khiến nhóm không được lọc, do đó, toán tử không có cấu hình ghi đè sẽ thấy định tuyến byte giống hệt trước tính năng này. Sau khi khóa loại trừ một tài khoản trên một kênh, một nhóm trống vẫn trống ở đó: yêu cầu bị [từ chối](#when-an-auto-route-is-refused-http-503) thay vì tiếp cận tài khoản bị loại trừ.
 
 **Trì hoãn đến một vấn đề tiếp theo:** trọng số mỗi ứng cử viên, thứ tự + rõ ràng ( — cấp 3 cung cấp vào các đường dẫn chiến lược weighted/priority hiện có) và ghim chiến lược `combo.ts` cụ thể cho mỗi kênh `auto/*` (Cấp 4). Xem kế hoạch #7819 để biết câu hỏi mở về việc liệu phần ghi đè nên duy trì trên mỗi khóa API hay trở thành toàn cầu theo mô hình một đối tượng thuê.
 
@@ -293,11 +328,11 @@ Hỗ trợ công cụ kết hợp của OmniRoute** 22 chiến lược định t
 | `cache-optimized`   | Ưu tiên kết nối đủ điều kiện có khả năng giữ tiền tố lời nhắc trong bộ đệm (`open-sse/services/combo/promptCacheAffinity.ts`, #8008)                                                                                                                                                                                                                                                                                    |
 | `fusion` 🧬         | Phân phát song song một nhóm người mẫu, sau đó tổng hợp một câu trả lời thông qua giám khảo (xem bên dưới)                                                                                                                                                                                                                                                                                                              |
 | `pipeline`          | Chạy các mục tiêu một cách tuần tự, xâu chuỗi đầu ra của từng bước thành đầu vào của bước tiếp theo; chỉ có câu trả lời cuối cùng được trả lại (#6396)                                                                                                                                                                                                                                                                  |
-| `jev`               | Danh sách ưu tiên do người dùng xếp hạng; TypeSafe Jev thừa nhận mục nào chạy theo yêu cầu này. Người chiến thắng đầu tiên, các mục tiêu được thừa nhận khác giữ nguyên trật tự của bạn. Chọn tham gia và thanh toán: chỉ được gọi khi `COMBO_JEV_STRATEGY_ENABLED` bật (tắt mặc định); mỗi cuộc gọi sẽ gửi một đoạn trích có giới hạn tới api.typesafe.ai. Quay trở lại đơn đặt hàng của bạn khi không có sẵn (#15276) |
+| `jev`               | Danh sách ưu tiên do người dùng xếp hạng; TypeSafe Jev thừa nhận mục nào chạy theo yêu cầu này. Người chiến thắng đầu tiên, các mục tiêu được thừa nhận khác giữ nguyên trật tự của bạn. Chọn tham gia và thanh toán: chỉ được gọi khi `COMBO_JEV_STRATEGY_ENABLED` bật (tắt mặc định); mỗi cuộc gọi sẽ gửi một đoạn trích có giới hạn đến api.typesafe.ai. Quay trở lại đơn đặt hàng của bạn khi không có sẵn (#15276) |
 
 ⭐ = Mới trong v3.8.0 · 🧬 = Mới trong v3.8.36
 
-Chiến lược `jev` chỉ thực hiện các cuộc gọi TypeSafe trả phí khi `COMBO_JEV_STRATEGY_ENABLED` được bật. Chỉ riêng khóa TypeSafe được lưu trữ sẽ không kích hoạt nó. Khi tắt cờ, tổ hợp sẽ giữ nguyên mệnh lệnh của nhà điều hành mà không thực hiện cuộc gọi đó (`open-sse/services/combo/jevAsk.ts`).
+Chiến lược `jev` chỉ thực hiện các cuộc gọi TypeSafe trả phí khi `COMBO_JEV_STRATEGY_ENABLED` được bật. Chỉ riêng khóa TypeSafe được lưu trữ sẽ không kích hoạt nó. Khi tắt cờ, tổ hợp sẽ giữ nguyên mệnh lệnh của nhà điều hành mà không thực hiện cuộc gọi đó (`open-sse/services/combo/jevAsk.ts`). Khi OmniRoute không tìm thấy văn bản nào của người dùng để gửi, combo cũng giữ nguyên thứ tự đó mà không cần cuộc gọi. Nó chỉ đọc `messages`, `input` và `prompt`, do đó, điều này bao gồm tìm kiếm, tìm nạp trang, xếp hạng lại, yêu cầu nhúng có `input` là danh sách và hình ảnh trong cuộc hội thoại không có văn bản.
 
 ### Thứ tự ưu tiên và yêu cầu tương thích
 
@@ -312,14 +347,15 @@ Tùy chọn chỉ thay đổi thứ tự. Nó không bao giờ tăng `max_tokens
 - Yêu cầu định dạng OpenAI sẽ chuyển đến mục tiêu định dạng Claude với ngân sách tư duy số học. Người dịch thêm ngân sách đó vào `max_tokens`, lên tới mức trần của mục tiêu (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` được đặt trên giá trị được yêu cầu. OmniRoute sau đó nâng `max_tokens` lên tầng đó, lên tới mức trần của mục tiêu.
 
-Bốn điều hạn chế sự thay đổi:
+Năm điều hạn chế sự thay đổi:
 
 - Mục tiêu được đặt để chỉ tiến lên khi hết hạn ngạch sẽ giữ nguyên vị trí của nó và không có mục tiêu nào sau đó vượt lên trước mục tiêu đó.
 - Trong kết hợp `weighted`, mục tiêu có bước có trọng số `0` không bao giờ tiến về phía trước. Nó vẫn là một dự phòng.
 - Một mục tiêu có cửa sổ ngữ cảnh không xác định sẽ không bao giờ vượt qua được mục tiêu được biết là phù hợp.
+- Không có mục tiêu nào di chuyển từ nhóm bối cảnh này sang nhóm bối cảnh khác. Khi yêu cầu được ước tính vượt quá giới hạn ngữ cảnh đã biết của mục tiêu, các mục tiêu phù hợp có ghi đè ngữ cảnh được lưu trữ sẽ tạo thành một nhóm vượt lên trên các mục tiêu chỉ có trong danh mục, ngay cả khi không còn chỗ đầu ra. `priority` và `auto` chỉ chia các nhóm khi ước tính cao hơn ghi đè ngữ cảnh thủ công nhưng không quá năm lần (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` giữ thứ tự đã lưu.
 
-Tùy chọn này không có hiệu lực trong các combo `round-robin`, `jev`, `fusion` và `pipeline`. Nó cũng không sắp xếp lại các mục của tổ hợp chạy tổ hợp lồng nhau với `nestedComboMode: "execute"`; tổ hợp lồng nhau tuân theo cài đặt riêng của nó. Trong các chiến lược như `cost-optimized`, `least-used` và `random`, mối quan hệ của bộ đệm nhanh sẽ chạy sau và có thể sắp xếp lại các mục tiêu.
+Tùy chọn này không có hiệu lực trong các combo `round-robin`, `jev`, `fusion` và `pipeline`. Nó cũng không sắp xếp lại các mục của tổ hợp chạy tổ hợp lồng nhau với `nestedComboMode: "execute"`; tổ hợp lồng nhau tuân theo cài đặt riêng của nó. Trong các chiến lược như `cost-optimized`, `least-used` và `random`, mối quan hệ của bộ đệm nhanh sẽ chạy sau và có thể sắp xếp lại các mục tiêu. Trong `context-relay` điều đó chỉ xảy ra khi khách hàng gửi `prompt_cache_key`, ở cấp cao nhất hoặc ở `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Riêng biệt, nếu `evalRouting` được bật, các kết quả đánh giá gần đây đủ điều kiện có thể sắp xếp lại các mục tiêu trước khi bộ lọc tương thích chạy.
 
@@ -374,11 +410,11 @@ Người thực thi có thể phát ra nhiều lệnh gọi độc lập trong m
 
 Vòng tròn được thực hiện theo đợt, không phải một yêu cầu mỗi bước:
 
-- `stickyRoundRobinLimit` (cấu hình kết hợp, sau đó `comboStickyRoundRobinLimit`, sau đó `settings.stickyRoundRobinLimit`, mặc định** 3** ) giữ nguyên mục tiêu cho nhiều thành công liên tiếp trước khi quay. Đặt ghi đè kết hợp thành `1` để xoay vòng một yêu cầu. Trình chỉnh sửa kết hợp hiển thị giá trị hiệu quả và giá trị đó đến từ lớp nào.
+- `stickyRoundRobinLimit` (cấu hình kết hợp, sau đó `comboStickyRoundRobinLimit`, sau đó `settings.stickyRoundRobinLimit`, mặc định** 3** ) giữ nguyên mục tiêu cho nhiều lần thành công liên tiếp trước khi quay vòng. Đặt ghi đè kết hợp thành `1` để xoay vòng một yêu cầu. Trình chỉnh sửa kết hợp hiển thị giá trị hiệu quả và giá trị đó đến từ lớp nào.
 - `connectionAwareExpansion` (cấu hình kết hợp, sau đó cài đặt, mặc định** SAI** ) mở rộng từng bước cấp nhà cung cấp thành mục tiêu cho mỗi tài khoản trước khi xoay vòng. Các chiến lược nhóm B (ưu tiên, có trọng số, quay vòng, ngẫu nhiên, p2c, ít được sử dụng nhất, tối ưu hóa chi phí, lkgp, điền trước, ngẫu nhiên nghiêm ngặt, tối ưu hóa theo ngữ cảnh, tối ưu hóa bộ đệm, chuyển tiếp ngữ cảnh, hợp nhất, đường ống, jev) duy trì chế độ xem cấp nhà cung cấp cho đến khi tính năng này được bật. Trình chỉnh sửa kết hợp hiển thị tính năng kế thừa/bật/tắt; kế thừa sử dụng mặc định chung (tắt).
 - Định tuyến cục bộ bộ đệm nhắc nhở (`promptCacheAffinityEnabled`, mặc định** ĐÚNG VẬY** ) sắp xếp lại các kết nối được ghim để các khóa bộ đệm phù hợp vẫn ở trên một tài khoản. Nó được ưu tiên hơn so với luân chuyển vòng tròn và có trọng số trên các bước được ghim trên mỗi tài khoản. Tắt nó trong Cài đặt mặc định → Combo nếu bạn cần xoay vòng nghiêm ngặt. Không có ghi đè cho mỗi combo.
 
-Để xoay vòng nhiều tài khoản trên một mô hình, hãy ưu tiên** một bước tài khoản động** (trống `connectionId`, toàn bộ nhóm) với giới hạn cố định `1`, không phải ba `connectionId` s được ghim. Các bước được ghim cộng với mối quan hệ thu gọn vào cùng một tài khoản ngay cả khi bộ đếm RR tiến lên.
+Để xoay vòng nhiều tài khoản trên một mô hình, hãy ưu tiên** một bước tài khoản động** (trống `connectionId`, toàn bộ nhóm) với giới hạn dính `1`, không phải ba `connectionId` s được ghim. Các bước được ghim cộng với mối quan hệ thu gọn vào cùng một tài khoản ngay cả khi bộ đếm RR tiến lên.
 
 ### Lý do giữ lại (chọn tham gia)
 
@@ -518,9 +554,11 @@ Trình tạo đề xuất chỉ sử dụng lại các hàng danh mục tùy ch�
 - **Chế độ sự cố**: >50% ở trạng thái OPEN → tắt khám phá, tối đa hóa độ ổn định
 - **Khôi phục sau thời gian chờ**: Sau khi hết thời gian loại trừ, yêu cầu đầu tiên là một yêu cầu "thăm dò" với thời gian chờ ngắn hơn
 
-## Khám phá bằng Bandit
+## Thám hiểm tên cướp
 
-5% số yêu cầu (có thể cấu hình) được định tuyến ngẫu nhiên tới các nhà cung cấp để khám phá. Tính năng này bị tắt trong chế độ sự cố.
+5% yêu cầu (có thể định cấu hình) được chuyển đến các nhà cung cấp ngẫu nhiên để khám phá. Bị vô hiệu hóa trong chế độ sự cố.
+
+Một cuộc trò chuyện đã có một tài khoản có thể sử dụng được sẽ không tham gia vào các lần rút thăm ngẫu nhiên: việc khám phá cũng như việc xoay vòng giữa các điểm gần nhau sẽ không di chuyển cuộc trò chuyện đó vì một lần di chuyển sẽ tốn bộ nhớ đệm nhắc nhở ngược dòng. Nó thay đổi mô hình khi điểm của ứng viên khác cao hơn ít nhất 0,1 hoặc khi tài khoản của ứng viên đó bị tạm dừng, hết hạn ngạch hoặc nằm ngoài danh sách khóa API. Các cuộc hội thoại mới vẫn tham gia và mọi yêu cầu khi `disableSessionStickiness` được bật cũng vậy. Điều này áp dụng cho bộ định tuyến `rules` và `score`.
 
 ## API
 
@@ -552,7 +590,7 @@ curl -X POST http://localhost:20128/api/combos \
 Các combo `strategy: "auto"` liên tục có thể đặt `config.routerStrategy` (hoặc `config.auto.routerStrategy` kế thừa) thành một trong:
 
 - `rules` — tính điểm có trọng số mặc định
-- `score` — chọn điểm có trọng số được cấu hình cao nhất. Mối quan hệ chính xác duy trì thứ tự ứng cử viên được cấu hình; các mẫu `explorationRate` hiện có từ nhóm được xếp hạng đầy đủ.
+- `score` — chọn điểm có trọng số được cấu hình cao nhất. Mối quan hệ chính xác duy trì thứ tự ứng cử viên được cấu hình; các mẫu `explorationRate` hiện có từ nhóm được xếp hạng đầy đủ. Cuộc trò chuyện đang diễn ra vẫn giữ nguyên mô hình trừ khi cuộc trò chuyện khác đạt điểm cao hơn ít nhất 0,1.
 - `cost` / `eco` — nhà cung cấp sức khỏe rẻ nhất
 - `latency` / `fast` — độ trễ p95 thấp nhất kèm theo hình phạt về độ tin cậy
 - `sla-aware` / `sla` — thích các ứng viên đáp ứng độ trễ p95, tỷ lệ lỗi và chi phí tùy chọn SLOs
@@ -760,7 +798,7 @@ Hành vi lỗi là không mở được: thời gian chờ (mặc định là 20
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `systemone`   | TypeSafe System One (`POST https://api.typesafe.ai/v1/systemone`), mô hình mặc định `jev-latest`                                          | kết nối `typesafe` hoặc khóa env                |
 | `http`        | người quyết định của riêng bạn tại `baseUrl`: `wire: "systemone"` (`{baseUrl}/v1/systemone`) hoặc `"openai-chat"` (hoàn thành trò chuyện) | `baseUrl` + `model`; phím tùy chọn              |
-| `combo-model` | một trong những mô hình nhà cung cấp của bạn, được gọi trong quá trình như thẩm phán tổng hợp                                             | `model` như `provider/model` (không có kết hợp) |
+| `combo-model` | một trong những mô hình nhà cung cấp của bạn, được gọi trong quá trình như thẩm phán kết hợp                                              | `model` như `provider/model` (không có kết hợp) |
 
 ```json
 {
@@ -798,7 +836,7 @@ Các trường (được xác thực bằng lược đồ nghiêm ngặt khi lư
 
 **Hành vi thất bại** không mở được: mọi lỗi đều được giải quyết theo quyết định `rules` và lý do là `decision(<decider>): fallback (<reason>)`, với `<reason>` một trong các `disabled`, `not_configured`, `missing_credential`, `timeout`, `http_error`, `invalid_response`, `out_of_menu`, `refused`, `cooldown`, `network_error`, `recursion`, `low_confidence`, `single_option` hoặc `no_user_text`. Sau khi hết thời gian chờ, lỗi HTTP hoặc lỗi mạng, điểm cuối sẽ bị bỏ qua trong 30 giây. Một lượt chọn thành công sẽ đọc `decision(<decider>): selected <model> from <n>; confidence <c> (<rules reason>)`. Không có nội dung URL, key, nhắc nhở hoặc ngược dòng nào đạt được nhật ký.
 
-Trình tạo kết hợp hiển thị các trường này khi chiến lược bộ định tuyến là `decision`, với các mô tả được tạo dưới dạng phần giữ chỗ và** Quyết định kiểm tra** nút gọi `POST /api/combos/decision-preview` một lần với cài đặt chưa được lưu (cùng một cờ).
+Trình tạo tổ hợp hiển thị các trường này khi chiến lược bộ định tuyến là `decision`, với các mô tả được tạo dưới dạng phần giữ chỗ và** Quyết định kiểm tra** nút gọi `POST /api/combos/decision-preview` một lần với cài đặt chưa được lưu (cùng một cờ).
 
 **Khi nào nên sử dụng** : lưu lượng truy cập có độ khó hỗn hợp trong đó bạn muốn trình phân loại bạn chọn chọn cấp theo yêu cầu chứ không phải bởi Nadir cụ thể.
 

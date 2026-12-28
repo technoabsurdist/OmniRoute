@@ -75,18 +75,20 @@ export function register(program, ctx) {
 }
 ```
 
+`--base-url`, `--context` ಮತ್ತು `--api-key` `omniroute` ನ ಆಯ್ಕೆಗಳಾಗಿವೆ. ನಿಮ್ಮ ಆಜ್ಞೆಯಲ್ಲಿ ಅವುಗಳನ್ನು ಮತ್ತೆ ಘೋಷಿಸಬೇಡಿ: ಮೇಲಿನಂತೆ ಅವುಗಳನ್ನು `cmd.optsWithGlobals()` ನಿಂದ ಓದಿ.
+
 ## ಪ್ಲಗಿನ್ ಸಂದರ್ಭ API
 
 `register(program, ctx)` ಗೆ ರವಾನಿಸಲಾದ `ctx` ಆಬ್ಜೆಕ್ಟ್:
 
-| ಗುಣಲಕ್ಷಣ                     | ಪ್ರಕಾರ           | ವಿವರಣೆ                                                        |
-| ---------------------------- | ---------------- | ------------------------------------------------------------- |
-| `ctx.apiFetch(path, opts)`   | `async function` | OmniRoute ಸರ್ವರ್ಗೆ ದೃಢೀಕೃತ fetch                              |
+| ಗುಣಲಕ್ಷಣ                      | ಪ್ರಕಾರ            | ವಿವರಣೆ                                                   |
+| ---------------------------- | ---------------- | ------------------------------------------------------ |
+| `ctx.apiFetch(path, opts)`   | `async function` | OmniRoute ಸರ್ವರ್ಗೆ ದೃಢೀಕೃತ fetch                          |
 | `ctx.emit(data, opts)`       | `function`       | `--output` ಫ್ಲ್ಯಾಗ್ಗೆ ಅನುಗುಣವಾಗಿ table/json/jsonl/csv ಔಟ್ಪುಟ್ |
-| `ctx.t(key)`                 | `async function` | i18n ಅನುವಾದ ಹುಡುಕಾಟ                                           |
-| `ctx.withSpinner(label, fn)` | `async function` | async fn ಅನ್ನು ora spinner ಮೂಲಕ ಆವರಿಸುತ್ತದೆ                   |
-| `ctx.baseUrl`                | `string`         | ಪರಿಹರಿಸಲಾದ ಮೂಲ URL                                            |
-| `ctx.apiKey`                 | `string \| null` | ಒದಗಿಸಿದ್ದರೆ API ಕೀ                                            |
+| `ctx.t(key)`                 | `async function` | i18n ಅನುವಾದ ಹುಡುಕಾಟ                                    |
+| `ctx.withSpinner(label, fn)` | `async function` | async fn ಅನ್ನು ora spinner ಮೂಲಕ ಆವರಿಸುತ್ತದೆ                |
+| `ctx.baseUrl`                | `string`         | ಪರಿಹರಿಸಲಾದ ಮೂಲ URL                                       |
+| `ctx.apiKey`                 | `string \| null` | ಒದಗಿಸಿದ್ದರೆ API ಕೀ                                         |
 
 ## ಅನ್ವೇಷಣೆ
 

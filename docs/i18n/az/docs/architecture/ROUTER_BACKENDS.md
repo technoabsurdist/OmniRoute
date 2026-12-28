@@ -84,16 +84,16 @@ maşın tərəfindən emal edilə bilən fərqləndiricidir. Mesajlar əvvəlcə
 
 ## Axis B — relay marşrutlaşdırma arxa hissəsi (göndərmə tərəfi)
 
-Yalnız relay proksi yolu `/api/v1/relay/chat/completions` göndərmə arxa ucunu seçir; əsas `/api/v1/chat/completions` səthi heç vaxt `routingBackend.ts` məsləhətləşmir.
+Relay proksi yolu `/api/v1/relay/chat/completions` göndərmə arxa ucunu seçir. `/v1/chat/completions` və `/v1/messages` eyni parametri `src/shared/services/bifrost/bifrostRouting.ts` vasitəsilə oxuyur və bəzi sorğuları yerli boru kəmərində saxlayır: [Bifrost son nöqtələrinə](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes) baxın.
 
-- **Seçim** (`resolveRelayRoutingBackend`): tək qlobal env keçidi — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Ayarlanmamışsa, Bifrost konfiqurasiya edildikdə `auto` + aktivdir, əks halda `ts`.
+- **Seçim** (`resolveRelayRoutingBackend`): tək qlobal env keçidi — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Qurulmayıbsa, Bifrost konfiqurasiya edildikdə `auto` + aktivdir, əks halda `ts`.
 - **Davranış:**
   - `bifrost` (məcburi): Bifrost çatışmazlığı → hard `502`, geri qayıtma yoxdur.
   - `auto`: Bifrost-u sınayın, failure/cooldown -də səssizcə doğma dilə keçin.
   - `ts` / post-fallback: yerli `open-sse` translator/executor boru kəməri.
 - **İstiləşmə müddəti:** `bifrostCooldown.ts`-də per-`baseUrl` uğursuzluğunun soyudulması.
 
-Seçimdir** ya hər şey ya heç nə bu gün relay səviyyəsində** — `release/v3.8.43`-də provayder və ya hər sorğu üzrə mühərrik dəyişdirmə yoxdur. Hər sorğu qapısı yan vaqon-manifest işi ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) manifest + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`) tərəfindən əlavə edilir ki, bu da `auto` Bifrost vasitəsilə yalnız manifest-uyğun provayderlərə istiqamətləndirməyə imkan verir.
+Seçimdir** ya hər şey ya heç nə bu gün relay səviyyəsində** — -da `release/v3.8.43`-də provayder və ya hər sorğu üzrə mühərrik mübadiləsi yoxdur. Hər sorğu qapısı yan vaqon-manifest işi ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) manifest + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`) tərəfindən əlavə edilir ki, bu da `auto` Bifrost vasitəsilə yalnız manifest-uyğun provayderlərə istiqamətləndirməyə imkan verir.
 
 ## İdarəetmə panelinə inteqrasiya
 

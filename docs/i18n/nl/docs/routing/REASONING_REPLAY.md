@@ -104,7 +104,8 @@ Opnieuw afspelen is ingeschakeld wanneer `requiresReasoningReplay(provider, mode
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 conserve_thinking; `-nothink` varianten blijven uitgesloten)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -162,6 +163,7 @@ De cache toont twee eindpunten onder `src/app/api/cache/reasoning/route.ts`. Bei
 - **Geen redenering, geen cache:** `cacheReasoningFromAssistantMessage` retourneert `0` wanneer het assistentbericht geen `reasoning_content` / `reasoning` veld heeft, dus niet-denkende antwoorden kosten niets.
 - **Schrijven is ook beveiligd:** beide oproepsites in `chatCore.ts` (niet-streaming en streaming) bellen alleen `cacheReasoningFromAssistantMessage()` wanneer `requiresReasoningReplay(provider, model)` `true` is — hetzelfde predicaat de leeszijdecontroles. Installaties die nooit een replay-provider raken, betalen niet meer voor het schrijven, de indexupdate en de try/catch voor elke redenerende reactie.
 - **Niet-strikte aanbieders:** Wanneer `requiresReasoningReplay` `false` is en het doelformaat OpenAI is, is de vertaler** stroken** elk `reasoning_content` veld uit uitgaande berichten — OpenAI Chat Completions accepteert het niet.
+- **Qwen4 opportunistisch behoud:** `preserve_thinking` standaard van Qwen4 is ingeschakeld, en NVIDIA/Inferway accept `reasoning_content` echode terug bij vervolg-toolwendingen. Deze modellen behouden de echte client/translated of vastgelegde redenering in de gereedschapsgeschiedenis van OpenAI-formaat en spelen het in de cache opgeslagen denken over de gereedschapsgeschiedenis van Claude-doel opnieuw af, terwijl `-nothink` varianten uitgesloten blijven en niet-strikte hosts geen synthetische tijdelijke aanduiding krijgen voor een cache-misser voor beide doelformaten.
 
 ## Muse ondoorzichtig redenerend eigendom
 

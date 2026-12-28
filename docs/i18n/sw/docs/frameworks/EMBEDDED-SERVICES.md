@@ -272,7 +272,7 @@ Anzisha 9Router. Husajili msimamizi ikiwa bado hajasajiliwa, kisha piga simu `su
 
 #### `POST /api/services/9router/stop`
 
-Acha kwa neema 9Router. Hutuma SIGTERM, subiri sekunde 15, kisha SIGKILL ikiwa bado hai. Kutokuwa na uwezo wakati tayari kumesimamishwa.
+Acha kwa neema 9Router. Inatuma SIGTERM, subiri sekunde 15, kisha SIGKILL ikiwa bado hai. Kutokuwa na uwezo wakati tayari kumesimamishwa.
 
 **Mwili wa ombi:** hakuna
 
@@ -470,13 +470,23 @@ Bifrost ni njia ya nyuma ya upeanaji wa lango la Go AI (`@maximhq/bifrost`). Ina
 
 **Uunganisho wa waya:** Wakati `BIFROST_BASE_URL` haijawekwa na mfano wa Bifrost unaosimamiwa unaendelea, `getBifrostRoutingConfig()` (in `routingBackend.ts`) hutumia `http://127.0.0.1:{port}` kiotomatiki kama msingi wa relay URL. `BIFROST_BASE_URL` env wazi daima huchukua nafasi ya kwanza.
 
+**Maombi ambayo yanakaa kwenye bomba asilia:** Bifrost huchagua akaunti yake ya mtoa huduma. Maombi ambayo yanahitaji akaunti au kumbukumbu za OmniRoute huhudumiwa na OmniRoute yenyewe. Kwenye `/v1/chat/completions` na `/v1/messages` hubeba kichwa `X-Routing-Fallback: bifrost-ineligible`, pia wakati `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- swichi ya urekebishaji imewashwa (ombi PII, jibu PII au stakabadhi);
+- ndoano ya ombi la awali la kimataifa au programu-jalizi inatumika;
+- ufunguo umezima, au ombi hubeba `x-omniroute-no-log`;
+- mfano ni combo au njia `auto`, au ufunguo au ombi hurekebisha mfano mwingine;
+- ufunguo wa API umeruhusu au unapendelea akaunti, seva mbadala inayotoka nje, hifadhi za kiasi, kikomo cha vikao vya wakati mmoja, bajeti (yake, ya kikundi chake au ya timu yake), kikomo cha tokeni, au mgao muhimu wa kila dakika au mwezi.
+
+Ombi kama hilo linahitaji akaunti ya mtoa huduma katika OmniRoute; akaunti ambayo ipo tu katika usanidi wa Bifrost haitumiki. Miundo, sehemu za mwisho, ratiba na vikomo vya ombi vya ufunguo huangaliwa kabla ya gari la kando kuitwa.
+
 ---
 
 ### 4.5 Vituo vya mwisho vya Dario (njia 12)
 
 Umbo la mzunguko wa maisha sawa na huduma zingine (`install`, `start`, `stop`, `restart`, `update`, `status`, `auto-start`, `auto-restart-adopted`) pamoja na ndege ya kudhibiti OAuth iliyo na ishara chini ya `admin/`: `admin/accounts`, `admin/import-from-omniroute`, `admin/login-start` `admin/login-complete` nyuma ya `DARIO_ADMIN_TOKEN`.
 
-### 4.6 sehemu za mwisho za wazi (njia 7)
+### 4.6 vituo vya wazi vya mwisho (njia 7)
 
 open-wa (`@open-wa/wa-automate`) huendesha mfano wa Chromium usio na kichwa (kupitia Puppeteer) kugeuza WhatsApp Web otomatiki. Inatumia umbo la mwisho sawa na Mux (bado hakuna njia ya `rotate-key` ). Inadhibitiwa na mzunguko wa maisha tu — sio lengo la uelekezaji, hakuna ingizo la Tabaka 4 executor/provider.
 
@@ -535,7 +545,7 @@ kisanduku cha kuimba kina umbo la mwisho sawa na njia ya Mux — no `rotate-key`
 | `POST` | `/api/services/singbox/auto-restart-adopted` | Geuza kuwasha upya kiotomatiki kwa mchakato uliopitishwa (uliopo awali).  |
 | `GET`  | `/api/services/singbox/logs`                 | SSE log tail (kupitia njia inayobadilika ya `[name]/logs` iliyoshirikiwa) |
 
-**TPROXY wiring:** `ensureSingboxTproxy()` (`src/mitm/tproxy/setup.ts`) huandika `config.json` na kumwanzisha msimamizi kabla ya `applyTproxy()` kusakinisha sheria za ngome za TPROXY. Ikiwa msimamizi anakosekana au atashindwa kufikia `running`, sasa inaingia katika kiwango cha makosa (badala ya kumeza kutofaulu kimya kimya) ili opereta aweze kusema kuwa sheria TPROXY zilitumika bila msikilizaji anayefanya kazi nyuma yao.
+**TPROXY wiring:** `ensureSingboxTproxy()` (`src/mitm/tproxy/setup.ts`) huandika `config.json` na kuanza msimamizi kabla ya `applyTproxy()` kusakinisha sheria za ngome za TPROXY. Ikiwa msimamizi anakosekana au atashindwa kufikia `running`, sasa inaingia katika kiwango cha makosa (badala ya kumeza kutofaulu kimya kimya) ili opereta aweze kusema kuwa sheria TPROXY zilitumika bila msikilizaji anayefanya kazi nyuma yao.
 
 ---
 
@@ -557,7 +567,7 @@ Wakala huyu:
 
 uboreshaji wa WebSocket kwa dashibodi iliyopachikwa hushughulikiwa na seva shirikishi kwenye mlango maalum (ona `src/lib/services/embedWsProxy.ts`). Kila sasisho limeidhinishwa kabla ya handaki kufunguka, kwa sheria sawa na njia ya HTTP iliyopachikwa: programu rika lazima iwe ya kurudi nyuma bila kichwa cha kusambaza seva mbadala kinyume, kivinjari `Origin` lazima kiwe asili ya dashibodi (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` kupanua chaguo-msingi za kitanzi), na mpigaji simu anahitaji kipindi cha dashibodi au wigo API dashibodi ya usimamizi isipokuwa kama wigo wa dashibodi ya usimamizi unaweza.
 
-**Usalama:** Njia za proksi zilizopachikwa zimeainishwa chini ya `LOCAL_ONLY_API_PREFIXES` na zinaweza kufikiwa tu kutoka kwa loopback. Mshambulizi anayepata JWT kupitia handaki ya Cloudflare/Ngrok hawezi kuwa proksi katika huduma zilizopachikwa.
+**Usalama:** Njia za seva mbadala zimeainishwa chini ya `LOCAL_ONLY_API_PREFIXES` na zinaweza tu kufikiwa kutoka kwa njia ya kurudi nyuma. Mshambulizi anayepata JWT kupitia handaki ya Cloudflare/Ngrok hawezi kuwa proksi katika huduma zilizopachikwa.
 
 ---
 

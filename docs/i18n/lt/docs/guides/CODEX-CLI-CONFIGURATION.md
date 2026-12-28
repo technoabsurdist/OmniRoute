@@ -274,45 +274,34 @@ codex -p chat     # cx/gpt-5.5, intensyvumas nenustatytas (serverio numatytasis)
 
 ## Automatinis profilių generavimas naudojant `omniroute setup-codex`
 
-Jei „OmniRoute“ vykdote VPS serveryje, galite automatiškai sugeneruoti profilių failus iš aktyvaus modelių katalogo:
+Jei paleidžiate OmniRoute VPS, galite automatiškai generuoti profilio failus iš tiesioginio modelio katalogo:
 
 ```bash
-# Iš VPS serverio (naudoja vietinį „OmniRoute“ 20128 prievade)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Iš bet kurio įrenginio — nurodykite savo VPS serverį
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Peržiūra neįrašant failų
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Generuoti tik GLM ir Kimi profilius
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Įrašyti į pasirinktinį katalogą
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Komanda gauna `/v1/models`, žinomiems modeliams naudoja optimizuotus profilius, kitiems suderinamiems teksto modeliams naudoja katalogo metaduomenis ir kiekvienam jų įrašo `~/.codex/<name>.config.toml`. Komanda idempotentinė — ją saugu vykdyti pakartotinai.
+Komanda paima `/v1/models`, naudoja suderintus žinomų modelių profilius, grįžta į katalogo metaduomenis kitiems suderinamiems teksto modeliams ir kiekvienam įrašo `~/.codex/<name>.config.toml`. Idempotentą — saugu pakartotinai paleisti.
 
-Jei baziniame `config.toml` nėra `model_providers.omniroute` apibrėžimo, tiesiogiai vykdoma
-`setup-codex` įtraukia šį apibrėžimą į kiekvieną sugeneruotą papildomą konfigūraciją, naudodama pasirinktą
-vietinį arba nuotolinį galinį tašką. Bazinis failas nekeičiamas. Esamas teikėjo
-apibrėžimas paveldimas kartu su jo galiniu tašku ir autentifikavimo nuostatomis. Netinkamas
-bazinis TOML sustabdo generavimą dar prieš įrašant profilius.
+Jei bazinis `config.toml` neturi `model_providers.omniroute` apibrėžimo, aiškus `setup-codex` įtraukia tą apibrėžimą į kiekvieną sugeneruotą perdangą, naudodamas pasirinktą vietinį arba nuotolinį galinį tašką. Bazinis failas paliekamas nepakitęs. Esamas teikėjo apibrėžimas yra paveldimas, įskaitant jo galutinį tašką ir autentifikavimo nustatymus. Neteisingas bazinis TOML sustabdo generavimą prieš rašant profilius.
 
-Kai pateikiate `--api-key` arba `OMNIROUTE_API_KEY`, naujai apibrėžtas teikėjas nurodo
-`env_key = "OMNIROUTE_API_KEY"`; pats raktas niekada neišsaugomas ir nerodomas
-peržiūroje. Nustatykite šį kintamąjį aplinkoje, kurioje paleidžiate „Codex“. Jei
-raktas nepateiktas, naujajame apibrėžime rakto nereikalaujama, kad būtų galima naudoti „OmniRoute“ egzempliorių,
-sukonfigūruotą priimti neautentifikuotas užklausas.
+Kai pateikiate `--api-key` arba `OMNIROUTE_API_KEY`, naujai apibrėžtas teikėjas nurodo `env_key = "OMNIROUTE_API_KEY"`; pats raktas niekada neišsaugomas arba neatspausdinamas peržiūroje. Nustatykite šį kintamąjį aplinkoje, kurioje paleidžiate Codex. Be pateikto rakto, naujasis apibrėžimas neturi rakto reikalavimo, kad OmniRoute egzempliorius sukonfigūruotas priimti neautentifikuotas užklausas.
 
-Toliau aprašytas pasirenkamas automatinis katalogo sinchronizavimas išsaugo papildomoje konfigūracijoje jau esančius
-teikėjų apibrėžimus, tačiau automatiškai nesukuria naujų teikėjo nuostatų; pirmiausia sukonfigūruokite teikėją
-tiesiogiai vykdydami sąranką arba naudodami valdymo skydelį. Esamos teikėjo nuostatos nerodomos
-bandomosios peržiūros rezultatuose, nes jose gali būti operatoriaus valdomų prisijungimo duomenų.
+Toliau aprašytas pasirinkimo katalogo automatinis sinchronizavimas išsaugo tiekėjo apibrėžimus, esančius perdangoje, bet neįkrauna naujų teikėjo nustatymų; pirmiausia sukonfigūruokite teikėją naudodami aiškią sąranką arba prietaisų skydelį. Esami teikėjo nustatymai išleidžiami sausosios eigos peržiūrose, nes juose gali būti operatoriaus valdomų kredencialų.
 
-„OmniRoute“ taip pat gali **automatiškai sinchronizuoti** tuos pačius profilių failus, kai sėkmingas teikėjo modelių aptikimas arba importavimas pakeičia aktyvų katalogą. Šią funkciją reikia **įjungti atskirai, o pagal numatytąsias nuostatas ji išjungta**: įjunkite ją **CLI Code valdymo skydelyje** („CLI profile auto-sync“ → Codex) arba nustatykite `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (taip pat paisoma `CLI_ALLOW_CONFIG_WRITES`, kuri pagal numatytąsias nuostatas įjungta). Kai ši funkcija įjungta, ji įrašo tik atskirus `~/.codex/*.config.toml` profilių failus; ji niekada nekeičia aktyvaus arba numatytojo `~/.codex/config.toml`, „Codex-lb“ nuostatų, autentifikavimo ar teikėjo pasirinkimo.
+OmniRoute taip pat gali** automatinis sinchronizavimas** tie patys profilio failai po sėkmingo teikėjo modelio discovery/import pakeitimo tiesioginiame kataloge. Tai yra** pasirinkti ir išjungti pagal numatytuosius nustatymus** : perjungti jį iš**CLI kodo prietaisų skydelis** ("CLI profilio automatinis sinchronizavimas" → Codex) arba nustatykite `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (jis taip pat gerbia `CLI_ALLOW_CONFIG_WRITES`, įjungtas pagal numatytuosius nustatymus). Kai įjungta, ji rašo tik atskirus `~/.codex/*.config.toml` profilio failus; ji niekada nekeičia active/default `~/.codex/config.toml`, Codex-lb nustatymų, autentifikavimo ar teikėjo pasirinkimo.
 
 ---
 

@@ -147,34 +147,34 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 
 ### מיומנויות API (23)
 
-| ID                     | אֵזוֹר                  | נקודת כניסה                  |
-| :--------------------- | :---------------------- | :--------------------------- |
-| `omni-auth`            | אישור                   | ניהול סשן של Auth +          |
-| `omni-providers`       | ספקים                   | ניהול חיבורי ספקים           |
-| `omni-models`          | דגמים                   | קטלוג דגמים ויכולות          |
-| `omni-combos-routing`  | ניתוב שילובים           | אסטרטגיות ניתוב משולבות      |
-| `omni-api-keys`        | מפתחות api              | ניהול מפתחות API             |
-| `omni-usage-logs`      | יומני שימוש             | יומני שימוש ועלויות          |
-| `omni-budget`          | תַקצִיב                 | שומרי תקציב                  |
-| `omni-settings`        | הגדרות                  | הגדרות גלובליות              |
-| `omni-proxies`         | פרוקסי                  | ניהול מאגר פרוקסי            |
-| `omni-cache`           | מטמון                   | מטמון הפקודות + סמנטי        |
-| `omni-compression`     | דְחִיסָה                | מנועי דחיסת הקשר             |
-| `omni-context-rtk`     | context-rtk             | דחיסת RTK                    |
-| `omni-resilience`      | כּוֹשֵׁר הִתאוֹשְׁשׁוּת | מפסקי חשמל + cooldowns       |
-| `omni-cli-tools`       | cli-tools               | CLI tools REST proxy         |
-| `omni-tunnels`         | מנהרות                  | ניהול מנהרות                 |
-| `omni-sync-cloud`      | סנכרון-ענן              | סנכרון בענן                  |
-| `omni-db-backups`      | גיבויים של db           | גיבויים של מסדי נתונים       |
-| `omni-webhooks`        | webhooks                | שולח אירועי Webhook          |
-| `omni-mcp`             | mcp                     | שרת MCP (110 כלים, 3 העברות) |
-| `omni-agents-a2a`      | agents-a2a              | פרוטוקול סוכן A2A            |
-| `omni-version-manager` | מנהל גרסאות             | ניהול גרסאות ועדכונים        |
-| `omni-inference`       | מַסְקָנָה               | הסקה ישירה / השלמות          |
+| ID                     | אֵזוֹר          | נקודת כניסה                 |
+| :--------------------- | :------------ | :-------------------------- |
+| `omni-auth`            | אישור         | ניהול סשן של Auth +         |
+| `omni-providers`       | ספקים         | ניהול חיבורי ספקים          |
+| `omni-models`          | דגמים         | קטלוג דגמים ויכולות         |
+| `omni-combos-routing`  | ניתוב שילובים | אסטרטגיות ניתוב משולבות     |
+| `omni-api-keys`        | מפתחות api    | ניהול מפתחות API            |
+| `omni-usage-logs`      | יומני שימוש   | יומני שימוש ועלויות         |
+| `omni-budget`          | תַקצִיב         | שומרי תקציב                 |
+| `omni-settings`        | הגדרות        | הגדרות גלובליות             |
+| `omni-proxies`         | פרוקסי        | ניהול מאגר פרוקסי           |
+| `omni-cache`           | מטמון         | מטמון הפקודות + סמנטי       |
+| `omni-compression`     | דְחִיסָה         | מנועי דחיסת הקשר            |
+| `omni-context-rtk`     | context-rtk   | דחיסת RTK                   |
+| `omni-resilience`      | כּוֹשֵׁר הִתאוֹשְׁשׁוּת | מפסקי חשמל + cooldowns      |
+| `omni-cli-tools`       | cli-tools     | CLI tools REST proxy        |
+| `omni-tunnels`         | מנהרות        | ניהול מנהרות                |
+| `omni-sync-cloud`      | סנכרון-ענן    | סנכרון בענן                 |
+| `omni-db-backups`      | גיבויים של db | גיבויים של מסדי נתונים      |
+| `omni-webhooks`        | webhooks      | שולח אירועי Webhook         |
+| `omni-mcp`             | mcp           | MCP (stdio, SSE, זרם HTTP ) |
+| `omni-agents-a2a`      | agents-a2a    | פרוטוקול סוכן A2A           |
+| `omni-version-manager` | מנהל גרסאות   | ניהול גרסאות ועדכונים       |
+| `omni-inference`       | מַסְקָנָה         | הסקה ישירה / השלמות         |
 
 ### מיומנויות CLI (21)
 
-| ID                    | אֵזוֹר             | CLI Command Root        |
+| ID                    | אֵזוֹר               | CLI Command Root        |
 | :-------------------- | :----------------- | :---------------------- |
 | `cli-serve`           | cli-serve          | `omniroute serve`       |
 | `cli-health`          | קלי-בריאות         | `omniroute health`      |
@@ -200,7 +200,7 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 
 ### זרימת עבודה של תצורה (1)
 
-| ID                 | אֵזוֹר           | נקודת כניסה                    |
+| ID                 | אֵזוֹר             | נקודת כניסה                    |
 | :----------------- | :--------------- | :----------------------------- |
 | `config-codex-cli` | config-codex-cli | זרימת עבודה של תצורת CLI Codex |
 

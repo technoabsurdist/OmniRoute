@@ -186,13 +186,9 @@ Nukopijuokite ID iš `xxxxxxxx…` lusto teikėjo puslapio ryšio eilutėje. Sme
 
 ## Profiliai (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **neturi savųjų profilių failų** (kitaip nei Codex `~/.codex/<name>.config.toml`).
-Įprastas mechanizmas yra `CLAUDE_CONFIG_DIR` — atskiras konfigūracijos katalogas kiekvienam
-profiliui, kuriame saugomi jo `settings.json`, prisijungimo duomenys, istorija ir podėlis.
+Claude kodas turi** nėra vietinių profilio failų** (skirtingai nei Codex `~/.codex/<name>.config.toml`). Idiominis mechanizmas yra `CLAUDE_CONFIG_DIR` — atskiras konfigūracijos katalogas kiekvienam profiliui, kiekvienas turi savo `settings.json`, kredencialus, istoriją ir talpyklą.
 
-`omniroute setup-claude` gauna dabartinį `/v1/models` katalogą ir įrašo po vieną
-profilį kiekvienam modeliui į `~/.claude/profiles/<name>/settings.json`, pakartotinai naudodama
-**tuos pačius pavadinimus kaip `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` gauna tiesioginį `/v1/models` katalogą ir įrašo vieną profilį kiekvienam modeliui `~/.claude/profiles/<name>/settings.json`, pakartotinai naudodamas** tie patys vardai kaip `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -209,39 +205,30 @@ profilį kiekvienam modeliui į `~/.claude/profiles/<name>/settings.json`, pakar
 }
 ```
 
-> **Autentifikavimo prieigos raktas niekada neįrašomas į profilį.** Paleiskite naudodami
-> `omniroute launch --profile <name>` (ši komanda įterpia `ANTHROPIC_AUTH_TOKEN` iš
-> aktyvaus konteksto) arba patys eksportuokite `ANTHROPIC_AUTH_TOKEN` ir vykdykite
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Auth prieigos raktas niekada nėra įrašomas į profilį.** Paleiskite naudodami `omniroute launch --profile <name>` (jis įveda `ANTHROPIC_AUTH_TOKEN` iš aktyvaus konteksto) arba patys eksportuokite `ANTHROPIC_AUTH_TOKEN` ir paleiskite `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Automatinis sinchronizavimas po modelių aptikimo (pasirenkamas).** OmniRoute gali automatiškai iš naujo sugeneruoti tuos pačius
-`~/.claude/profiles/<name>/settings.json` failus, kai teikėjo modelių
-sinchronizavimas pakeičia dabartinį katalogą — taip nauji arba pervadinti modeliai gauna profilius, nereikalaujant iš naujo vykdyti
-komandos. Pagal numatytuosius nustatymus ši funkcija yra **išjungta**: įjunkite ją **CLI Code valdymo skydelyje** („CLI profilių
-automatinis sinchronizavimas“ → Claude Code) arba nustatykite `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (taip pat atsižvelgiama į
-`CLI_ALLOW_CONFIG_WRITES`, kuris pagal numatytuosius nustatymus įjungtas). Įjungus šią funkciją, įrašomi tik profilių failai; ji niekada
-nekeičia aktyviosios ar numatytosios Claude konfigūracijos, autentifikavimo duomenų arba `~/.claude/settings.json`.
+**Automatinis sinchronizavimas po modelio atradimo (pasirinkimas).** OmniRoute gali automatiškai atkurti tuos pačius `~/.claude/profiles/<name>/settings.json` failus, kai tiekėjo modelio sinchronizavimas pakeičia tiesioginį katalogą — todėl new/renamed modeliai gauna profilius nevykdydami komandos iš naujo. Tai yra** išjungtas pagal numatytuosius nustatymus** : perjungti jį iš**CLI kodo prietaisų skydelis** („CLI profilio automatinis sinchronizavimas“ → Claude kodas) arba nustatykite `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (jis taip pat gerbia `CLI_ALLOW_CONFIG_WRITES`, įjungtas pagal numatytuosius nustatymus). Kai įjungta, rašo tik profilio failus; ji niekada nekeičia jūsų active/default Claude konfigūracijos, autentifikavimo ar `~/.claude/settings.json`.
 
-### Profilių generavimas ir naudojimas
+### + generavimas naudojant profilius
 
 ```bash
-# Vietinis OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# Nuotolinis VPS (įrašo VPS URL į kiekvieną profilį)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# Tik kai kurie teikėjai
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Taip pat įrašyti profilius vietiniams CLI teikėjams (zcode, auggie, devin-cli-agentic,
-# codex-app-server), neaptiktiems šiame kompiuteryje (pagal numatytuosius nustatymus praleidžiami vietiniam tikslui)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Peržiūrėti nieko neįrašant
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Paleisti profilį
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

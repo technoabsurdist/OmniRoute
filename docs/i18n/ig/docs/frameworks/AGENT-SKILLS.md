@@ -147,30 +147,30 @@ Lee [A2A-SERVER.md](./A2A-SERVER.md) maka nkọwa protocol.
 
 ### API nka (23)
 
-| ID                     | Mpaghara            | Ebe ntinye                               |
-| :--------------------- | :------------------ | :--------------------------------------- |
-| `omni-auth`            | nyocha              | njikwa oge Auth +                        |
-| `omni-providers`       | ndị na-enye         | Njikwa njikọ onye na-eweta               |
-| `omni-models`          | ụdị                 | Nlereanya katalọgụ na ike                |
-| `omni-combos-routing`  | combos-ụzọ          | Atụmatụ ụzọ mgbanaka                     |
-| `omni-api-keys`        | api- igodo          | njikwa igodo API                         |
-| `omni-usage-logs`      | ojiji-akwụkwọ ndekọ | Ojiji na ndekọ ọnụ ahịa                  |
-| `omni-budget`          | mmefu ego           | Ndị nche mmefu ego                       |
-| `omni-settings`        | ntọala              | Ntọala zuru ụwa ọnụ                      |
-| `omni-proxies`         | proxies             | Nlekọta ọdọ mmiri proxy                  |
-| `omni-cache`           | cache               | cache ozugbo + Semantic                  |
-| `omni-compression`     | mkpakọ              | Igwe okwu mkpakọ                         |
-| `omni-context-rtk`     | ọnọdụ-rtk           | RTK                                      |
-| `omni-resilience`      | resilience          | Ndị na-agbagharị sekit + jụụ             |
-| `omni-cli-tools`       | cli-ngwaọrụ         | CLI ngwaọrụ REST proxy                   |
-| `omni-tunnels`         | tunnels             | Njikwa ọwara                             |
-| `omni-sync-cloud`      | mmekọrịta-igwe ojii | Mmekọrịta igwe ojii                      |
-| `omni-db-backups`      | db-ndabere          | Ndokwa nchekwa data                      |
-| `omni-webhooks`        | webhooks            | Onye na-eziga ihe omume Webhook          |
-| `omni-mcp`             | mcp                 | ihe nkesa MCP (ngwaọrụ 110, ụgbọ njem 3) |
-| `omni-agents-a2a`      | agents-a2a          | A2A agent protocol                       |
-| `omni-version-manager` | version-onye njikwa | Ụdị na njikwa mmelite                    |
-| `omni-inference`       | ntinye aka          | Ntinye aka / mmecha                      |
+| ID                     | Mpaghara            | Ebe ntinye                            |
+| :--------------------- | :------------------ | :------------------------------------ |
+| `omni-auth`            | nyocha              | njikwa oge Auth +                     |
+| `omni-providers`       | ndị na-enye         | Njikwa njikọ onye na-eweta            |
+| `omni-models`          | ụdị                 | Nlereanya katalọgụ na ike             |
+| `omni-combos-routing`  | combos-ụzọ          | Atụmatụ ịkwọ ụgbọ mmiri               |
+| `omni-api-keys`        | api- igodo          | njikwa igodo API                      |
+| `omni-usage-logs`      | ojiji-akwụkwọ ndekọ | Ojiji na ndekọ ọnụ ahịa               |
+| `omni-budget`          | mmefu ego           | Ndị nche mmefu ego                    |
+| `omni-settings`        | ntọala              | Ntọala zuru ụwa ọnụ                   |
+| `omni-proxies`         | proxies             | Nlekọta ọdọ mmiri proxy               |
+| `omni-cache`           | cache               | cache ozugbo + Semantic               |
+| `omni-compression`     | mkpakọ              | Igwe okwu mkpakọ                      |
+| `omni-context-rtk`     | ọnọdụ-rtk           | RTK                                   |
+| `omni-resilience`      | resilience          | Ndị na-agbagharị sekit + jụụ          |
+| `omni-cli-tools`       | cli-ngwaọrụ         | CLI ngwaọrụ REST proxy                |
+| `omni-tunnels`         | tunnels             | Njikwa ọwara                          |
+| `omni-sync-cloud`      | mmekọrịta-igwe ojii | Mmekọrịta igwe ojii                   |
+| `omni-db-backups`      | db-ndabere          | Ndokwa nchekwa data                   |
+| `omni-webhooks`        | webhooks            | Onye na-eziga ihe omume Webhook       |
+| `omni-mcp`             | mcp                 | ihe nkesa MCP (stdio, SSE, iyi HTTP ) |
+| `omni-agents-a2a`      | agents-a2a          | A2A agent protocol                    |
+| `omni-version-manager` | version-onye njikwa | Ụdị na njikwa mmelite                 |
+| `omni-inference`       | ntinye aka          | Ntinye aka / mmecha                   |
 
 ### CLI nka (21)
 

@@ -316,11 +316,11 @@ Route → CORS preflight → Zod body validation → optional auth
 
 डोमेन मॉड्यूल (प्रत्येकाकडे एक किंवा अधिक सारण्या आहेत): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `creditBalance.ts` `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts` `webhooks.ts` `prompts.ts`, `providers.ts`, `providerLimits.ts` `readCache.ts` `proxies.ts` `reasoningCache.ts` `quotaSnapshots.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`
 
-`migrations/` कडे 281 आवृत्तीच्या `.sql` फाइल्स आहेत (आदर्श, व्यवहारात्मक) आणि बूट करताना `migrationRunner.ts` द्वारे कार्यान्वित केले जाते.
+`migrations/` कडे 281 आवृत्ती असलेल्या `.sql` फाइल्स आहेत (आदर्श, व्यवहारात्मक) आणि बूट करताना `migrationRunner.ts` द्वारे कार्यान्वित केले जाते.
 
-स्थलांतरांमध्ये तयार केलेल्या सारण्या (एकूण १२३):
+स्थलांतराने तयार केलेल्या काही सारण्या:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state` `version_manager` `eval_cases` `tier_config` `eval_runs` `memories` `eval_suites` `upstream_proxy_config` `files` `usage_history` `hourly_usage_summary` `request_detail_logs` `provider_connections` `routing_decisions` `provider_key_limits` `semantic_cache` `provider_nodes` `session_account_affinity` `proxy_assignments` `skill_executions` `proxy_logs` `sync_tokens` `proxy_registry`, `quota_snapshots` FTS5 `reasoning_cache` `registered_keys` `tier_assignments` `mcp_tool_audit` `skills` `key_value` `model_combo_mappings` `webhooks`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases` `webhooks` `eval_runs` `tier_assignments` `eval_suites` `upstream_proxy_config` `files` `usage_history` `hourly_usage_summary` `version_manager` `key_value` `routing_decisions` `provider_key_limits` `semantic_cache` `provider_nodes`, `proxy_assignments` FTS5 `proxy_logs` `skill_executions` `proxy_registry` `skills` `quota_snapshots` `tier_config` `reasoning_cache`, `registered_keys` `request_detail_logs` `session_account_affinity` `memories` `model_combo_mappings` `mcp_tool_audit` `sync_tokens` `provider_connections`
 
 ### 3.3 `src/domain/` — डोमेन स्तर
 
@@ -373,7 +373,7 @@ server/
 - `contracts/` — सार्वजनिक API करार npm ला पाठवले जातात.
 - `types/` — शेअर केलेले TS प्रकार.
 - `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`, `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`, `cors.ts`, `featureFlags.ts`, `fetchTimeout.ts`, `formatting.ts`, `inputSanitizer.ts`, `logger.ts`, `machine.ts`, `machineId.ts`, `maskEmail.ts`, `modelCatalogSearch.ts`, `nodeRuntimeSupport.ts`, `parseApiKeys.ts`, `providerHints.ts`, `providerModelAliases.ts`, `releaseNotes.ts` `a11yAudit.ts` अधिक `rateLimiter.ts` hooks/components अंतर्गत `services/`, `network/`, `middleware/`, `schemas/`, `hooks/` `components/`.
-- `components/` — डॅशबोर्ड घटक API (`index.tsx` बॅरल: `Button`, `Input`, `Select`, `Modal`, `Card`, `DataTable`, …). प्रिमिटिव्ह हे व्हेंडरेड किटवर अडॅप्टर असतात (`packages/ui-kit`, `@omniroute/ui-kit/button` सारख्या घटक सबपाथद्वारे आयात केलेले), त्यामुळे मार्कअप किटचे असताना स्क्रीन त्यांची आयात ठेवतात. शेल `Sidebar.tsx` आणि `Header.tsx` सह `layouts/DashboardLayout.tsx` → `layouts/DashboardShell.tsx` (किट `SidebarProvider`/`SidebarInset`) आहे; चिन्ह `Icon.tsx` आणि `constants/iconMap.ts` मधून जातात. `docs/architecture/DESIGN_SYSTEM.md` पहा.
+- `components/` — डॅशबोर्ड घटक API (`index.tsx` बॅरल: `Button`, `Input`, `Select`, `Modal`, `Card`, `DataTable`, …). प्रिमिटिव्ह हे व्हेंडरेड किटवर अडॅप्टर असतात (`packages/ui-kit`, `@omniroute/ui-kit/button` सारख्या घटक सबपाथद्वारे आयात केलेले), त्यामुळे मार्कअप किटचे असताना स्क्रीन त्यांची आयात ठेवतात. शेल `layouts/DashboardLayout.tsx` → `layouts/DashboardShell.tsx` (kit `SidebarProvider`/`SidebarInset`) `Sidebar.tsx` आणि `Header.tsx` सह आहे; चिन्ह `Icon.tsx` आणि `constants/iconMap.ts` मधून जातात. `docs/architecture/DESIGN_SYSTEM.md` पहा.
 
 ---
 
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| डिरेक्टरी                                              | प्रकार                                                                                      |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `tests/unit/`                                        | Node च्या मूळ टेस्ट रनरद्वारे युनिट चाचण्या (1821 फाइल्स, तसेच `api/`, `auth/`, `authz/` उपडिरेक्टरीज) |
-| `tests/integration/`                                 | क्रॉस-मॉड्यूल + DB-स्थिती चाचण्या                                                               |
-| `tests/e2e/`                                         | Playwright UI चाचण्या                                                                       |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A प्रोटोकॉल e2e                                                                       |
-| `tests/translator/`                                  | ट्रान्सलेटर-विशिष्ट चाचण्या                                                                     |
-| `tests/security/`                                    | सुरक्षा रिग्रेशन चाचण्या                                                                        |
-| `tests/load/`                                        | लोड / ताण चाचण्या                                                                           |
-| `tests/golden-set/`                                  | ट्रान्सलेटर रिग्रेशनसाठी संदर्भ आउटपुट                                                             |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | सहाय्यक सामग्री                                                                              |
+| निर्देशिका                                             | प्रकार                                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | नोड नेटिव्ह टेस्ट रनरद्वारे युनिट चाचण्या (1821 फाइल्स, अधिक `api/`, `auth/`, `authz/` सबडायर्स) |
+| `tests/integration/`                                 | क्रॉस-मॉड्यूल + DB-स्टेट चाचण्या                                                             |
+| `tests/e2e/`                                         | Playwright UI चाचण्या                                                                   |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A प्रोटोकॉल e2e                                                                   |
+| `tests/translator/`                                  | अनुवादक-विशिष्ट चाचण्या                                                                   |
+| `tests/security/`                                    | सुरक्षा प्रतिगमन                                                                          |
+| `tests/load/`                                        | लोड / ताण चाचण्या                                                                       |
+| `tests/golden-set/`                                  | अनुवादक प्रतिगमनांसाठी संदर्भ आउटपुट                                                         |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | सपोर्ट                                                                                  |
 
-सामान्य कमांड्स:
+सामान्य आज्ञा:
 
-| कमांड                                                     | काय चालवते                                                  |
-| -------------------------------------------------------- | ---------------------------------------------------------- |
-| `npm run test:unit`                                      | Node टेस्ट रनरद्वारे सर्व `tests/unit/*.test.ts` (समवर्तीपणा 10) |
-| `npm run test:vitest`                                    | Vitest संच (MCP, autoCombo, cache)                          |
-| `npm run test:e2e`                                       | Playwright UI संच                                           |
-| `npm run test:protocols:e2e`                             | MCP + A2A प्रोटोकॉल e2e                                     |
-| `npm run test:coverage`                                  | कव्हरेज मर्यादा (ओळी/स्टेटमेंट्स/फंक्शन्स/ब्रँचेस ≥60%)                  |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | एका फाइलचे रन                                               |
+| आज्ञा                                                                                                                                          | ते काय चालते                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | सर्व `tests/unit/*.test.ts` नोड चाचणी रनर द्वारे (समवर्ती 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest सूट (MCP, autoCombo, कॅशे)                            |
+| `npm run test:e2e`                                                                                                                            | Playwright UI सूट                                          |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A प्रोटोकॉल e2e                                    |
+| `npm run test:coverage`                                                                                                                       | कव्हरेज गेट (≥ 60% lines/statements/functions/branches)      |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | एकल फाइल चालवा                                            |
 
 ---
 

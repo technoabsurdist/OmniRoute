@@ -188,13 +188,9 @@ Nakili kitambulisho kutoka kwa chip `xxxxxxxx…` kwenye safu mlalo ya muunganis
 
 ## Wasifu (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **haina faili asilia za wasifu** (tofauti na `~/.codex/<name>.config.toml` ya Codex).
-Utaratibu unaopendekezwa ni `CLAUDE_CONFIG_DIR` — saraka tofauti ya usanidi kwa kila
-wasifu, kila moja ikiwa na `settings.json`, vitambulisho, historia na akiba yake.
+Claude Kanuni ina** hakuna faili za wasifu asili** (tofauti na Codex ya `~/.codex/<name>.config.toml`). Utaratibu wa nahau ni `CLAUDE_CONFIG_DIR` — saraka tofauti ya usanidi kwa kila wasifu, kila moja ikiwa na `settings.json`, vitambulisho, historia na akiba yake.
 
-`omniroute setup-claude` huchukua katalogi ya moja kwa moja ya `/v1/models` na kuandika
-wasifu mmoja kwa kila modeli katika `~/.claude/profiles/<name>/settings.json`, ikitumia tena
-**majina sawa na `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` huchota katalogi ya `/v1/models` moja kwa moja na kuandika wasifu mmoja kwa kila modeli huko `~/.claude/profiles/<name>/settings.json`, kwa kutumia tena** majina sawa na `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -211,39 +207,30 @@ wasifu mmoja kwa kila modeli katika `~/.claude/profiles/<name>/settings.json`, i
 }
 ```
 
-> **Tokeni ya uthibitishaji haiandikwi kamwe kwenye wasifu.** Anzisha kwa
-> `omniroute launch --profile <name>` (huingiza `ANTHROPIC_AUTH_TOKEN` kutoka kwenye
-> muktadha unaotumika), au hamisha `ANTHROPIC_AUTH_TOKEN` mwenyewe na utekeleze
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Tokeni ya uthibitishaji haijaandikwa kwa wasifu.** Zindua na `omniroute launch --profile <name>` (inaingiza `ANTHROPIC_AUTH_TOKEN` kutoka kwa muktadha amilifu), au hamisha `ANTHROPIC_AUTH_TOKEN` mwenyewe na endesha `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Usawazishaji otomatiki baada ya ugunduzi wa modeli (kwa hiari).** OmniRoute inaweza kutengeneza upya faili hizi hizi za
-`~/.claude/profiles/<name>/settings.json` kiotomatiki wakati wowote usawazishaji wa modeli za mtoa huduma
-unapobadilisha katalogi ya moja kwa moja — hivyo modeli mpya/zilizobadilishwa majina hupata wasifu bila kutekeleza tena
-amri. Kipengele hiki **kimezimwa kwa chaguo-msingi**: kiwashe kutoka kwenye **dashibodi ya CLI Code** ("Usawazishaji
-otomatiki wa wasifu wa CLI" → Claude Code), au weka `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (pia huheshimu
-`CLI_ALLOW_CONFIG_WRITES`, ambayo imewashwa kwa chaguo-msingi). Kikiwashwa, huandika faili za wasifu pekee; kamwe
-hakibadilishi usanidi unaotumika/chaguo-msingi wa Claude, uthibitishaji, au `~/.claude/settings.json`.
+**Sawazisha kiotomatiki baada ya ugunduzi wa muundo (chagua kuingia).** OmniRoute inaweza kutengeneza upya faili zile zile `~/.claude/profiles/<name>/settings.json` kiotomatiki wakati wowote usawazishaji wa mtindo wa mtoa huduma unapobadilisha katalogi ya moja kwa moja — ili miundo ya new/renamed ipate wasifu bila kutekeleza amri tena. Ni** imezimwa kwa chaguo-msingi** : kuigeuza kutoka kwa**CLI Code dashibodi** (" Usawazishaji otomatiki wa wasifu CLI " → Claude Msimbo), au weka `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (pia huheshimu `CLI_ALLOW_CONFIG_WRITES`, kwa chaguo-msingi). Ikiwezeshwa huandika faili za wasifu pekee; haibadilishi usanidi wako active/default Claude, auth, au `~/.claude/settings.json`.
 
-### Kutengeneza + kutumia wasifu
+### Kuzalisha + kwa kutumia wasifu
 
 ```bash
-# OmniRoute ya ndani
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS ya mbali (hupachika URL ya VPS kwenye kila wasifu)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# Baadhi tu ya watoa huduma
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Pia andika wasifu kwa watoa huduma wa CLI ya ndani (zcode, auggie, devin-cli-agentic,
-# codex-app-server) ambao hawakugunduliwa kwenye seva hii (hurukwa kwa chaguo-msingi kwa lengwa la ndani)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Hakiki bila kuandika
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Anzisha wasifu
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

@@ -470,6 +470,16 @@ Bifrost est un backend de relais Go AI-gateway (`@maximhq/bifrost`). Il utilise 
 
 **Câblage de routage :** Lorsque `BIFROST_BASE_URL` n'est pas défini et que l'instance Bifrost supervisée est en cours d'exécution, `getBifrostRoutingConfig()` (dans `routingBackend.ts`) utilise automatiquement `http://127.0.0.1:{port}` comme base de relais URL. L'environnement `BIFROST_BASE_URL` explicite est toujours prioritaire.
 
+**Requêtes qui restent sur le pipeline natif :** Bifrost choisit son propre compte fournisseur. Les demandes nécessitant le compte ou les enregistrements de OmniRoute sont servies par OmniRoute lui-même. Sur `/v1/chat/completions` et `/v1/messages` ils portent l'en-tête `X-Routing-Fallback: bifrost-ineligible`, également quand `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- un commutateur de rédaction est activé (demande PII, réponse PII ou informations d'identification) ;
+- un hook de pré-requête global ou un plugin est actif ;
+- la clé est déconnectée ou la requête porte `x-omniroute-no-log`;
+- le modèle est un combo ou une route `auto`, ou la clé ou la demande fixe un autre modèle ;
+- la clé API a des comptes autorisés ou préférés, un proxy sortant, des pools de quotas, une limite de sessions simultanées, un budget (le sien, celui de son groupe ou de son équipe), une limite de tokens, ou encore un quota de clé par minute ou mensuel.
+
+Une telle demande nécessite un compte fournisseur dans OmniRoute; un compte qui existe uniquement dans la configuration Bifrost ne le sert pas. Les modèles, les points de terminaison, le calendrier et les limites de requête d'une clé sont vérifiés avant l'appel du side-car.
+
 ---
 
 ### 4.5 Points de terminaison Dario (12 itinéraires)

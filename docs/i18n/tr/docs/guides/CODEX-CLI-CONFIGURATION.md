@@ -277,34 +277,34 @@ codex -p chat     # cx/gpt-5.5, çaba ayarlanmamış (sunucu varsayılanı)
 
 ## `omniroute setup-codex` ile profilleri otomatik olarak oluşturma
 
-OmniRoute'u bir VPS üzerinde çalıştırıyorsanız canlı model kataloğundan otomatik olarak profil dosyaları oluşturabilirsiniz:
+OmniRoute bir VPS üzerinde çalıştırırsanız profil dosyalarını canlı model kataloğundan otomatik olarak oluşturabilirsiniz:
 
 ```bash
-# Bir VPS'ten (20128 numaralı bağlantı noktasındaki yerel OmniRoute'u kullanır)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Herhangi bir makineden — VPS'nizi belirtin
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Dosyaları yazmadan önizleyin
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Yalnızca GLM ve Kimi profillerini oluşturun
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Özel bir dizine yazın
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Komut `/v1/models` verilerini alır, bilinen modeller için ayarlanmış profilleri kullanır, diğer uyumlu metin modelleri için katalog meta verilerine başvurur ve her biri için `~/.codex/<name>.config.toml` dosyasını yazar. İdempotenttir — yeniden çalıştırılması güvenlidir.
+Komut `/v1/models` getirir, bilinen modeller için ayarlanmış profilleri kullanır, diğer uyumlu metin modelleri için katalog meta verilerine geri döner ve her biri için `~/.codex/<name>.config.toml` yazar. Idempotent — yeniden çalıştırılması güvenlidir.
 
-Temel `config.toml` dosyasında `model_providers.omniroute` tanımı yoksa açıkça çalıştırılan `setup-codex`, seçilen yerel veya uzak uç noktayı kullanarak bu tanımı oluşturulan her katmana ekler. Temel dosya değiştirilmeden bırakılır. Mevcut bir sağlayıcı tanımı, uç noktası ve kimlik doğrulama ayarları da dâhil olmak üzere devralınır. Geçersiz temel TOML, profiller yazılmadan önce oluşturma işlemini durdurur.
+Temel `config.toml` `model_providers.omniroute` tanımı yoksa açık `setup-codex`, seçilen yerel veya uzak uç noktayı kullanarak oluşturulan her katmana bu tanımı içerir. Temel dosyayı değiştirmeden bırakır. Mevcut bir sağlayıcı tanımı, uç noktası ve kimlik doğrulama ayarları da dahil olmak üzere devralınır. Geçersiz temel TOML profilleri yazmadan önce oluşturmayı durduruyor.
 
-`--api-key` veya `OMNIROUTE_API_KEY` sağladığınızda yeni tanımlanan sağlayıcı `env_key = "OMNIROUTE_API_KEY"` ifadesine başvurur; anahtarın kendisi asla kaydedilmez veya önizlemede yazdırılmaz. Bu değişkeni Codex'i başlattığınız ortamda ayarlayın. Bir anahtar sağlanmadığında yeni tanım, kimlik doğrulaması yapılmamış istekleri kabul edecek şekilde yapılandırılmış bir OmniRoute örneği için anahtar gerektirmez.
+`--api-key` veya `OMNIROUTE_API_KEY` sağladığınızda, yeni tanımlanan sağlayıcı `env_key = "OMNIROUTE_API_KEY"` başvurur; anahtarın kendisi hiçbir zaman önizlemede kaydedilmez veya yazdırılmaz. Bu değişkeni Codex başlattığınız ortamda ayarlayın. Sağlanan bir anahtar olmadan, kimliği doğrulanmamış istekleri kabul edecek şekilde yapılandırılmış bir OmniRoute örneği için yeni tanımın anahtar gereksinimi yoktur.
 
-Aşağıda açıklanan isteğe bağlı katalog otomatik eşitlemesi, bir katmanda zaten bulunan sağlayıcı tanımlarını korur ancak yeni sağlayıcı ayarlarını ilk kez oluşturmaz; sağlayıcıyı önce açık kurulumla veya kontrol panelinden yapılandırın. Operatör tarafından yönetilen kimlik bilgileri içerebileceklerinden mevcut sağlayıcı ayarları deneme çalıştırması önizlemelerinde gösterilmez.
+Aşağıda açıklanan katılım kataloğu otomatik senkronizasyonu, halihazırda bir katmanda bulunan sağlayıcı tanımlarını korur ancak yeni sağlayıcı ayarlarını önyüklemez; sağlayıcıyı ilk önce açık kurulum veya kontrol paneliyle yapılandırın. Mevcut sağlayıcı ayarları, operatör tarafından yönetilen kimlik bilgileri içerebileceğinden prova önizlemelerinden çıkarılır.
 
-OmniRoute, başarılı bir sağlayıcı model keşfi/içe aktarma işlemi canlı kataloğu değiştirdikten sonra bu aynı profil dosyalarını **otomatik olarak eşitleyebilir**. Bu özellik **isteğe bağlıdır ve varsayılan olarak kapalıdır**: **CLI Code kontrol panelinden** etkinleştirin ("CLI profile auto-sync" → Codex) veya `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` olarak ayarlayın (`CLI_ALLOW_CONFIG_WRITES` ayarını da dikkate alır; bu ayar varsayılan olarak açıktır). Etkinleştirildiğinde yalnızca ayrı `~/.codex/*.config.toml` profil dosyalarını yazar; etkin/varsayılan `~/.codex/config.toml` dosyasını, Codex-lb ayarlarını, kimlik doğrulamasını veya sağlayıcı seçimini asla değiştirmez.
+OmniRoute da yapabilir** otomatik senkronizasyon** Başarılı bir sağlayıcı modelinin ardından bu aynı profil dosyaları discovery/import canlı kataloğu değiştirir. Bu** varsayılan olarak etkinleştirme ve kapatma** : seçeneğinden değiştirin**CLI Kodu kontrol paneli** ("CLI profili otomatik senkronizasyonu" → Codex) veya `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` ayarlayın (aynı zamanda `CLI_ALLOW_CONFIG_WRITES` de kabul eder, varsayılan olarak açıktır). Etkinleştirildiğinde yalnızca ayrı `~/.codex/*.config.toml` profil dosyalarını yazar; active/default `~/.codex/config.toml`, Codex-lb ayarlarını, kimlik doğrulamasını veya sağlayıcı seçimini asla değiştirmez.
 
 ---
 

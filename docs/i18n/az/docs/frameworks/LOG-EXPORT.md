@@ -68,7 +68,11 @@ Varsayılan olaraq, ixrac yalnız jurnalların xülasə sahələrini daşıyır*
 | `pipeline_error`                 | Uğursuz zəng üçün boru kəməri səviyyəsində xəta detalı     |
 | `bodies_truncated`               | Yuxarıdakı hər hansı sahə `maxBodyBytes` vurduqda doğrudur |
 
-Bu operativ məzmundur, belədir** default olaraq söndürülür** və bilərəkdən hər bir təyinat yeri seçimi. Gəmilər tablosunun göstərdiyi şeydir, çünki ixrac və `getCallLogById` detal həllini paylaşır: faydalı yüklər yazıldıqda artıq PII-dən təmizlənir və məxfi redaktə edilir və `noLog` API açarı ilə edilən zəng heç bir yükü saxlamır, buna görə də ixrac ediləcək heç nə yoxdur.
+Bu operativ məzmundur, belədir** default olaraq söndürülür** və bilərəkdən hər bir təyinat yeri seçimi. Nə gəmilər tablosunun göstərdiyi şeydir, çünki ixrac və `getCallLogById` detal həllini paylaşır. Redaksiya zəng ixrac edildikdə deyil, qeydiyyata alındıqda baş verir:
+
+- **Etibarnamələr:** `api_key`, `authorization` və `password` kimi sahələr `[REDACTED]` kimi saxlanılır . Sorğuya yapışdırılan açar sahə deyil, mətndir, ona görə də o, yazılmış kimi saxlanılır.
+- **Şəxsi məlumatlar:** standart olaraq qəbul edildiyi kimi saxlanılır. `PII_RESPONSE_SANITIZATION` aktiv olduqda, `redact` (standart rejim) və ya `block` rejimində, növlər** İdarə paneli → Parametrlər → Təhlükəsizlik → PII maskalanması** sorğu və cavablarda maskalanır. Təkcə `PII_REDACTION_ENABLED` kifayət deyil: o, provayderə göndərilən sorğunu gizlədir, sorğu isə müştəri tərəfindən göndərildiyi kimi və cavablar alınan kimi saxlanılır. Bayrağın yandırılması artıq daxil edilmiş zəngləri dəyişmir.
+- **Qeydsiz düymələr:** `noLog` API açarı ilə edilən zəng heç bir yük saxlamır, ona görə də ixrac ediləcək heç nə yoxdur.
 
 Faydalı yüklər fayl sistemi artefaktından hər cərgə oxunur, buna görə nəmləndirmə yalnız bunu tələb edən istiqamətlər üçün işləyir. Çatışmayan və ya pozulmuş artefakt, topluda uğursuzluq və kursoru bağlamaq əvəzinə, öz xülasəsini sıfır faydalı yüklərlə ixrac edir.
 

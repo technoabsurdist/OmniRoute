@@ -84,7 +84,7 @@ Zem sliekšņa atrodas pakalpojumu sniedzējs** nē** uzskatīta par dzesēšanu
 
 - OAuth bāze: 5s
 - API atslēgas bāze: 3 s
-- API atslēga 429: dod priekšroku augšpus `Retry-After`/reset headers/parseable atiestatīšanas tekstam
+- API atslēga 429: dod priekšroku augšpus `Retry-After` /reset headers/parseable atiestatīšanas tekstam
 - Atkāpšanās: `baseCooldownMs * 2 ** failureIndex`
 
 **Atkārtota mēģinājuma aizkave katram pakalpojumu sniedzējam.** Pakalpojumu sniedzēja informācijas lapā ir a** Mēģiniet vēlreiz, aizkave** izvēlieties (Auto, 15s līdz 1h). Tas ietaupa `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, izmantojot `PATCH /api/resilience`). Ja ātruma ierobežojuma kļūda nesniedz ieteikumu par atkārtotu mēģinājumu augšup, šī vērtība aizstāj nodrošinātāja mērogoto atkāpšanos un atiestata `backoffLevel` uz 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Ierobežota ātruma kļūdas prioritāte, vispirms augstākā: augšējais atkārtotā mēģinājuma padoms, pēc tam katram savienojumam `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, pēc tam katra nodrošinātāja atkārtotā mēģinājuma aizkave, pēc tam env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, pēc tam mērogotā atkāpšanās. Auto noņem lauku. Tas ietekmē tikai ātruma ierobežojuma iemeslu, nevis gala stāvokļus.
@@ -111,7 +111,7 @@ Kiro binārie `reasoningContentEvent` kadri ar netukšu parakstu saglabā šo sp
 
 **Termināla stāvokļi (NOT atdzišana):**
 
-- `banned` — ko iestata aizliegta atslēgvārda/konta aizlieguma noteikšana (skatiet [BAN_DETECTION](../security/BAN_DETECTION.md) ). Augšupējie pieprasījuma atteikumi (`request_rejected`, piemēram, Anthropic OAuth 403 "Pieprasījums nav atļauts") nekad to neiestata: tie tiek skaitīti katram savienojumam un modelim un tiek izņemti no rotācijas ar pieaugošu atdzišanu, kas ierobežota līdz `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 h), vai atdzesē savienojumu, ja nav zināms modelis — `open-sse/services/requestRejectedStreak.ts`
+- `banned` — ko iestata aizliegta atslēgvārda/konta aizlieguma noteikšana (sk. [BAN_DETECTION](../security/BAN_DETECTION.md) ). Augšupējie pieprasījuma atteikumi (`request_rejected`, piemēram, Anthropic OAuth 403 "Pieprasījums nav atļauts") nekad to neiestata: tie tiek skaitīti katram savienojumam un modelim un tiek izņemti no rotācijas ar pieaugošu atdzišanu, kas ierobežota līdz `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 h), vai atdzesē savienojumu, ja nav zināms modelis — `open-sse/services/requestRejectedStreak.ts`
 - `expired` (pārejas uz termināli pēc ierobežotiem mēģinājumiem — `EXPIRED_RETRY_MAX = 3` ar eksponenciālu atkāpšanos —, lai pārejošas OAuth kļūdas varētu pašdziedināties, pirms konts tiek neatgriezeniski deaktivizēts)
 - `credits_exhausted`
 
@@ -192,7 +192,7 @@ Trūkstošie kvotas dati nekad neatbloķē izpirkšanu: nezināms atiestatīšan
 
 **Claude sesijas atiestatīšana:** Ja funkcija ir izslēgta vai `claudeSessionReset` izslēgta, katram kontam paredzētais `autoLimitReset` pārslēgs izlemj tieši tāpat kā iepriekš. Ja abi ir ieslēgti, funkcija aizstāj konta pārslēgšanas slēdžus: darbības jomā esošs konts var pieprasīt tikai tad, ja politika to atļauj, un `dry-run` režīmā pretenzija netiek iesniegta.
 
-**Drošība:** darbs izpērk ne vairāk kā vienu kredītu uz vienu atzīmi, pieņem lēmumu pirms kredītu iekļaušanas sarakstā (izlaists konts nekad netiek iekļauts sarakstā), izmanto idempotences taustiņus `auto-reset:<connectionId>:<yyyy-mm-dd>:<n>` un atmaksā kontu 1 stundu pēc neveiksmīga ierakstīšanas vai izpirkšanas. Katrs izpirkšanas, neveiksmes un sausās darbības lēmums tiek rakstīts uz `audit_log` (`action: "bankedReset.redeem"`, bez žetoniem vai kredīta ID); vāciņi tiek skaitīti no šīm rindām, tāpēc tie izdzīvo restartēšanu. Veiksmīga izpirkšana arī aktivizē `provider.reset_redeemed` tīmekļa aizķeri.
+**Drošība:** darbs izpērk ne vairāk kā vienu kredītu uz vienu atzīmi, pieņem lēmumu pirms kredītu iekļaušanas sarakstā (izlaists konts nekad netiek iekļauts sarakstā), izmanto idempotences taustiņus `auto-reset:<connectionId>:<yyyy-mm-dd>:<n>` un atmaksā kontu 1 stundu pēc neveiksmīga ierakstīšanas vai izpirkšanas. Katrs izpirkšanas, neveiksmes un sausās darbības lēmums tiek rakstīts `audit_log` (`action: "bankedReset.redeem"`, bez žetoniem vai kredīta ID); vāciņi tiek skaitīti no šīm rindām, tāpēc tie izdzīvo restartēšanu. Veiksmīga izpirkšana arī aktivizē `provider.reset_redeemed` tīmekļa aizķeri.
 
 Regresijas aizsargi: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banked-reset-auto-apply.test.ts`, `tests/unit/claude-limit-reset-policy-gate.test.ts`, `tests/unit/banked-reset-history-route.test.ts`.
 
@@ -206,22 +206,22 @@ Regresijas aizsargi: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banke
 
 - TTL izšķirtspēja: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Jaunas tapas: `fill-first`, `priority` un `cost-optimized` piesprauž jaunu sesiju pirmajam piemērotajam kontam prioritāšu secībā (izlaižot kontus pēc to vienlaicības ierobežojuma), tāpēc zemākas prioritātes paliek tikai kļūmjpārlēcei. Citas konta stratēģijas piesprauž to vismazāk izmantotajam kontam (`startsNewSessionsOnLru()`).
+- Jaunas tapas: `fill-first`, `priority` un `cost-optimized` piesprauž jaunu sesiju pirmajam piemērotajam kontam prioritāšu secībā (izlaižot kontus pēc to vienlaicības ierobežojuma), tāpēc zemākas prioritātes paliek tikai kļūmjpārlēcei. `expiry-first` ar `expiryFirstOrder: "deadline"` piesprauž to kontam, kura kvota tiek atiestatīta vispirms. Citas konta stratēģijas un `expiry-first` noklusējuma `rate` secībā piesprauž to vismazāk izmantotajam kontam (`startsNewSessionsOnLru()`).
 - Galvenes izvilkšana (vispārējs, jebkurš nodrošinātājs): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Noturīgs tapu galds: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
-- Iestatījums: `sessionAffinityTtlMs` (globālais TTL ms, `0` atspējo) — `src/lib/db/settings.ts`. Pārdēvēts no Codex-only `codexSessionAffinityTtlMs`, veicot migrāciju `124_generic_session_affinity_ttl.sql`, kas pārņem jebkuru iepriekš konfigurētu Codex TTL kā jauno noklusējuma vērtību.
+- Iestatījums: `sessionAffinityTtlMs` (globālais TTL ms, `0` atspējo) — `src/lib/db/settings.ts`. Pārdēvēts no Codex-only `codexSessionAffinityTtlMs` ar migrāciju `124_generic_session_affinity_ttl.sql`, kas pārņem jebkuru iepriekš konfigurētu Codex TTL kā jauno noklusējuma vērtību.
 
-Pirms #7274 `resolveSessionAffinityTtlMs()` tika stingri savienots ar `0` visiem pakalpojumu sniedzējiem, izņemot `codex`, tāpēc TTL iestatījumam (un sesijas galvenēm) nekur citur nebija nekādas ietekmes, lai gan piespraušanas mehānisms un galvenes izvilkšana jau bija pakalpojumu sniedzēja agnostiķis. Labojums noņēma šo agrīno atgriešanos; TTL tagad vienādi attiecas uz katru pakalpojumu sniedzēju, kad tas globāli iestatīts virs `0`.
+Pirms #7274 `resolveSessionAffinityTtlMs()` tika stingri savienots ar `0` visiem pakalpojumu sniedzējiem, izņemot `codex`, tāpēc TTL iestatījumam (un sesijas galvenēm) nekur citur nebija nekādas ietekmes, lai gan piespraušanas mehānisms un galvenes izvilkšana jau bija pakalpojumu sniedzēja agnostiķis. Labojums noņēma šo agrīno atgriešanos; TTL tagad vienādi attiecas uz visiem pakalpojumu sniedzējiem, kad globāli iestatīts virs `0`.
 
 Trīs sesijas radniecības galvenes nekad netiek pārsūtītas, jo — izpildītāji izveido paši savas augšteces galvenes no nulles, nevis nodod klientu galvenes, tāpēc tas paliek tikai iekšējās korelācijas ID.
 
 ### Kļūmjpārlēce pēc atsaukta akreditācijas datu (`revokedCredentialFailover`)
 
-**Darbības joma:** viens klienta pieprasījums (katrs kombinētā pieprasījuma mērķis to kopīgo). pieteikšanās; absent vai `any-account` saglabā noklusējuma kļūmjpārlēci.
+**Darbības joma:** viens klienta pieprasījums (katrs kombinētā pieprasījuma mērķis to kopīgo). Pieteikšanās; absent vai `any-account` saglabā noklusējuma kļūmjpārlēci.
 
 **Mērķis:** kad konts atbild ar atsaukšanas klasi 401 (`token_invalidated`, `token_revoked`, noraidīts atsvaidzināšanas marķieris, deaktivizēts konts), noklusējuma maršrutētājs atkārto pieprasījumu nākamajā kontā. OAuth sēdvietām, kurām ir viena augšpuses darbvieta (piemēram, vairākas ChatGPT Business/Team sēdvietas), tiek atskaņota saruna, kas sākās atsauktajā sēdvietā tās pašas darbvietas brāļa sēdeklī. Operatori, kuri labprātāk izmantos 401, var ierobežot vai izslēgt šo kļūmjpārlēci.
 
-- Iestatījums: `revokedCredentialFailover: { mode, providers }` — `mode` ir `any-account` (noklusējums), `other-workspace` (izlaist kontus ar to pašu `providerSpecificData.workspaceId`, vērtība Codex tiek nosūtīta kā `chatgpt-account-id`) vai `none` (nav cita pakalpojumu sniedzēja konta; klients saņem 401). `providers` ignorē `mode` pēc pakalpojumu sniedzēja id. Shēma: `src/shared/validation/settingsSchemas.ts`; Izšķirtspēja: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
+- Iestatījums: `revokedCredentialFailover: { mode, providers }` — `mode` ir `any-account` (noklusējums), `other-workspace` (izlaist kontus ar to pašu `providerSpecificData.workspaceId`, vērtība Codex tiek nosūtīta kā `chatgpt-account-id`) vai `none` (nav cita pakalpojumu sniedzēja konta; klients saņem 401). `providers` ignorē `mode` katram nodrošinātāja ID. Shēma: `src/shared/validation/settingsSchemas.ts`; Izšķirtspēja: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
 - Izpilde: `src/sse/handlers/chat/revokedCredentialFailover.ts` (klasifikators un pieprasījuma tvēruma aizsargs), pievienots `handleSingleModelChat` `src/sse/handlers/chat.ts`. Kombinētajam mērķim, ko aizsargs bloķē, tiek lokāli atbildēts ar `revoked_credential_failover_blocked`— pieprasījuma tvēruma kodu, tāpēc konts, kuru tas nekad nav sastādījis, netiek atdzesēts.
 - Mainās tikai pieprasījuma kļūmjpārlēce. Atsauktais konts joprojām ir atzīmēts ar `markAccountUnavailable` un atsvaidzināšanas ceļu, kā iepriekš, un vēlākais pieprasījums tiek maršrutēts kā parasti. Konti bez darbvietas ID nekad netiek uzskatīti par koplietojamiem kontiem; izmantojiet `none`, ja tas ir pārāk pieļaujams.
 
@@ -233,7 +233,7 @@ Regresa aizsargs: `tests/unit/revoked-credential-failover.test.ts`.
 
 **Mērķis:** nodrošiniet ilgstošas ekskluzīvas savienojuma īpašumtiesības klientiem, kuriem ir nepieciešams stingrs maršrutēšanas žogs pāri pieprasījumiem. Tas atšķiras no sesijas radniecības, kas ir mīksta nepārtrauktības izvēle: ekskluzīva noma saglabā dzīves cikla stāvokli SQLite, nodrošina globālu aktīvā īpašnieka un aktīvā savienojuma unikalitāti un noraida novecojušu ģenerēšanu pirms pakalpojumu sniedzēja nosūtīšanas.
 
-Funkciju var izvēlēties katrai API atslēgai. Pārvaldītajai atslēgai ir jābūt `lease:exclusive` tvērumam un precīzam `allowedConnections` sarakstam, kas nav tukšs. Jebkurš HTTP klients var izmantot dzīves cikla galapunktu; nav nepieciešams klienta nosaukums, lietotāja aģents, nodrošinātājs, OAuth metode vai modelis. Nomas līgumam pieder savienojums, nevis modelis, tāpēc modeļa maiņa saglabā saistošo spēku, kamēr savienojums joprojām ir piemērots. Parasta modeļa, kvotas, veselības stāvokļa, atdzišanas un atļaušanas saraksta noteikumi paliek autoritatīvi un var pāriet to pašu paaudzi uz citu bezmaksas piemērotu savienojumu.
+Funkciju var izvēlēties katrai API atslēgai. Pārvaldītajai atslēgai ir jābūt `lease:exclusive` tvērumam un nepārprotamam `allowedConnections` sarakstam, kas nav tukšs. Jebkurš HTTP klients var izmantot dzīves cikla galapunktu; nav nepieciešams klienta nosaukums, lietotāja aģents, nodrošinātājs, OAuth metode vai modelis. Nomas līgumam pieder savienojums, nevis modelis, tāpēc modeļa maiņa saglabā saistošo spēku, kamēr savienojums joprojām ir piemērots. Parasta modeļa, kvotas, veselības stāvokļa, atdzišanas un atļaušanas saraksta noteikumi paliek autoritatīvi un var pāriet to pašu paaudzi uz citu bezmaksas piemērotu savienojumu.
 
 Dzīves cikls ir `POST /api/v1/session-leases` ar JSON darbībām `acquire`, `renew` un `release`. Pārvaldītie secinājumu pieprasījumi uzrāda necaurspīdīgo `X-OmniRoute-Lease-Owner` vērtību un precīzu `X-OmniRoute-Lease-Generation`. Īpašnieks izmanto `vlo_` kam seko 43 base64url rakstzīmes; tiek saglabāts tikai tā SHA-256 hash. Katrs galīgais nosūtīšanas žogs saista arī autentificēto API taustiņu ID un aktīvo savienojumu ID. Nomas kontroles galvenes tiek noņemtas no žurnāliem, saglabātajiem pieprasījumu momentuzņēmumiem un iepriekšējās izpildītāja galvenes.
 

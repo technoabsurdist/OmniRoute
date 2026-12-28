@@ -382,7 +382,7 @@ GET /api/usage/analytics?range=7d&groupBy=model
 
 預設情況下，使用歷史記錄會保留**90天**。
 
-Provider quota snapshots are swept separately, with a built-in cutoff of 90 days. A saved value replaces it: **Quota Snapshots (days)** in the Database Settings accepts 1 to 365, and `retention.quotaSnapshots` in the API accepts 1 to 3650. Any save on that dashboard page also stores the value shown in the field.
+Provider quota snapshots are swept separately, with a built-in cutoff of 90 days. A saved value replaces it: **Quota Snapshots (days)** in the Database Settings accepts 1 to 365, and `retention.quotaSnapshots` in the API accepts 1 to 3650. Saving the Database Settings in the dashboard also stores the value shown in that field.
 
 ### 清理
 
@@ -422,7 +422,7 @@ curl -d '{"model":"auto/smart","messages":[...]}'
 
 ### 2.啟用快取
 
-Anthropic提示快取保存**90% 的重複上下文**:
+Anthropic提示快取保存**90% 的重複上下文**：
 
 ```ts
 // The caching is automatic — just include the same large system prompt
@@ -435,7 +435,7 @@ const response = await openai.chat({
 
 ### 3.使用壓縮
 
-RTK +穴居人壓縮保存**需要大量工具的會話為 15-95%** :
+RTK +穴居人壓縮保存**需要大量工具的會話為 15-95%** ：
 
 ```ts
 const config = {

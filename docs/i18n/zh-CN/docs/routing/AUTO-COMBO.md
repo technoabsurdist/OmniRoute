@@ -29,6 +29,8 @@
 
 权重变体保留了LKGP粘性，因此`fast`和`cheap`表达偏好，而不是保证每个请求的最低延迟或价格。 `auto/chaos`进行多个上游调用。 `auto/thrifty`可以使用付费容量；恢复计划配额取决于更新资格和连接冷却时间，而不仅仅是重置时间。请参阅[订阅优先路由](./SUBSCRIPTION_LADDER.md)。
 
+Claude代码在普通`auto`上有自己的顺序： Claude Sonnet 最多尝试两次，如果有的话，则在另一个帐户上进行第二次尝试，然后请求按通常的顺序继续，如果符合请求，则从另一个提供者开始。对于请求而言太小的 Sonnet 模型，或者不知道如何读取其图像，不会首先执行。对话在回答时保持相同的十四行诗模型。挑选一个**默认自动变体**除了“最后一个已知的好提供者”（设置→路由）之外，其他选项都会关闭此功能，但该默认值适用于来自每个客户端的普通`auto` 。其他客户端和`auto/…`路由保持其顺序。当 Vision Bridge 将图像请求转移到视觉模型时，这仍然是第一位的。
+
 ### 类别×层级构成 (`auto/<category>:<tier>`)
 
 OpenRouter 风格的后缀分隔**什么样的路线**（类别）来自**如何优化它**（层），因此您可以自由组合它们（#4235 B 阶段， `open-sse/services/autoCombo/suffixComposition.ts`）：
@@ -44,9 +46,9 @@ OpenRouter 风格的后缀分隔**什么样的路线**（类别）来自**如何
 | `auto/vision`          | 具有质量第一权重的视觉模型                        |
 | `auto/multimodal:free` | 支持多式联运的型号，仅限免费套餐                  |
 
-任何有效的`auto/<category>[:<tier>]`都会按需解析；精选子集在`/v1/models`和仪表板（ `open-sse/services/autoCombo/builtinCatalog.ts`中的`AUTO_SUFFIX_VARIANTS` ）中进行广告。 Category/tier过滤是**默认失败关闭**：如果没有符合条件的模型匹配，则虚拟组合有一个空池，并且聊天解析器返回HTTP 503 (`src/sse/handlers/chatHelpers.ts`)。过滤器是`narrowPoolByCategoryTier` in `open-sse/services/autoCombo/virtualFactory.ts`。
+任何有效的`auto/<category>[:<tier>]`都会按需解析；精选子集在`/v1/models`和仪表板（ `open-sse/services/autoCombo/builtinCatalog.ts`中的`AUTO_SUFFIX_VARIANTS` ）中进行广告。 Category/tier过滤是**默认失败关闭**：如果没有符合条件的型号匹配，则路线将被[拒绝，并显示HTTP 503](#when-an-auto-route-is-refused-http-503) 。过滤器是`open-sse/services/autoCombo/virtualFactory.ts`中的`narrowPoolByCategoryTier` 。
 
-当过滤器不匹配任何内容时，`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true`将旧版category/tier恢复到完整池；这可以丢弃所请求的层或能力约束。模型系列过滤器从不使用该后备，并且仅限订阅的路由仍然需要经过验证的计划包含的容量。
+当过滤器不匹配任何内容时，`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true`将旧版category/tier恢复到完整池；这可以丢弃所请求的层或能力约束。模型系列过滤器从不使用后备，仅订阅路由仍然需要经过验证的计划包含的容量，并且由操作员设置或API密钥的帐户排除关闭的路由保持关闭。
 
 > **实时模型智能：**自动路由健康度由实时通知**竞技场ELO**排名+**模型开发**当`ARENA_ELO_SYNC_ENABLED`标志打开时分层数据（否则回落到静态适应度图）。
 
@@ -69,9 +71,11 @@ model: "auto/cheap"           # favor lower catalog cost
 1. OmniRoute检测`src/sse/handlers/chat.ts`中的`auto/`前缀
 2. 查询全部**活跃的提供者连接**从数据库中
 3. 应用凭证、模型可见性和资格过滤器
-4. 从可用模型构建逻辑provider/model候选者，保留符合条件的帐户许可名单以供调度
+4. 从可用模型构建逻辑provider/model候选者，保留符合条件的帐户白名单以供调度
 5. 建立一个**虚拟组合**内存中（不存储在DB中）
 6. 使用所选变体的权重配置文件+ LKGP策略的路线
+
+已知的仅OpenRouter工具调用模型（ScaleDown Toolcall 和 Toolcall Fast）被排除在自动发现的候选者之外，包括目录后备：它们无法生成最终的文本答案。直接模型请求和显式配置的组合目标仍然可用。
 
 **主要特性：**
 
@@ -81,15 +85,46 @@ model: "auto/cheap"           # favor lower catalog cost
 - ✅**多账户感知：**逻辑provider/model候选者保留符合条件的账户白名单
 - ✅**无需保存组合：**虚拟配置保留在内存中；正常的路由指标和运行时状态仍然可以保留
 
+### 当`auto`路由被拒绝时 (HTTP 503)
+
+一些`auto`路线是**关闭**：当没有人可以为他们提供服务时， OmniRoute会回答HTTP 503，而不是从活动目录的其余部分填充路线。该请求没有到达任何提供者，并且全局后备模型也不会对此做出回应。在以下情况下，空路线将被关闭：
+
+- 它按型号系列 (`auto/glm`)、功能 (`auto/vision`) 或`free`/`pro`层 (`auto/coding:free`) 进行过滤，或者是`auto/subscription`；
+- 操作员设置决定谁可以提供服务： `freeAccessPolicy: "strict"`总是这样做，而`hidePaidModels`（模型可见性列表）和`excludeTosAvoid`在跳过已连接帐户的模型时执行，即使是已暂停或`auto`遗漏的模型；
+- API密钥不包括该频道上的帐户（请参阅下一节）。
+
+任何其他空路由仍会扩展到活动连接。
+
+当仅缺少配额读数而导致封闭路线为空时，请求首先会请求配额，并在必要时更新帐户的过期登录。它最多等待 2.5 秒，然后在拒绝之前再次检查路由。
+
+仅通过设置或按键关闭的路线，没有自己的过滤器，也会等待锁定的模型返回，默认情况下最多 90 秒，但仅限于[组合等待的](../architecture/RESILIENCE_GUIDE.md#combo-cooldown-aware-retry)锁定。 OmniRoute中没有每个模型限制的提供者的 429 留下的锁（例如OpenAI或Mistral）不是其中之一。对于这样的锁定以及暂停的帐户，拒绝是立即的并且带有剩余的时间。
+
+该消息给出了原因，但没有点名账户。原因仅查看密钥可以使用的帐户：
+
+| 原因                                       | 有什么帮助                                                            |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| 剩余配额尚不清楚                           | 稍后再试；如果继续出现，请重新登录该帐户                              |
+| 匹配账户已暂停                             | 暂停结束后重试                                                        |
+| 匹配账户已无额度                           | 重置后重试                                                            |
+| 连接的帐户属于标记为ToS “避免”的提供者     | 在 Combos 页面上打开“包含标记为ToS提供程序：避免自动”，或直接请求模型 |
+| 当前的路由设置，或者说密钥，没有留下任何人 | 更改它们，或连接另一个帐户                                            |
+| 没有匹配的连接提供者                       | 连接一个，或使用不同的路线                                            |
+
+当等待时间已知时，答案带有`Retry-After`。 `x-should-retry: false`告诉客户端不要重复请求，因为等待时间未知或超过 60 秒。等待的流请求可能已经打开了连接：它收到与错误事件相同的原因，但没有这些标头。
+
+`auto`路由的模型别名会得到相同的拒绝、相同的配额等待和相同的排除帐户。它可能会立即被拒绝，而路线本身将等待锁定的模型。
+
+存储组合的步骤不会被拒绝：当其路由为空时，下一步会应答，如果没有步骤可以，则全局后备模型仍然可以。普通的`auto`步骤首先等待配额； `auto/…`步骤则不然。从路线中排除的密钥帐户也作为一个步骤和全局后备模型保留在路线之外。
+
 ### 每键候选控制（#7819，级别 1 + 2）
 
 `GET /v1/auto-combo/{channel}/candidates` （`{channel}` = `auto/`之后的后缀，或基本通道的文字`auto` ）是**只读**列出`auto/*`通道的当前候选池的端点，用实时可达性装饰，重用现有的弹性读取（绝不是原始断路器`state`）：
 
 - 供应商断路器— `getCircuitBreaker(provider).getStatus()` / `.canExecute()`
-- 已解析`provider_connections`行上的连接冷却— `rateLimitedUntil` / `testStatus`
+- 已解析的`provider_connections`行上的连接冷却— `rateLimitedUntil` / `testStatus` （ `unavailable`状态可以比暂停持续大约一分钟，而路由已经使用该帐户）
 - 型号锁定— `isModelLocked(provider, connectionId, model)`
 
-每个候选者还携带该API密钥的`excluded`标志。排除项按 API 密钥存储（`auto_candidate_overrides`表、迁移`128`） — OmniRoute是单租户，没有`users`表，因此`apiKeyId`是最接近的真实每个调用者身份— ，并通过纯粹的、经过单元测试的`filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`) 在`open-sse/services/autoCombo/virtualFactory.ts`中的候选池阻塞点强制执行。过滤器是**故障开放**：未设置的apiKeyId/channel或DB查找失败都会使池不被过滤，因此未配置覆盖的操作员会看到与此功能之前相同的路由字节。
+每个候选者还携带该API密钥的`excluded`标志。排除项按 API 密钥存储（`auto_candidate_overrides`表、迁移`128`） — OmniRoute是单租户，没有`users`表，因此`apiKeyId`是最接近的真实每个调用者身份— ，并通过纯粹的、经过单元测试的`filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`) 在`open-sse/services/autoCombo/virtualFactory.ts`中的候选池阻塞点强制执行。过滤器是**故障开放**：未设置的apiKeyId/channel或DB查找失败都会使池不被过滤，因此未配置覆盖的操作员会看到与此功能之前相同的路由字节。一旦密钥确实排除了通道上的帐户，空池将保持为空：请求被[拒绝](#when-an-auto-route-is-refused-http-503)，而不是到达被排除的帐户。
 
 **推迟到后续问题：**每个候选者权重+显式排序（第 3 级—馈入现有weighted/priority策略路径）并为每个`auto/*`通道固定特定的`combo.ts`策略（第 4 级）。请参阅#7819计划，了解有关在单租户模型下覆盖是否应保留每个 API 密钥或成为全局的悬而未决的问题。
 
@@ -268,7 +303,7 @@ curl -sS http://localhost:20128/v1/chat/completions \
 
 ## 所有路由策略
 
-OmniRoute的组合引擎支持**22种路由策略**（在`src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`中声明）。 Auto Combo引擎本身暴露在`auto`策略下；其他可用于持久组合。
+OmniRoute的组合引擎支持**22种路由策略**（在`src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`中声明）。 Auto Combo引擎本身是在`auto`策略下暴露的；其他可用于持久组合。
 
 | 战略                | 描述                                                                                                                                                                                                                                                   |
 | :------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -297,7 +332,7 @@ OmniRoute的组合引擎支持**22种路由策略**（在`src/shared/constants/r
 
 ⭐ = v3.8.0 新增功能 · 🧬 = v3.8.36 新增功能
 
-`jev`策略仅在启用`COMBO_JEV_STRATEGY_ENABLED`时才会进行付费TypeSafe调用。单独存储的TypeSafe密钥并不能启用它。当标志关闭时，组合保持操作员的命令，而不进行该调用（`open-sse/services/combo/jevAsk.ts`）。
+`jev`策略仅在启用`COMBO_JEV_STRATEGY_ENABLED`时才会进行付费TypeSafe调用。单独存储的TypeSafe密钥并不能启用它。当标志关闭时，组合保持操作员的命令，而不进行该调用（`open-sse/services/combo/jevAsk.ts`）。当OmniRoute发现没有要发送的用户文本时，组合也会保持该顺序而不进行呼叫。它只读取`messages`、 `input`和`prompt`，因此这涵盖了搜索、页面获取、重新排序、 `input`是列表的嵌入请求以及没有文本的对话中的图像。
 
 ### 优先顺序和请求兼容性
 
@@ -312,14 +347,15 @@ OmniRoute的组合引擎支持**22种路由策略**（在`src/shared/constants/r
 - OpenAI 格式的请求会发送到带有数字思维预算的 Claude 格式的目标。翻译器将该预算添加到`max_tokens`，直到目标上限 (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`)。
 - `OMNIROUTE_REASONING_MIN_BUDGET`设置为高于请求值。然后OmniRoute将`max_tokens`提升到该楼层，直到目标的上限。
 
-有四件事限制了这种变化：
+有五件事限制了这种变化：
 
 - 仅在配额耗尽时才推进的目标将保留其位置，并且后续目标不会提前。
 - 在`weighted`组合中，步数为`0`的目标永远不会向前移动。它仍然是一个后备。
 - 具有未知上下文窗口的目标永远不会通过已知适合的目标。
+- 没有目标从一个上下文组移动到另一上下文组。当估计请求超出目标的已知上下文限制时，具有存储的上下文覆盖的拟合目标形成一个组，该组保持在仅目录目标之前，即使没有剩余输出空间。 `priority`和`auto`仅当估计值高于手动上下文覆盖但不超过其五倍 (`open-sse/services/combo/comboStructure.ts`) 时才拆分组。
 - `outputLimitAdvisory: true`保留保存的顺序。
 
-该选项在`round-robin`、 `jev`、 `fusion`和`pipeline`组合中无效。它也不会重新排序使用`nestedComboMode: "execute"`运行嵌套组合的组合的条目； the nested combo follows its own setting.在`cost-optimized`、 `least-used`和`random`等策略中，提示缓存关联稍后运行，并且可以再次对目标重新排序。
+该选项在`round-robin`、 `jev`、 `fusion`和`pipeline`组合中无效。它也不会重新排序使用`nestedComboMode: "execute"`运行嵌套组合的组合的条目；嵌套组合遵循其自己的设置。在`cost-optimized`、 `least-used`和`random`等策略中，提示缓存关联稍后运行，并且可以再次对目标重新排序。在`context-relay`中，只有当客户端在顶层或`metadata` (`open-sse/services/combo/targetResolution.ts`) 中发送`prompt_cache_key`时才会发生这种情况。
 
 另外，如果启用了`evalRouting` ，则符合条件的最近评估结果可以在兼容性过滤器运行之前对目标重新排序。
 
@@ -327,14 +363,14 @@ OmniRoute的组合引擎支持**22种路由策略**（在`src/shared/constants/r
 
 ### `weighted`语义
 
-`weighted`是一个**proportional random draw per request** (`open-sse/services/combo/targetSorters.ts` → `selectWeightedTarget`), not an equalizer:
+`weighted`是一个**根据请求按比例随机抽取**(`open-sse/services/combo/targetSorters.ts` → `selectWeightedTarget`)，不是均衡器：
 
-- 每个请求都会吸引**一**step with probability `weight / totalWeight`;其余步骤按权重降序排列，作为该请求的后备链。
-- A step whose weight is `0` (or missing) is**从未画过**虽然任何其他步骤的权重为> 0 —但它只能在绘制的步骤失败后作为后备。仅当**全部**weights are 0 does selection become uniform.
+- 每个请求都会吸引**一**以概率`weight / totalWeight`步进；其余步骤按权重降序排列，作为该请求的后备链。
+- 权重为`0` （或缺失）的步骤是**从未画过**虽然任何其他步骤的权重为> 0 —但它只能在绘制的步骤失败后作为后备。仅当**全部**权重为 0 时选择变得均匀。
 - 目标全部不可用的—提供者断路器`OPEN`、连接冷却、模型锁定—的步骤都会在发生之前从抽签中删除（`open-sse/services/combo/targetResolution.ts`），因此单个健康的步骤可以暂时赢得每个请求。
 - `stickyWeightedLimit` （组合配置，默认`1` =关闭）在重新绘制之前固定多次连续成功的绘制步骤。
 
-For strict rotation use `round-robin`; `weighted`上的相同权重给出了统计—而不是严格的—平衡。
+对于严格轮换，请使用`round-robin`； `weighted`上的相同权重给出了统计—而不是严格的—平衡。
 
 ### 代理管道模式
 
@@ -368,7 +404,7 @@ For strict rotation use `round-robin`; `weighted`上的相同权重给出了统�
 }
 ```
 
-执行器可以在一个响应中发出多个独立的调用。相关调用在稍后的客户端工具结果轮流中进行处理，规划人员会审查每个结果。 `maxToolRounds`默认为`8`并接受`1`–`32`；一旦达成，规划者必须给出最佳的最终答案。内部计划者决策被缓冲，而选定的面向客户的响应保留原始的流首选项。
+执行器可以在一个响应中发出多个独立的调用。相关调用在稍后的客户端工具结果轮流中进行处理，规划人员会审查每个结果。 `maxToolRounds`默认为`8`并接受`1`–`32`；一旦达成，规划者必须给出最佳的最终答案。内部规划器决策被缓冲，而选定的面向客户的响应保留原始的流首选项。
 
 ### `round-robin`粘性批次和账户扩展
 
@@ -517,9 +553,11 @@ curl -X POST http://localhost:20128/api/combos \
 - **事件模式**：超过 50% 为 OPEN → 禁用探索，最大化稳定性
 - **冷却恢复**：排除结束后，第一个请求将作为使用较短超时时间的“探测”请求
 
-## 多臂老虎机探索
+## 强盗探索
 
-5% 的请求（可配置）会随机路由到提供者以进行探索。事件模式下会禁用此功能。
+5% 的请求（可配置）被路由到随机提供者进行探索。在事件模式下禁用。
+
+已经拥有可用帐户的对话不会参与随机抽签：探索或接近分数之间的轮换都不会移动它，因为移动会消耗上游提示缓存。当另一个候选人的分数至少高出 0.1 时，或者当其帐户暂停、超出配额或超出API密钥列表时，它会更改模型。新的对话仍然会参与，当`disableSessionStickiness`开启时每个请求也会参与。这适用于`rules`和`score`路由器。
 
 ## API
 
@@ -551,7 +589,7 @@ curl -X POST http://localhost:20128/api/combos \
 持久的`strategy: "auto"`组合可以将`config.routerStrategy` （或旧版`config.auto.routerStrategy`）设置为以下之一：
 
 - `rules` —默认加权评分
-- `score` —选择最高配置的加权分数。精确的关系保留配置的候选顺序；来自完整排名池的现有`explorationRate`样本。
+- `score` —选择最高配置的加权分数。精确的关系保留配置的候选顺序；来自完整排名池的现有`explorationRate`样本。正在进行的对话将保留在其模型上，除非另一个对话得分至少高出 0.1。
 - `cost` / `eco` —最便宜的健康提供者
 - `latency` / `fast` —最低的 p95 延迟，但具有可靠性损失
 - `sla-aware` / `sla` —更喜欢满足 p95 延迟、错误率和可选成本的候选者SLOs
@@ -641,7 +679,7 @@ class LatencyStrategyImpl implements RouterStrategy {
 
 #### 4. `sla-aware` / `sla` — latency/error/cost SLO合规性
 
-根据每个候选者满足配置的SLO策略的程度对其进行评分：
+根据每个候选者满足配置的SLO策略的程度对每个候选者进行评分：
 
 | 因素       | 重量 | 公式                                              |
 | ---------- | ---- | ------------------------------------------------- |

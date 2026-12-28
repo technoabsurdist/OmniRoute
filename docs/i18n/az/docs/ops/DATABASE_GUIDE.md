@@ -4,15 +4,15 @@
 
 ---
 
-> **Qısa xülasə**: OmniRoute əsas məlumat anbarı kimi **WAL jurnallaşdırması ilə SQLite** istifadə edir və həssas sahələr saxlanma zamanı **AES-256-GCM** ilə şifrələnir. Bu təlimatda sxem, miqrasiyalar, ehtiyat nüsxələmə/bərpa və əməliyyat təlimatları əhatə olunur.
+> **TL;DR** : OmniRoute istifadə edir** WAL jurnalı ilə SQLite** ilə əsas mağaza kimi**AES-256-GCM** həssas sahələr üçün istirahətdə şifrələmə. Bu təlimat sxemi, köçürmələri, backup/recovery və əməliyyat kitablarını əhatə edir.
 
 **Mənbələr:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 əsas cədvəl)
-- `src/lib/db/migrationRunner.ts` — versiyalaşdırılmış miqrasiyalar
-- `src/lib/db/migrations/` — 167 versiyalaşdırılmış SQL faylı
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (əsas cədvəllər)
+- `src/lib/db/migrationRunner.ts` — versiyalı miqrasiya
+- `src/lib/db/migrations/` — versiyalı SQL faylları
 - `src/lib/db/encryption.ts` — şifrələmə köməkçiləri
-- `src/lib/db/backup.ts` — ehtiyat nüsxənin ixracı/idxalı
+- `src/lib/db/backup.ts` — ehtiyat export/import
 - `src/lib/db/healthCheck.ts` — sağlamlıq diaqnostikası
 
 ---
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Domen Modulu Arxitekturası
+## Domen Modulu Memarlığı
 
-OmniRoute-un verilənlər bazasında `src/lib/db/` daxilində **110 üst səviyyəli TypeScript modulu** var. Hər bir domen modulu:
+OmniRoute verilənlər bazası kodu `src/lib/db/`-də yüksək səviyyəli TypeScript modullarında yaşayır. Hər bir domen modulu:
 
-- Bir və ya daha çox konkret cədvələ sahibdir
-- Tipləşdirilmiş CRUD funksiyalarını ixrac edir
-- Heç vaxt başqa modulun cədvəllərinə toxunmur
-- Verilənlər bazasına daxil olmaq üçün `core.ts` faylındakı `getDbInstance()` funksiyasından istifadə edir
+- Bir və ya bir neçə xüsusi cədvələ sahibdir
+- Yazılan CRUD funksiyalarını ixrac edir
+- Heç vaxt başqa modulun masalarına toxunmayın
+- DB ə daxil olmaq üçün `core.ts` dən `getDbInstance()` istifadə edir
 
-### 110 Üst Səviyyəli Verilənlər Bazası Modulu
+### Ən yüksək səviyyəli DB modulları
 
-OmniRoute-un `src/lib/db/` daxilində **110 üst səviyyəli TypeScript faylı** var. Aşağıda əsas modullardan bəziləri göstərilib; tam siyahı üçün qovluq siyahısına baxın:
+Aşağıda əsas modulların nümunəsi verilmişdir; tam siyahı üçün `src/lib/db/` kataloquna baxın:
 
-| Modul                   | Cədvəllər                                                      | Məsuliyyət                                                                               |
-| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | OAuth/API açarı provayderinin qeydiyyatı və giriş məlumatları                            |
-| `models.ts`             | `key_value` (model məlumatları)                                | Model tərifləri, imkanları və qiymətləri                                                 |
-| `combos.ts`             | `combos`                                                       | Kombinasiya marşrutlaşdırma konfiqurasiyaları və sıralama                                |
-| `apiKeys.ts`            | `api_keys`                                                     | API açarlarının həyat dövrü, əhatə dairələri və kvota izlənməsi                          |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Sistem konfiqurasiyası və ortaq KV yaddaşı                                               |
-| `backup.ts`             | —                                                              | Ehtiyat nüsxənin ixracı/idxalı əməliyyatları                                             |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proksi konfiqurasiyaları və marşrutlaşdırma qaydaları                                    |
-| `prompts.ts`            | `prompt_templates`                                             | Təkrar istifadə edilə bilən sorğu şablonları və versiyalaşdırma                          |
-| `webhooks.ts`           | `webhooks`                                                     | Hadisə əsaslı vebhuk abunəlikləri və jurnalları                                          |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Hər sorğu üzrə audit jurnallaşdırması (ixtiyari, yüksək həcmli)                          |
-| `domainState.ts`        | `domain_*` (5 cədvəl)                                          | Domen büdcələri, dövrə açarları, bloklamalar, ehtiyat keçid zəncirləri və xərc tarixçəsi |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A üçün icazə siyahısına daxil edilmiş API açarları                                 |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Tarixi kvota istifadəsi                                                                  |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Modellərin standart kombinasiyalarla əlaqələndirilməsi                                   |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-yə xas davamlı vəziyyət                                                              |
-| `encryption.ts`         | —                                                              | Sahələrin şifrələnməsi/deşifrələnməsi üçün köməkçi funksiyalar                           |
-| `readCache.ts`          | —                                                              | Oxuma intensiv əməliyyatlar üçün yaddaşdaxili keş                                        |
-| `secrets.ts`            | `key_value` (şifrələnmiş qeydlər)                              | Şifrələnmiş məxfi məlumatların saxlanması                                                |
-| `stateReset.ts`         | —                                                              | Sınaq üçün verilənlər bazası vəziyyətinin silinməsi/sıfırlanması                         |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Agent ötürməsi üçün sessiya konteksti                                                    |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | İstifadənin izlənməsi                                                                    |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Sıxılma konfiqurasiyası                                                                  |
+| Modul                   | Cədvəllər                                                      | Məsuliyyət                                                                           |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API əsas provayder qeydiyyatı və etimadnaməsi                                  |
+| `models.ts`             | `key_value` (model məlumatları)                                | Model tərifləri, imkanlar, qiymətlər                                                 |
+| `combos.ts`             | `combos`                                                       | Kombo marşrutlaşdırma konfiqurasiyaları və sifariş                                   |
+| `apiKeys.ts`            | `api_keys`                                                     | API açarının həyat dövrü, əhatə dairəsi, kvota izləmə                                |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Sistem konfiqurasiyası və paylaşılan KV mağazası                                     |
+| `backup.ts`             | —                                                              | export/import əməliyyatlarının ehtiyat nüsxəsi                                       |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proksi konfiqurasiyaları və marşrutlaşdırma qaydaları                                |
+| `prompts.ts`            | `prompt_templates`                                             | Yenidən istifadə edilə bilən sorğu şablonları, versiyalar                            |
+| `webhooks.ts`           | `webhooks`                                                     | Hadisəyə əsaslanan webhook abunəlikləri və qeydləri                                  |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Hər sorğu üçün audit qeydi (isteğe bağlı, yüksək həcm)                               |
+| `domainState.ts`        | `domain_*`                                                     | Domen büdcələri, elektrik açarları, kilidləmələr, ehtiyat zəncirləri, xərc tarixçəsi |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A üçün ağ siyahıya alınmış API açarları                                        |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Tarixi kvota istifadəsi                                                              |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Modelləri kombinə edilmiş defoltlara uyğunlaşdırın                                   |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-a xas davamlı vəziyyət                                                           |
+| `encryption.ts`         | —                                                              | encrypting/decrypting sahələri üçün köməkçilər                                       |
+| `readCache.ts`          | —                                                              | Oxumağa ehtiyacı olan əməliyyatlar üçün yaddaşdaxili keş                             |
+| `secrets.ts`            | `key_value` (şifrələnmiş girişlər)                             | Şifrələnmiş gizli saxlama                                                            |
+| `stateReset.ts`         | —                                                              | sınaq üçün Wipe/reset DB vəziyyəti                                                   |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Agentin ötürülməsi üçün sessiya konteksti                                            |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | İstifadə izlənməsi                                                                   |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Sıxılma konfiqurasiyası                                                              |
 
-### Modul Sərhədləri
+### Modul sərhədləri
 
-Əsas arxitektura qaydası: **modullar bir-birinin cədvəllərinə birbaşa daxil olmur**. Başqa modulun məlumatları ilə işləmək üçün həmin moduldan funksiyanı idxal edin.
+Əsas memarlıq qaydası:** modullar bir-birinin cədvəllərinə birbaşa daxil olmur** . Başqa modulun məlumatları ilə işləmək üçün funksiyanı həmin moduldan idxal edin.
 
 ```ts
-// ❌ YANLIŞ: başqa moduldan birbaşa SQL sorğusu
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ DÜZGÜN: providers modulunun funksiyasından istifadə edin
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Bu qaydanın tətbiqi kod yoxlaması vasitəsilə təmin edilir — statik yoxlama yoxdur, lakin pozuntular işarələnir.
+Bu qayda kodun nəzərdən keçirilməsi ilə tətbiq edilir — statik yoxlama yoxdur, lakin pozuntular qeyd olunur.
 
 ---
 
-## Əsas sxem (17 cədvəl)
+## Baza sxemi
 
-`core.ts` faylı `SCHEMA_SQL` daxilindəki 17 əsas cədvəli müəyyən edir. Bunlar `001_initial_schema.sql` miqrasiyası tərəfindən yaradılır və əsas sxemi təşkil edir.
+`core.ts` `SCHEMA_SQL` -də əsas cədvəlləri müəyyənləşdirir və verilənlər bazasını açdıqda, köçürmələr başlamazdan əvvəl onları yaradır. Miqrasiya `001_initial_schema.sql` buna görə də artıq tətbiq edildiyi kimi qeydə alınır.
 
-### Əsas cədvəllər (ilkin miqrasiya zamanı yaradılır)
+### Əsas cədvəllər
 
-| Cədvəl                     | Təyinatı                                  | Əsas sütunlar                                                           |
-| -------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Provayder giriş məlumatları (şifrələnmiş) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Provayder qovşaqlarının marşrut məlumatı  | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Ümumi KV yaddaşı                          | `namespace`, `key`, `value`                                             |
-| `combos`                   | Marşrutlaşdırma kombinasiyalarının tərifi | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Şlüz üçün API açarları                    | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Verilənlər bazasının metaməlumatları      | `key`, `value`                                                          |
-| `usage_history`            | Sorğu istifadəsi qeydləri                 | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Sorğu faydalı yükləri və cavabları        | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Proksi sorğularının jurnalları            | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Modeldən provayderə keçid zəncirləri      | `model`, `chain`                                                        |
-| `domain_budgets`           | Domen üzrə xərc büdcələri                 | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Büdcə sıfırlama tarixçəsi                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Domen üzrə xərclərin izlənməsi            | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Domenin sürət məhdudiyyəti vəziyyəti      | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Domen üzrə dövrə açarının vəziyyəti       | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM cavab keşi                            | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Tarixi kvota anlıq görüntüləri            | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Cədvəl                     | Məqsəd                                  | Əsas sütunlar                                                           |
+| -------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Provayder etimadnamələri (şifrələnmiş)  | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Provayder node marşrutlaşdırma məlumatı | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Ümumi KV mağazası                       | `namespace`, `key`, `value`                                             |
+| `combos`                   | Marşrutlama kombo tərifləri             | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | Gateway üçün API açarları               | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Verilənlər bazası metadata              | `key`, `value`                                                          |
+| `usage_history`            | İstifadə qeydlərini tələb edin          | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Yükləmə və cavab sorğusu                | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Proksi sorğu qeydləri                   | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Modeldən provayderə zəncirlər           | `model`, `chain`                                                        |
+| `domain_budgets`           | Domen başına xərc büdcələri             | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Büdcə sıfırlama tarixçəsi               | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Domen başına xərclərin izlənməsi        | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Domen tarifi limiti vəziyyəti           | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Domen üçün dövrə açarı vəziyyəti        | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM cavab önbelleği                     | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Tarixi kvota anlık görüntüləri          | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API açar şablonları                     | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Əlavə cədvəllər (sonrakı miqrasiyalarla əlavə edilib)
+### Əlavə Cədvəllər (sonradan köçürmələrlə əlavə olunur)
 
-Sonrakı miqrasiyalar aşağıdakı kimi cədvəllər əlavə edir:
+Sonrakı köçürmələr aşağıdakı kimi cədvəllər əlavə edir:
 
-- `cli_tool_state` (miqrasiya 011) — CLI alətinin vəziyyəti
+- `cli_tool_state` (miqrasiya 011) — CLI alət vəziyyəti
 - `mcp_*` cədvəlləri — MCP server auditi
 - `a2a_*` cədvəlləri — A2A tapşırıq vəziyyəti
-- `usage_*` cədvəlləri — istifadənin izlənməsi
+- `usage_*` cədvəlləri — istifadə izləmə
 - `plugin_*` cədvəlləri — plagin sistemi
-- `skill_executions` — bacarıqların icra tarixçəsi
-- `memory_*` cədvəlləri — yaddaş sistemi
+- `skill_executions` — bacarıq icra tarixi
+- `memory_*` masaları — yaddaş sistemi
 - `compression_*` cədvəlləri — sıxılma sistemi
 - `webhook_*` cədvəlləri — webhook çatdırılma jurnalı
 - `acp_*` cədvəlləri — Agent Müştəri Protokolu
-- `oneproxy_*` cədvəlləri — 1proxy bazarı
-- `proxy_assignments` — proksi əhatə dairəsi əlaqələndirmələri
-- `detailed_call_artifacts` — çağırış jurnalı artefaktlarının metaməlumatları
-- `quota_alert_history` — kvota xəbərdarlıqlarının auditi
-- `command_code_auth_sessions` — Command Code OAuth sessiyaları
+- `oneproxy_*` masaları — 1proxy bazar yeri
+- `proxy_assignments` — proksi əhatə dairəsi bağlamaları
+- `detailed_call_artifacts` — zəng jurnalı artefaktlarının metadatası
+- `quota_alert_history` — kvota xəbərdarlığı auditi
+- `command_code_auth_sessions` — Komanda Kodu OAuth seansları
 
-Təxminən 30-dan çox cədvəlin tam siyahısı `src/lib/db/migrations/` daxilindədir.
+Cədvəllərin tam siyahısı `src/lib/db/migrations/` dadır.
 
 ---
 
@@ -576,14 +577,14 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ---
 
-## Fəlakətdən sonra bərpa
+## Fəlakətin Bərpası
 
-### Ssenari 1: WAL faylı itib
+### Ssenari 1: WAL Faylı İtirildi
 
-`-wal` faylı yoxdur, lakin `-shm` və əsas verilənlər bazası bütövdür:
+`-wal` faylı yoxdur, lakin `-shm` və əsas DB bütövdür:
 
 ```bash
-# Növbəti açılışda avtomatik bərpa olunur
+# Recovers automatically on next open
 omniroute
 ```
 
@@ -595,29 +596,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Ssenari 2: Əsas verilənlər bazası faylı zədələnib
+### Ssenari 2: Əsas DB faylı zədələnib
 
-Ehtiyat nüsxədən bərpa edin:
+Yedəkdən bərpa edin:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` yalnız işləyən serverdən tam `.tar.gz` arxivini endirir
-(`GET /api/db-backups/exportAll`, operator giriş məlumatları tələb olunur); heç nəyi bərpa etmir.
+`omniroute sync pull [outPath]` yalnız işləyən serverdən tam `.tar.gz` arxivini endirir (`GET /api/db-backups/exportAll`, operator etimadnaməsi tələb olunur); heç nəyi bərpa etmir.
 
-### Ssenari 3: Şifrələmə açarı itib
+### Ssenari 3: Şifrələmə Açarı İtirildi
 
-Açar olmadan **bərpa mümkün deyil**. Şifrələnmiş sahələri oxumaq mümkün deyil. Bütün provayderləri yeni giriş məlumatları ilə əl ilə yenidən əlavə edin.
+**Bərpa mümkün deyil** açar olmadan. Şifrələnmiş sahələr oxunmur. Bütün provayderləri yeni etimadnamələri ilə əl ilə yenidən əlavə edin.
 
-> **Riskin azaldılması**: Şifrələmə açarının ehtiyat nüsxəsini həmişə ayrıca, ideal olaraq parol menecerində və ya KMS-də saxlayın.
+> **Zərərlərin yumşaldılması** : Şifrələmə açarını həmişə ayrıca, ideal olaraq parol menecerində və ya KMS ehtiyat nüsxəsini çıxarın.
 
 ### Ssenari 4: Disk doludur
 
-SQLite `SQLITE_FULL` xətaları qaytaracaq. Diskdə yer boşaldın, sonra:
+SQLite `SQLITE_FULL` səhvlərini qaytaracaq. Boş disk sahəsi, sonra:
 
 ```bash
-# Yer boşaltmaq üçün WAL yoxlama nöqtəsi yaradın
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -719,9 +719,9 @@ Bunun qarşısını almaq üçün miqrasiyaları həmişə əvvəlcə nüsxə ü
 
 ---
 
-## Həmçinin Baxın
+## Həmçinin baxın
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — istifadə cədvəlləri
 - [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — sağlamlıq monitorinqi
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — buraxılış prosesi
-- Mənbə: `src/lib/db/` (80-dən çox fayl, təxminən 25 min kod sətri)
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — buraxılış axını
+- Mənbə: `src/lib/db/`

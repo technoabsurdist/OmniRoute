@@ -75,7 +75,7 @@ Alle sporede filer ved lagerroden (`git ls-files | grep -v /`), grupperet efter 
 | Fil         | Formål                                                                                        |
 | ----------- | --------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | En enkelt kilde til sandhed for hver AI assistent: konventioner, kvalitetsporte, hårde regler |
-| `CLAUDE.md` | Claude Kode-specifikke deltaer; importerer `AGENTS.md`                                        |
+| `CLAUDE.md` | Claude Kodespecifikke deltaer; importerer `AGENTS.md`                                         |
 | `GEMINI.md` | Gemini-specifikke deltaer; peger tilbage på `AGENTS.md`                                       |
 
 Indlejrede guider findes også ved siden af den kode, de beskriver: `open-sse/services/AGENTS.md` og `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Indlejrede guider findes også ved siden af den kode, de beskriver: `open-sse/se
 | `eslint.complexity.config.mjs`            | Standalone konfiguration med kun kerne `complexity` + `max-lines-per-function` (bruges af test)              |
 | `prettier.config.mjs` / `.prettierignore` | Prettier regler og undtagelser                                                                               |
 | `.editorconfig`                           | Editorstandarder (indrykning med 2 mellemrum)                                                                |
-| `.markdownlint.json`                      | Rådgivende markdown fnug (`npm run lint:md`)                                                                 |
+| `.markdownlint.json`                      | Rådgivende markdown lint (`npm run lint:md`), filer den springer over i `.markdownlint-cli2.jsonc`           |
 | `.vale.ini`                               | Rådgivende prosa lint (`npm run lint:prose`), ordforråd i `.vale/`                                           |
 
 ### Tests, evaluering og dækning
@@ -220,8 +220,8 @@ src/
 | `app/(dashboard)/dashboard/`                                        | Én mappe pr. dashboardsektion (udbydere, kombinationer, logfiler, brug, omkostninger, cache, komprimering, hukommelse, legeplads, søgeværktøjer, indstillinger, værktøjer, …)                             |
 | `app/(dashboard)/home/`                                             | Startskærmen og dens widgets                                                                                                                                                                              |
 | `app/docs/`                                                         | Dokumentfremviser, der gengiver Fumadocs-sektionerne opført i `source.config.ts`                                                                                                                          |
-| `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | Rodlayout, root-indtastning (omdirigeringer), PWA -manifest, global CSS                                                                                                                                   |
-| `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | Fejlgrænser og tilbagefald                                                                                                                                                                                |
+| `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | Rodlayout, rodindtastning (omdirigeringer), PWA manifest, global CSS                                                                                                                                      |
+| `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | Fejlgrænser og fallbacks                                                                                                                                                                                  |
 
 API -ruter følger `Route → CORS → Zod validation → optional auth → policy → handler`; se [ARCHITECTURE.md](ARCHITECTURE.md) og [API_REFERENCE.md](../reference/API_REFERENCE.md).
 
@@ -258,18 +258,18 @@ Top-niveau moduler værd at vide:
 | `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | Sundhedstjek af baggrundslegitimationsoplysninger og opdateringskredsløb |
 | `streamingPiiTransform.ts`, `streamingCredentialTransform.ts`  | Streaming af desinfektionsmidler                                         |
 | `gracefulShutdown.ts`, `serverLifecycle.ts`                    | Proces livscyklus                                                        |
-| `*.stub.ts`                                                    | Build-profil stubber byttet ind med aliaser i `next.config.mjs`          |
+| `*.stub.ts`                                                    | Build-profil stubbe byttet ind med aliaser i `next.config.mjs`           |
 
 ### `src/lib/db/` — database
 
-| Sti                   | Formål                                                                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                 |
-| `db/migrations/`      | Nummererede, idempotente `.sql` -migreringer (281 filer i skrivende stund; `check-migration-numbering.mjs` -vagtnummerering) |
-| `db/migrationRunner/` | Migrationsløber                                                                                                              |
-| `db/adapters/`        | SQLite driver adaptere (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                     |
-| `db/repositories/`    | SQLite -depotimplementeringer (kombinationer, legepladsforudindstillinger, routingkonfiguration)                             |
-| `db/<domain>.ts`      | Omkring 213 domænemoduler (udbydere, kombinationer, apiKeys, indstillinger, brug, …) — importerer altid disse direkte        |
+| Sti                   | Formål                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                   |
+| `db/migrations/`      | Nummererede, idempotente `.sql` -migreringer (281 filer i skrivende stund; `check-migration-numbering.mjs` guards-nummerering) |
+| `db/migrationRunner/` | Migration løber                                                                                                                |
+| `db/adapters/`        | SQLite driver adaptere (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                       |
+| `db/repositories/`    | SQLite -depotimplementeringer (kombinationer, legepladsforudindstillinger, routingkonfiguration)                               |
+| `db/<domain>.ts`      | Omkring 213 domænemoduler (udbydere, kombinationer, apiKeys, indstillinger, brug, …) — importerer altid disse direkte          |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -277,7 +277,7 @@ Top-niveau moduler værd at vide:
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `domain/policyEngine.ts`                                       | Politik motor                                                                                                                                       |
 | `domain/fallbackPolicy.ts`, `lockoutPolicy.ts`, `costRules.ts` | Fallback-beslutninger, lockoutpolitik, omkostningsregler                                                                                            |
-| `domain/quotaCache*.ts`, `quotaSnapshot*.ts`                   | Kvote-cache og øjebliksbillede persistens                                                                                                           |
+| `domain/quotaCache*.ts`, `quotaSnapshot*.ts`                   | Kvotecache og øjebliksbilledepersistens                                                                                                             |
 | `domain/assessment/`                                           | Modelvurdering (bedømmer, kategoriserer, selvhelbredende)                                                                                           |
 | `server/authz/`                                                | Autorisationspipeline og rutevagt (`routeGuard.ts`) — se [AUTHZ_GUIDE.md](AUTHZ_GUIDE.md), [ROUTE_GUARD_TIERS.md](../security/ROUTE_GUARD_TIERS.md) |
 | `server/origin/`, `server/cors/`                               | Public/MCP/WS oprindelse opløsning og CORS — se [CORS.md](../security/CORS.md)                                                                      |

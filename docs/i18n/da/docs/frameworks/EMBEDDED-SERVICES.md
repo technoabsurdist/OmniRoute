@@ -439,7 +439,7 @@ Det delte `GET /api/services/{name}/logs` endepunkt (se §4.1) fungerer for alle
 
 ### 4.3 Mux-endepunkter (8 ruter)
 
-Mux har samme endepunktsform som CLIProxyAPI — ingen `rotate-key` rute i API overfladen (bærer-tokenet genereres på samme måde som 9Routers via `getOrCreateApiKey("mux")` og injiceres via `MUX_SERVER_AUTH_TOKEN` env var, men der er endnu ikke noget dedikeret rotationsendepunkt). Mux er kun livscyklus-administreret: i modsætning til 9Router har den ingen Layer 4 executor og er aldrig registreret som en routing-udbyder.
+Mux har samme endepunktsform som CLIProxyAPI — ingen `rotate-key` rute i API overfladen (bærer-tokenet genereres på samme måde som 9Routers via `getOrCreateApiKey("mux")` og injiceres via `MUX_SERVER_AUTH_TOKEN` env var, men der er endnu ikke noget dedikeret rotationsendepunkt). Mux er kun livscyklus-administreret: I modsætning til 9Router har den ingen Layer 4 executor og er aldrig registreret som en routingudbyder.
 
 | Metode | Sti                            | Beskrivelse                         |
 | ------ | ------------------------------ | ----------------------------------- |
@@ -455,7 +455,7 @@ Mux har samme endepunktsform som CLIProxyAPI — ingen `rotate-key` rute i API o
 
 ### 4.4 Bifrost-endepunkter (8 ruter)
 
-Bifrost er en Go AI-gateway relay backend (`@maximhq/bifrost`). Den bruger den samme endepunktsform som CLIProxyAPI (ingen `rotate-key` — Bifrost administrerer sine egne udbydernøgler i `config.json` under sin `-app-dir`).
+Bifrost er en Go AI-gateway relæ backend (`@maximhq/bifrost`). Den bruger den samme endepunktsform som CLIProxyAPI (ingen `rotate-key` — Bifrost administrerer sine egne udbydernøgler i `config.json` under sin `-app-dir`).
 
 | Metode | Sti                                | Beskrivelse                                         |
 | ------ | ---------------------------------- | --------------------------------------------------- |
@@ -469,6 +469,16 @@ Bifrost er en Go AI-gateway relay backend (`@maximhq/bifrost`). Den bruger den s
 | `GET`  | `/api/services/bifrost/logs`       | SSE log tail (via delt `[name]/logs` dynamisk rute) |
 
 **Ledningsføring:** Når `BIFROST_BASE_URL` er deaktiveret, og den overvågede Bifrost-instans kører, bruger `getBifrostRoutingConfig()` (i `routingBackend.ts`) automatisk `http://127.0.0.1:{port}` som relæbasen URL. Eksplicit `BIFROST_BASE_URL` env har altid forrang.
+
+**Anmodninger, der forbliver på den oprindelige pipeline:** Bifrost vælger sin egen udbyderkonto. De anmodninger, der har brug for kontoen eller registreringerne af OmniRoute betjenes af OmniRoute selv. På `/v1/chat/completions` og `/v1/messages` bærer de overskriften `X-Routing-Fallback: bifrost-ineligible`, også når `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- en redaktionsknap er tændt (anmodning PII, svar PII eller legitimationsoplysninger);
+- en global pre-request hook eller et plugin er aktivt;
+- nøglen har logget af, eller anmodningen bærer `x-omniroute-no-log`;
+- modellen er en combo eller en `auto` -rute, eller nøglen eller anmodningen løser en anden model;
+- API -nøglen har tilladte eller foretrukne konti, en udgående proxy, kvotepuljer, en grænse for samtidige sessioner, et budget (dets eget, dets gruppe eller dets team), en token-grænse eller en per minut eller månedlig nøglekvote.
+
+En sådan anmodning kræver en udbyderkonto i OmniRoute; en konto, der kun eksisterer i Bifrost-konfigurationen, tjener den ikke. Modeller, endepunkter, tidsplan og anmodningsgrænser for en nøgle kontrolleres, før sidevognen kaldes.
 
 ---
 
@@ -527,7 +537,7 @@ sing-box har samme endepunktsform som Mux — ingen `rotate-key` rute, ingen API
 | ------ | -------------------------------------------- | ------------------------------------------------------------------------- |
 | `POST` | `/api/services/singbox/install`              | Download + bekræft den fastgjorte sing-box-udgivelse                      |
 | `POST` | `/api/services/singbox/start`                | Start sing-box (`sing-box run -c config.json`)                            |
-| `POST` | `/api/services/singbox/stop`                 | Stop synge-boks                                                           |
+| `POST` | `/api/services/singbox/stop`                 | Stop sing-box                                                             |
 | `POST` | `/api/services/singbox/restart`              | Genstart sing-box                                                         |
 | `POST` | `/api/services/singbox/update`               | Re-verify/reinstall den fastgjorte udgivelse                              |
 | `GET`  | `/api/services/singbox/status`               | Live + DB status                                                          |
@@ -555,9 +565,7 @@ Denne proxy:
 - Fjerner `set-cookie`, `content-security-policy`, `x-frame-options`, `cross-origin-*` fra svaret
 - Omskriver HTML svar for at injicere `<base href>` og normalisere absolutte stier (`/foo` → `/dashboard/.../embed/foo`)
 
-WebSocket opgraderinger til det indlejrede dashboard håndteres af en ledsagerserver på en dedikeret port (se `src/lib/services/embedWsProxy.ts`).
-
-Hver opgradering er autoriseret, før tunnelen åbner, med de samme regler som HTTP indlejringsruten: peeren skal være loopback uden omvendt proxy-videresendelsesheader, en browser- `Origin` skal være en dashboard-oprindelse (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` udvider loopback-standarderne), og den, der ringer, har brug for en dashboard-session eller en API -logon-nøgle med administrationsomfang, medmindre dashboardet er disabled.
+WebSocket opgraderinger til det indlejrede dashboard håndteres af en ledsagerserver på en dedikeret port (se `src/lib/services/embedWsProxy.ts`). Hver opgradering er autoriseret, før tunnelen åbner, med de samme regler som HTTP indlejringsruten: peeren skal være loopback uden omvendt proxy-videresendelsesheader, en browser `Origin` skal være en dashboard-oprindelse (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` udvider loopback-standarderne), og den, der ringer, har brug for en dashboard-session eller en API -nøgle med administrationsomfang, medmindre dashboardet er disabled.
 
 **Sikkerhed:** Embed proxy-ruterne er klassificeret under `LOCAL_ONLY_API_PREFIXES` og kan kun nås fra loopback. En angriber, der får en JWT via en Cloudflare/Ngrok tunnel, kan ikke proxy ind i indlejrede tjenester.
 

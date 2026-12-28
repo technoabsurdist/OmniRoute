@@ -704,7 +704,7 @@ Upstream-kontrakt: [ljudeffekter](https://elevenlabs.io/docs/api-reference/text-
 
 Alla POST rutter följer samma form: `Bearer your-api-key` + Zod-validerad JSON body (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema`, etc., se `src/shared/validation/schemas.ts`). 4xx returneras vid schemafel.
 
-För klienter som inte kan bifoga `Authorization: Bearer ...` accepterar OmniRoute också API nycklar i URL via antingen frågesträngskompatibilitet (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) eller de dedikerade `/api/v1/vscode/{token}/...` slutpunkterna som dokumenteras nedan.
+För klienter som inte kan bifoga `Authorization: Bearer ...`, accepterar OmniRoute också API nycklar i URL via antingen frågesträngskompatibilitet (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) eller de dedikerade `/api/v1/vscode/{token}/...` slutpunkterna som dokumenteras nedan.
 
 ```bash
 # Rerank (cloud registry provider, or an OpenAI-compatible provider node as "<prefix>/<model>")
@@ -749,7 +749,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Rangordna om leverantörsnoder:** `POST /v1/rerank` dirigerar också till OpenAI-kompatibla leverantörsnoder (oMLX, vLLM, Infinity, TEI bakom en gateway, …) adresserade som `<node-prefix>/<model>`. Loopback-noder (`localhost`, `127.0.0.1`, `172.16.0.0/12`) är alltid berättigade, och det är även värdnamn som operatören listar i `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (t.ex. ett Docker/Compose tjänstnamn som `http://reranker:8080/v1`; dessa anropas direkt, aldrig via `HTTP(S)_PROXY` eller en anslutnings fästa proxy). Noder på någon annan värd — a LAN box eller Tailscale peer — är endast kvalificerade när operatören aktiverar `RERANK_REMOTE_PROVIDER_NODES` funktionsflaggan** och** nodens bas URL passerar leverantörens utgående URL policy (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Minnesmotorns omrankningssteg anropar denna rutt över loopback, så samma regel styr `rerankProviderModel` i minnesinställningarna.
 >
-> **Lokala serverformer:** noden anropas vid `<base>/v1/rerank` och, på 404, vid `<base>/rerank` (Infinity, TEI). Uppströmskroppen bär både Cohere/OpenAI stavningen (`documents`, `return_documents`) och TEI -stavningen (`texts`, `return_text`), och uppströmssvaret är normaliserat till Cohere enveloppet: TEI blotta `[{index, score, text}]`, `{results: [{index, score}]}` från tunna gateways och Voyage-stil `{data: [...]}` som alla kommer tillbaka till `{results: [{index, relevance_score, document?}]}` och cap, sorteras efter `top_n` the client.
+> **Lokala serverformer:** noden anropas vid `<base>/v1/rerank` och, på 404, vid `<base>/rerank` (Infinity, TEI). En bas URL vars bana redan slutar på `/rerank` eller `/reranks` kallas as-is — som lägger till `/v1/rerank` där skulle producera en dubblerad bana (`…/v1/reranks/v1/rerank`) som 404s. Uppströmskroppen bär både Cohere/OpenAI stavningen (`documents`, `return_documents`) och TEI -stavningen (`texts`, `return_text`), och uppströmssvaret är normaliserat till Cohere enveloppet: TEI blotta `[{index, score, text}]`, `{results: [{index, score}]}` från tunna gateways, och Voyage-stil `{data: [...]}` som alla kommer tillbaka till `{results: [{index, relevance_score, document?}]}` och caped `top_n`, sorteras zq tillbaka till klienten.
 
 > **Provider-nod upptäckt:** modeller på en OpenAI-kompatibel leverantörsnod visas i `GET /v1/models` under nodprefixet. Rader som inte har någon endpoint-metadata (typiskt för lokala `/v1/models` listor) ärver nodens `apiType`, så en `embeddings` nods modeller är `type: "embedding"` och en `rerank` -nods modeller är `type: "rerank"` istället för att som standard chatta; en explicit `supportedEndpoints` på en synkroniserad eller manuellt tillagd rad har fortfarande företräde.
 
@@ -773,7 +773,7 @@ POST /v1/decisions {
 }
 ```
 
-På `/v1/decisions` kontrolleras API -nyckelns modellgodkännandelista, `decisions` slutpunktskategorin, budgeten och anslutningsomfånget innan några referenser läses. Referensen är den lagrade `openai` anslutningen inom nyckelns räckvidd (aldrig en miljönyckel); en anslutningsbas URL respekteras endast när det är en `http(s)` URL utan referenser, fråga eller fragment som inte pekar på denna OmniRoute. Samtalet går genom samma bevakade transport som `decision` autoroutern ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ): leverantörens utgående bevakning, inga återförsök, inga omdirigeringar, en 5 s timeout och ett 64 KB svarstak (ett större svar är en 502). Begäran är begränsad till 4 MiB. Varje samtal skickar en ny `Idempotency-Key`. Fel har endast uppströmsstatus, aldrig dess kropp, URL, nyckeln eller prompten.
+På `/v1/decisions` kontrolleras API -nyckelns modellgodkännandelista, `decisions` slutpunktskategorin, budgeten och anslutningsomfånget innan någon referens läses. Referensen är den lagrade `openai` anslutningen inom nyckelns räckvidd (aldrig en miljönyckel); en anslutningsbas URL respekteras endast när det är en `http(s)` URL utan referenser, fråga eller fragment som inte pekar på denna OmniRoute. Samtalet går genom samma bevakade transport som `decision` autoroutern ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ): leverantörens utgående bevakning, inga återförsök, inga omdirigeringar, en 5 s timeout och ett 64 KB svarstak (ett större svar är en 502). Begäran är begränsad till 4 MiB. Varje samtal skickar en ny `Idempotency-Key`. Fel har endast uppströmsstatusen, aldrig dess kropp, URL, nyckeln eller prompten.
 
 ### Bakgrund och ihållande svar
 
@@ -792,7 +792,7 @@ För en OpenAI anslutning förvandlar OmniRoute `persistent_mode: true` till `re
 
 För att följa ett svar med dess id, skapa det med `background: true` och utan streaming. På Codex app-servern kräver detta också persistent läge. Strömmade svar spåras inte, så dessa rutter returnerar 404 för dem. På OpenAI, använd en anslutning med standardbasen URL och en katalogmodell som stöder Responses API: en begäran som OmniRoute måste skicka via Chat Completions förlorar `background` och slutförs i det ursprungliga anropet.
 
-- `GET /v1/responses/{id}` returnerar sin nuvarande status. Utdata från en Codex app-servertur är endast tillgänglig medan OmniRoute -processen som startade den fortfarande håller omgången, i upp till 24 timmar efter att den slutar; efter en omstart kommer statusen tillbaka med en tom utgång. Om förfrågningsloggning är avstängd för API nyckeln är `output` alltid tom.
+- `GET /v1/responses/{id}` returnerar sin nuvarande status. Utdata från en Codex app-server-tur är endast tillgänglig medan OmniRoute -processen som startade den fortfarande håller omgången, i upp till 24 timmar efter att den slutar; efter en omstart kommer statusen tillbaka med en tom utgång. Om förfrågningsloggning är avstängd för API nyckeln är `output` alltid tom.
 - `POST /v1/responses/{id}/cancel` avbryter det.
 - `POST /v1/responses/{id}/steer` med `{ "input": "..." }` skickar nya instruktioner till en körande Codex app-servertur. OpenAI anslutningar returnerar 400 (`persistent_steering_unsupported`).
 
@@ -1604,7 +1604,7 @@ Kanalmodellen (`latest` = v3 tills 4.0 GA, `next` = rc, `nightly` = `develop` bu
 
 ---
 
-## Ljudtranskribering
+## Ljudtranskription
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1612,28 +1612,13 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Transkribera ljudfiler med valfri konfigurerad STT-leverantör. Det första segmentsökvägen
-väljer den inbyggda leverantören (`openai/…`, `deepgram/…`). Gateways som
-återexporterar en annan leverantörs modell använder ett kvalificerat id
-(`openrouter/deepgram/nova-3`).
+Transkribera ljudfiler med valfri konfigurerad STT leverantör. Det första sökvägssegmentet väljer den ursprungliga leverantören (`openai/…`, `deepgram/…`). Gateways som återexporterar en annan leverantörs modell använder ett kvalificerat id (`openrouter/deepgram/nova-3`).
 
-Välj **Codex Transcribe (OAuth)** på fliken **Tal till text**, eller skicka
-`model=cx/transcribe` (`codex/transcribe` fungerar också). OmniRoute återanvänder en
-befintlig Codex OAuth-anslutning och skickar inspelningen till ChatGPT:s interna
-transkriberingsslutpunkt.
+Välja**Codex transkribera (OAuth)** i** Tal till text** tab, eller skicka `model=cx/transcribe` (`codex/transcribe` fungerar också). OmniRoute återanvänder en befintlig Codex OAuth anslutning och skickar inspelningen till ChatGPT interna transkriptionsslutpunkt.
 
-> **Inofficiell slutpunkt.** Detta är inte ett dokumenterat OpenAI-API. Ljudet skickas till
-> OpenAI under Codex OAuth-kontot (via anslutningens konfigurerade proxy), och
-> slutpunkten kan ändras eller sluta fungera utan förvarning. Den aktiveras endast efter modell:
-> `cx/transcribe` väljs aldrig automatiskt. Använd den endast för ljud som du har behörighet att
-> skicka till OpenAI.
+> **Inofficiell slutpunkt.** Detta är inte en dokumenterad OpenAI API. Ljudet skickas till OpenAI under Codex OAuth kontot (via anslutningens konfigurerade proxy), och slutpunkten kan ändras eller sluta fungera utan föregående meddelande. Det kan endast väljas efter modell: `cx/transcribe` väljs aldrig automatiskt. Använd den endast för ljud som du har behörighet att skicka till OpenAI.
 
-Den här modellen accepterar en multipart-`file` på upp till 25 MiB och 120 sekunder. Den valfria
-`response_format` är `json` (standard, med ett `text`-fält) eller `text`. Språk,
-prompter, tidsstämplar och undertextformat stöds inte. FFmpeg konverterar ljudet lokalt till mono
-16 kHz PCM16 WAV. FFmpeg måste finnas på `PATH`: standardavbildningen för Docker
-innehåller det inte, så bygg med `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`.
-Utan FFmpeg misslyckas begäran med 503.
+Denna modell accepterar en flerdelad `file` upp till 25 MiB och 120 sekunder. Den valfria `response_format` är `json` (standard, med ett `text` -fält) eller `text`. Språk, uppmaningar, tidsstämplar och undertextformat stöds inte. FFmpeg konverterar ljudet lokalt till mono 16 kHz PCM16 WAV. FFmpeg måste vara på `PATH`: standardbilden Docker inkluderar den inte, så bygg med `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Utan FFmpeg misslyckas begäran med 503.
 
 **Begäran:**
 
@@ -1641,7 +1626,7 @@ Utan FFmpeg misslyckas begäran med 503.
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
 **Svar:**
@@ -1649,26 +1634,17 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Exempel på modell-id:n:** `openai/whisper-1` (kräver en OpenAI-nyckel),
-`openrouter/deepgram/nova-3` (kräver en OpenRouter-nyckel),
-`deepgram/nova-3` (kräver en inbyggd Deepgram-nyckel). En begäran med enbart
-`deepgram/nova-3` använder **inte** OpenRouter.
+**Exempel på modell-ID:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Prefixet väljer leverantören. När den leverantören inte har någon nyckel, går begäran till den första anslutna leverantören som listar samma modell och som din API nyckel inte blockerar, så `deepgram/nova-3` går igenom OpenRouter om bara OpenRouter har en nyckel. Ljud för en anpassad leverantör stannar hos den leverantören.
 
 **Format som stöds:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** transkribering i filläge via Gemini Live
-WebSocket (kräver en Gemini API-nyckel). Uppladdningen konverteras till 16 kHz mono PCM med `ffmpeg`
-(måste finnas på `PATH`, såvida filen inte redan är en 16 kHz mono PCM WAV), strömmas till sessionen och
-den slutgiltiga texten returneras som `{ "text": "..." }`. Valfria formulärfält för `language` och
-`prompt` vidarebefordras. Begränsningar: uppladdningar över 25 MiB eller avkodat ljud som är längre än 10 minuter besvaras med
-`413`; en konvertering som körs längre än 60 s avslutas och besvaras med `504`. API-nyckeln skickas
-endast i huvudet `x-goog-api-key`, aldrig i WebSocket-URL:en.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** använd `json` formatet med `gpt-transcribe`. Det tar upprepade `languages[]` och `keywords[]` -formulärfält; en enda `language` vidarebefordras som `languages[]`. För tidsstämplar, `verbose_json`, `srt` eller `vtt`, använd `whisper-1`, som OpenAI stänger av 2027-02-26 tillsammans med `/v1/audio/translations`.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** fil-mode-transkription över Gemini Live WebSocket (kräver en Gemini API nyckel). Uppladdningen konverteras till 16 kHz mono PCM med `ffmpeg` (måste vara på `PATH`, om inte filen redan är en 16 kHz mono PCM WAV), streamas till sessionen och den slutförda texten returneras som `{ "text": "..." }`. Valfria `language` och `prompt` -formulärfält vidarebefordras. Gränser: uppladdningar över 25 MiB eller avkodat ljud längre än 10 minuter svarar `413`; en konvertering som pågår längre än 60 s dödas och svarar `504`. API nyckeln skickas endast i `x-goog-api-key` huvudet, aldrig i WebSocket URL.
 
 ---
 

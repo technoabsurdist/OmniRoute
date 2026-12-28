@@ -724,7 +724,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` so najprej API-ji in zato delujejo proti aktivnemu lokalnemu ali oddaljenemu kontekstu. Vnos poverilnice mora uporabljati `--credential-stdin` ali `--credential-env`; `--dry-run --json` poroča le redigirano presence/shape. `providers available` bere katalog OmniRoute ; `providers list/test/test-all/validate` ohranijo svoje lokalno vedenje SQLite in ne zahtevajo, da strežnik deluje.
+`providers add/import/auth/edit/remove` so najprej API-ji in zato delujejo proti aktivnemu lokalnemu ali oddaljenemu kontekstu. Vnos poverilnice mora uporabljati `--credential-stdin` ali `--credential-env`; `--dry-run --json` poroča le redigirano presence/shape. `providers available` bere katalog OmniRoute ; `providers list/test/test-all/validate` bere bazo podatkov tega stroja in ne zahteva, da strežnik deluje. Za oddaljeni strežnik glejte [Ukazi, ki ostanejo na vašem računalniku](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Za vozlišče po meri, združljivo z OpenAI ali Anthropic, pripnite poverilnice vozlišču ID ki ga vrne `omniroute nodes add`, z uporabo `omniroute keys add "$NODE_ID" --stdin`. To zahteva delujoč strežnik in preverjanje pristnosti upravljanja za aktivni kontekst. CLI uporablja `POST /api/providers`, ki potrdi vozlišče in kopira njegove nastavitve končne točke v povezavo. Manjkajoče vozlišče, napaka avtorizacije ali nedosegljiv strežnik vrne napako brez ustvarjanja lokalne nadomestne poverilnice.
 
@@ -792,12 +792,12 @@ omniroute completion                   # Generate shell completion
 
 | Zastava             | Opis                                                  |
 | ------------------- | ----------------------------------------------------- |
-| `--no-open`         | Ne odpirajte samodejno brskalnika ob zagonu           |
+| `--no-open`         | Ne odpirajte brskalnika samodejno ob zagonu           |
 | `--port <n>`        | Preglasi vrata API (privzeto 20128)                   |
 | `--mcp`             | Zaženi kot strežnik MCP preko stdio (za IDEs)         |
 | `--non-interactive` | način CI (brez pozivov; bere iz env/flags)            |
 | `--json`            | Strojno berljiv izpis JSON (zdravnik, ponudniki itd.) |
-| `--help`, `-h`      | Prikaži pomoč za posamezne ukaze                      |
+| `--help`, `-h`      | Pokaži pomoč za posamezne ukaze                       |
 | `--version`, `-v`   | Natisnite nameščeno različico                         |
 
 ---

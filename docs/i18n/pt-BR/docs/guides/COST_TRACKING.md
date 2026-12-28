@@ -47,11 +47,12 @@ Como o número é uma estimativa:
 Os custos vêm da tabela de preços mesclada em [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), nesta ordem de precedência (** mais alto primeiro** ):
 
 1. **Substituições de usuário** preços — definidos no painel ou via `PATCH /api/pricing` (o namespace `pricing` ).
-2. **sincronização de modelos.dev** Preço — obtido do `https://models.dev/api.json` (o namespace `models_dev_pricing` ).
-3. **sincronização LiteLLM** preços — obtidos do `model_prices_and_context_window.json` público de LiteLLM(o namespace `pricing_synced` ).
-4. **Padrões codificados** taxas — enviadas em [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
+2. **Catálogo de provedores** — o preço que um provedor publica para seu próprio modelo em `/v1/models`, armazenado com a lista de modelos quando ela é importada ou sincronizada. Somente para provedores cuja entrada de registro define `catalogPricing`, pois os catálogos não concordam com a unidade. Hoje isso é FreeTheAi. Quando as contas veem preços diferentes para um modelo, é usada a taxa mais alta de cada tipo.
+3. **sincronização de modelos.dev** Preço — obtido do `https://models.dev/api.json` (o namespace `models_dev_pricing` ).
+4. **sincronização LiteLLM** preços — obtidos do `model_prices_and_context_window.json` público de LiteLLM(o namespace `pricing_synced` ).
+5. **Padrões codificados** taxas — enviadas em [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
 
-Para o mesmo provider/model, os valores das camadas de maior prioridade substituem os campos correspondentes nas camadas inferiores; campos ausentes de uma camada superior ainda podem vir de uma camada inferior. A ordem é fixa mesmo quando ambos os trabalhos de sincronização independentes são executados ao mesmo tempo. `GET /api/pricing?includeSources=1` retorna `pricing` e `sourceMap`, cujos rótulos por modelo (`user`, `modelsDev`, `litellm`, `default`) identificam a camada de maior prioridade que contém esse modelo.
+Para o mesmo provider/model, os valores das camadas de maior prioridade substituem os campos correspondentes nas camadas inferiores; campos ausentes de uma camada superior ainda podem vir de uma camada inferior. A ordem é fixa mesmo quando ambos os trabalhos de sincronização independentes são executados ao mesmo tempo. `GET /api/pricing?includeSources=1` retorna `pricing` e `sourceMap`, cujos rótulos por modelo (`user`, `catalog`, `modelsDev`, `litellm`, `default`) identificam a camada de maior prioridade que contém esse modelo.
 
 **sincronização LiteLLM** é opcional, desabilitado por padrão. Suas variáveis de ambiente (veja [`.env.example`](../../.env.example) ) são:
 
@@ -94,7 +95,7 @@ Os nomes dos modelos são normalizados primeiro (os prefixos do caminho do prove
   | `OMNIROUTE_SPEND_FLUSH_INTERVAL_MS` | `60000` | Intervalo de liberação em milissegundos.         |
   | `OMNIROUTE_SPEND_MAX_BUFFER_SIZE`   | `1000`  | Máximo de entradas em buffer antes da liberação. |
 
-Os custos preferem uma cobrança exata informada pelo provedor (`provider_cost_usd`), depois um instantâneo de solicitação com preço de catálogo (`calculated_cost_usd`) e, em seguida, uma redefinição de preço do token do catálogo atual. Os custos armazenados não são cobrados novamente através da contagem de tokens. As linhas somente de token legado ainda mudam quando o preço de catálogo muda.
+Os custos preferem uma cobrança exata informada pelo provedor (`provider_cost_usd`), depois um instantâneo de solicitação com preço de catálogo (`calculated_cost_usd`) e, em seguida, uma reavaliação de token do catálogo atual. Os custos armazenados não são cobrados novamente através da contagem de tokens. As linhas somente de token legado ainda mudam quando o preço de catálogo muda.
 
 ### OCR e incorporações
 
@@ -120,45 +121,31 @@ Nenhuma cobrança histórica speech/image é inventada ou preenchida. A faturaç
 
 ---
 
-## Dashboard: a página de Custos
+## Painel: a página Custos
 
-A página **Custos** fica em `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Sua visualização principal é a aba **Visão geral de custos**
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-que carrega todos os dados de `GET /api/usage/analytics`.
+O** Custos** a página mora em `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Sua visão principal é a** Visão geral dos custos** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), que carrega tudo de `GET /api/usage/analytics`.
 
-O que ela mostra:
+O que mostra:
 
-- **Blocos de gastos** — gastos estimados para _Hoje (1d)_, _7d_, _30d_ e o período
-  selecionado. Seletor de intervalo: `7d`, `30d`, `90d`, `all`.
-- **Métricas de destaque** — solicitações no período, provedores ativos, modelos ativos e
-  custo médio por solicitação.
-- **Explorador de custos** — uma tabela ordenável e filtrável agrupada por **provedor**, **modelo**,
-  **chave de API**, **conta** ou **nível de serviço**, com custo, solicitações, tokens, custo
-  médio por solicitação e percentual do total.
-- **Uso de tokens** — total de tokens / tokens de entrada / tokens de saída e proporção entre entrada e saída.
-- **Eficiência do roteamento** — quantidade de fallbacks, taxa de fallback e cobertura do modelo solicitado.
-- **Previsão mensal** — projeta os gastos até o fim do mês com base na média diária recente.
-- **Comparação de períodos** — variação percentual entre a primeira e a segunda metade do período.
-- **Gráficos** — tendência diária de custos, participação por provedor (pizza), principais provedores, principais modelos, custo
-  por chave de API, custo por conta, padrão de uso semanal e um mapa de calor de atividade.
-- **Exportação** — baixe o período atual como **CSV** ou **JSON** (os botões aparecem
-  quando há dados de custo diferentes de zero).
+- **Gastar peças** — gasto estimado para _Hoje (1d)_, _7d_, _30d_ e a janela selecionada. Seletor de intervalo: `7d`, `30d`, `90d`, `all`.
+- **Métricas de título** solicitações — em janela, provedores ativos, modelos ativos, custo médio por solicitação.
+- **Explorador de Custos** — uma tabela sortable/filterable agrupada por** provedor** ,** modelo** ,** chave API** ,** conta** , ou** nível de serviço** , com custo, solicitações, tokens, avg cost/request e participação no total%.
+- **Uso de token** — total / tokens de entrada / saída e proporção de entrada: saída.
+- **Eficiência de roteamento** contagem de fallback —, taxa de fallback e cobertura do modelo solicitado.
+- **Previsão mensal** — o gasto deste mês até agora, mais a média diária recente para cada dia restante do mês.
+- **Comparação de períodos** — % de alteração entre a primeira e a segunda metade da janela.
+- **Gráficos** tendência de custo diário —, participação do provedor (torta), principais provedores, principais modelos, custo por chave API, custo por conta, padrão de uso semanal e um mapa de calor de atividade.
+- **Exportar** — baixe a janela atual como**CSV** ou**JSON** (os botões aparecem quando há dados de custo diferente de zero).
 
-Quando não há tráfego com preço definido, as linhas exibem o rótulo "Legado / Gratuito" em vez de `$0`,
-refletindo o modelo de acompanhamento de economia.
+Quando não há tráfego com preço, as linhas são renderizadas como um rótulo "Legado/Gratuito" em vez de `$0`, refletindo o modelo de rastreador de economia.
 
-### Subpáginas relacionadas a Custos
+### Subpáginas de custos relacionados
 
-A área de Custos também inclui (todas em `/dashboard/costs/`):
+A área Custos também hospeda (tudo em `/dashboard/costs/`):
 
-- **Preços** (`/dashboard/costs/pricing`) — visualize e substitua os preços por modelo (renderiza
-  a aba compartilhada de Preços).
-- **Orçamento** (`/dashboard/costs/budget`) — defina limites de gastos por escopo (renderiza a aba
-  compartilhada de Orçamento).
-- **Compartilhamento de cota** (`/dashboard/costs/quota-share`) — pools de cotas compartilhadas e visualizações
-  da taxa de consumo.
+- **Preços** (`/dashboard/costs/pricing`) — visualiza e substitui preços por modelo (renderiza a guia Preços compartilhada).
+- **Orçamento** (`/dashboard/costs/budget`) — define limites de gastos por escopo (renderiza a guia Orçamento compartilhado).
+- **Cota Compartilhada** (`/dashboard/costs/quota-share`) pools de cotas compartilhadas — e visualizações de taxa de gravação.
 
 ---
 
@@ -191,7 +178,7 @@ Tudo isso requer autenticação de gerenciamento (loopback/JWT, via `requireMana
 
 | Método   | Ponto final             | Propósito                                                                                                                                                         |
 | -------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Preços mesclados de quatro camadas (usuário, models.dev, LiteLLM, padrões). `?includeSources=1` retorna `pricing` + `sourceMap`.                                  |
+| `GET`    | `/api/pricing`          | Preços mesclados de cinco camadas (usuário, catálogo de provedores, models.dev, LiteLLM, padrões). `?includeSources=1` retorna `pricing` + `sourceMap`.           |
 | `PATCH`  | `/api/pricing`          | Substituir preços para `{ provider: { model: { input, output, cached, … } } }`.                                                                                   |
 | `DELETE` | `/api/pricing`          | Remover substituições de preços do usuário (opcionalmente com escopo `?provider=&model=`); taxas sincronizadas ou padrões integrados permanecem como substitutos. |
 | `GET`    | `/api/pricing/defaults` | Mostrar taxas de fallback per-1M padrão.                                                                                                                          |
@@ -200,7 +187,7 @@ Tudo isso requer autenticação de gerenciamento (loopback/JWT, via `requireMana
 | `GET`    | `/api/pricing/sync`     | Status de sincronização atual.                                                                                                                                    |
 | `DELETE` | `/api/pricing/sync`     | Limpar apenas preços sincronizados com LiteLLM (`pricing_synced`); Os dados de models.dev são separados.                                                          |
 
-### Outros endpoints relevantes em termos de custo
+### Outros endpoints relevantes em termos de custos
 
 | Método | Ponto final                   | Propósito                                                                           |
 | ------ | ----------------------------- | ----------------------------------------------------------------------------------- |
@@ -222,7 +209,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Colunas: grupo, solicitações, tokens in/out, custo (USD) e % do total. Uma linha de total geral é impressa no final (suprimida com `--quiet` ou `--output json`).
@@ -231,21 +218,21 @@ Colunas: grupo, solicitações, tokens in/out, custo (USD) e % do total. Uma lin
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
-Execute `omniroute usage agy` na máquina onde você faz login no Antigravity CLI. Ele encaminha [o relatório de cota nativa](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) de `agy usage`. Tanto `--json` quanto `--output json` retornam a resposta JSON nativa. O relatório pertence à conta conectada ao CLI local. Para saldos de crédito adquiridos, abra o [painel `/credits`](https://antigravity.google/docs/cli/commands/credits/) nativo. O uso do crédito é opcional. Habilite [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) nas configurações Antigravity CLI para que uma conta pessoal elegível gaste créditos depois que a cota do seu plano acabar.
+Execute `omniroute usage agy` na máquina em que você faz login no Antigravity CLI. Ele encaminha [o relatório de cota nativa](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) de `agy usage`. Tanto `--json` quanto `--output json` retornam a resposta JSON nativa. O relatório pertence à conta conectada ao CLI local. Para saldos de crédito adquiridos, abra o [painel `/credits`](https://antigravity.google/docs/cli/commands/credits/) nativo. O uso do crédito é opcional. Habilite [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) nas configurações Antigravity CLI para que uma conta pessoal elegível gaste créditos depois que a cota do seu plano acabar.
 
 ### `omniroute pricing`
 
@@ -255,7 +242,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` lê `GET /api/pricing/defaults`. Para editar preços de modelos individuais, use o botão** Preços** página do painel ou `PATCH /api/pricing`.

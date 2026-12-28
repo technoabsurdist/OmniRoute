@@ -166,7 +166,7 @@ Skop (v3.8): `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `ci`, `m
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -224,7 +224,7 @@ Nota liputan:
 
 Sebelum membuka PR, gunakan [Laluan Emas Sumbangan](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) untuk menjalankan gelung terfokus untuk perkara yang anda ubah. Suite unit penuh (dipecahkan dalam CI, lihat [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ), Vitest, lantai liputan dan ratchet (lihat "Nota liputan" di atas), dan binaan pengeluaran adalah tanggungjawab CI— menjalankannya secara tempatan tidak menambah isyarat bahawa semakan PR tidak akan memberi anda, dan pada mesin yang lebih kecil ia boleh mengenyangkan hos (#8084):
 
-- Jalankan fail ujian yang merangkumi perubahan anda: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- Jalankan fail ujian yang merangkumi perubahan anda: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - Lari `npm run lint`
 - Sertakan atau kemas kini ujian automatik dalam PR yang sama apabila kod pengeluaran berubah
 - Dalam fail `node:test`, letakkan setiap `await` peringkat teratas (seperti `await import(...)`) sebelum `test()` / `describe()` pertama : di bawah `--test-force-exit`, ujian yang didaftarkan selepas ia tidak boleh dijalankan secara senyap (#18045; dikuatkuasakan oleh `npm run check:test-tla-order`)
@@ -236,7 +236,7 @@ Status ujian semasa:** 122 unit fail ujian** meliputi:
 - Penterjemah pembekal dan penukaran format
 - Pengehadan kadar, pemutus litar dan daya tahan
 - Cache semantik, idempotensi, penjejakan kemajuan
-- Operasi pangkalan data dan skema (21 modul DB )
+- Operasi pangkalan data dan skema
 - aliran OAuth dan pengesahan
 - pengesahan titik akhir API (Zod v4)
 - alat pelayan MCP dan penguatkuasaan skop
@@ -292,7 +292,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -310,7 +310,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -402,7 +402,7 @@ Tulis ujian unit dalam `tests/unit/` yang sekurang-kurangnya merangkumi:
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. Buka PR dan tambah `Closes #<issue>` pada keterangannya.

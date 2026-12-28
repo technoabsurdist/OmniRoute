@@ -291,7 +291,7 @@ Entspricht `stop()` und dann `start()` unter der Betriebssperre.
 
 **Anfragetext:** keiner
 
-**Antworten:** Das Gleiche wie `start` (gibt das endgültige `ServiceStatus` zurück).
+**Antworten:** Dasselbe wie `start` (gibt das endgültige `ServiceStatus` zurück).
 
 ---
 
@@ -392,7 +392,7 @@ SSE Stream von Live-Protokollen aus stdout/stderr Ringpuffer von 9Router.
 
 | Param    | Typ       | Standard | Beschreibung                                                                              |
 | -------- | --------- | -------- | ----------------------------------------------------------------------------------------- |
-| `tail`   | `integer` | 200      | Wie viele historische Zeilen werden zuerst gesendet (maximal 1000)                        |
+| `tail`   | `integer` | 200      | Wie viele historische Zeilen werden zuerst gesendet (maximal 1000)?                       |
 | `filter` | `string`  | keiner   | Groß- und Kleinschreibung berücksichtigender Teilstringfilter (kein Regex — ReDoS-sicher) |
 
 **SSE Veranstaltungen:**
@@ -421,7 +421,7 @@ SSE Stream von Live-Protokollen aus stdout/stderr Ringpuffer von 9Router.
 
 ### 4.2 CLIProxyAPI -Endpunkte (10 Routen)
 
-CLIProxyAPI hat die gleiche Endpunktform wie 9Router minus `rotate-key` plus `accounts`, `provider-expose` und `auto-restart-adopted`. Es erhält jetzt einen dedizierten API -Schlüssel für die Datenebene, der beim Spawn eingefügt wird (`needsApiKey: true` in `bootstrap.ts`, wird für die Modellsynchronisierung verwendet); `status` enthält weniger Felder.
+CLIProxyAPI hat die gleiche Endpunktform wie 9Router minus `rotate-key` plus `accounts`, `provider-expose` und `auto-restart-adopted`. Es erhält jetzt einen dedizierten API -Schlüssel für die Datenebene, der beim Spawn eingefügt wird (`needsApiKey: true` in `bootstrap.ts`, wird für die Modellsynchronisierung verwendet); `status` umfasst weniger Felder.
 
 | Verfahren | Weg                                 | Beschreibung                             |
 | --------- | ----------------------------------- | ---------------------------------------- |
@@ -470,6 +470,16 @@ Bifrost ist ein Go AI-Gateway-Relay-Backend (`@maximhq/bifrost`). Es verwendet d
 
 **Verkabelung verlegen:** Wenn `BIFROST_BASE_URL` nicht konfiguriert ist und die überwachte Bifrost-Instanz läuft, verwendet `getBifrostRoutingConfig()` (in `routingBackend.ts`) automatisch `http://127.0.0.1:{port}` als Relay-Basis URL. Die explizite `BIFROST_BASE_URL` Umgebung hat immer Vorrang.
 
+**Anfragen, die in der nativen Pipeline bleiben:** Bifrost wählt sein eigenes Anbieterkonto. Die Anfragen, die das Konto oder die Datensätze von OmniRoute benötigen, werden von OmniRoute selbst bearbeitet. Auf `/v1/chat/completions` und `/v1/messages` tragen sie den Header `X-Routing-Fallback: bifrost-ineligible`, auch wenn `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- ein Schwärzungsschalter ist aktiviert (Anfrage PII, Antwort PII oder Anmeldeinformationen);
+- ein globaler Pre-Request-Hook oder ein Plugin ist aktiv;
+- Der Schlüssel hat eine Abmeldung oder die Anfrage trägt `x-omniroute-no-log`;
+- Das Modell ist eine Combo- oder `auto` Route, oder der Schlüssel oder die Anfrage repariert ein anderes Modell.
+- Der API -Schlüssel verfügt über zugelassene oder bevorzugte Konten, einen Outbound-Proxy, Kontingentpools, ein Limit für gleichzeitige Sitzungen, ein Budget (sein eigenes Budget, das seiner Gruppe oder seines Teams), ein Token-Limit oder ein Schlüsselkontingent pro Minute oder Monat.
+
+Für eine solche Anfrage ist ein Anbieterkonto in OmniRoute erforderlich. Ein Konto, das nur in der Bifrost-Konfiguration vorhanden ist, bedient es nicht. Modelle, Endpunkte, Zeitplan und die Anforderungslimits eines Schlüssels werden überprüft, bevor der Sidecar aufgerufen wird.
+
 ---
 
 ### 4.5 Dario-Endpunkte (12 Routen)
@@ -478,7 +488,7 @@ Gleiche Lebenszyklusform wie die anderen Dienste (`install`, `start`, `stop`, `r
 
 ### 4,6 Open-WA-Endpunkte (7 Routen)
 
-open-wa (`@open-wa/wa-automate`) steuert eine kopflose Chromium-Instanz (über Puppeteer), um WhatsApp Web zu automatisieren. Es verwendet die gleiche Endpunktform wie Mux (noch keine `rotate-key` Route). Es wird lebenszyklusverwaltet, nur — ist kein Routing-Ziel, kein Layer-4 executor/provider Eintrag.
+open-wa (`@open-wa/wa-automate`) steuert eine kopflose Chromium-Instanz (über Puppeteer), um WhatsApp Web zu automatisieren. Es verwendet die gleiche Endpunktform wie Mux (noch keine `rotate-key` Route). Es wird nur über den Lebenszyklus verwaltet, — ist kein Routing-Ziel und es gibt keinen Layer-4 executor/provider Eintrag.
 
 | Verfahren | Weg                               | Beschreibung                                                                      |
 | --------- | --------------------------------- | --------------------------------------------------------------------------------- |
@@ -515,7 +525,7 @@ LLMLingua ist ein Sidecar mit Prompt-Komprimierung, der `@atjsh/llmlingua-2` ums
 
 **Beiwagenvertrag:** Das Serverskript macht `GET /health` (Instant — wartet nicht auf das Modell) und `POST /compress` (`{ text, rate }` → `{ text, compressed, ratio }`) verfügbar. Das Modell wird beim ersten `/compress` -Aufruf langsam geladen.
 
-**Kompressionsverkabelung:** `open-sse/services/compression/engines/llmlingua/index.ts` `httpSidecarBackend` ruft `LLMLINGUA_BASE_URL` (Standard `http://127.0.0.1:20135`) auf und akzeptiert die Antwort des Sidecars nur, wenn sie unbedingt kürzer als die Eingabe ist; Jeder Fehler (nicht ausgeführt, Zeitüberschreitung, keine Reaktion) fällt auf das In-Process-Worker-Thread-Backend (`./worker.ts`) zurück.
+**Kompressionsverkabelung:** `open-sse/services/compression/engines/llmlingua/index.ts`'s `httpSidecarBackend` ruft `LLMLINGUA_BASE_URL` (Standard `http://127.0.0.1:20135`) auf und akzeptiert die Antwort des Sidecars nur, wenn sie unbedingt kürzer als die Eingabe ist; Jeder Fehler (nicht ausgeführt, Zeitüberschreitung, keine Reaktion) fällt auf das In-Process-Worker-Thread-Backend (`./worker.ts`) zurück.
 
 ---
 
@@ -555,7 +565,7 @@ Dieser Proxy:
 - Entfernt `set-cookie`, `content-security-policy`, `x-frame-options`, `cross-origin-*` aus der Antwort
 - Schreibt HTML Antworten um, um `<base href>` einzufügen und absolute Pfade zu normalisieren (`/foo` → `/dashboard/.../embed/foo`).
 
-WebSocket Upgrades für das eingebettete Dashboard werden von einem Begleitserver an einem dedizierten Port verwaltet (siehe `src/lib/services/embedWsProxy.ts`). Jedes Upgrade wird autorisiert, bevor der Tunnel geöffnet wird, mit den gleichen Regeln wie die HTTP Einbettungsroute: Der Peer muss ein Loopback ohne Reverse-Proxy-Weiterleitungsheader sein, ein Browser- `Origin` muss ein Dashboard-Ursprung sein (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` erweitern die Loopback-Standardeinstellungen), und der Aufrufer benötigt eine Dashboard-Sitzung oder einen API -Schlüssel für den Verwaltungsbereich, es sei denn, die Dashboard-Anmeldung ist deaktiviert.
+WebSocket Upgrades für das eingebettete Dashboard werden von einem Begleitserver an einem dedizierten Port durchgeführt (siehe `src/lib/services/embedWsProxy.ts`). Jedes Upgrade wird autorisiert, bevor der Tunnel geöffnet wird, mit den gleichen Regeln wie die HTTP Einbettungsroute: Der Peer muss ein Loopback ohne Reverse-Proxy-Weiterleitungsheader sein, ein Browser- `Origin` muss ein Dashboard-Ursprung sein (`LIVE_WS_ALLOWED_ORIGINS` / `LIVE_WS_ALLOWED_HOSTS` erweitern die Loopback-Standardeinstellungen), und der Aufrufer benötigt eine Dashboard-Sitzung oder einen API -Schlüssel für den Verwaltungsbereich, es sei denn, die Dashboard-Anmeldung ist deaktiviert.
 
 **Sicherheit:** Die eingebetteten Proxy-Routen sind unter `LOCAL_ONLY_API_PREFIXES` klassifiziert und können nur über Loopback erreicht werden. Ein Angreifer, der ein JWT über einen Cloudflare/Ngrok Tunnel erhält, kann keine Proxy-Verbindung zu eingebetteten Diensten herstellen.
 

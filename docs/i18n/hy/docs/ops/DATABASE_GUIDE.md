@@ -4,16 +4,16 @@
 
 ---
 
-> **Կարճ ասած**․ OmniRoute-ը որպես հիմնական պահոց օգտագործում է **SQLite՝ WAL մատենավորմամբ**, իսկ զգայուն դաշտերի հանգստի վիճակում կոդավորման համար՝ **AES-256-GCM**։ Այս ուղեցույցն ընդգրկում է սխեման, միգրացիաները, պահուստավորումն ու վերականգնումը և շահագործման ընթացակարգերը։
+> **TL;DR** : OmniRoute օգտագործում**SQLite հետ WAL journaling** որպես իր առաջնային խանութ, հետ**AES-256-GCM** կոդավորումը հանգստի վիճակում զգայուն դաշտերի համար: Այս ուղեցույցն ընդգրկում է սխեման, միգրացիաները, backup/recovery և գործառնական մատյանները:
 
-**Աղբյուրներ․**
+**Աղբյուրներ:**
 
-- `src/lib/db/core.ts` — եզակի օրինակ + SCHEMA_SQL (17 հիմնական աղյուսակ)
-- `src/lib/db/migrationRunner.ts` — տարբերակավորված միգրացիաներ
-- `src/lib/db/migrations/` — 167 տարբերակավորված SQL ֆայլ
-- `src/lib/db/encryption.ts` — կոդավորման օժանդակ գործառույթներ
-- `src/lib/db/backup.ts` — պահուստային պատճենի արտահանում/ներմուծում
-- `src/lib/db/healthCheck.ts` — վիճակի ախտորոշում
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (բազային աղյուսակներ)
+- `src/lib/db/migrationRunner.ts` — տարբերակված միգրացիաներ
+- `src/lib/db/migrations/` — տարբերակված SQL ֆայլեր
+- `src/lib/db/encryption.ts` — գաղտնագրման օգնականներ
+- `src/lib/db/backup.ts` — կրկնօրինակում export/import
+- `src/lib/db/healthCheck.ts` — առողջության ախտորոշում
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Դոմենային մոդուլների ճարտարապետություն
+## Դոմենի մոդուլի ճարտարապետություն
 
-OmniRoute-ի տվյալների բազան `src/lib/db/`-ում ունի **վերին մակարդակի 110 TypeScript մոդուլ**։ Յուրաքանչյուր դոմենային մոդուլ՝
+OmniRoute ի տվյալների բազայի կոդը ապրում է `src/lib/db/` վերին մակարդակի TypeScript մոդուլներում: Յուրաքանչյուր տիրույթի մոդուլ.
 
-- Տիրապետում է մեկ կամ մի քանի որոշակի աղյուսակների
-- Արտահանում է տիպավորված CRUD ֆունկցիաներ
-- Երբեք չի աշխատում այլ մոդուլի աղյուսակների հետ
-- Տվյալների բազա մուտք գործելու համար օգտագործում է `core.ts`-ի `getDbInstance()` ֆունկցիան
+- Տիրապետում է մեկ կամ մի քանի կոնկրետ աղյուսակների
+- Արտահանում է տպագրված CRUD ֆունկցիաները
+- Երբեք մի դիպչեք այլ մոդուլի աղյուսակներին
+- Օգտագործում է `getDbInstance()` `core.ts` ից DB մուտք գործելու համար
 
-### Տվյալների բազայի վերին մակարդակի 110 մոդուլները
+### Բարձր մակարդակի DB մոդուլներ
 
-OmniRoute-ը `src/lib/db/`-ում ունի **վերին մակարդակի 110 TypeScript ֆայլ**։ Ստորև ներկայացված է հիմնական մոդուլների ընտրանի․ ամբողջական ցանկը տե՛ս պանակի պարունակության ցուցակում։
+Ստորև ներկայացված է հիմնական մոդուլների նմուշառում. ամբողջական ցանկի համար տես `src/lib/db/` գրացուցակը.
 
-| Մոդուլ                  | Աղյուսակներ                                                    | Պատասխանատվություն                                                                         |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `providers.ts`          | `provider_connections`                                         | OAuth/API բանալիով մատակարարների գրանցում և հավատարմագրեր                                  |
-| `models.ts`             | `key_value` (մոդելների տվյալներ)                               | Մոդելների սահմանումներ, հնարավորություններ, գնագոյացում                                    |
-| `combos.ts`             | `combos`                                                       | Կոմբինացված երթուղավորման կարգավորումներ և հերթականություն                                 |
-| `apiKeys.ts`            | `api_keys`                                                     | API բանալիների կենսացիկլ, հասանելիության շրջանակներ, քվոտաների հաշվառում                   |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Համակարգի կազմաձևում և ընդհանուր KV պահոց                                                  |
-| `backup.ts`             | —                                                              | Պահուստային պատճենի արտահանման/ներմուծման գործողություններ                                 |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Պրոքսիի կազմաձևեր և երթուղավորման կանոններ                                                 |
-| `prompts.ts`            | `prompt_templates`                                             | Վերօգտագործելի հրահանգների ձևանմուշներ, տարբերակների կառավարում                            |
-| `webhooks.ts`           | `webhooks`                                                     | Իրադարձություններով գործարկվող webhook բաժանորդագրություններ և մատյաններ                   |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Յուրաքանչյուր հարցման աուդիտային գրանցում (ըստ ցանկության, մեծ ծավալով)                    |
-| `domainState.ts`        | `domain_*` (5 աղյուսակ)                                        | Դոմենային բյուջեներ, անջատիչներ, արգելափակումներ, պահուստային շղթաներ, ծախսերի պատմություն |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A-ի թույլատրված API բանալիներ                                                        |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Քվոտաների օգտագործման պատմական տվյալներ                                                    |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Մոդելների համապատասխանեցում լռելյայն կոմբինացիաներին                                       |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-ին հատուկ մշտական վիճակ                                                                |
-| `encryption.ts`         | —                                                              | Դաշտերի գաղտնագրման/վերծանման օժանդակ գործիքներ                                            |
-| `readCache.ts`          | —                                                              | Հիշողության մեջ պահվող քեշ՝ ընթերցման ինտենսիվ գործողությունների համար                     |
-| `secrets.ts`            | `key_value` (գաղտնագրված գրառումներ)                           | Գաղտնագրված գաղտնիքների պահոց                                                              |
-| `stateReset.ts`         | —                                                              | Թեստավորման համար տվյալների բազայի վիճակի մաքրում/վերակայում                               |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Սեսիայի համատեքստ՝ գործակալի փոխանցման համար                                               |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Օգտագործման հաշվառում                                                                      |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Սեղմման կազմաձևում                                                                         |
+| Մոդուլ                  | Սեղաններ                                                       | Պատասխանատվություն                                                             |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API հիմնական մատակարարի գրանցում և հավատարմագրեր                         |
+| `models.ts`             | `key_value` (մոդելի տվյալներ)                                  | Մոդելի սահմանումներ, հնարավորություններ, գնագոյացում                           |
+| `combos.ts`             | `combos`                                                       | Համակցված երթուղիների կոնֆիգուրացիաներ և պատվիրում                             |
+| `apiKeys.ts`            | `api_keys`                                                     | API բանալին կյանքի ցիկլ, շրջանակներ, քվոտաների հետևում                         |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Համակարգի կոնֆիգուրացիա և ընդհանուր KV խանութ                                  |
+| `backup.ts`             | —                                                              | Կրկնօրինակեք export/import գործողությունները                                   |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxy-ի կազմաձևեր և երթուղային կանոններ                                        |
+| `prompts.ts`            | `prompt_templates`                                             | Կրկնակի օգտագործման հուշումների ձևանմուշներ, տարբերակում                       |
+| `webhooks.ts`           | `webhooks`                                                     | Իրադարձությունների վրա հիմնված webhook բաժանորդագրություններ և տեղեկամատյաններ |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Աուդիտի գրանցում ըստ պահանջի (ըստ ցանկության, բարձր ծավալի)                    |
+| `domainState.ts`        | `domain_*`                                                     | Դոմենի բյուջեներ, անջատիչներ, կողպեքներ, հետադարձ շղթաներ, ծախսերի պատմություն |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Սպիտակ ցուցակում ներառված API ստեղները MCP/A2A համար                           |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Պատմական քվոտայի օգտագործումը                                                  |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Քարտեզի մոդելները համակցված լռելյայնների համար                                 |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-ի հատուկ կայուն վիճակ                                                      |
+| `encryption.ts`         | —                                                              | Օգնականներ encrypting/decrypting դաշտերի համար                                 |
+| `readCache.ts`          | —                                                              | Հիշողության քեշը կարդալու համար ծանրաբեռնված օպերացիաների համար                |
+| `secrets.ts`            | `key_value` (գաղտնագրված գրառումներ)                           | Կոդավորված գաղտնի պահեստավորում                                                |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB վիճակ փորձարկման համար                                           |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Գործակալի հանձնման նիստի համատեքստը                                            |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Օգտագործման հետևում                                                            |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Կոմպրեսիոն կոնֆիգուրացիա                                                       |
 
-### Մոդուլների սահմանները
+### Մոդուլի սահմանները
 
-Ճարտարապետական հիմնական կանոն՝ **մոդուլներն ուղղակիորեն հասանելիություն չեն ստանում միմյանց աղյուսակներին**։ Մեկ այլ մոդուլի տվյալների հետ աշխատելու համար ներմուծեք ֆունկցիան այդ մոդուլից։
+Հիմնական ճարտարապետական կանոն.** մոդուլները ուղղակիորեն չեն մուտք գործում միմյանց աղյուսակներ** . Մեկ այլ մոդուլի տվյալների հետ աշխատելու համար ներմուծեք ֆունկցիան այդ մոդուլից:
 
 ```ts
-// ❌ ՍԽԱԼ․ ուղղակի SQL հարցում մեկ այլ մոդուլից
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ ՃԻՇՏ․ օգտագործեք providers մոդուլի ֆունկցիան
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Այս կանոնը վերահսկվում է կոդի վերանայման ընթացքում․ ստատիկ ստուգում չկա, սակայն խախտումները նշվում են։
+Այս կանոնը կիրառվում է կոդի վերանայման միջոցով — չկա ստատիկ ստուգում, սակայն խախտումները դրոշակավորված են:
 
 ---
 
-## Հիմնական սխեմա (17 աղյուսակ)
+## Հիմնական սխեման
 
-`core.ts`-ը սահմանում է `SCHEMA_SQL`-ի 17 հիմնական աղյուսակները։ Դրանք ստեղծվում են `001_initial_schema.sql` միգրացիայի միջոցով և կազմում են հիմնական սխեման։
+`core.ts` սահմանում է բազային աղյուսակները `SCHEMA_SQL` ում և ստեղծում դրանք, երբ բացում է տվյալների բազան, մինչև միգրացիաների գործարկումը: Հետևաբար, `001_initial_schema.sql` միգրացիան գրանցվում է որպես արդեն կիրառված:
 
-### Հիմնական աղյուսակներ (ստեղծված սկզբնական միգրացիայի ժամանակ)
+### Հիմնական սեղաններ
 
-| Աղյուսակ                   | Նպատակ                                         | Հիմնական սյունակներ                                                     |
-| -------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Մատակարարի հավատարմագրեր (գաղտնագրված)         | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Մատակարարի հանգույցների երթուղավորման տվյալներ | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Ընդհանուր KV պահոց                             | `namespace`, `key`, `value`                                             |
-| `combos`                   | Երթուղավորման համակցությունների սահմանումներ   | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Դարպասի API բանալիներ                          | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Տվյալների բազայի մետատվյալներ                  | `key`, `value`                                                          |
-| `usage_history`            | Հարցումների օգտագործման գրառումներ             | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Հարցումների բովանդակություններ և պատասխաններ   | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Պրոքսի հարցումների մատյաններ                   | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Մոդելից մատակարար անցման շղթաներ               | `model`, `chain`                                                        |
-| `domain_budgets`           | Յուրաքանչյուր տիրույթի ծախսային բյուջեներ      | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Բյուջեի վերակայման պատմություն                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Յուրաքանչյուր տիրույթի ծախսերի հետևում         | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Տիրույթի հաճախականության սահմանափակման վիճակ   | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Յուրաքանչյուր տիրույթի անջատիչի վիճակ          | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM պատասխանների քեշ                           | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Քվոտայի պատմական ակնթարթային պատկերներ         | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Աղյուսակ                   | Նպատակը                                         | Հիմնական սյունակներ                                                     |
+| -------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Մատակարարի հավատարմագրերը (գաղտնագրված)         | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Մատակարարի հանգույցի երթուղային տեղեկատվություն | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | General KV խանութ                               | `namespace`, `key`, `value`                                             |
+| `combos`                   | Ուղղորդման համակցված սահմանումներ               | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API ստեղներ դարպասի համար                       | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Տվյալների բազայի մետատվյալներ                   | `key`, `value`                                                          |
+| `usage_history`            | Պահանջել օգտագործման գրառումները                | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Պահանջել օգտակար բեռներ և պատասխաններ           | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Վստահված անձի հարցումների տեղեկամատյաններ       | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Մոդելից մատակարարող շղթաներ                     | `model`, `chain`                                                        |
+| `domain_budgets`           | Մեկ տիրույթի համար ծախսվող բյուջեներ            | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Բյուջեի վերակայման պատմություն                  | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Մեկ տիրույթի ծախսերի հետևում                    | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Դոմենի փոխարժեքի սահմանաչափի վիճակ              | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Անջատիչի վիճակը յուրաքանչյուր տիրույթում        | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM պատասխան քեշ                                | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Պատմական քվոտայի նկարներ                        | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API հիմնական ձևանմուշներ                        | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Լրացուցիչ աղյուսակներ (ավելացված հետագա միգրացիաների միջոցով)
+### Լրացուցիչ աղյուսակներ (ավելացվել են ավելի ուշ միգրացիաներով)
 
-Հետագա միգրացիաներն ավելացնում են այնպիսի աղյուսակներ, ինչպիսիք են՝
+Հետագա միգրացիաները ավելացնում են աղյուսակներ, ինչպիսիք են.
 
 - `cli_tool_state` (միգրացիա 011) — CLI գործիքի վիճակ
 - `mcp_*` աղյուսակներ — MCP սերվերի աուդիտ
-- `a2a_*` աղյուսակներ — A2A առաջադրանքի վիճակ
+- `a2a_*` աղյուսակներ — A2A առաջադրանքի վիճակը
 - `usage_*` աղյուսակներ — օգտագործման հետևում
-- `plugin_*` աղյուսակներ — փլագինների համակարգ
+- `plugin_*` սեղաններ — plugin համակարգ
 - `skill_executions` — հմտությունների կատարման պատմություն
-- `memory_*` աղյուսակներ — հիշողության համակարգ
-- `compression_*` աղյուսակներ — սեղմման համակարգ
-- `webhook_*` աղյուսակներ — webhook առաքման մատյան
+- `memory_*` սեղաններ — հիշողության համակարգ
+- `compression_*` սեղաններ — սեղմման համակարգ
+- `webhook_*` սեղաններ — webhook առաքման մատյան
 - `acp_*` աղյուսակներ — Agent Client Protocol
-- `oneproxy_*` աղյուսակներ — 1proxy շուկա
-- `proxy_assignments` — պրոքսիի տիրույթի կապակցումներ
-- `detailed_call_artifacts` — կանչերի մատյանի արտեֆակտների մետատվյալներ
-- `quota_alert_history` — քվոտայի ծանուցումների աուդիտ
-- `command_code_auth_sessions` — Command Code OAuth աշխատաշրջաններ
+- `oneproxy_*` սեղաններ — 1proxy marketplace
+- `proxy_assignments` — վստահված անձի շրջանակի կապեր
+- `detailed_call_artifacts` — զանգերի մատյան արտեֆակտների մետատվյալներ
+- `quota_alert_history` — քվոտայի զգուշացման աուդիտ
+- `command_code_auth_sessions` — Command Code OAuth նիստեր
 
-Մոտ 30-ից ավելի աղյուսակների ամբողջական ցանկը գտնվում է `src/lib/db/migrations/`-ում։
+Աղյուսակների ամբողջական ցանկը գտնվում է `src/lib/db/migrations/` ում:
 
 ---
 
@@ -576,18 +577,18 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ---
 
-## Աղետից հետո վերականգնում
+## Աղետների վերականգնում
 
-### Սցենար 1․ WAL ֆայլը կորել է
+### Սցենար 1. WAL ֆայլը կորցրեց
 
-`-wal` ֆայլը բացակայում է, սակայն `-shm`-ը և հիմնական տվյալների բազան անվնաս են․
+`-wal` ֆայլը բացակայում է, բայց `-shm` և հիմնական DB անփոփոխ են.
 
 ```bash
-# Հաջորդ բացման ժամանակ ինքնաբերաբար վերականգնվում է
+# Recovers automatically on next open
 omniroute
 ```
 
-Եթե SQLite-ը չի կարող ինքնաբերաբար վերականգնել․
+Եթե SQLite չի կարող ավտոմատ վերականգնել.
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -595,29 +596,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Սցենար 2․ Տվյալների բազայի հիմնական ֆայլը վնասված է
+### Սցենար 2. Հիմնական DB ֆայլը վնասված է
 
-Վերականգնեք պահուստային պատճենից․
+Վերականգնել կրկնօրինակից.
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]`-ը միայն ներբեռնում է ամբողջական `.tar.gz` արխիվը գործարկվող սերվերից
-(`GET /api/db-backups/exportAll`, պահանջվում են օպերատորի հավատարմագրեր)․ այն ոչինչ չի վերականգնում։
+`omniroute sync pull [outPath]` միայն ներբեռնում է ամբողջական `.tar.gz` արխիվը գործող սերվերից (`GET /api/db-backups/exportAll`, օպերատորի հավատարմագիրը պահանջվում է); դա ոչինչ չի վերականգնում։
 
-### Սցենար 3․ Գաղտնագրման բանալին կորել է
+### Սցենար 3. Գաղտնագրման բանալին կորել է
 
-Առանց բանալու **վերականգնումն անհնար է**։ Գաղտնագրված դաշտերն անընթեռնելի են։ Ձեռքով կրկին ավելացրեք բոլոր մատակարարներին՝ նոր հավատարմագրերով։
+**Վերականգնում հնարավոր չէ** առանց բանալին. Կոդավորված դաշտերն անընթեռնելի են: Կրկին ավելացրեք բոլոր մատակարարներին ձեռքով նոր հավատարմագրերով:
 
-> **Կանխարգելում**․ Միշտ առանձին պահուստավորեք գաղտնագրման բանալին՝ ցանկալի է գաղտնաբառերի կառավարչում կամ KMS-ում։
+> **Մեղմացում** Միշտ կրկնօրինակեք գաղտնագրման բանալին առանձին, իդեալականը գաղտնաբառերի կառավարիչում կամ KMS:
 
-### Սցենար 4․ Սկավառակը լցված է
+### Սցենար 4. Սկավառակը լի է
 
-SQLite-ը կվերադարձնի `SQLITE_FULL` սխալներ։ Ազատեք սկավառակային տարածք, ապա կատարեք․
+SQLite կվերադարձնի `SQLITE_FULL` սխալները: Ազատ սկավառակի տարածություն, ապա.
 
 ```bash
-# Կատարել WAL-ի checkpoint՝ տարածք ազատելու համար
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,6 +722,6 @@ PRAGMA mmap_size = 0;
 ## Տես նաև
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — օգտագործման աղյուսակներ
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — վիճակի մշտադիտարկում
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — թողարկման ընթացակարգ
-- Սկզբնաղբյուր՝ `src/lib/db/` (80+ ֆայլ, ~25K տող կոդ)
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — առողջության մոնիտորինգ
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — արձակման հոսք
+- Աղբյուր՝ `src/lib/db/`

@@ -710,7 +710,7 @@ Hợp đồng upstream: [hiệu ứng âm thanh](https://elevenlabs.io/docs/api-
 | POST        | `/api/v1/vscode/{token}/api/chat`         | bí danh được mã hóa Ollama              |
 | GET         | `/api/v1/vscode/{token}/api/tags`         | thẻ Ollama bí danh được mã hóa          |
 
-Tất cả các tuyến đường POST đều có hình dạng giống nhau: `Bearer your-api-key` + Phần thân JSON được Zod xác thực (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema`, v.v., xem `src/shared/validation/schemas.ts`). 4xx được trả về khi lược đồ bị lỗi.
+Tất cả các tuyến POST đều có hình dạng giống nhau: `Bearer your-api-key` + Phần thân JSON được Zod xác thực (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema`, v.v., xem `src/shared/validation/schemas.ts`). 4xx được trả về khi lược đồ bị lỗi.
 
 Đối với các máy khách không thể đính kèm `Authorization: Bearer ...`, OmniRoute cũng chấp nhận các khóa API trong URL thông qua khả năng tương thích chuỗi truy vấn (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) hoặc các điểm cuối `/api/v1/vscode/{token}/...` chuyên dụng được ghi lại bên dưới.
 
@@ -757,7 +757,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Xếp hạng lại các nút nhà cung cấp:** `POST /v1/rerank` cũng định tuyến đến các nút nhà cung cấp tương thích với OpenAI (oMLX, vLLM, Infinity, TEI đằng sau một cổng, …) có địa chỉ là `<node-prefix>/<model>`. Các nút vòng lặp (`localhost`, `127.0.0.1`, `172.16.0.0/12`) luôn đủ điều kiện và tên máy chủ mà nhà điều hành liệt kê trong `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (ví dụ: tên dịch vụ Docker/Compose chẳng hạn như `http://reranker:8080/v1`; chúng được gọi trực tiếp, không bao giờ thông qua `HTTP(S)_PROXY` hoặc proxy được ghim của kết nối). Các nút trên bất kỳ máy chủ — a LAN box hoặc Tailscale ngang hàng — nào khác chỉ đủ điều kiện khi nhà điều hành kích hoạt cờ tính năng `RERANK_REMOTE_PROVIDER_NODES`** Và** URL cơ sở của nút vượt qua chính sách URL gửi đi của nhà cung cấp (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Bước sắp xếp lại của công cụ bộ nhớ gọi tuyến đường này qua vòng lặp ngược, do đó, quy tắc tương tự sẽ chi phối `rerankProviderModel` trong cài đặt Bộ nhớ.
 >
-> **Hình dạng máy chủ cục bộ:** nút được gọi tại `<base>/v1/rerank` và, trên 404, tại `<base>/rerank` (Vô cực, TEI). Phần thân ngược dòng mang cả cách viết Cohere/OpenAI (`documents`, `return_documents`) và cách viết TEI (`texts`, `return_text`) và phản hồi ngược dòng được chuẩn hóa cho đường bao Cohere : `[{index, score, text}]` trần của TEI, `{results: [{index, score}]}` từ các cổng mỏng và `{data: [...]}` kiểu Voyage đều quay trở lại máy khách dưới dạng `{results: [{index, relevance_score, document?}]}`, được sắp xếp theo điểm số và giới hạn ở `top_n`.
+> **Hình dạng máy chủ cục bộ:** nút được gọi tại `<base>/v1/rerank` và, trên 404, tại `<base>/rerank` (Vô cực, TEI). Một URL cơ sở có đường dẫn đã kết thúc bằng `/rerank` hoặc `/reranks` được gọi là — nối thêm `/v1/rerank` vào đó sẽ tạo ra một đường dẫn kép (`…/v1/reranks/v1/rerank`) có số 404. Phần thân ngược dòng mang cả cách viết Cohere/OpenAI (`documents`, `return_documents`) và cách viết TEI (`texts`, `return_text`) và phản hồi ngược dòng được chuẩn hóa cho đường bao Cohere : `[{index, score, text}]` trần của TEI, `{results: [{index, score}]}` từ các cổng mỏng và `{data: [...]}` kiểu Voyage đều quay trở lại máy khách dưới dạng `{results: [{index, relevance_score, document?}]}`, được sắp xếp theo điểm số và giới hạn ở `top_n`.
 
 > **Khám phá nút nhà cung cấp:** các mô hình trên nút nhà cung cấp tương thích với OpenAI xuất hiện trong `GET /v1/models` dưới tiền tố nút. Các hàng không chứa siêu dữ liệu điểm cuối (điển hình cho danh sách `/v1/models` cục bộ) kế thừa `apiType` của nút, do đó, mô hình của nút `embeddings` là `type: "embedding"` và mô hình của nút `rerank` là `type: "rerank"` thay vì mặc định là trò chuyện; `supportedEndpoints` rõ ràng trên hàng được đồng bộ hóa hoặc được thêm thủ công vẫn được ưu tiên.
 
@@ -1611,55 +1611,39 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Phiên âm các tệp âm thanh bằng bất kỳ nhà cung cấp STT nào đã được cấu hình. Phân đoạn đường dẫn đầu tiên chọn nhà cung cấp gốc (`openai/…`, `deepgram/…`). Các gateway tái xuất mô hình của nhà cung cấp khác sử dụng id đủ điều kiện
-(`openrouter/deepgram/nova-3`).
+Phiên âm các tệp âm thanh bằng bất kỳ nhà cung cấp STT được định cấu hình. Đoạn đường dẫn đầu tiên chọn nhà cung cấp gốc (`openai/…`, `deepgram/…`). Các cổng tái xuất mô hình của nhà cung cấp khác sử dụng id đủ điều kiện (`openrouter/deepgram/nova-3`).
 
-Chọn **Codex Transcribe (OAuth)** trong tab **Chuyển giọng nói thành văn bản**, hoặc gửi
-`model=cx/transcribe` (`codex/transcribe` cũng hoạt động). OmniRoute tái sử dụng một kết nối Codex OAuth hiện có và gửi bản ghi đến endpoint phiên âm nội bộ của ChatGPT.
+Lựa chọn**Codex Phiên âm (OAuth)** trong** Lời nói thành văn bản** tab hoặc gửi `model=cx/transcribe` (`codex/transcribe` cũng hoạt động). OmniRoute sử dụng lại kết nối Codex OAuth hiện có và gửi bản ghi đến điểm cuối phiên mã nội bộ của ChatGPT.
 
-> **Endpoint không chính thức.** Đây không phải là API OpenAI được lập tài liệu. Âm thanh được gửi đến
-> OpenAI bằng tài khoản Codex OAuth (thông qua proxy được cấu hình cho kết nối), và
-> endpoint này có thể thay đổi hoặc ngừng hoạt động mà không thông báo. Đây là tùy chọn chỉ được bật theo mô hình:
-> `cx/transcribe` không bao giờ được tự động chọn. Chỉ sử dụng endpoint này cho âm thanh mà bạn được phép
-> gửi đến OpenAI.
+> **Điểm cuối không chính thức.** Đây không phải là tài liệu OpenAI API. Âm thanh được gửi đến OpenAI trong tài khoản Codex OAuth (thông qua proxy được định cấu hình của kết nối) và điểm cuối có thể thay đổi hoặc ngừng hoạt động mà không cần thông báo. Nó chỉ được chọn tham gia theo kiểu máy: `cx/transcribe` không bao giờ được chọn tự động. Chỉ sử dụng nó cho âm thanh bạn được phép gửi tới OpenAI.
 
-Mô hình này chấp nhận một `file` multipart có dung lượng tối đa 25 MiB và thời lượng 120 giây. `response_format` tùy chọn có thể là `json` (mặc định, với trường `text`) hoặc `text`. Ngôn ngữ, prompt, dấu thời gian và các định dạng phụ đề không được hỗ trợ. FFmpeg chuyển đổi âm thanh cục bộ sang tệp WAV PCM16 đơn kênh 16 kHz. FFmpeg phải có trên `PATH`: image Docker mặc định không bao gồm công cụ này, vì vậy hãy build bằng `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`.
-Nếu không có FFmpeg, yêu cầu sẽ thất bại với mã 503.
+Mô hình này chấp nhận `file` nhiều phần lên tới 25 MiB và 120 giây. `response_format` tùy chọn là `json` (mặc định, có trường `text` ) hoặc `text`. Định dạng ngôn ngữ, lời nhắc, dấu thời gian và phụ đề không được hỗ trợ. FFmpeg chuyển đổi âm thanh cục bộ thành mono 16 kHz PCM16 WAV. FFmpeg phải có trên `PATH`: hình ảnh Docker mặc định không bao gồm nó, vì vậy hãy xây dựng bằng `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Không có FFmpeg yêu cầu không thành công với 503.
 
-**Yêu cầu:**
+**Lời yêu cầu:**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**Phản hồi:**
+**Phản ứng:**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Ví dụ về id mô hình:** `openai/whisper-1` (yêu cầu khóa OpenAI),
-`openrouter/deepgram/nova-3` (yêu cầu khóa OpenRouter),
-`deepgram/nova-3` (yêu cầu khóa Deepgram gốc). Một yêu cầu
-`deepgram/nova-3` không sử dụng OpenRouter.
+**Id mô hình ví dụ:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Tiền tố chọn nhà cung cấp. Khi nhà cung cấp đó không có khóa, yêu cầu sẽ chuyển đến nhà cung cấp được kết nối đầu tiên liệt kê cùng một mô hình và khóa API của bạn không chặn, vì vậy `deepgram/nova-3` sẽ chuyển qua OpenRouter nếu chỉ OpenRouter có khóa. Âm thanh dành cho nhà cung cấp tùy chỉnh vẫn thuộc về nhà cung cấp đó.
 
 **Các định dạng được hỗ trợ:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** phiên âm ở chế độ tệp thông qua WebSocket Gemini Live
-(yêu cầu khóa API Gemini). Tệp tải lên được chuyển đổi thành PCM đơn kênh 16 kHz bằng `ffmpeg`
-(phải có trên `PATH`, trừ khi tệp đã là WAV PCM đơn kênh 16 kHz), được truyền trực tiếp đến phiên và
-văn bản đã hoàn tất được trả về dưới dạng `{ "text": "..." }`. Các trường form `language` và `prompt` tùy chọn
-được chuyển tiếp. Giới hạn: các tệp tải lên lớn hơn 25 MiB hoặc âm thanh được giải mã dài hơn 10 phút sẽ trả về
-`413`; quá trình chuyển đổi chạy lâu hơn 60 giây sẽ bị dừng và trả về `504`. Khóa API chỉ được gửi trong
-header `x-goog-api-key`, không bao giờ được đưa vào URL WebSocket.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** sử dụng định dạng `json` với `gpt-transcribe`. Phải mất các trường biểu mẫu `languages[]` và `keywords[]` lặp đi lặp lại; một `language` duy nhất được chuyển tiếp dưới dạng `languages[]`. Đối với dấu thời gian, `verbose_json`, `srt` hoặc `vtt`, hãy sử dụng `whisper-1`, OpenAI sẽ tắt vào ngày 26-02-2027 cùng với `/v1/audio/translations`.
+
+**Gemini Trực tiếp (`gemini/gemini-3.5-transcribe-live`):** sao chép chế độ tệp qua Gemini Live WebSocket (yêu cầu khóa Gemini API ). Quá trình tải lên được chuyển đổi thành 16 kHz mono PCM với `ffmpeg` (phải ở trên `PATH`, trừ khi tệp đã là 16 kHz mono PCM WAV), được truyền trực tuyến đến phiên và văn bản cuối cùng được trả về dưới dạng `{ "text": "..." }`. Các trường biểu mẫu `language` và `prompt` tùy chọn được chuyển tiếp. Giới hạn: tải lên trên 25 MiB hoặc âm thanh được giải mã dài hơn 10 phút trả lời `413`; một chuyển đổi chạy dài hơn 60 giây sẽ bị hủy và trả lời `504`. Khóa API chỉ được gửi trong tiêu đề `x-goog-api-key`, không bao giờ trong WebSocket URL.
 
 ---
 

@@ -19,7 +19,7 @@ Objectieve functievergelijking versus populaire open-source AI routers.
 | **Tier 1/2/3 fallback (abonnement → goedkoop → gratis)** |                    ✅ + UI                     |        handmatig        |         n/a         | handmatig  |
 | **Token-compressie**                                     | 12-motorige stapel (RTK + Caveman + LLMLingua) |          geen           |        geen         |    geen    |
 | **Multimodale opwekking (speech/music/video)**           |                       ✅                       |           ❌            |      doorgang       |     ❌     |
-| **Ingebouwde MCP server**                                |     ✅ 110 gereedschappen, 33 richtkijkers     |           ❌            |         ❌          |     ❌     |
+| **Ingebouwde MCP server**                                |           ✅ met scopes per sleutel            |           ❌            |         ❌          |     ❌     |
 | **A2A -protocol**                                        |               ✅ 6 vaardigheden                |           ❌            |         ❌          |     ❌     |
 | **Geheugen (FTS5 + vector)**                             |                       ✅                       |           ❌            |         ❌          |     ❌     |
 | **Vangrails (PII, injectie, visie)**                     |                       ✅                       |      gedeeltelijk       |         ❌          | ✅ betaald |

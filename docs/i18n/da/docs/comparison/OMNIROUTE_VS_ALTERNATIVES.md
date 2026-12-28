@@ -19,7 +19,7 @@ Objektiv funktionssammenligning vs populære open source AI routere.
 | **Tier 1/2/3 fallback (abonnement → billig → gratis)** |                  ✅ + UI                   |        manuel        |        n/a        |   manuel    |
 | **Token-komprimering**                                 | 12-motors stak (RTK + Caveman + LLMLingua) |        ingen         |       ingen       |    ingen    |
 | **Multimodal generation (speech/music/video)**         |                     ✅                     |          ❌          |     gennemløb     |     ❌      |
-| **Indbygget MCP server**                               |        ✅ 110 værktøjer, 33 kikkert        |          ❌          |        ❌         |     ❌      |
+| **Indbygget MCP server**                               |          ✅ med per-nøgle scopes           |          ❌          |        ❌         |     ❌      |
 | **A2A protokol**                                       |              ✅ 6 færdigheder              |          ❌          |        ❌         |     ❌      |
 | **Hukommelse (FTS5 + vektor)**                         |                     ✅                     |          ❌          |        ❌         |     ❌      |
 | **Autoværn (PII, injektion, vision)**                  |                     ✅                     |        delvis        |        ❌         |  ✅ betalt  |

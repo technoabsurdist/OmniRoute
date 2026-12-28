@@ -276,47 +276,36 @@ codex -p chat     # cx/gpt-5.5, không thiết lập mức độ (mặc định 
 
 ---
 
-## Tự động tạo profile bằng `omniroute setup-codex`
+## Tạo hồ sơ tự động với `omniroute setup-codex`
 
-Nếu chạy OmniRoute trên VPS, bạn có thể tự động tạo các tệp profile từ danh mục model đang hoạt động:
+Nếu bạn chạy OmniRoute trên VPS, bạn có thể tự động tạo tệp hồ sơ từ danh mục mô hình trực tiếp:
 
 ```bash
-# Từ VPS (sử dụng OmniRoute cục bộ trên cổng 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Từ máy bất kỳ — trỏ đến VPS của bạn
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Xem trước mà không ghi tệp
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Chỉ tạo profile GLM và Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Ghi vào thư mục tùy chỉnh
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Lệnh này truy xuất `/v1/models`, sử dụng các profile đã được tinh chỉnh cho những model đã biết, dùng siêu dữ liệu danh mục làm phương án dự phòng cho các model văn bản tương thích khác và ghi `~/.codex/<name>.config.toml` cho từng model. Có tính lũy đẳng — có thể chạy lại một cách an toàn.
+Lệnh tìm nạp `/v1/models`, sử dụng cấu hình đã điều chỉnh cho các mô hình đã biết, quay lại siêu dữ liệu danh mục cho các mô hình văn bản tương thích khác và ghi `~/.codex/<name>.config.toml` cho từng mô hình. Idempotent — an toàn để chạy lại.
 
-Nếu `config.toml` cơ sở không có định nghĩa `model_providers.omniroute`, thì thao tác
-`setup-codex` tường minh sẽ thêm định nghĩa đó vào từng overlay được tạo, sử dụng
-endpoint cục bộ hoặc từ xa đã chọn. Tệp cơ sở vẫn được giữ nguyên. Nếu đã có định nghĩa
-provider, định nghĩa đó sẽ được kế thừa, bao gồm endpoint và các cài đặt xác thực. TOML
-cơ sở không hợp lệ sẽ dừng quá trình tạo trước khi ghi các profile.
+Nếu `config.toml` cơ sở không có định nghĩa `model_providers.omniroute`, `setup-codex` rõ ràng sẽ bao gồm định nghĩa đó trong mỗi lớp phủ được tạo, sử dụng điểm cuối cục bộ hoặc từ xa đã chọn. Nó để lại tập tin cơ sở không thay đổi. Định nghĩa nhà cung cấp hiện tại được kế thừa, bao gồm cả cài đặt xác thực và điểm cuối của nó. TOML cơ sở không hợp lệ dừng tạo trước khi viết hồ sơ.
 
-Khi bạn cung cấp `--api-key` hoặc `OMNIROUTE_API_KEY`, provider mới được định nghĩa sẽ tham chiếu đến
-`env_key = "OMNIROUTE_API_KEY"`; bản thân khóa sẽ không bao giờ được lưu hoặc in trong
-bản xem trước. Hãy đặt biến đó trong môi trường nơi bạn khởi chạy Codex. Nếu không
-cung cấp khóa, định nghĩa mới sẽ không yêu cầu khóa, dành cho phiên bản OmniRoute
-được cấu hình để chấp nhận các yêu cầu không xác thực.
+Khi bạn cung cấp `--api-key` hoặc `OMNIROUTE_API_KEY`, nhà cung cấp mới được xác định sẽ đề cập đến `env_key = "OMNIROUTE_API_KEY"`; bản thân khóa không bao giờ được lưu hoặc in trong bản xem trước. Đặt biến đó trong môi trường nơi bạn khởi chạy Codex. Nếu không có khóa được cung cấp, định nghĩa mới sẽ không có yêu cầu về khóa đối với phiên bản OmniRoute được định cấu hình để chấp nhận các yêu cầu không được xác thực.
 
-Tính năng tự động đồng bộ danh mục theo cơ chế chọn tham gia được mô tả bên dưới sẽ giữ nguyên các định nghĩa provider đã có
-trong overlay nhưng không tự khởi tạo cài đặt provider mới; trước tiên hãy cấu hình provider
-bằng quy trình thiết lập tường minh hoặc dashboard. Các cài đặt provider hiện có sẽ bị lược bỏ
-khỏi bản xem trước chạy thử vì chúng có thể chứa thông tin xác thực do người vận hành quản lý.
+Tính năng tự động đồng bộ hóa danh mục chọn tham gia được mô tả bên dưới sẽ duy trì các định nghĩa về nhà cung cấp đã có trong lớp phủ nhưng không khởi động cài đặt nhà cung cấp mới; trước tiên hãy định cấu hình nhà cung cấp bằng thiết lập rõ ràng hoặc bảng điều khiển. Cài đặt nhà cung cấp hiện tại bị bỏ qua trong bản xem trước chạy thử vì chúng có thể chứa thông tin xác thực do nhà điều hành quản lý.
 
-OmniRoute cũng có thể **tự động đồng bộ** các tệp profile này sau khi quá trình khám phá/nhập model của provider thành công làm thay đổi danh mục đang hoạt động. Đây là tính năng **chỉ hoạt động khi được bật và mặc định bị tắt**: bật tính năng này từ **dashboard CLI Code** ("CLI profile auto-sync" → Codex), hoặc đặt `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (tính năng này cũng tuân theo `CLI_ALLOW_CONFIG_WRITES`, mặc định được bật). Khi được bật, tính năng này chỉ ghi các tệp profile `~/.codex/*.config.toml` riêng biệt; nó không bao giờ thay đổi `~/.codex/config.toml` đang hoạt động/mặc định, các cài đặt Codex-lb, thông tin xác thực hoặc lựa chọn provider.
+OmniRoute cũng có thể** tự động đồng bộ hóa** các tệp hồ sơ tương tự này sau khi mô hình nhà cung cấp thành công discovery/import thay đổi danh mục trực tiếp. Đây là** chọn tham gia và tắt theo mặc định** : chuyển đổi nó từ** bảng điều khiển mã CLI** (" tự động đồng bộ hóa hồ sơ CLI " → Codex) hoặc đặt `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (theo mặc định, nó cũng tôn trọng `CLI_ALLOW_CONFIG_WRITES`). Khi được bật, nó chỉ ghi các tệp hồ sơ `~/.codex/*.config.toml` riêng biệt; nó không bao giờ thay đổi cài đặt active/default `~/.codex/config.toml`, Codex-lb, xác thực hoặc lựa chọn nhà cung cấp.
 
 ---
 

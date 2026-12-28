@@ -68,7 +68,11 @@ Standaard bevat de export alleen de samenvattingsvelden van de Logboeken** lijst
 | `pipeline_error`                 | Foutdetails op pijplijnniveau voor een mislukte oproep                            |
 | `bodies_truncated`               | Waar als een veld erboven `maxBodyBytes` treft                                    |
 
-Dit is snelle inhoud, zo is het** standaard uitgeschakeld** en bewust een keuze per bestemming. Wat wordt weergegeven, is wat het dashboard laat zien, omdat export en `getCallLogById` de detailresolutie delen: payloads worden al PII-opgeschoond en in het geheim geredigeerd wanneer ze worden geschreven, en een oproep gedaan met een `noLog` API sleutel slaat helemaal geen payload op, dus er valt niets te exporteren.
+Dit is snelle inhoud, zo is het** standaard uitgeschakeld** en bewust een keuze per bestemming. Wat wordt verzonden, is wat het dashboard laat zien, omdat export en `getCallLogById` de detailresolutie delen. Redactie vindt plaats wanneer een oproep wordt geregistreerd, niet wanneer deze wordt geëxporteerd:
+
+- **Referenties:** velden zoals `api_key`, `authorization` en `password` worden opgeslagen als `[REDACTED]`. Een sleutel die in een aanwijzing wordt geplakt, is tekst en geen veld. Deze wordt dus opgeslagen zoals deze is getypt.
+- **Persoonlijke gegevens:** standaard opgeslagen als ontvangen. Met `PII_RESPONSE_SANITIZATION` ingeschakeld, in `redact` (de standaardmodus) of `block` -modus, worden de soorten geselecteerd in** Dashboard → Instellingen → Beveiliging → PII -maskering** worden gemaskeerd in verzoeken en antwoorden. `PII_REDACTION_ENABLED` alleen is niet voldoende: het maskeert het verzoek dat naar de provider is verzonden, terwijl het verzoek zoals de cliënt het heeft verzonden en de antwoorden worden opgeslagen als ontvangen. Als u een vlag inschakelt, worden oproepen die al zijn geregistreerd niet gewijzigd.
+- **Sleutels zonder log:** een oproep met een `noLog` API sleutel slaat helemaal geen lading op, dus er valt niets te exporteren.
 
 Payloads worden per rij uit het bestandssysteemartefact gelezen, dus hydratatie wordt alleen uitgevoerd voor bestemmingen die erom hebben gevraagd. Een ontbrekend of beschadigd artefact exporteert zijn samenvatting met null-payloads in plaats van dat de batch mislukt en de cursor vastloopt.
 

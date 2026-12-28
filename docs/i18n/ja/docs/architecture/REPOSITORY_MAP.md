@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | ファイル    | 目的                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------ |
 | `AGENTS.md` | すべてのAIアシスタントにとって唯一の信頼できる情報源: 規約、品質ゲート、厳格なルール |
-| `CLAUDE.md` | クロード コード – 固有のデルタ。 `AGENTS.md`をインポートします                       |
+| `CLAUDE.md` | Claudeコード固有のデルタ。 `AGENTS.md`をインポートします                             |
 | `GEMINI.md` | ジェミニ特有のデルタ。 `AGENTS.md`をポイントバックします                             |
 
 ネストされたガイドも、説明するコードの隣に存在します: `open-sse/services/AGENTS.md`および`src/lib/db/AGENTS.md`。
@@ -109,15 +109,15 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### lint とフォーマット
 
-| ファイル                                  | 目的                                                                                        |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `eslint.config.mjs`                       | メインのESLintフラット構成 (`npm run lint`、 `config/quality/eslint-suppressions.json`あり) |
-| `eslint.complexity-ratchets.config.mjs`   | 1 つのESLintパスで複雑性および認知的複雑性のラチェットによって使用されるスタンドアロン構成  |
-| `eslint.complexity.config.mjs`            | コア`complexity` + `max-lines-per-function`のみを含むスタンドアロン構成 (テストで使用)      |
-| `prettier.config.mjs` / `.prettierignore` | Prettierルールと除外事項                                                                    |
-| `.editorconfig`                           | エディターのデフォルト (スペース 2 個のインデント)                                          |
-| `.markdownlint.json`                      | アドバイザリー マークダウン lint (`npm run lint:md`)                                        |
-| `.vale.ini`                               | アドバイザリー散文リント (`npm run lint:prose`)、 `.vale/`の語彙                            |
+| ファイル                                  | 目的                                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `eslint.config.mjs`                       | メインのESLintフラット構成 (`npm run lint`、 `config/quality/eslint-suppressions.json`あり)               |
+| `eslint.complexity-ratchets.config.mjs`   | 1 つのESLintパスで複雑性および認知的複雑性のラチェットによって使用されるスタンドアロン構成                |
+| `eslint.complexity.config.mjs`            | コア`complexity` + `max-lines-per-function`のみを含むスタンドアロン構成 (テストで使用)                    |
+| `prettier.config.mjs` / `.prettierignore` | Prettierルールと除外事項                                                                                  |
+| `.editorconfig`                           | エディターのデフォルト (スペース 2 個のインデント)                                                        |
+| `.markdownlint.json`                      | アドバイザリー マークダウン lint (`npm run lint:md`)、 `.markdownlint-cli2.jsonc`でスキップされるファイル |
+| `.vale.ini`                               | アドバイザリー散文リント (`npm run lint:prose`)、 `.vale/`の語彙                                          |
 
 ### テスト、評価、適用範囲
 
@@ -131,7 +131,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `stryker.conf.mjs`            | Stryker 突然変異テスト (`npm run test:mutation`; `mutate`から`tap.testFiles`を計算)                 |
 | `stryker.disablebail.mjs`     | テスト冗長性測定用のベイルなしのストライカー バリアント                                             |
 | `promptfooconfig.yaml`        | Promptfoo LLM セキュリティ スイート                                                                 |
-| `codecov.yml`                 | Codecov パッチ適用設定                                                                              |
+| `codecov.yml`                 | Codecov パッチ カバレッジ設定                                                                       |
 
 ### Dockerと展開
 
@@ -241,7 +241,7 @@ APIルートは`Route → CORS → Zod validation → optional auth → policy �
 | エージェントの機能         | `a2a/`, `acp/`, `cloudAgent/`, `memory/`, `skills/`, `agentSkills/`                                                 | [AGENT_PROTOCOLS_GUIDE.md](../frameworks/AGENT_PROTOCOLS_GUIDE.md) 、 [MEMORY.md](../frameworks/MEMORY.md) 、 [SKILLS.md](../frameworks/SKILLS.md) |
 | プラグインとサービス       | `plugins/`、 `services/` (組み込みサービス インストーラーおよびスーパーバイザー)                                    | [PLUGINS.md](../frameworks/PLUGINS.md), [EMBEDDED-SERVICES.md](../frameworks/EMBEDDED-SERVICES.md)                                                 |
 | ルーティングと復元力       | `combos/`, `routing/`, `resilience/`, `reasoningRouting/`, `promptCache/`                                           | [RESILIENCE_GUIDE](RESILIENCE_GUIDE.md)                                                                                                            |
-| プロキシとネットワーキング | `proxyHealth/`、 `proxySubscription/`、 `proxyRelay/`、 `proxyEvents/`、トンネル モジュール                         | [PROXY_GUIDE.md](../ops/PROXY_GUIDE.md) 、 [TUNNELS_GUIDE.md](../ops/TUNNELS_GUIDE.md)                                                             |
+| プロキシとネットワーキング | `proxyHealth/`、 `proxySubscription/`、 `proxyRelay/`、 `proxyEvents/`、トンネルモジュール                          | [PROXY_GUIDE.md](../ops/PROXY_GUIDE.md) 、 [TUNNELS_GUIDE.md](../ops/TUNNELS_GUIDE.md)                                                             |
 | ジョブとスケジュール設定   | `jobs/`, `jobRegistry/`, `warmupScheduler/`                                                                         |                                                                                                                                                    |
 | 可観測性とエクスポート     | `monitoring/`, `logExport/`, `webhooks/`, `audit/`, `events/`                                                       | [LOG-EXPORT.md](../frameworks/LOG-EXPORT.md), [WEBHOOKS.md](../frameworks/WEBHOOKS.md)                                                             |
 | CLIとIDE統合               | `cliTools/`, `cli-helper/`, `vscode/`, `inspector/`, `versionManager/`                                              | [CLI-TOOLS.md](../reference/CLI-TOOLS.md), [VSCODE-COPILOT.md](../guides/VSCODE-COPILOT.md)                                                        |

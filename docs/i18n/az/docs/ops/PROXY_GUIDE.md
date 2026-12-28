@@ -12,17 +12,17 @@ OmniRoute yuxarı səviyyəli süni intellekt provayderi trafikini HTTP, HTTPS v
 
 ## Mündəricat
 
-- [Niyə proksilərdən istifadə etməli?](#why-use-proxies)
-- [Arxitekturaya ümumi baxış](#architecture-overview)
-- [4 səviyyəli proksi sistemi](#4-level-proxy-system)
-- [Proksi reyestri (CRUD)](#proxy-registry-crud)
-- [1proxy pulsuz bazarı](#1proxy-free-proxy-marketplace)
-- [Proksi rotasiyası](#proxy-rotation)
-- [Aşkarlanmadan qorunma və gizlilik](#anti-detection--stealth)
-- [Yuxarı səviyyəli proksi rejimləri](#upstream-proxy-modes)
-- [İdarəetmə panelinin interfeysi](#dashboard-ui)
-- [API arayışı](#api-reference)
-- [Mühit dəyişənləri](#environment-variables)
+- [Niyə Proksilərdən istifadə edin?](#why-use-proxies)
+- [Memarlığa Baxış](#architecture-overview)
+- [4 Səviyyəli Proksi Sistemi](#4-level-proxy-system)
+- [Proksi Qeydiyyatı (CRUD)](#proxy-registry-crud)
+- [1proxy Pulsuz Marketplace](#1proxy-free-proxy-marketplace)
+- [Proksi Rotasiyası](#rotation-strategies)
+- [Aşkarlanma və Gizlilik](#anti-detection--stealth)
+- [Upstream Proxy Rejimləri](#upstream-proxy-modes)
+- [İdarə paneli UI](#dashboard-ui)
+- [API İstinad](#api-reference)
+- [Ətraf Mühit Dəyişənləri](#environment-variables)
 - [Problemlərin aradan qaldırılması](#troubleshooting)
 
 ---

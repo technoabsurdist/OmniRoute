@@ -147,30 +147,30 @@ Xem [A2A-SERVER.md](./A2A-SERVER.md) để biết chi tiết giao thức.
 
 ### Kỹ năng API (23)
 
-| ID                     | Khu vực                 | Điểm vào                                    |
-| :--------------------- | :---------------------- | :------------------------------------------ |
-| `omni-auth`            | xác thực                | Quản lý phiên +                             |
-| `omni-providers`       | nhà cung cấp            | Quản lý kết nối nhà cung cấp                |
-| `omni-models`          | mô hình                 | Danh mục mô hình và khả năng                |
-| `omni-combos-routing`  | định tuyến kết hợp      | Chiến lược định tuyến kết hợp               |
-| `omni-api-keys`        | phím api                | quản lý khóa API                            |
-| `omni-usage-logs`      | nhật ký sử dụng         | Nhật ký sử dụng và chi phí                  |
-| `omni-budget`          | ngân sách               | Người bảo vệ ngân sách                      |
-| `omni-settings`        | cài đặt                 | Cài đặt chung                               |
-| `omni-proxies`         | proxy                   | Quản lý nhóm proxy                          |
-| `omni-cache`           | bộ nhớ đệm              | Bộ đệm nhắc + ngữ nghĩa                     |
-| `omni-compression`     | nén                     | Công cụ nén bối cảnh                        |
-| `omni-context-rtk`     | bối cảnh-rtk            | RTK                                         |
-| `omni-resilience`      | khả năng phục hồi       | Bộ ngắt mạch thời gian hồi chiêu +          |
-| `omni-cli-tools`       | công cụ cli             | công cụ CLI proxy REST                      |
-| `omni-tunnels`         | đường hầm               | Quản lý đường hầm                           |
-| `omni-sync-cloud`      | đồng bộ hóa đám mây     | Đồng bộ đám mây                             |
-| `omni-db-backups`      | sao lưu db              | Sao lưu cơ sở dữ liệu                       |
-| `omni-webhooks`        | webhook                 | Người điều phối sự kiện Webhook             |
-| `omni-mcp`             | mcp                     | máy chủ MCP (110 công cụ, 3 lần vận chuyển) |
-| `omni-agents-a2a`      | agents-a2a              | giao thức đại lý A2A                        |
-| `omni-version-manager` | trình quản lý phiên bản | Quản lý phiên bản và cập nhật               |
-| `omni-inference`       | suy luận                | Suy luận/hoàn thành trực tiếp               |
+| ID                     | Khu vực                 | Điểm vào                              |
+| :--------------------- | :---------------------- | :------------------------------------ |
+| `omni-auth`            | xác thực                | Quản lý phiên +                       |
+| `omni-providers`       | nhà cung cấp            | Quản lý kết nối nhà cung cấp          |
+| `omni-models`          | mô hình                 | Danh mục mô hình và khả năng          |
+| `omni-combos-routing`  | định tuyến kết hợp      | Chiến lược định tuyến kết hợp         |
+| `omni-api-keys`        | phím api                | quản lý khóa API                      |
+| `omni-usage-logs`      | nhật ký sử dụng         | Nhật ký sử dụng và chi phí            |
+| `omni-budget`          | ngân sách               | Người bảo vệ ngân sách                |
+| `omni-settings`        | cài đặt                 | Cài đặt chung                         |
+| `omni-proxies`         | proxy                   | Quản lý nhóm proxy                    |
+| `omni-cache`           | bộ nhớ đệm              | Bộ đệm nhắc + ngữ nghĩa               |
+| `omni-compression`     | nén                     | Công cụ nén bối cảnh                  |
+| `omni-context-rtk`     | bối cảnh-rtk            | RTK                                   |
+| `omni-resilience`      | khả năng phục hồi       | Bộ ngắt mạch thời gian hồi chiêu +    |
+| `omni-cli-tools`       | công cụ cli             | công cụ CLI proxy REST                |
+| `omni-tunnels`         | đường hầm               | Quản lý đường hầm                     |
+| `omni-sync-cloud`      | đồng bộ hóa đám mây     | Đồng bộ đám mây                       |
+| `omni-db-backups`      | sao lưu db              | Sao lưu cơ sở dữ liệu                 |
+| `omni-webhooks`        | webhook                 | Người điều phối sự kiện Webhook       |
+| `omni-mcp`             | mcp                     | máy chủ MCP (luồng stdio, SSE, HTTP ) |
+| `omni-agents-a2a`      | agents-a2a              | giao thức đại lý A2A                  |
+| `omni-version-manager` | trình quản lý phiên bản | Quản lý phiên bản và cập nhật         |
+| `omni-inference`       | suy luận                | Suy luận/hoàn thành trực tiếp         |
 
 ### Kỹ năng CLI (21)
 

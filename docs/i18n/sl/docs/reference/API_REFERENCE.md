@@ -725,7 +725,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Prerazvrstite vozlišča ponudnika:** `POST /v1/rerank` usmerja tudi do vozlišč ponudnikov, združljivih z OpenAI (oMLX, vLLM, Infinity, TEI za prehodom, …), naslovljenih kot `<node-prefix>/<model>`. Vozlišča povratne zanke (`localhost`, `127.0.0.1`, `172.16.0.0/12`) so vedno primerna, prav tako tudi imena gostiteljev, ki jih operater navede v `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (npr. ime storitve Docker/Compose kot je `http://reranker:8080/v1`; kličejo se neposredno, nikoli prek `HTTP(S)_PROXY` ali pripetega proxyja povezave). Vozlišča na katerem koli drugem gostitelju — LAN box ali Tailscale peer — so primerna samo, če operater omogoči zastavico funkcije `RERANK_REMOTE_PROVIDER_NODES`** in** osnovni URL vozlišča posreduje ponudnikovo izhodno politiko URL (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Korak prerazvrščanja pomnilniškega mehanizma pokliče to pot prek povratne zanke, tako da isto pravilo ureja `rerankProviderModel` v nastavitvah pomnilnika.
 >
-> **Oblike lokalnega strežnika:** vozlišče se kliče na `<base>/v1/rerank` in na 404 na `<base>/rerank` (Infinity, TEI). Telo navzgor nosi črkovanje Cohere/OpenAI (`documents`, `return_documents`) in črkovanje TEI (`texts`, `return_text`), odziv navzgor pa je normaliziran na ovojnico Cohere : goli `[{index, score, text}]` TEI `{results: [{index, score}]}` iz tankih prehodov in `{data: [...]}` v slogu Voyage se vsi vrnejo odjemalcu kot `{results: [{index, relevance_score, document?}]}`, razvrščeni po rezultatu in omejeni na `top_n`.
+> **Oblike lokalnega strežnika:** vozlišče se kliče na `<base>/v1/rerank` in na 404 na `<base>/rerank` (Infinity, TEI). Osnovni URL katerega pot se že konča z `/rerank` ali `/reranks` se imenuje kakršen je — če bi tam dodal `/v1/rerank` bi ustvaril podvojeno pot (`…/v1/reranks/v1/rerank`), ki 404s. Telo navzgor nosi črkovanje Cohere/OpenAI (`documents`, `return_documents`) in črkovanje TEI (`texts`, `return_text`), odziv navzgor pa je normaliziran na ovojnico Cohere : goli TEI `[{index, score, text}]` `{results: [{index, score}]}` iz tankih prehodov in `{data: [...]}` v slogu Voyage se vsi vrnejo odjemalcu kot `{results: [{index, relevance_score, document?}]}`, razvrščeni po rezultatih in omejeni na `top_n`.
 
 > **Odkrivanje vozlišča ponudnika:** modeli na vozlišču ponudnika, združljivem z OpenAI, se prikažejo v `GET /v1/models` pod predpono vozlišča. Vrstice, ki nimajo metapodatkov o končni točki (tipično za lokalne sezname `/v1/models` ), podedujejo `apiType` vozlišča, zato so modeli vozlišča `embeddings` `type: "embedding"`, modeli vozlišča `rerank` pa `type: "rerank"` namesto privzetega klepeta; eksplicitni `supportedEndpoints` v sinhronizirani ali ročno dodani vrstici ima še vedno prednost.
 
@@ -764,7 +764,7 @@ POST /v1/responses {
 }
 ```
 
-Za povezavo OpenAI OmniRoute spremeni `persistent_mode: true` v `reasoning.experimental.persistent.deadline: "24h"` in doda orodje `clock`, ko manjka. `reasoning.experimental.persistent` lahko pošljete tudi sami. `"24h"` je edini sprejeti rok. `reasoning.effort: "persistent"` deluje samo na strežniku aplikacij Codex. Fiksni `reasoning.effort`, `truncation` ali `conversation` v isti zahtevi vrne 400, prav tako tudi ponudnik, ki ne podpira načina.
+Za povezavo OpenAI OmniRoute spremeni `persistent_mode: true` v `reasoning.experimental.persistent.deadline: "24h"` in doda orodje `clock`, ko manjka. `reasoning.experimental.persistent` lahko pošljete tudi sami. `"24h"` je edini sprejeti rok. `reasoning.effort: "persistent"` deluje samo na strežniku aplikacij Codex. Fiksni `reasoning.effort`, `truncation` ali `conversation` v isti zahtevi vrne 400, prav tako ponudnik, ki ne podpira načina.
 
 Če želite slediti odgovoru po ID-ju, ga ustvarite z `background: true` in brez pretakanja. Na strežniku aplikacij Codex to zahteva tudi vztrajni način. Pretočnim odzivom se ne sledi, zato te poti zanje vrnejo 404. Na OpenAI uporabite povezavo s privzetim osnovnim URL in kataloškim modelom, ki podpira odzive API: zahteva, ki jo mora OmniRoute poslati prek zaključkov klepeta, izgubi `background` in se dokonča v izvirnem klicu.
 
@@ -1583,7 +1583,7 @@ Model kanala (`latest` = v3 do 4.0 GA, `next` = rc, `nightly` = `develop` gradnj
 
 ---
 
-## Prepisovanje zvoka
+## Zvočni prepis
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1591,28 +1591,13 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Prepisujte zvočne datoteke s katerim koli konfiguriranim ponudnikom STT. Prvi segment poti
-izbere izvornega ponudnika (`openai/…`, `deepgram/…`). Prehodi, ki ponovno
-izvažajo model drugega ponudnika, uporabljajo kvalificirani ID
-(`openrouter/deepgram/nova-3`).
+Prepišite zvočne datoteke s katerim koli konfiguriranim ponudnikom STT. Prvi segment poti izbere izvornega ponudnika (`openai/…`, `deepgram/…`). Prehodi, ki ponovno izvažajo model drugega prodajalca, uporabljajo kvalificiran ID (`openrouter/deepgram/nova-3`).
 
-V zavihku **Speech to Text** izberite **Codex Transcribe (OAuth)** ali pošljite
-`model=cx/transcribe` (deluje tudi `codex/transcribe`). OmniRoute ponovno uporabi
-obstoječo povezavo OAuth za Codex in posnetek pošlje notranji končni točki za
-prepisovanje v ChatGPT.
+Izberite**Codex Prepis (OAuth)** v** Govor v besedilo** ali pošljite `model=cx/transcribe` (deluje tudi `codex/transcribe` ). OmniRoute ponovno uporabi obstoječo povezavo Codex OAuth in pošlje posnetek notranji končni točki prepisovanja ChatGPT.
 
-> **Neuradna končna točka.** To ni dokumentiran API OpenAI. Zvok se pošlje
-> OpenAI pod računom OAuth za Codex (prek konfiguriranega posrednika povezave), končna
-> točka pa se lahko brez obvestila spremeni ali preneha delovati. Uporablja se samo na
-> podlagi izbire modela: `cx/transcribe` ni nikoli izbran samodejno. Uporabite ga samo za
-> zvok, za katerega imate dovoljenje, da ga pošljete OpenAI.
+> **Neuradna končna točka.** To ni dokumentiran OpenAI API. Zvok se pošlje v OpenAI pod računom Codex OAuth (prek proxyja, konfiguriranega za povezavo), končna točka pa se lahko spremeni ali preneha delovati brez obvestila. Možna je samo izbira glede na model: `cx/transcribe` ni nikoli samodejno izbran. Uporabite ga samo za zvok, ki ga lahko pošljete na OpenAI.
 
-Ta model sprejema multipart `file`, velik do 25 MiB in dolg največ 120 sekund. Izbirni
-`response_format` je `json` (privzeto, s poljem `text`) ali `text`. Jezik,
-pozivi, časovni žigi in formati podnapisov niso podprti. FFmpeg lokalno pretvori
-zvok v mono 16-kHz PCM16 WAV. FFmpeg mora biti v `PATH`: privzeta slika Docker
-ga ne vključuje, zato jo zgradite z `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`.
-Brez FFmpeg zahteva spodleti z odgovorom 503.
+Ta model sprejme večdelni `file` do 25 MiB in 120 sekund. Izbirni `response_format` je `json` (privzeto, s poljem `text` ) ali `text`. Jezik, pozivi, časovni žigi in formati podnapisov niso podprti. FFmpeg lokalno pretvori zvok v mono 16 kHz PCM16 WAV. FFmpeg mora biti na `PATH`: privzeta slika Docker ga ne vključuje, zato gradite z `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Brez FFmpeg zahteva ne uspe s 503.
 
 **Zahteva:**
 
@@ -1620,36 +1605,25 @@ Brez FFmpeg zahteva spodleti z odgovorom 503.
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**Odgovor:**
+**odgovor:**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Primeri ID-jev modelov:** `openai/whisper-1` (zahteva ključ OpenAI),
-`openrouter/deepgram/nova-3` (zahteva ključ OpenRouter),
-`deepgram/nova-3` (zahteva izvorni ključ Deepgram). Zahteva z golim
-`deepgram/nova-3` **ne** uporablja OpenRouterja.
+**ID-ji primerov modela:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Predpona izbere ponudnika. Ko ta ponudnik nima ključa, gre zahteva k prvemu povezanemu ponudniku, ki navaja isti model in ki ga vaš ključ API ne blokira, tako da gre `deepgram/nova-3` prek OpenRouter če ima ključ samo OpenRouter. Zvok za ponudnika po meri ostane pri tem ponudniku.
 
 **Podprti formati:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** prepisovanje v načinu datoteke prek
-WebSocketa Gemini Live (zahteva ključ API-ja Gemini). Naložena datoteka se pretvori
-v mono PCM s frekvenco 16 kHz s programom `ffmpeg`
-(mora biti v `PATH`, razen če je datoteka že mono PCM WAV s frekvenco 16 kHz), pretaka v sejo, nato pa se
-vrnjeno končno besedilo v obliki `{ "text": "..." }`. Izbirni polji obrazca
-`language` in `prompt` se posredujeta naprej. Omejitve: pri nalaganju datotek, večjih od 25 MiB, ali
-dekodiranem zvoku, daljšem od 10 minut, API odgovori z
-`413`; pretvorba, ki traja dlje kot 60 s, se prekine in API odgovori z `504`. Ključ API-ja se
-pošlje samo v glavi `x-goog-api-key`, nikoli v URL-ju WebSocketa.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** uporabite format `json` z `gpt-transcribe`. Zahteva ponavljajoča se polja obrazca `languages[]` in `keywords[]` ; en sam `language` je posredovan kot `languages[]`. Za časovne žige `verbose_json`, `srt` ali `vtt` uporabite `whisper-1`, ki ga OpenAI zaustavi 26. februarja 2027 skupaj z `/v1/audio/translations`.
+
+**Gemini v živo (`gemini/gemini-3.5-transcribe-live`):** prepis v datotečnem načinu prek Gemini Live WebSocket (zahteva ključ Gemini API ). Nalaganje se pretvori v 16 kHz mono PCM z `ffmpeg` (mora biti na `PATH`, razen če je datoteka že 16 kHz mono PCM WAV), pretaka v sejo in dokončano besedilo se vrne kot `{ "text": "..." }`. Posredujeta se izbirni polji obrazca `language` in `prompt`. Omejitve: nalaganja nad 25 MiB ali dekodirani zvok, daljši od 10 minut odgovor `413`; pretvorba, ki teče dlje kot 60 s, je uničena in odgovori `504`. Ključ API se pošlje samo v glavi `x-goog-api-key`, nikoli v WebSocket URL.
 
 ---
 

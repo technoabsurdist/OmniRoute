@@ -166,7 +166,7 @@ refactor(db): یکپارچهسازی جدولهای محدودیت نرخ
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -224,7 +224,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 
 قبل از باز کردن PR، از [Contribution Golden Path](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) برای اجرای حلقه متمرکز برای آنچه تغییر دادید استفاده کنید. مجموعه کامل واحد (در CI تقسیم شده است، [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ببینید)، Vitest، کف پوشش و ضامن دار (به "یادداشت های PR #8084 در بالا مراجعه کنید)، و ساخت تولید مسئولیت CI است —
 
-- فایل های آزمایشی را که تغییرات شما را پوشش می دهند اجرا کنید: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- فایل های آزمایشی را که تغییرات شما را پوشش می دهند اجرا کنید: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - `npm run lint` را اجرا کنید
 - هر زمان که کد تولید تغییر کرد، آزمایشهای خودکار را در همان PR اضافه یا بهروزرسانی کنید
 - در فایلهای `node:test` ، هر `await` سطح بالا (مانند `await import(...)`) را قبل از اولین `test()` / `describe()` قرار دهید: در زیر `--test-force-exit`، تستهایی که پس از ثبت آنها بهطور بیصدا ثبت میشوند، هرگز نمیتوانند اجرا شوند (#18045؛ اعمال شده توسط `npm run check:test-tla-order`)
@@ -236,7 +236,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 - ارائه دهنده مترجم و تبدیل فرمت
 - محدودیت نرخ، قطع کننده مدار و انعطاف پذیری
 - حافظه پنهان معنایی، ناتوانی، ردیابی پیشرفت
-- عملیات پایگاه داده و طرحواره (21 ماژول DB )
+- عملیات پایگاه داده و طرحواره
 - جریان OAuth و احراز هویت
 - اعتبار سنجی نقطه پایانی API (Zod v4)
 - ابزارهای سرور MCP و اجرای محدوده
@@ -288,7 +288,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -306,7 +306,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -398,7 +398,7 @@ docs/
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. PR را باز کنید و `Closes #<issue>` را به توضیحات آن اضافه کنید.

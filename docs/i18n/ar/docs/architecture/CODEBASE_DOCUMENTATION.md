@@ -318,15 +318,15 @@ Route → CORS preflight → Zod body validation → optional auth
 
 يحتوي `migrations/` على 281 إصدارًا من ملفات `.sql` (غير فعالة، معاملات) ويتم تنفيذها بواسطة `migrationRunner.ts` عند التمهيد.
 
-الجداول التي تم إنشاؤها عبر الهجرات (إجمالي 123):
+بعض الجداول التي تنشئها عمليات الترحيل:
 
-`a`، `account_key_limits`، `api_keys`، `batches`، `call_logs`، `combo_adaptation_state`، `combos`، `command_code_auth_sessions`، `compression_analytics`، `compression_cache_stats`، `compression_combo_assignments`، `compression_combos`، `daily_usage_summary`، `context_handoffs`، `db_meta`، `domain_budgets`، `domain_circuit_breakers`، `domain_cost_history`، `domain_fallback_chains`، `domain_lockout_state`، `eval_cases`، `eval_runs`، `eval_suites`، `files`، زقي , `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_registry`, `proxy_logs`, `quota_snapshots`, `request_detail_logs`, `reasoning_cache`, `registered_keys`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`، `tier_assignments`، `tier_config`، `upstream_proxy_config`، `usage_history`، `version_manager`(بالإضافة إلى الجداول الافتراضية `webhooks` للبحث FTS5 الذاكرة).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
 
 ### 3.3 طبقة المجال `src/domain/` —
 
 خدمات النطاق وعقود التقييم. يتم استدعاء بعض الوحدات بواسطة مسار الطلب المباشر؛ ويظل البعض الآخر عقودًا مستقلة. لا تفترض أن هذا الدليل بأكمله خالي من I/O أو أن تغيير كل وحدة نمطية يؤثر على توجيه الإنتاج.
 
-أسطح السياسة الحية هي `src/shared/utils/apiKeyPolicy.ts` و `src/sse/handlers/chat/resolvedModelPolicy.ts`. التعامل مع التحرير والسرد المباشر ودقة الهدف استخدم `open-sse/services/combo.ts`. إن عقود `policyEngine.ts` و `comboResolver.ts` التي تم اختبارها، بالإضافة إلى `src/lib/container.ts`، ليست أسلاكًا لمسار طلب الدردشة الذي تم فحصه. احتفظ بها منفصلة عن تلك الأسطح النشطة عند التخطيط لتغيير التوجيه.
+أسطح السياسة الحية هي `src/shared/utils/apiKeyPolicy.ts` و `src/sse/handlers/chat/resolvedModelPolicy.ts`. التعامل مع التحرير والسرد المباشر ودقة الهدف استخدم `open-sse/services/combo.ts`. إن عقود `policyEngine.ts` و `comboResolver.ts` التي تم اختبارها، بالإضافة إلى `src/lib/container.ts`، ليست بمثابة توصيلات لمسار طلب الدردشة الذي تم فحصه. احتفظ بها منفصلة عن تلك الأسطح النشطة عند التخطيط لتغيير التوجيه.
 
 | ملف                                        | غاية                                        |
 | ------------------------------------------ | ------------------------------------------- |
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| الدليل                                               | النوع                                                                                                             |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | اختبارات الوحدات عبر مشغّل اختبارات Node الأصلي (1821 ملفًا، بالإضافة إلى الأدلة الفرعية `api/` و`auth/` و`authz/`) |
-| `tests/integration/`                                 | اختبارات عبر الوحدات + حالة قاعدة البيانات                                                                        |
-| `tests/e2e/`                                         | اختبارات واجهة المستخدم باستخدام Playwright                                                                       |
-| `tests/e2e/protocol-clients.test.ts`                 | اختبارات شاملة لبروتوكولي MCP/A2A                                                                                 |
-| `tests/translator/`                                  | اختبارات خاصة بالمترجم                                                                                            |
-| `tests/security/`                                    | اختبارات تراجع الأمان                                                                                             |
-| `tests/load/`                                        | اختبارات التحميل / الضغط                                                                                          |
-| `tests/golden-set/`                                  | مخرجات مرجعية لاختبارات تراجع المترجم                                                                             |
-| `tests/helpers/`، `tests/fixtures/`، `tests/manual/` | ملفات الدعم                                                                                                       |
+| دليل                                                 | يكتب                                                                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | اختبارات الوحدة عبر مشغل اختبار Node الأصلي (1821 ملفًا، بالإضافة إلى `api/` و `auth/` و `authz/` subdirs) |
+| `tests/integration/`                                 | اختبارات حالة DB عبر الوحدة النمطية +                                                                     |
+| `tests/e2e/`                                         | اختبارات Playwright UI                                                                                    |
+| `tests/e2e/protocol-clients.test.ts`                 | بروتوكول MCP/A2A e2e                                                                                      |
+| `tests/translator/`                                  | اختبارات خاصة بالمترجم                                                                                    |
+| `tests/security/`                                    | التراجعات الأمنية                                                                                         |
+| `tests/load/`                                        | اختبارات الحمل/الإجهاد                                                                                    |
+| `tests/golden-set/`                                  | المخرجات المرجعية لانحدارات المترجم                                                                       |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | يدعم                                                                                                      |
 
-الأوامر الشائعة:
+الأوامر المشتركة:
 
-| الأمر                                                    | ما يشغّله                                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | جميع ملفات `tests/unit/*.test.ts` عبر مشغّل اختبارات Node (بتزامن قدره 10) |
-| `npm run test:vitest`                                    | حزمة اختبارات Vitest‏ (MCP، وautoCombo، وcache)                           |
-| `npm run test:e2e`                                       | حزمة اختبارات واجهة المستخدم باستخدام Playwright                          |
-| `npm run test:protocols:e2e`                             | اختبارات شاملة لبروتوكولي MCP وA2A                                        |
-| `npm run test:coverage`                                  | بوابة التغطية (≥60% للأسطر/التعليمات/الدوال/الفروع)                       |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | تشغيل ملف واحد                                                            |
+| يأمر                                                                                                                                          | ما يديره                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | جميع `tests/unit/*.test.ts` عبر مشغل اختبار العقدة (التزامن 10) |
+| `npm run test:vitest`                                                                                                                         | مجموعة Vitest (MCP، autoCombo، ذاكرة التخزين المؤقت)            |
+| `npm run test:e2e`                                                                                                                            | جناح Playwright UI                                              |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A بروتوكول e2e                                          |
+| `npm run test:coverage`                                                                                                                       | بوابة التغطية (≥60% lines/statements/functions/branches)        |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | تشغيل ملف واحد                                                  |
 
 ---
 

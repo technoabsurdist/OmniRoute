@@ -249,7 +249,7 @@ Route → CORS preflight → Zod body validation → optional auth
 
 ### 3.2 `src/lib/` — ਕੋਰ ਲਾਇਬ੍ਰੇਰੀਆਂ
 
-ਇਹਨਾਂ ਮੋਡਿਊਲਾਂ ਰਾਹੀਂ ਹਮੇਸ਼ਾ ਡਾਟਾ, ਸਿੰਕ, OAuth, ਹੁਨਰ, ਮੈਮੋਰੀ, ਆਦਿ ਨੂੰ ਆਯਾਤ ਕਰੋ। ਸਾਰਣੀ ਅਸਲ ਡਾਇਰੈਕਟਰੀਆਂ ਅਤੇ ਮਹੱਤਵਪੂਰਨ ਸਿਖਰ-ਪੱਧਰ ਦੀਆਂ ਫਾਈਲਾਂ ਨੂੰ ਸਮੂਹ ਕਰਦੀ ਹੈ।
+ਇਹਨਾਂ ਮੋਡੀਊਲਾਂ ਰਾਹੀਂ ਹਮੇਸ਼ਾ ਡਾਟਾ, ਸਿੰਕ, OAuth, ਹੁਨਰ, ਮੈਮੋਰੀ, ਆਦਿ ਨੂੰ ਆਯਾਤ ਕਰੋ। ਸਾਰਣੀ ਅਸਲ ਡਾਇਰੈਕਟਰੀਆਂ ਅਤੇ ਮਹੱਤਵਪੂਰਨ ਸਿਖਰ-ਪੱਧਰ ਦੀਆਂ ਫਾਈਲਾਂ ਨੂੰ ਸਮੂਹ ਕਰਦੀ ਹੈ।
 
 | ਮੋਡੀਊਲ             | ਮਕਸਦ                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -316,11 +316,11 @@ Route → CORS preflight → Zod body validation → optional auth
 
 ਡੋਮੇਨ ਮੋਡੀਊਲ (ਹਰੇਕ ਕੋਲ ਇੱਕ ਜਾਂ `creditBalance.ts` ਤੋਂ ਵੱਧ ਟੇਬਲ ਹਨ): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts` `evals.ts` `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts` `webhooks.ts` `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`, `readCache.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`
 
-`migrations/` ਕੋਲ 281 ਸੰਸਕਰਣਾਂ ਵਾਲੀਆਂ `.sql` ਫਾਈਲਾਂ (ਆਦਿਕ, ਟ੍ਰਾਂਜੈਕਸ਼ਨਲ) ਹਨ ਅਤੇ ਬੂਟ ਹੋਣ 'ਤੇ `migrationRunner.ts` ਦੁਆਰਾ ਚਲਾਇਆ ਜਾਂਦਾ ਹੈ।
+`migrations/` ਕੋਲ 281 ਸੰਸਕਰਣ ਵਾਲੀਆਂ `.sql` ਫਾਈਲਾਂ (ਆਦਿਕ, ਟ੍ਰਾਂਜੈਕਸ਼ਨਲ) ਹਨ ਅਤੇ ਬੂਟ ਹੋਣ 'ਤੇ `migrationRunner.ts` ਦੁਆਰਾ ਚਲਾਇਆ ਜਾਂਦਾ ਹੈ।
 
-ਮਾਈਗ੍ਰੇਸ਼ਨ (ਕੁੱਲ 123):
+ਮਾਈਗ੍ਰੇਸ਼ਨ ਦੁਆਰਾ ਬਣਾਏ ਗਏ ਕੁਝ ਟੇਬਲ:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions` `memories` `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs` `model_combo_mappings` `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains` `version_manager` `domain_lockout_state` `upstream_proxy_config` `eval_cases` `sync_tokens` `eval_runs` `tier_config` `eval_suites`, `files` `request_detail_logs` `hourly_usage_summary`, `provider_connections` FTS5 `provider_nodes` `semantic_cache` `proxy_assignments` `skills` `proxy_logs` `skill_executions` `proxy_registry` `tier_assignments` `quota_snapshots` `webhooks` `reasoning_cache` `routing_decisions` `registered_keys` `mcp_tool_audit` `provider_key_limits` `key_value` `usage_history` `session_account_affinity`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases` `webhooks` `eval_runs` `upstream_proxy_config` `eval_suites` `memories` `files` `model_combo_mappings` `hourly_usage_summary` `usage_history` `key_value` `routing_decisions` `provider_key_limits` `semantic_cache` `provider_nodes` `session_account_affinity` `proxy_assignments` `skills` `proxy_logs` `skill_executions` `proxy_registry` `sync_tokens` `quota_snapshots` `tier_config` `reasoning_cache` FTS5 `registered_keys` `request_detail_logs` `tier_assignments` `mcp_tool_audit` `version_manager` `provider_connections`
 
 ### 3.3 `src/domain/` — ਡੋਮੇਨ ਪਰਤ
 
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| ਡਾਇਰੈਕਟਰੀ                                             | ਕਿਸਮ                                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Node ਦੇ ਮੂਲ ਟੈਸਟ ਰਨਰ ਰਾਹੀਂ ਯੂਨਿਟ ਟੈਸਟ (1821 ਫ਼ਾਈਲਾਂ, ਨਾਲ ਹੀ `api/`, `auth/`, `authz/` ਸਬ-ਡਾਇਰੈਕਟਰੀਆਂ) |
-| `tests/integration/`                                 | ਕ੍ਰਾਸ-ਮੋਡੀਊਲ + DB-ਸਥਿਤੀ ਟੈਸਟ                                                                   |
-| `tests/e2e/`                                         | Playwright UI ਟੈਸਟ                                                                           |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A ਪ੍ਰੋਟੋਕੋਲ e2e                                                                           |
-| `tests/translator/`                                  | ਅਨੁਵਾਦਕ-ਵਿਸ਼ੇਸ਼ ਟੈਸਟ                                                                             |
-| `tests/security/`                                    | ਸੁਰੱਖਿਆ ਰਿਗ੍ਰੈਸ਼ਨ                                                                                |
-| `tests/load/`                                        | ਲੋਡ / ਤਣਾਅ ਟੈਸਟ                                                                               |
-| `tests/golden-set/`                                  | ਅਨੁਵਾਦਕ ਰਿਗ੍ਰੈਸ਼ਨਾਂ ਲਈ ਹਵਾਲਾ ਆਉਟਪੁੱਟ                                                               |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ਸਹਾਇਕ ਸਮੱਗਰੀ                                                                                 |
+| ਡਾਇਰੈਕਟਰੀ                                             | ਟਾਈਪ ਕਰੋ                                                                           |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | ਨੋਡ ਨੇਟਿਵ ਟੈਸਟ ਰਨਰ ਦੁਆਰਾ ਯੂਨਿਟ ਟੈਸਟ (1821 ਫਾਈਲਾਂ, ਪਲੱਸ `api/`, `auth/`, `authz/` ਸਬਡਾਈਰਜ਼) |
+| `tests/integration/`                                 | ਕਰਾਸ-ਮੋਡਿਊਲ + DB-ਸਟੇਟ ਟੈਸਟ                                                           |
+| `tests/e2e/`                                         | Playwright UI ਟੈਸਟ                                                                 |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A ਪ੍ਰੋਟੋਕੋਲ e2e                                                                 |
+| `tests/translator/`                                  | ਅਨੁਵਾਦਕ-ਵਿਸ਼ੇਸ਼ ਟੈਸਟ                                                                   |
+| `tests/security/`                                    | ਸੁਰੱਖਿਆ ਪ੍ਰਤੀਕਰਮ                                                                     |
+| `tests/load/`                                        | ਲੋਡ / ਤਣਾਅ ਟੈਸਟ                                                                     |
+| `tests/golden-set/`                                  | ਅਨੁਵਾਦਕ ਰੀਗਰੈਸ਼ਨ ਲਈ ਹਵਾਲਾ ਆਊਟਪੁੱਟ                                                      |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ਸਪੋਰਟ                                                                              |
 
-ਆਮ ਕਮਾਂਡਾਂ:
+ਆਮ ਹੁਕਮ:
 
-| ਕਮਾਂਡ                                                     | ਇਹ ਕੀ ਚਲਾਉਂਦੀ ਹੈ                                             |
-| -------------------------------------------------------- | ---------------------------------------------------------- |
-| `npm run test:unit`                                      | Node ਟੈਸਟ ਰਨਰ ਰਾਹੀਂ ਸਾਰੇ `tests/unit/*.test.ts` (ਸਮਕਾਲੀਤਾ 10) |
-| `npm run test:vitest`                                    | Vitest ਸੂਟ (MCP, autoCombo, cache)                          |
-| `npm run test:e2e`                                       | Playwright UI ਸੂਟ                                           |
-| `npm run test:protocols:e2e`                             | MCP + A2A ਪ੍ਰੋਟੋਕੋਲ e2e                                        |
-| `npm run test:coverage`                                  | ਕਵਰੇਜ ਗੇਟ (≥60% ਲਾਈਨਾਂ/ਸਟੇਟਮੈਂਟਾਂ/ਫੰਕਸ਼ਨਾਂ/ਸ਼ਾਖਾਵਾਂ)                   |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | ਇੱਕੋ ਫ਼ਾਈਲ ਚਲਾਉਣਾ                                             |
+| ਹੁਕਮ                                                                                                                                           | ਇਹ ਕੀ ਚੱਲਦਾ ਹੈ                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | ਨੋਡ ਟੈਸਟ ਰਨਰ ਦੁਆਰਾ ਸਾਰੇ `tests/unit/*.test.ts` (ਇਕਸਾਰਤਾ 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest ਸੂਟ (MCP, autoCombo, ਕੈਸ਼)                          |
+| `npm run test:e2e`                                                                                                                            | Playwright UI ਸੂਟ                                        |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A ਪ੍ਰੋਟੋਕੋਲ e2e                                     |
+| `npm run test:coverage`                                                                                                                       | ਕਵਰੇਜ ਗੇਟ (≥ 60% lines/statements/functions/branches)     |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | ਸਿੰਗਲ ਫਾਈਲ ਰਨ                                            |
 
 ---
 

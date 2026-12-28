@@ -187,15 +187,11 @@ URL پایه همان چیزی است که توسط کارت حل میشود (ش
 
 ---
 
-## پروفایلها (`CLAUDE_CONFIG_DIR`)
+## پروفایل ها (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **فایل پروفایل بومی ندارد** (برخلاف `~/.codex/<name>.config.toml` در Codex).
-سازوکار متعارف، `CLAUDE_CONFIG_DIR` است — یک دایرکتوری پیکربندی جداگانه برای هر
-پروفایل که هرکدام `settings.json`، اعتبارنامهها، تاریخچه و کش مختص خود را دارند.
+کد Claude دارد** بدون فایل پروفایل بومی** (برخلاف Codex `~/.codex/<name>.config.toml`). مکانیسم اصطلاحی `CLAUDE_CONFIG_DIR` — یک دایرکتوری پیکربندی جداگانه در هر نمایه است که هر کدام `settings.json`، اعتبار، تاریخچه و حافظه پنهان خود را دارند.
 
-`omniroute setup-claude` کاتالوگ زندهٔ `/v1/models` را دریافت میکند و برای هر مدل، یک
-پروفایل در `~/.claude/profiles/<name>/settings.json` مینویسد و از
-**همان نامهای `setup-codex`** (`glm52`، `kimi-k27`، `deepseek-pro`، …) استفاده میکند:
+`omniroute setup-claude` کاتالوگ `/v1/models` زنده را واکشی می کند و یک نمایه برای هر مدل در `~/.claude/profiles/<name>/settings.json` می نویسد، با استفاده مجدد از** هم نام های `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -212,41 +208,30 @@ Claude Code **فایل پروفایل بومی ندارد** (برخلاف `~/.co
 }
 ```
 
-> **توکن احراز هویت هرگز در پروفایل نوشته نمیشود.** آن را با
-> `omniroute launch --profile <name>` اجرا کنید (این دستور `ANTHROPIC_AUTH_TOKEN` را از
-> context فعال تزریق میکند)، یا خودتان `ANTHROPIC_AUTH_TOKEN` را export کرده و
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` را اجرا کنید.
+> **نشانه تایید هرگز در نمایه نوشته نمی شود.** با `omniroute launch --profile <name>` راه اندازی کنید ( `ANTHROPIC_AUTH_TOKEN` از زمینه فعال تزریق می کند)، یا خودتان `ANTHROPIC_AUTH_TOKEN` صادر کنید و `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` را اجرا کنید.
 
-**همگامسازی خودکار پس از کشف مدل (اختیاری).** OmniRoute میتواند هر زمان که همگامسازی مدلهای
-یک ارائهدهنده، کاتالوگ زنده را تغییر میدهد، همین فایلهای
-`~/.claude/profiles/<name>/settings.json` را بهطور خودکار بازتولید کند — بنابراین مدلهای
-جدید یا تغییرنامیافته بدون اجرای دوبارهٔ دستور، پروفایل دریافت میکنند. این قابلیت
-**بهطور پیشفرض غیرفعال است**: آن را از **داشبورد CLI Code** («همگامسازی خودکار پروفایل
-CLI» ← Claude Code) فعال کنید، یا `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` را تنظیم کنید
-(همچنین از `CLI_ALLOW_CONFIG_WRITES` پیروی میکند که بهطور پیشفرض فعال است). در صورت فعال
-بودن، فقط فایلهای پروفایل را مینویسد؛ هرگز پیکربندی فعال/پیشفرض Claude، احراز هویت یا
-`~/.claude/settings.json` شما را تغییر نمیدهد.
+**همگام سازی خودکار پس از کشف مدل (انتخاب کردن).** هر زمان که همگام سازی مدل ارائه دهنده کاتالوگ زنده — را تغییر دهد، OmniRoute می تواند همین فایل های `~/.claude/profiles/<name>/settings.json` را به طور خودکار بازسازی کند، بنابراین مدل های new/renamed بدون اجرای مجدد دستور، نمایه ها را دریافت می کنند. هست** به طور پیش فرض خاموش است** : آن را از** داشبورد کد CLI** («همگام سازی خودکار نمایه CLI » کد → Claude )، یا `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` را تنظیم کنید (همچنین `CLI_ALLOW_CONFIG_WRITES` را به طور پیش فرض روشن می کند). وقتی فعال باشد فقط فایل های نمایه را می نویسد. هرگز پیکربندی active/default Claude ، auth یا `~/.claude/settings.json` شما را تغییر نمیدهد.
 
-### تولید و استفاده از پروفایلها
+### تولید + با استفاده از پروفایل ها
 
 ```bash
-# OmniRoute محلی
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS راهدور (نشانی VPS را در هر پروفایل ثبت میکند)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# فقط برخی ارائهدهندگان
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# برای ارائهدهندگان CLI محلی (zcode، auggie، devin-cli-agentic،
-# codex-app-server) که روی این میزبان شناسایی نشدهاند نیز پروفایل بنویس (برای یک مقصد محلی، بهطور پیشفرض نادیده گرفته میشوند)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# پیشنمایش بدون نوشتن
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# اجرای یک پروفایل
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

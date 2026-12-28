@@ -734,7 +734,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Reclasificar los nodos del proveedor:** `POST /v1/rerank` también enruta a nodos de proveedores compatibles con OpenAI (oMLX, vLLM, Infinity, TEI detrás de una puerta de enlace,…) direccionados como `<node-prefix>/<model>`. Los nodos de bucle invertido (`localhost`, `127.0.0.1`, `172.16.0.0/12`) siempre son elegibles, al igual que los nombres de host que el operador enumera en `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (por ejemplo, un nombre de servicio Docker/Compose como `http://reranker:8080/v1`; estos se llaman directamente, nunca a través de `HTTP(S)_PROXY` o el proxy anclado de una conexión). Los nodos en cualquier otro host — a LAN box o Tailscale peer — son elegibles solo cuando el operador habilita el indicador de característica `RERANK_REMOTE_PROVIDER_NODES`** y** El URL base del nodo pasa la política URL saliente del proveedor (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). El paso de reordenación del motor de memoria llama a esta ruta a través de bucle invertido, por lo que la misma regla gobierna `rerankProviderModel` en la configuración de Memoria.
 >
-> **Formas del servidor local:** el nodo se llama en `<base>/v1/rerank` y, en 404, en `<base>/rerank` (Infinito, TEI). El cuerpo ascendente lleva tanto la ortografía Cohere/OpenAI (`documents`, `return_documents`) como la ortografía TEI (`texts`, `return_text`), y la respuesta ascendente está normalizada al sobre Cohere : `[{index, score, text}]` desnudo de TEI, `{results: [{index, score}]}` de puertas de enlace delgadas y `{data: [...]}` estilo Voyage regresan al cliente como `{results: [{index, relevance_score, document?}]}`, ordenados por puntuación y limitados en `top_n`.
+> **Formas del servidor local:** el nodo se llama en `<base>/v1/rerank` y, en 404, en `<base>/rerank` (Infinito, TEI). Una base URL cuya ruta ya termina en `/rerank` o `/reranks` se llama tal cual — y se agrega `/v1/rerank` allí se produciría una ruta duplicada (`…/v1/reranks/v1/rerank`) que 404s. El cuerpo ascendente lleva tanto la ortografía Cohere/OpenAI (`documents`, `return_documents`) como la ortografía TEI (`texts`, `return_text`), y la respuesta ascendente está normalizada al sobre Cohere : `[{index, score, text}]` desnudo de TEI, `{results: [{index, score}]}` de puertas de enlace delgadas y `{data: [...]}` estilo Voyage regresan al cliente como `{results: [{index, relevance_score, document?}]}`, ordenados por puntuación y limitados en `top_n`.
 
 > **Descubrimiento de nodo proveedor:** Los modelos en un nodo de proveedor compatible con OpenAI aparecen en `GET /v1/models` bajo el prefijo del nodo. Las filas que no contienen metadatos de punto final (típico de los listados `/v1/models` locales) heredan el `apiType` del nodo, por lo que los modelos de un nodo `embeddings` son `type: "embedding"` y los modelos de un nodo `rerank` son `type: "rerank"` en lugar de chatear de forma predeterminada; un `supportedEndpoints` explícito en una fila sincronizada o agregada manualmente todavía tiene prioridad.
 
@@ -777,7 +777,7 @@ Para una conexión OpenAI, OmniRoute convierte `persistent_mode: true` en `reaso
 
 Para seguir una respuesta por su id, créala con `background: true` y sin streaming. En el servidor de aplicaciones Codex esto también requiere el modo persistente. Las respuestas transmitidas no se rastrean, por lo que estas rutas devuelven 404. En OpenAI, use una conexión con la base predeterminada URL y un modelo de catálogo que admita Respuestas API: una solicitud que OmniRoute tiene que enviar a través de Finalizaciones de chat pierde `background` y se completa en la llamada original.
 
-- `GET /v1/responses/{id}` devuelve su estado actual. La salida de un turno del servidor de aplicaciones Codex está disponible solo mientras el proceso OmniRoute que lo inició aún mantiene el turno, hasta 24 horas después de que finalice; después de reiniciar, el estado vuelve con una salida vacía. Si el registro de solicitudes está desactivado para la clave API, `output` siempre está vacío.
+- `GET /v1/responses/{id}` devuelve su estado actual. La salida de un turno del servidor de aplicaciones Codex está disponible solo mientras el proceso OmniRoute que lo inició todavía mantiene el turno, hasta 24 horas después de que finalice; después de reiniciar, el estado vuelve con una salida vacía. Si el registro de solicitudes está desactivado para la clave API, `output` siempre está vacío.
 - `POST /v1/responses/{id}/cancel` lo cancela.
 - `POST /v1/responses/{id}/steer` con `{ "input": "..." }` envía nuevas instrucciones a un turno del servidor de aplicaciones Codex en ejecución. Las conexiones OpenAI devuelven 400 (`persistent_steering_unsupported`).
 
@@ -1569,37 +1569,21 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Transcribe archivos de audio usando cualquier proveedor STT configurado. El primer segmento de la ruta
-selecciona el proveedor nativo (`openai/…`, `deepgram/…`). Las pasarelas que
-vuelven a exportar el modelo de otro proveedor usan un id cualificado
-(`openrouter/deepgram/nova-3`).
+Transcribe archivos de audio utilizando cualquier proveedor STT configurado. El primer segmento de ruta selecciona el proveedor nativo (`openai/…`, `deepgram/…`). Las puertas de enlace que reexportan el modelo de otro proveedor utilizan una identificación calificada (`openrouter/deepgram/nova-3`).
 
-Selecciona **Codex Transcribe (OAuth)** en la pestaña **Voz a texto**, o envía
-`model=cx/transcribe` (`codex/transcribe` también funciona). OmniRoute reutiliza una
-conexión OAuth de Codex existente y envía la grabación al endpoint de transcripción
-interno de ChatGPT.
+Seleccionar**Codex Transcribir (OAuth)** en el** Voz a texto** tab, o envíe `model=cx/transcribe` (`codex/transcribe` también funciona). OmniRoute reutiliza una conexión Codex OAuth existente y envía la grabación al punto final de transcripción interno de ChatGPT.
 
-> **Endpoint no oficial.** Esta no es una API de OpenAI documentada. El audio se envía a
-> OpenAI bajo la cuenta de Codex OAuth (a través del proxy configurado de la conexión), y
-> el endpoint puede cambiar o dejar de funcionar sin previo aviso. Se activa únicamente
-> mediante el modelo: `cx/transcribe` nunca se selecciona automáticamente. Úsalo solo para
-> audio que tengas autorización para enviar a OpenAI.
+> **Punto final no oficial.** Este no es un OpenAI API documentado. El audio se envía a OpenAI bajo la cuenta Codex OAuth (a través del proxy configurado de la conexión) y el punto final puede cambiar o dejar de funcionar sin previo aviso. Se acepta solo por modelo: `cx/transcribe` nunca se selecciona automáticamente. Úselo solo para audio que esté autorizado a enviar a OpenAI.
 
-Este modelo acepta un `file` multipart de hasta 25 MiB y 120 segundos. El
-`response_format` opcional puede ser `json` (valor predeterminado, con un campo
-`text`) o `text`. No se admiten idiomas, prompts, marcas de tiempo ni formatos de
-subtítulos. FFmpeg convierte localmente el audio a WAV PCM16 mono de 16 kHz. FFmpeg
-debe estar en `PATH`: la imagen de Docker predeterminada no lo incluye, así que
-debes compilar con `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`.
-Sin FFmpeg, la solicitud falla con 503.
+Este modelo acepta un `file` multiparte de hasta 25 MiB y 120 segundos. El `response_format` opcional es `json` (predeterminado, con un campo `text` ) o `text`. No se admiten formatos de idioma, indicaciones, marcas de tiempo ni subtítulos. FFmpeg convierte el audio localmente a mono 16 kHz PCM16 WAV. FFmpeg debe estar en `PATH`: la imagen Docker predeterminada no la incluye, así que compila con `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Sin FFmpeg la solicitud falla con 503.
 
-**Solicitud:**
+**Pedido:**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
 **Respuesta:**
@@ -1607,26 +1591,17 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Ejemplos de ids de modelo:** `openai/whisper-1` (requiere una clave de OpenAI),
-`openrouter/deepgram/nova-3` (requiere una clave de OpenRouter),
-`deepgram/nova-3` (requiere una clave nativa de Deepgram). Una solicitud
-`deepgram/nova-3` sin prefijo **no** usa OpenRouter.
+**Identificadores de modelo de ejemplo:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. El prefijo elige al proveedor. Cuando ese proveedor no tiene una clave, la solicitud va al primer proveedor conectado que enumera el mismo modelo y que su clave API no bloquea, por lo que `deepgram/nova-3` pasa por OpenRouter si solo OpenRouter tiene una clave. El audio de un proveedor personalizado permanece con ese proveedor.
 
-**Formatos compatibles:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
+**Formatos soportados:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** transcripción en modo de archivo a través del WebSocket de Gemini Live
-(requiere una clave de API de Gemini). La carga se convierte a PCM mono de 16 kHz con `ffmpeg`
-(debe estar en `PATH`, a menos que el archivo ya sea un WAV PCM mono de 16 kHz), se transmite a la sesión y
-se devuelve el texto finalizado como `{ "text": "..." }`. Los campos de formulario opcionales
-`language` y `prompt` se reenvían. Límites: las cargas superiores a 25 MiB o el audio decodificado de más de 10 minutos responden
-`413`; una conversión que tarde más de 60 s se cancela y responde con `504`. La clave de API se envía
-solo en el encabezado `x-goog-api-key`, nunca en la URL del WebSocket.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** utilice el formato `json` con `gpt-transcribe`. Se necesitan campos de formulario `languages[]` y `keywords[]` repetidos; un solo `language` se reenvía como `languages[]`. Para marcas de tiempo, `verbose_json`, `srt` o `vtt`, use `whisper-1`, que OpenAI cierra el 2027-02-26 junto con `/v1/audio/translations`.
+
+**Gemini en vivo (`gemini/gemini-3.5-transcribe-live`):** transcripción en modo archivo a través de Gemini Live WebSocket (requiere una clave Gemini API ). La carga se convierte a 16 kHz mono PCM con `ffmpeg` (debe estar en `PATH`, a menos que el archivo ya sea un 16 kHz mono PCM WAV), se transmite a la sesión y el texto finalizado se devuelve como `{ "text": "..." }`. Se reenvían los campos de formulario opcionales `language` y `prompt`. Límites: cargas superiores a 25 MiB o audio decodificado de más de 10 minutos responden `413`; una conversión que dura más de 60 s se elimina y responde `504`. La clave API se envía únicamente en el encabezado `x-goog-api-key`, nunca en WebSocket URL.
 
 ---
 

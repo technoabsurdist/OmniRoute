@@ -13,21 +13,21 @@ Sağlayıcıları yapılandırma, kombinasyonlar oluşturma, CLI araçlarını e
 ## İçindekiler
 
 - [Bir Bakışta Fiyatlandırma](#-pricing-at-a-glance)
-- [Kullanım Senaryoları](#-use-cases)
+- [Kullanım Durumları](#-use-cases)
 - [Sağlayıcı Kurulumu](#-provider-setup)
 - [CLI Entegrasyonu](#-cli-integration)
 - [Dağıtım](#-deployment)
-- [Kullanılabilir Modeller](#-available-models)
+- [Mevcut Modeller](#-available-models)
 - [Gelişmiş Özellikler](#-advanced-features)
 - [Otomatik Yönlendirme (Sıfır Yapılandırma)](#-auto-routing-zero-config)
 - [MCP ve A2A Entegrasyonu](#-mcp--a2a-integration)
-- [Yetenek Sistemi](#-skills-system)
+- [Beceri Sistemi](#-skills-system)
 - [Bellek Sistemi](#-memory-system)
-- [Webhook'lar](#-webhooks)
-- [Bulut Aracıları](#-cloud-agents)
-- [Programatik Yönetim](#-programmatic-management)
+- [Web kancaları](#-webhooks)
+- [Bulut Aracıları](#️-cloud-agents)
+- [Programatik Yönetim](#️-programmatic-management)
 - [Dahili CLI](#-internal-cli)
-- [Masaüstü Uygulaması (Electron)](#-desktop-application-electron)
+- [Masaüstü Uygulaması (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -755,7 +755,7 @@ Bu anahtarlar bir bağlantının `providerSpecificData` gider (örneğin `PUT /a
 
 - `toolNameMaxLength` (tamsayı, 1–1024) —, ağ geçidinin uzun araç adlarını reddettiği OpenAI sohbet formatı uyumlu bağlantılar için. Daha uzun adlar kısa takma adlar olarak gönderilir ve yanıtta geri yüklenir. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go ve Muse Code zaten ayar olmadan 64 karakterin üzerinde takma adlara sahiptir. Bir bağlantı değeri, Azure OpenAI / Azure AI Foundry varsayılanının (daha katı bir ağ geçidinin arkasındaki bir Azure bağlantısı) yerini alır ve özel uyumlu bir düğüm için sınırı belirler; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go ve Muse Code kayıt defteri sınırlarını korur ve bunu yok sayar.
 - `quotaEndpoint` — ağ geçidinin quota/credits uç noktası, kontrol paneli kota şeridi ve kotaya duyarlı yönlendirme için okunur. Hem OpenAI hem de Antropik uyumlu bağlantılarda çalışır; tam şekil `open-sse/services/usage/openaiCompatible.ts` belgelenmiştir.
-- `cache.cacheControlPassthrough`: LiteLLM veya Antropik uyumlu proxy'ler gibi bunları kabul eden yukarı akışlar için istemci `cache_control` işaretleyicilerini OpenAI biçimindeki isteklerde tutmak için `"openai-format"` olarak ayarlayın. Varsayılan olarak kapalıdır. OpenAI uyumlu bağlantılar aynı zamanda kontrol panelinde de bulunur.** Önbellek kontrolü geçişi** Bağlantı Ekle ve Düzenle iletişim kutularında. Bu seçenek tek başına yeterli değildir. İle** İstemci Önbellek Kontrolü** otomatik modda (varsayılan), işaretçiler yalnızca Claude Code istekleri için ve aşağıdaki örnekte olduğu gibi yalnızca bağlantı `cache.supportsPromptCaching` `true` olarak ayarladığında tutulur. Bunları her müşteriye saklamak için** Daima Koru** yerine. `PUT` `cache` nesnesinin tamamının yerini alır, bu nedenle her iki anahtarı da gönderin.
+- `cache.cacheControlPassthrough`: LiteLLM veya Antropik uyumlu proxy'ler gibi bunları kabul eden yukarı akışlar için istemci `cache_control` işaretleyicilerini OpenAI biçimindeki isteklerde tutmak için `"openai-format"` olarak ayarlayın. Varsayılan olarak kapalıdır. OpenAI uyumlu bağlantılar aynı zamanda kontrol panelinde de bulunur.** Önbellek kontrolü geçişi** Bağlantı Ekle ve Düzenle iletişim kutularında. Bu seçenek tek başına yeterli değildir. İle** İstemci Önbellek Kontrolü** otomatik modda (varsayılan), işaretçiler yalnızca Claude Code istekleri için ve aşağıdaki örnekte olduğu gibi yalnızca bağlantı `cache.supportsPromptCaching` `true` olarak ayarladığında tutulur. Bunları her istemcide tutmak için geçişi açık bırakın ve ayarlayın** İstemci Önbellek Kontrolü** ile** Daima Koru** . `PUT` `cache` nesnesinin tamamının yerini alır, bu nedenle her iki anahtarı da gönderin.
 
 ```json
 {
@@ -853,7 +853,7 @@ Sağlayıcıya göre türlerle (`chat`, `embedding`, `image`) gruplandırılmı�
 
 ### LLM Ağ Geçidi İstihbaratı (Faz 9)
 
-- **Anlamsal Önbellek** — Akış dışı, sıcaklık = 0 yanıtlarını otomatik olarak önbelleğe alır ( `X-OmniRoute-No-Cache: true` ile bypass)
+- **Anlamsal Önbellek** — Akış dışı, sıcaklık = 0 yanıtlarını otomatik olarak önbelleğe alır ( `X-OmniRoute-No-Cache: true` ile atlama)
 - **Bağımsızlık Talebi** — `Idempotency-Key` veya `X-Request-Id` başlığı aracılığıyla istekleri 5 saniye içinde tekilleştirir
 - **İlerleme Takibi** — `X-OmniRoute-Progress: true` başlığı aracılığıyla SSE `event: progress` olaylarını etkinleştirme
 
@@ -1011,7 +1011,7 @@ Görüntü anlama ve kod oluşturmayı içeren iş akışları için özel görm
 
 OmniRoute sağlayıcı düzeyinde esnekliği beş bileşenle uygular:
 
-1. **Sıra ve İlerleme Hızı Talep Et** — Sistem düzeyinde istek şekillendirme:
+1. **Kuyruk ve İlerleme Hızı İste** — Sistem düzeyinde istek şekillendirme:
    - **Dakika Başına İstek (RPM)** — Hesap başına dakika başına maksimum istek
    - **İstekler Arasındaki Minimum Süre** — İstekler arasında milisaniye cinsinden minimum boşluk
    - **Maksimum Eşzamanlı İstekler** — Hesap başına maksimum eşzamanlı istek
@@ -1129,10 +1129,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` yerel Deepgram rotasıdır ve bir Deepgram API anahtarına ihtiyaç duyar. Yalnızca OpenRouter yapılandırılmışsa `openrouter/deepgram/nova-3` kullanın.
+Önek sağlayıcıyı seçer. Bu sağlayıcının anahtarı olmadığında, istek aynı modeli listeleyen ilk bağlı sağlayıcıya gider, yani yalnızca OpenRouter anahtarı varsa `deepgram/nova-3` OpenRouter geçer.
 
 **Konuşmayı Metne Dönüştürme (transkripsiyon)** sağlayıcılar:
 
@@ -1178,7 +1178,7 @@ Kombinasyon başına dengelemeyi yapılandırın** Kontrol Paneli → Kombinasyo
 | **En Az Kullanılan**         | En az yeni isteğin bulunduğu modele yönlendirir (birleşik metrikleri kullanır) |
 | **Maliyet Optimize Edilmiş** | Mevcut en ucuz modele giden rotalar (fiyat tablosunu kullanır)                 |
 
-Genel kombo varsayılanları şurada ayarlanabilir:** Kontrol Paneli → Ayarları → Yönlendirme → Birleşik Varsayılanlar** . Birleşik hedef zaman aşımları, varsayılan olarak geçerli istek zaman aşımını devralır. Kullanmak** Hedef zaman aşımı (saniye)** kombo varsayılanlarında veya bireysel komboda yalnızca hedef başına daha kısa bir sınırın daha hızlı geri dönüşü tetiklemesi gerektiğinde.
+Genel kombo varsayılanları şurada ayarlanabilir:** Kontrol Paneli → Ayarları → Yönlendirme → Birleşik Varsayılanlar** . Birleşik hedef zaman aşımları, varsayılan olarak geçerli istek zaman aşımını devralır. Kullanmak** Hedef zaman aşımı (saniye)** kombo varsayılanlarında veya bireysel komboda yalnızca hedef başına daha kısa bir limitin daha hızlı geri dönüşü tetiklemesi gerektiğinde.
 
 Sıfır gecikmeli birleşik optimizasyonlar isteğe bağlıdır. Ayrılmak** Sıfır gecikmeli optimizasyonlar** bu gecikme özelliklerinin geri dönüş hedefleriyle yarışmasını, TTFT geçmişine dayalı hedefleri atlamasını veya geri dönüş isteklerini sıkıştırmasını önlemek için devre dışı bırakıldı; etkinleştirilmesi, yapılandırılmış riskten korunma, tahmine dayalı TTFT atlamaları ve routing/request doğruluğunu daha düşük kuyruk gecikmesi karşılığında değiştirmek için proaktif geri dönüş sıkıştırmasına olanak tanır.
 
@@ -1194,7 +1194,7 @@ Devre dışı bırakmak** Akıl yürütme belirteci arabelleği** yukarı akış
 | ----------------------- | --------------------------------------------------------------------------- |
 | **Sistem Durumu**       | Çalışma süresi, sürüm, bellek kullanımı, veri dizini                        |
 | **Sağlayıcı Sağlığı**   | Genel sağlayıcı devre kesici çalışma zamanı durumu                          |
-| **Hız Limitleri**       | Hesap başına aktif bağlantı bekleme süreleri ve kalan süre                  |
+| **Oran Limitleri**      | Hesap başına aktif bağlantı bekleme süreleri ve kalan süre                  |
 | **Aktif Kilitlemeler**  | Etkin model kapsamlı kilitlemeler ve geçici hariç tutmalar                  |
 | **İmza Önbelleği**      | Veri tekilleştirme önbellek istatistikleri (etkin anahtarlar, isabet oranı) |
 | **Gecikme Telemetrisi** | Sağlayıcı başına p50/p95/p99 gecikme toplamı                                |
@@ -1236,17 +1236,17 @@ Otomatik yönlendirici, puanlama ağırlıklarının nasıl ayarlanacağı, sağ
 
 ## 🔌 MCP ve A2A Entegrasyonu
 
-OmniRoute hem bir **MCP sunucusudur** (Model Context Protocol) hem de bir **A2A sunucusudur** (Agent-to-Agent JSON-RPC 2.0). MCP uyumlu herhangi bir IDE veya aracı ana makinesi, OmniRoute araçlarını doğrudan çağırabilir — ek bir sarmalayıcı gerekmez.
+OmniRoute her ikisi de bir**MCP sunucusu** (Model Bağlam Protokolü) ve**A2A sunucusu** (Ajandan Aracıya JSON-RPC 2.0). Herhangi bir MCP uyumlu IDE veya aracı ana bilgisayarı, OmniRoute araçlarını doğrudan — çağırabilir, ekstra sarmalayıcıya gerek yoktur.
 
-### MCP aktarımları
+### MCP taşımaları
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Akışlı HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (stdio tercih eden IDE eklentileri için)
+- **Yayınlanabilir HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (stdio'yu tercih eden IDE eklentileri için)
 
-### Claude Desktop'ı bağlama
+### Claude Masaüstü'nü bağlayın
 
-macOS'ta `~/Library/Application Support/Claude/claude_desktop_config.json` dosyasını veya Windows/Linux'taki eşdeğerini düzenleyin:
+`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) veya Windows/Linux eşdeğerini düzenleyin:
 
 ```json
 {
@@ -1259,13 +1259,13 @@ macOS'ta `~/Library/Application Support/Claude/claude_desktop_config.json` dosya
 }
 ```
 
-### Cursor / Continue / VS Code MCP'yi bağlama
+### Cursor bağla / Devam et / VS Kodu MCP
 
-`http://localhost:20128/api/mcp/sse` SSE URL'sini ve **Dashboard → API Keys** bölümünde oluşturulan bir Bearer API anahtarını kullanın.
+SSE URL `http://localhost:20128/api/mcp/sse` ve şurada oluşturulan Taşıyıcı API anahtarını kullanın:** Kontrol Paneli → API Tuşları** .
 
 ### Kapsamlar
 
-MCP şu anda 32 adlandırılmış kapsam tanımlar. Her Bearer anahtarı belirli kapsamlarla sınırlandırılabilir — kapsamların ve araçların kesin listesi için [MCP-SERVER.md](../frameworks/MCP-SERVER.md), JSON-RPC şeması içinse [A2A-SERVER.md](../frameworks/A2A-SERVER.md) dosyasına bakın.
+MCP adlandırılmış kapsamları tanımlar. Her Taşıyıcı anahtarı belirli kapsamlarla sınırlandırılabilir — yetkili kapsam ve araç envanteri için [MCP-SERVER.md](../frameworks/MCP-SERVER.md) ve JSON-RPC şeması için [A2A-SERVER.md](../frameworks/A2A-SERVER.md) bakın.
 
 ---
 

@@ -12,22 +12,22 @@ Kompletny przewodnik dotyczący konfigurowania dostawców, tworzenia kombinacji,
 
 ## Spis treści
 
-- [Cennik w skrócie](#-pricing-at-a-glance)
+- [Ceny w skrócie](#-pricing-at-a-glance)
 - [Przypadki użycia](#-use-cases)
-- [Konfiguracja dostawców](#-provider-setup)
-- [Integracja z CLI](#-cli-integration)
-- [Wdrażanie](#-deployment)
+- [Konfiguracja dostawcy](#-provider-setup)
+- [Integracja CLI](#-cli-integration)
+- [Zastosowanie](#-deployment)
 - [Dostępne modele](#-available-models)
-- [Funkcje zaawansowane](#-advanced-features)
-- [Automatyczne kierowanie (bez konfiguracji)](#-auto-routing-zero-config)
+- [Zaawansowane funkcje](#-advanced-features)
+- [Automatyczne wyznaczanie tras (Zero-config)](#-auto-routing-zero-config)
 - [Integracja MCP i A2A](#-mcp--a2a-integration)
-- [System umiejętności](#-skills-system)
+- [Systemu Umiejętności](#-skills-system)
 - [System pamięci](#-memory-system)
-- [Webhooki](#-webhooks)
-- [Agenci w chmurze](#-cloud-agents)
-- [Zarządzanie programistyczne](#-programmatic-management)
-- [Wewnętrzny interfejs CLI](#-internal-cli)
-- [Aplikacja desktopowa (Electron)](#-desktop-application-electron)
+- [Haki internetowe](#-webhooks)
+- [Agenci w chmurze](#️-cloud-agents)
+- [Zarządzanie programowe](#️-programmatic-management)
+- [Wewnętrzne CLI](#-internal-cli)
+- [Aplikacja komputerowa (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -768,7 +768,7 @@ Te klucze trafiają do `providerSpecificData` połączenia (na przykład poprzez
 
 - `toolNameMaxLength` (liczba całkowita, 1–1024) — dla połączeń zgodnych z formatem czatu OpenAI, których brama odrzuca długie nazwy narzędzi. Dłuższe nazwy są wysyłane jako krótkie aliasy i przywracane w odpowiedzi. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go i Muse Code mają już aliasy o długości ponad 64 znaków bez ustawień. Wartość połączenia zastępuje wartość domyślną platformy Azure OpenAI / Azure AI Foundry (połączenie platformy Azure za bardziej rygorystyczną bramą) i ustawia limit dla niestandardowego zgodnego węzła; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go i Muse Code zachowują limit rejestru i ignorują go.
 - `quotaEndpoint` — punkt końcowy quota/credits bramy, odczytaj pasek przydziałów w panelu kontrolnym i routing uwzględniający przydziały. Działa zarówno na połączeniach kompatybilnych z OpenAI, jak i Anthropic; pełny kształt jest udokumentowany w `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: ustaw na `"openai-format"`, aby zachować znaczniki `cache_control` klienta w żądaniach w formacie OpenAI dla nadrzędnych źródeł, które je akceptują, takich jak proxy LiteLLM lub kompatybilne z Anthropic. Domyślnie jest wyłączone. Połączenia kompatybilne z OpenAI mają to również na pulpicie nawigacyjnym, ponieważ** Przekazywanie kontroli pamięci podręcznej** w oknach dialogowych Dodaj i Edytuj połączenie. Ta opcja sama w sobie nie wystarczy. Z** Kontrola pamięci podręcznej klienta** w trybie automatycznym (domyślnie) znaczniki są przechowywane tylko dla żądań kodu Claude i tylko wtedy, gdy połączenie również ustawia `cache.supportsPromptCaching` na `true`, jak w przykładzie poniżej. Aby zachować je dla każdego klienta, wybierz** Zawsze zachowaj** Zamiast. `PUT` zastępuje cały obiekt `cache`, więc wyślij oba klucze.
+- `cache.cacheControlPassthrough`: ustaw na `"openai-format"`, aby zachować znaczniki `cache_control` klienta w żądaniach w formacie OpenAI dla nadrzędnych źródeł, które je akceptują, takich jak proxy LiteLLM lub kompatybilne z Anthropic. Domyślnie jest wyłączone. Połączenia kompatybilne z OpenAI mają to również na pulpicie nawigacyjnym, ponieważ** Przekazywanie kontroli pamięci podręcznej** w oknach dialogowych Dodaj i Edytuj połączenie. Ta opcja sama w sobie nie wystarczy. Z** Kontrola pamięci podręcznej klienta** w trybie automatycznym (domyślnie) znaczniki są przechowywane tylko dla żądań kodu Claude i tylko wtedy, gdy połączenie również ustawia `cache.supportsPromptCaching` na `true`, jak w przykładzie poniżej. Aby zachować je dla każdego klienta, pozostaw przejście włączone i ustaw** Kontrola pamięci podręcznej klienta** Do** Zawsze zachowaj** . `PUT` zastępuje cały obiekt `cache`, więc wyślij oba klucze.
 
 ```json
 {
@@ -1100,7 +1100,7 @@ Strona ustawień jest zorganizowana w** 7 zakładek** dla łatwej nawigacji:
 | **Bezpieczeństwo** | ustawienia Login/Password, kontrola dostępu IP, uwierzytelnianie API dla `/models`, blokowanie dostawców, ochrona przed natychmiastowym wstrzyknięciem                                                  |
 | **Rozgromienie**   | Globalna strategia routingu (Fill First / Round Robin / P2C / Random / Najrzadziej używane / Optymalizacja kosztowa), aliasy modeli z symbolami wieloznacznymi, łańcuchy rezerwowe, domyślne kombinacje |
 | **Odporność**      | Kolejka żądań, czas oczekiwania na połączenie, konfiguracja wyłącznika dostawcy i zachowanie oczekiwania na ochłodzenie                                                                                 |
-| **Zaawansowany**   | Globalna konfiguracja serwera proxy (HTTP/SOCKS5), zastąpienie serwera proxy dla każdego dostawcy                                                                                                       |
+| **Zaawansowany**   | Globalna konfiguracja proxy (HTTP/SOCKS5), zastąpienia proxy dla poszczególnych dostawców                                                                                                               |
 
 Ogólne nie duplikuje już notatek rejestrowania i pamięci podręcznej w trybie tylko do odczytu. Ustawienia przechowywania i optymalizacji bazy danych są zachowywane poprzez `/api/settings/database`; ręczne czyszczenie pamięci podręcznej wykorzystuje `DELETE /api/cache`. Limity wierszy żądań i dzienników proxy są kontrolowane przez `CALL_LOGS_TABLE_MAX_ROWS` i `PROXY_LOGS_TABLE_MAX_ROWS`.
 
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` jest natywną trasą Deepgram i wymaga klucza API Deepgram. Jeśli skonfigurowano tylko OpenRouter, użyj `openrouter/deepgram/nova-3`.
+Prefiks wybiera dostawcę. Gdy ten dostawca nie ma klucza, żądanie trafia do pierwszego podłączonego dostawcy, który wystawia ten sam model, więc `deepgram/nova-3` przechodzi przez OpenRouter jeśli tylko OpenRouter ma klucz.
 
 **Zamiana mowy na tekst (transkrypcja)** dostawcy:
 
@@ -1193,7 +1193,7 @@ Skonfiguruj równoważenie poszczególnych kombinacji** Pulpit nawigacyjny → C
 
 Można ustawić globalne domyślne kombinacje** Pulpit nawigacyjny → Ustawienia → Routing → Domyślne ustawienia kombinacji** . Limity czasu docelowego kombinacji domyślnie dziedziczą limit czasu bieżącego żądania. Używać** Docelowy limit czasu (sekundy)** w przypadku domyślnych kombinacji lub pojedynczej kombinacji tylko wtedy, gdy krótszy limit na cel powinien wywołać szybszy powrót.
 
-Optymalizacje kombinacji z zerowym opóźnieniem są opcjonalne. Wyjechać** Optymalizacje z zerowym opóźnieniem** wyłączone, aby uniemożliwić tym funkcjom opóźnienia ściganie się z celami zastępczymi, pomijanie celów w oparciu o historię TTFT lub kompresowanie żądań zastępczych; włączenie tej opcji umożliwia skonfigurowanie zabezpieczeń, predykcyjnych pominięć TTFT i proaktywną kompresję awaryjną w celu zamiany wierności routing/request na mniejsze opóźnienia.
+Optymalizacje kombinacji z zerowym opóźnieniem są opcjonalne. Wyjechać** Optymalizacje z zerowym opóźnieniem** wyłączone, aby uniemożliwić tym funkcjom opóźnienia ściganie się z celami zastępczymi, pomijanie celów w oparciu o historię TTFT lub kompresowanie żądań zastępczych; włączenie tej opcji umożliwia skonfigurowanie zabezpieczeń, predykcyjnych pominięć TTFT i proaktywną kompresję rezerwową w celu zamiany wierności routing/request na mniejsze opóźnienia.
 
 Wyłączyć** Bufor tokenów rozumowania** gdy dostawcy wyższego szczebla wymagają ścisłych limitów `max_tokens` / `maxOutputTokens`. Po włączeniu routing kombinowany dodaje rezerwę modelu wnioskowania tylko dla modeli ze znanym limitem wyjściowym i pozostawia limit tokenów klienta niezmieniony, gdy wartość bezpiecznego buforowania przekroczy ten limit. Jeśli limit klienta jest już powyżej znanego limitu, OmniRoute ogranicza go do tego limitu przed wysłaniem żądania nadrzędnego.
 
@@ -1247,19 +1247,19 @@ Auto-router jest w pełni opisany w [AUTO-COMBO.md](../routing/AUTO-COMBO.md) �
 
 ---
 
-## 🔌 Integracja z MCP i A2A
+## Integracja 🔌 MCP i A2A
 
-OmniRoute jest zarówno **serwerem MCP** (Model Context Protocol), jak i **serwerem A2A** (Agent-to-Agent JSON-RPC 2.0). Każde środowisko IDE lub host agenta zgodny z MCP może bezpośrednio wywoływać narzędzia OmniRoute — bez konieczności stosowania dodatkowej warstwy pośredniej.
+OmniRoute jest zarówno** serwer MCP** (Protokół kontekstu modelu) i an** serwer A2A** (Agent-Agent JSON-RPC 2.0). Każdy host IDE lub agenta zgodny z MCP może wywoływać narzędzia OmniRoute bezpośrednio — bez konieczności stosowania dodatkowego opakowania.
 
-### Transporty MCP
+### MCP transportuje
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Strumieniowy HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (dla wtyczek IDE preferujących stdio)
+- **Przesyłanie strumieniowe HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (dla wtyczek IDE preferujących stdio)
 
-### Łączenie z Claude Desktop
+### Podłącz komputer Claude
 
-Edytuj plik `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) lub jego odpowiednik w systemie Windows/Linux:
+Edytuj `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) lub odpowiednik na Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1272,13 @@ Edytuj plik `~/Library/Application Support/Claude/claude_desktop_config.json` (m
 }
 ```
 
-### Łączenie z Cursor / Continue / VS Code MCP
+### Połącz Cursor / Kontynuuj / VS Kod MCP
 
-Użyj adresu URL SSE `http://localhost:20128/api/mcp/sse` oraz klucza API typu Bearer wygenerowanego w sekcji **Panel → Klucze API**.
+Użyj klucza SSE URL `http://localhost:20128/api/mcp/sse` i klucza API okaziciela wygenerowanego w** Deska rozdzielcza → API Klawisze** .
 
 ### Zakresy
 
-MCP definiuje obecnie 32 nazwane zakresy. Każdy klucz Bearer można ograniczyć do określonych zakresów — pełną listę zakresów i narzędzi zawiera plik [MCP-SERVER.md](../frameworks/MCP-SERVER.md), a schemat JSON-RPC znajduje się w pliku [A2A-SERVER.md](../frameworks/A2A-SERVER.md).
+MCP definiuje nazwane zakresy. Każdy klucz nośnika może być ograniczony do określonych zakresów —, patrz [MCP-SERVER.md](../frameworks/MCP-SERVER.md), aby uzyskać autorytatywny zakres i spis narzędzi oraz [A2A-SERVER.md](../frameworks/A2A-SERVER.md), aby zapoznać się ze schematem JSON-RPC.
 
 ---
 

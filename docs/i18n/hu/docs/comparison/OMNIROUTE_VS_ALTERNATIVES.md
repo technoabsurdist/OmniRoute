@@ -19,11 +19,11 @@ Objektív funkciók összehasonlítása a népszerű nyílt forráskódú AI út
 | **Tier 1/2/3 tartalék (előfizetéses → olcsó → ingyenes)** |                   ✅ + UI                    |    kézikönyv    |        n/a        |   kézikönyv    |
 | **Token tömörítés**                                       | 12 motoros verem (RTK + Caveman + LLMLingua) |    egyik sem    |     egyik sem     |   egyik sem    |
 | **Multimodális generáció (speech/music/video)**           |                      ✅                      |       ❌        |     áthaladás     |       ❌       |
-| **Beépített MCP szerver**                                 |         ✅ 110 szerszámok, 33 távcső         |       ❌        |        ❌         |       ❌       |
+| **Beépített MCP szerver**                                 |       ✅ kulcsonkénti távirányítókkal        |       ❌        |        ❌         |       ❌       |
 | **A2A protokoll**                                         |               ✅ 6 képességek                |       ❌        |        ❌         |       ❌       |
 | **Memória (FTS5 + vektor)**                               |                      ✅                      |       ❌        |        ❌         |       ❌       |
 | **Védőkorlátok (PII, injekció, látás)**                   |                      ✅                      |    részleges    |        ❌         |  ✅ fizetett   |
-| **Cloud ügynök integrációk**                              |         Codex, Cursor, Devin, Jules          |       ❌        |        ❌         |       ❌       |
+| **Felhőügynök integrációk**                               |         Codex, Cursor, Devin, Jules          |       ❌        |        ❌         |       ❌       |
 | **Megszakító szolgáltatónként**                           |        ✅ 3 állapotú, lusta felépülés        |    alapvető     |        ❌         |       ✅       |
 | **TLS ujjlenyomat-lopás (JA3/JA4)**                       |                  ✅ wreq-js                  |       ❌        |        ❌         |       ❌       |
 | **Eval keretrendszer**                                    |                 ✅ beépített                 |       ❌        |        ❌         |   ⚠ fizetett   |

@@ -274,45 +274,34 @@ codex -p chat     # cx/gpt-5.5, nakład nieustawiony (wartość domyślna serwer
 
 ## Automatyczne generowanie profili za pomocą `omniroute setup-codex`
 
-Jeśli uruchamiasz OmniRoute na serwerze VPS, możesz automatycznie wygenerować pliki profili na podstawie aktualnego katalogu modeli:
+Jeśli uruchomisz OmniRoute na VPS, możesz automatycznie wygenerować pliki profili z aktywnego katalogu modeli:
 
 ```bash
-# Z serwera VPS (używa lokalnego OmniRoute na porcie 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Z dowolnego komputera — wskaż swój serwer VPS
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Podgląd bez zapisywania plików
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Wygeneruj tylko profile GLM i Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Zapisz w niestandardowym katalogu
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Polecenie pobiera `/v1/models`, używa dostrojonych profili dla znanych modeli, w przypadku innych zgodnych modeli tekstowych korzysta z metadanych katalogu i zapisuje `~/.codex/<name>.config.toml` dla każdego z nich. Operacja jest idempotentna — można ją bezpiecznie uruchamiać ponownie.
+Polecenie pobiera `/v1/models`, używa dostrojonych profili dla znanych modeli, wraca do metadanych katalogu dla innych kompatybilnych modeli tekstowych i zapisuje `~/.codex/<name>.config.toml` dla każdego. Idempotentne — można bezpiecznie uruchomić ponownie.
 
-Jeśli bazowy plik `config.toml` nie zawiera definicji `model_providers.omniroute`, jawne uruchomienie
-`setup-codex` dołącza tę definicję do każdej wygenerowanej nakładki, używając wybranego
-lokalnego lub zdalnego punktu końcowego. Plik bazowy pozostaje niezmieniony. Istniejąca definicja
-dostawcy jest dziedziczona wraz z jej punktem końcowym i ustawieniami uwierzytelniania. Nieprawidłowy
-bazowy plik TOML zatrzymuje generowanie przed zapisaniem profili.
+Jeśli podstawowe `config.toml` nie ma definicji `model_providers.omniroute`, jawne `setup-codex` uwzględnia tę definicję w każdej wygenerowanej nakładce, używając wybranego lokalnego lub zdalnego punktu końcowego. Pozostawia plik podstawowy niezmieniony. Dziedziczona jest istniejąca definicja dostawcy, łącznie z jego punktem końcowym i ustawieniami uwierzytelniania. Nieprawidłowy podstawowy TOML zatrzymuje generowanie przed zapisaniem profili.
 
-Po podaniu `--api-key` lub `OMNIROUTE_API_KEY` nowo zdefiniowany dostawca odwołuje się do
-`env_key = "OMNIROUTE_API_KEY"`; sam klucz nigdy nie jest zapisywany ani wyświetlany w
-podglądzie. Ustaw tę zmienną w środowisku, w którym uruchamiasz Codex. Bez
-podanego klucza nowa definicja nie wymaga klucza, co jest przeznaczone dla instancji OmniRoute
-skonfigurowanej do akceptowania nieuwierzytelnionych żądań.
+Kiedy dostarczasz `--api-key` lub `OMNIROUTE_API_KEY`, nowo zdefiniowany dostawca odnosi się do `env_key = "OMNIROUTE_API_KEY"`; sam klucz nigdy nie jest zapisywany ani drukowany w podglądzie. Ustaw tę zmienną w środowisku, w którym uruchamiasz Codex. Bez dostarczonego klucza nowa definicja nie ma wymagań dotyczących klucza dla instancji OmniRoute skonfigurowanej do akceptowania nieuwierzytelnionych żądań.
 
-Opisana poniżej opcjonalna automatyczna synchronizacja katalogu zachowuje definicje dostawców już
-istniejące w nakładce, ale nie tworzy nowych ustawień dostawcy; najpierw skonfiguruj dostawcę
-za pomocą jawnej konfiguracji lub panelu. Istniejące ustawienia dostawcy są pomijane
-w podglądach próbnych, ponieważ mogą zawierać dane uwierzytelniające zarządzane przez operatora.
+Opisana poniżej automatyczna synchronizacja katalogu opt-in zachowuje definicje dostawców już w nakładce, ale nie ładuje nowych ustawień dostawców; najpierw skonfiguruj dostawcę za pomocą jawnej konfiguracji lub pulpitu nawigacyjnego. Istniejące ustawienia dostawcy są pomijane w próbnych podglądach, ponieważ mogą zawierać poświadczenia zarządzane przez operatora.
 
-OmniRoute może również **automatycznie synchronizować** te same pliki profili po tym, jak pomyślne wykrycie lub zaimportowanie modeli dostawcy zmieni aktualny katalog. Jest to funkcja **opcjonalna i domyślnie wyłączona**: włącz ją w **panelu CLI Code** („CLI profile auto-sync” → Codex) albo ustaw `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (uwzględnia również `CLI_ALLOW_CONFIG_WRITES`, które jest domyślnie włączone). Po włączeniu zapisuje wyłącznie oddzielne pliki profili `~/.codex/*.config.toml`; nigdy nie zmienia aktywnego/domyślnego pliku `~/.codex/config.toml`, ustawień Codex-lb, uwierzytelniania ani wyboru dostawcy.
+OmniRoute też może** automatyczna synchronizacja** te same pliki profili po udanej zmianie modelu dostawcy discovery/import w katalogu aktywnym. To jest** domyślnie włączyć i wyłączyć** : przełącz z** Panel CLI Code** („automatyczna synchronizacja profilu CLI ” → Codex) lub ustaw `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (domyślnie honoruje także `CLI_ALLOW_CONFIG_WRITES`). Po włączeniu zapisuje tylko osobne pliki profili `~/.codex/*.config.toml` ; nigdy nie zmienia ustawień active/default `~/.codex/config.toml`, Codex-lb, uwierzytelniania ani wyboru dostawcy.
 
 ---
 

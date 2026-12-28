@@ -4,16 +4,16 @@
 
 ---
 
-> **TL;DR**: O OmniRoute usa **SQLite com registro em WAL** como armazenamento principal, com criptografia **AES-256-GCM** em repouso para campos confidenciais. Este guia aborda o esquema, as migrações, o backup/a recuperação e os runbooks operacionais.
+> **TL;DR** : OmniRoute usa**SQLite com registro no diário WAL** como sua loja principal, com**AES-256-GCM** criptografia em repouso para campos confidenciais. Este guia abrange o esquema, as migrações, backup/recovery e os runbooks operacionais.
 
 **Fontes:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 tabelas básicas)
-- `src/lib/db/migrationRunner.ts` — migrações versionadas
-- `src/lib/db/migrations/` — 167 arquivos SQL versionados
-- `src/lib/db/encryption.ts` — utilitários de criptografia
-- `src/lib/db/backup.ts` — exportação/importação de backups
-- `src/lib/db/healthCheck.ts` — diagnósticos de integridade
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (tabelas base)
+- migrações versionadas `src/lib/db/migrationRunner.ts` —
+- arquivos SQL versionados `src/lib/db/migrations/` —
+- ajudantes de criptografia `src/lib/db/encryption.ts` —
+- `src/lib/db/backup.ts` — backup export/import
+- diagnóstico de saúde `src/lib/db/healthCheck.ts` —
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Arquitetura dos Módulos de Domínio
+## Arquitetura do Módulo de Domínio
 
-O banco de dados do OmniRoute possui **110 módulos TypeScript de nível superior** em `src/lib/db/`. Cada módulo de domínio:
+O código do banco de dados do OmniRoute reside em módulos TypeScript de nível superior em `src/lib/db/`. Cada módulo de domínio:
 
-- É responsável por uma ou mais tabelas específicas
-- Exporta funções CRUD tipadas
-- Nunca acessa as tabelas de outro módulo
-- Usa `getDbInstance()` de `core.ts` para acessar o banco de dados
+- Possui uma ou mais tabelas específicas
+- Exporta funções CRUD digitadas
+- Nunca toca nas tabelas de outro módulo
+- Usa `getDbInstance()` do `core.ts` para acessar o DB
 
-### Os 110 Módulos de Banco de Dados de Nível Superior
+### Módulos DB de nível superior
 
-O OmniRoute possui **110 arquivos TypeScript de nível superior** em `src/lib/db/`. Abaixo está uma amostra dos módulos principais; consulte a listagem do diretório para ver a lista completa:
+Abaixo está uma amostra dos módulos principais; veja o diretório `src/lib/db/` para a lista completa:
 
-| Módulo                  | Tabelas                                                        | Responsabilidade                                                                              |
-| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Registro e credenciais de provedores por OAuth/chave de API                                   |
-| `models.ts`             | `key_value` (dados de modelos)                                 | Definições, recursos e preços dos modelos                                                     |
-| `combos.ts`             | `combos`                                                       | Configurações e ordenação de roteamento de combos                                             |
-| `apiKeys.ts`            | `api_keys`                                                     | Ciclo de vida das chaves de API, escopos e monitoramento de cotas                             |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Configuração do sistema e armazenamento KV compartilhado                                      |
-| `backup.ts`             | —                                                              | Operações de exportação/importação de backups                                                 |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Configurações de proxy e regras de roteamento                                                 |
-| `prompts.ts`            | `prompt_templates`                                             | Modelos de prompts reutilizáveis e controle de versões                                        |
-| `webhooks.ts`           | `webhooks`                                                     | Assinaturas e logs de webhooks orientados a eventos                                           |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Registro de auditoria por requisição (opcional, alto volume)                                  |
-| `domainState.ts`        | `domain_*` (5 tabelas)                                         | Orçamentos de domínio, circuit breakers, bloqueios, cadeias de fallback e histórico de custos |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Chaves de API autorizadas para MCP/A2A                                                        |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Histórico de uso de cotas                                                                     |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapeamento de modelos para combos padrão                                                      |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Estado persistente específico da CLI                                                          |
-| `encryption.ts`         | —                                                              | Funções auxiliares para criptografar/descriptografar campos                                   |
-| `readCache.ts`          | —                                                              | Cache em memória para operações com alto volume de leitura                                    |
-| `secrets.ts`            | `key_value` (entradas criptografadas)                          | Armazenamento criptografado de segredos                                                       |
-| `stateReset.ts`         | —                                                              | Limpeza/redefinição do estado do banco de dados para testes                                   |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Contexto da sessão para transferência entre agentes                                           |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Monitoramento de uso                                                                          |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Configuração de compactação                                                                   |
+| Módulo                  | Tabelas                                                        | Responsabilidade                                                                        |
+| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | Registro e credenciais do provedor de chave OAuth/API                                   |
+| `models.ts`             | `key_value` (dados do modelo)                                  | Definições de modelo, capacidades, preços                                               |
+| `combos.ts`             | `combos`                                                       | Configurações e pedidos de roteamento combinado                                         |
+| `apiKeys.ts`            | `api_keys`                                                     | Ciclo de vida da chave API, escopos, rastreamento de cotas                              |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Configuração do sistema e armazenamento KV compartilhado                                |
+| `backup.ts`             | —                                                              | Operações de backup export/import                                                       |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Configurações de proxy e regras de roteamento                                           |
+| `prompts.ts`            | `prompt_templates`                                             | Modelos de prompt reutilizáveis, controle de versão                                     |
+| `webhooks.ts`           | `webhooks`                                                     | Assinaturas e registros de webhook orientados a eventos                                 |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Registro de auditoria por solicitação (opcional, alto volume)                           |
+| `domainState.ts`        | `domain_*`                                                     | Orçamentos de domínio, disjuntores, bloqueios, cadeias de fallback, histórico de custos |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Chaves API na lista de permissões para MCP/A2A                                          |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Uso histórico da cota                                                                   |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapear modelos para padrões de combinação                                               |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Estado persistente específico da CLI                                                    |
+| `encryption.ts`         | —                                                              | Auxiliares para campos encrypting/decrypting                                            |
+| `readCache.ts`          | —                                                              | Cache na memória para operações com muita leitura                                       |
+| `secrets.ts`            | `key_value` (entradas criptografadas)                          | Armazenamento secreto criptografado                                                     |
+| `stateReset.ts`         | —                                                              | estado Wipe/reset DB para teste                                                         |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Contexto de sessão para transferência de agente                                         |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Rastreamento de uso                                                                     |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Configuração de compactação                                                             |
 
-### Limites dos Módulos
+### Limites do módulo
 
-Uma regra arquitetural fundamental: **os módulos não acessam diretamente as tabelas uns dos outros**. Para trabalhar com os dados de outro módulo, importe a função desse módulo.
+Uma regra arquitetônica central:** módulos não acessam as tabelas uns dos outros diretamente** . Para trabalhar com dados de outro módulo, importe a função desse módulo.
 
 ```ts
-// ❌ ERRADO: SQL direto de outro módulo
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ CORRETO: use a função do módulo providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Essa regra é aplicada por meio da revisão de código — não há uma verificação estática, mas as violações são sinalizadas.
+Esta regra é aplicada pela revisão de código — não há verificação estática, mas as violações são sinalizadas.
 
 ---
 
-## Esquema Base (17 tabelas)
+## Esquema Básico
 
-`core.ts` define as 17 tabelas base em `SCHEMA_SQL`. Elas são criadas pela migração `001_initial_schema.sql` e formam o esquema principal.
+`core.ts` define as tabelas base em `SCHEMA_SQL` e as cria quando abre o banco de dados, antes da execução das migrações. A migração `001_initial_schema.sql` é, portanto, registrada como já aplicada.
 
-### Tabelas Principais (criadas na migração inicial)
+### Tabelas principais
 
-| Tabela                     | Finalidade                                | Colunas principais                                                      |
-| -------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Credenciais do provedor (criptografadas)  | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Informações de roteamento do nó provedor  | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Armazenamento KV de uso geral             | `namespace`, `key`, `value`                                             |
-| `combos`                   | Definições de combinações de roteamento   | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Chaves de API para o gateway              | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Metadados do banco de dados               | `key`, `value`                                                          |
-| `usage_history`            | Registros de uso das solicitações         | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Cargas úteis e respostas das solicitações | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Logs de solicitações do proxy             | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Cadeias de modelo para provedor           | `model`, `chain`                                                        |
-| `domain_budgets`           | Orçamentos de gastos por domínio          | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Histórico de redefinição de orçamento     | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Rastreamento de custos por domínio        | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Estado de limitação de taxa do domínio    | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Estado do circuit breaker por domínio     | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Cache de respostas do LLM                 | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Snapshots históricos de cota              | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Mesa                       | Propósito                                   | Colunas-chave                                                           |
+| -------------------------- | ------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Credenciais do provedor (criptografadas)    | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Informações de roteamento do nó do provedor | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Loja geral KV                               | `namespace`, `key`, `value`                                             |
+| `combos`                   | Definições de combinação de roteamento      | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | chaves API para o gateway                   | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Metadados de banco de dados                 | `key`, `value`                                                          |
+| `usage_history`            | Solicitar registros de uso                  | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Solicitar cargas e respostas                | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Registros de solicitação de proxy           | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Cadeias de modelo para provedor             | `model`, `chain`                                                        |
+| `domain_budgets`           | Orçamentos de gastos por domínio            | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Histórico de redefinição de orçamento       | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Acompanhamento de custos por domínio        | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Estado limite de taxa de domínio            | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Estado do disjuntor por domínio             | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | cache de resposta LLM                       | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Instantâneos históricos de cotas            | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | modelos de chave API                        | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
 ### Tabelas Adicionais (adicionadas por migrações posteriores)
 
-Migrações subsequentes adicionam tabelas como:
+As migrações subsequentes adicionam tabelas como:
 
-- `cli_tool_state` (migração 011) — estado da ferramenta de CLI
-- Tabelas `mcp_*` — auditoria do servidor MCP
-- Tabelas `a2a_*` — estado das tarefas A2A
-- Tabelas `usage_*` — rastreamento de uso
-- Tabelas `plugin_*` — sistema de plugins
-- `skill_executions` — histórico de execução de habilidades
-- Tabelas `memory_*` — sistema de memória
-- Tabelas `compression_*` — sistema de compressão
-- Tabelas `webhook_*` — log de entrega de webhooks
-- Tabelas `acp_*` — Agent Client Protocol
-- Tabelas `oneproxy_*` — marketplace do 1proxy
-- `proxy_assignments` — vinculações de escopo do proxy
-- `detailed_call_artifacts` — metadados dos artefatos de log de chamadas
-- `quota_alert_history` — auditoria de alertas de cota
-- `command_code_auth_sessions` — sessões OAuth do Command Code
+- `cli_tool_state` (migração 011) estado da ferramenta — CLI
+- tabelas `mcp_*` auditoria do servidor — MCP
+- tabelas `a2a_*` estado da tarefa — A2A
+- tabelas `usage_*` rastreamento de uso —
+- sistema de plugin `plugin_*` tabelas —
+- histórico de execução da habilidade `skill_executions` —
+- tabelas `memory_*` sistema de memória —
+- tabelas `compression_*` sistema de compactação —
+- tabelas `webhook_*` log de entrega do webhook —
+- tabelas `acp_*` protocolo cliente agente —
+- tabelas `oneproxy_*` mercado — 1proxy
+- Ligações de escopo de proxy `proxy_assignments` —
+- metadados de artefatos de log de chamadas `detailed_call_artifacts` —
+- auditoria de alerta de cota `quota_alert_history` —
+- `command_code_auth_sessions` — Código de comando sessões OAuth
 
-A lista completa de mais de 30 tabelas está em `src/lib/db/migrations/`.
+A lista completa de tabelas está em `src/lib/db/migrations/`.
 
 ---
 
@@ -577,18 +578,18 @@ Se retornar qualquer resultado diferente de `ok`, **pare de usar o banco de dado
 
 ---
 
-## Recuperação de Desastres
+## Recuperação de desastres
 
-### Cenário 1: Arquivo WAL Perdido
+### Cenário 1: arquivo WAL perdido
 
-O arquivo `-wal` está ausente, mas o `-shm` e o banco de dados principal estão intactos:
+O arquivo `-wal` está faltando, mas `-shm` e DB principal estão intactos:
 
 ```bash
-# Recupera automaticamente na próxima abertura
+# Recovers automatically on next open
 omniroute
 ```
 
-Se o SQLite não conseguir realizar a recuperação automática:
+Se SQLite não conseguir se recuperar automaticamente:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Cenário 2: Arquivo Principal do Banco de Dados Corrompido
+### Cenário 2: arquivo DB principal corrompido
 
-Restaure a partir do backup:
+Restaurar do backup:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` apenas baixa um arquivo `.tar.gz` completo de um servidor em execução
-(`GET /api/db-backups/exportAll`, credencial de operador obrigatória); ele não restaura nada.
+`omniroute sync pull [outPath]` baixa apenas um arquivo `.tar.gz` completo de um servidor em execução (`GET /api/db-backups/exportAll`, é necessária credencial de operador); não restaura nada.
 
-### Cenário 3: Chave de Criptografia Perdida
+### Cenário 3: Chave de criptografia perdida
 
-**Nenhuma recuperação é possível** sem a chave. Os campos criptografados ficam ilegíveis. Adicione novamente todos os provedores manualmente com novas credenciais.
+**Nenhuma recuperação possível** sem a chave. Os campos criptografados são ilegíveis. Adicione novamente todos os provedores manualmente com novas credenciais.
 
-> **Mitigação**: Sempre faça backup da chave de criptografia separadamente, de preferência em um gerenciador de senhas ou KMS.
+> **Mitigação** : sempre faça backup da chave de criptografia separadamente, de preferência em um gerenciador de senhas ou KMS.
 
 ### Cenário 4: Disco Cheio
 
-O SQLite retornará erros `SQLITE_FULL`. Libere espaço em disco e, em seguida:
+SQLite retornará erros `SQLITE_FULL`. Espaço livre em disco, então:
 
 ```bash
-# Faz checkpoint do WAL para liberar espaço
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -720,9 +720,9 @@ Para evitar esse problema, sempre teste primeiro as migrações em uma cópia.
 
 ---
 
-## Veja Também
+## Veja também
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — tabelas de uso
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — monitoramento da integridade
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — fluxo de lançamento
-- Código-fonte: `src/lib/db/` (mais de 80 arquivos, cerca de 25 mil linhas de código)
+- tabelas de uso [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) —
+- monitoramento de integridade [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) —
+- fluxo de liberação [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) —
+- Fonte: `src/lib/db/`

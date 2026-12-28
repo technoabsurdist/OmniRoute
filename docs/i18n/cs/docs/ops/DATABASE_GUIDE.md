@@ -4,16 +4,16 @@
 
 ---
 
-> **TL;DR**: OmniRoute používá jako primární úložiště **SQLite s žurnálováním WAL** a pro citlivá pole používá **AES-256-GCM** šifrování uložených dat. Tato příručka se zabývá schématem, migracemi, zálohováním/obnovou a provozními postupy.
+> **TL;DR** : OmniRoute používá**SQLite s žurnálováním WAL** jako jeho primární obchod, s**AES-256-GCM** šifrování v klidu pro citlivá pole. Tato příručka pokrývá schéma, migrace, backup/recovery a provozní sady Runbook.
 
 **Zdroje:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 základních tabulek)
-- `src/lib/db/migrationRunner.ts` — verzované migrace
-- `src/lib/db/migrations/` — 167 verzovaných souborů SQL
-- `src/lib/db/encryption.ts` — pomocné funkce pro šifrování
-- `src/lib/db/backup.ts` — export/import záloh
-- `src/lib/db/healthCheck.ts` — diagnostika stavu
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (základní tabulky)
+- migrace verze `src/lib/db/migrationRunner.ts` —
+- `src/lib/db/migrations/` — verze SQL soubory
+- pomocníci šifrování `src/lib/db/encryption.ts` —
+- `src/lib/db/backup.ts` — záložní export/import
+- `src/lib/db/healthCheck.ts` — zdravotní diagnostika
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Architektura doménových modulů
+## Architektura doménového modulu
 
-Databáze OmniRoute obsahuje **110 TypeScriptových modulů nejvyšší úrovně** v `src/lib/db/`. Každý doménový modul:
+Databázový kód OmniRoute žije v modulech TypeScript nejvyšší úrovně v `src/lib/db/`. Každý doménový modul:
 
-- Spravuje jednu nebo více konkrétních tabulek
-- Exportuje typované funkce CRUD
-- Nikdy nepřistupuje k tabulkám jiného modulu
-- Používá `getDbInstance()` z `core.ts` pro přístup k databázi
+- Vlastní jednu nebo více konkrétních tabulek
+- Exportuje zadané funkce CRUD
+- Nikdy se nedotýká stolů jiného modulu
+- Používá `getDbInstance()` z `core.ts` pro přístup k DB
 
-### 110 databázových modulů nejvyšší úrovně
+### Moduly DB nejvyšší úrovně
 
-OmniRoute obsahuje **110 TypeScriptových souborů nejvyšší úrovně** v `src/lib/db/`. Níže je uveden výběr základních modulů; úplný seznam najdete ve výpisu adresáře:
+Níže je ukázka základních modulů; úplný seznam naleznete v adresáři `src/lib/db/` :
 
-| Modul                   | Tabulky                                                        | Odpovědnost                                                             |
-| ----------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Registrace poskytovatelů a přihlašovací údaje pomocí OAuth/API klíčů    |
-| `models.ts`             | `key_value` (data modelů)                                      | Definice modelů, schopnosti, ceny                                       |
-| `combos.ts`             | `combos`                                                       | Konfigurace a pořadí kombinovaného směrování                            |
-| `apiKeys.ts`            | `api_keys`                                                     | Životní cyklus API klíčů, rozsahy oprávnění, sledování kvót             |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfigurace systému a sdílené úložiště klíč–hodnota                     |
-| `backup.ts`             | —                                                              | Operace exportu/importu záloh                                           |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurace proxy serverů a pravidla směrování                          |
-| `prompts.ts`            | `prompt_templates`                                             | Opakovaně použitelné šablony promptů, verzování                         |
-| `webhooks.ts`           | `webhooks`                                                     | Odběry webhooků řízené událostmi a protokoly                            |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Auditní protokolování jednotlivých požadavků (volitelné, velký objem)   |
-| `domainState.ts`        | `domain_*` (5 tabulek)                                         | Doménové rozpočty, jističe, uzamčení, záložní řetězce, historie nákladů |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API klíče na seznamu povolených klíčů pro MCP/A2A                       |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historické využití kvót                                                 |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapování modelů na výchozí kombinace                                    |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Trvalý stav specifický pro CLI                                          |
-| `encryption.ts`         | —                                                              | Pomocné funkce pro šifrování/dešifrování polí                           |
-| `readCache.ts`          | —                                                              | Mezipaměť v paměti pro operace s častým čtením                          |
-| `secrets.ts`            | `key_value` (šifrované záznamy)                                | Úložiště šifrovaných tajných údajů                                      |
-| `stateReset.ts`         | —                                                              | Vymazání/resetování stavu databáze pro testování                        |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Kontext relace pro předání mezi agenty                                  |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Sledování využití                                                       |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfigurace komprese                                                    |
+| Modul                   | Tabulky                                                        | Odpovědnost                                                        |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `providers.ts`          | `provider_connections`                                         | registrace a přihlašovací údaje poskytovatele klíčů OAuth/API      |
+| `models.ts`             | `key_value` (údaje o modelu)                                   | Definice modelů, možnosti, cena                                    |
+| `combos.ts`             | `combos`                                                       | Kombinované konfigurace směrování a objednávání                    |
+| `apiKeys.ts`            | `api_keys`                                                     | Životní cyklus klíče API, rozsahy, sledování kvót                  |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfigurace systému a sdílené úložiště KV                          |
+| `backup.ts`             | —                                                              | Zálohování operací export/import                                   |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurace proxy a pravidla směrování                             |
+| `prompts.ts`            | `prompt_templates`                                             | Opakovaně použitelné šablony výzev, verzování                      |
+| `webhooks.ts`           | `webhooks`                                                     | Předplatné a protokoly webhooku řízené událostmi                   |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Protokolování auditu podle požadavku (volitelné, velký objem)      |
+| `domainState.ts`        | `domain_*`                                                     | Rozpočty domén, jističe, výluky, záložní řetězce, historie nákladů |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Klíče API na seznamu povolených pro MCP/A2A                        |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historické využití kvóty                                           |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Mapovat modely na výchozí hodnoty kombinace                        |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Trvalý stav specifický pro CLI                                     |
+| `encryption.ts`         | —                                                              | Pomocníci pro pole encrypting/decrypting                           |
+| `readCache.ts`          | —                                                              | Mezipaměť v paměti pro operace náročné na čtení                    |
+| `secrets.ts`            | `key_value` (zašifrované záznamy)                              | Šifrované tajné úložiště                                           |
+| `stateReset.ts`         | —                                                              | stav Wipe/reset DB pro testování                                   |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Kontext relace pro předání agenta                                  |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Sledování využití                                                  |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfigurace komprese                                               |
 
-### Hranice modulů
+### Hranice modulu
 
-Základní architektonické pravidlo: **moduly nepřistupují přímo k tabulkám jiných modulů**. Chcete-li pracovat s daty jiného modulu, importujte funkci z daného modulu.
+Základní architektonické pravidlo:** moduly nepřistupují přímo ke svým tabulkám** . Chcete-li pracovat s daty jiného modulu, importujte funkci z tohoto modulu.
 
 ```ts
-// ❌ ŠPATNĚ: přímý SQL dotaz z jiného modulu
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ SPRÁVNĚ: použijte funkci modulu providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Toto pravidlo je vynucováno kontrolou kódu — neexistuje žádná statická kontrola, ale porušení jsou označována.
+Toto pravidlo je vynuceno kontrolou kódu — neexistuje žádná statická kontrola, ale porušení jsou označena.
 
 ---
 
-## Základní schéma (17 tabulek)
+## Základní schéma
 
-Soubor `core.ts` definuje 17 základních tabulek v `SCHEMA_SQL`. Tyto tabulky jsou vytvořeny migrací `001_initial_schema.sql` a tvoří jádro schématu.
+`core.ts` definuje základní tabulky v `SCHEMA_SQL` a vytvoří je, když otevře databázi, před spuštěním migrace. Migrace `001_initial_schema.sql` je proto zaznamenána jako již použitá.
 
-### Základní tabulky (vytvořené počáteční migrací)
+### Základní tabulky
 
 | Tabulka                    | Účel                                         | Klíčové sloupce                                                         |
 | -------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
 | `provider_connections`     | Přihlašovací údaje poskytovatele (šifrované) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Informace o směrování uzlů poskytovatele     | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Obecné úložiště KV                           | `namespace`, `key`, `value`                                             |
-| `combos`                   | Definice kombinací směrování                 | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Klíče API pro bránu                          | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `provider_nodes`           | Informace o směrování uzlu poskytovatele     | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Obecný obchod KV                             | `namespace`, `key`, `value`                                             |
+| `combos`                   | Definice kombo směrování                     | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API klíče pro bránu                          | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
 | `db_meta`                  | Metadata databáze                            | `key`, `value`                                                          |
-| `usage_history`            | Záznamy o využití požadavků                  | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Datové části požadavků a odpovědi            | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `usage_history`            | Vyžádejte si záznamy o použití               | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Vyžádejte si užitečné zatížení a odpovědi    | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
 | `proxy_logs`               | Protokoly požadavků proxy                    | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Řetězce směrování modelů na poskytovatele    | `model`, `chain`                                                        |
-| `domain_budgets`           | Rozpočty výdajů pro jednotlivé domény        | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Historie resetování rozpočtů                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Sledování nákladů jednotlivých domén         | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Stav omezení rychlosti domény                | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Stav jističe pro jednotlivé domény           | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Mezipaměť odpovědí LLM                       | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Historické snímky kvót                       | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `domain_fallback_chains`   | Řetězce mezi modelem a poskytovatelem        | `model`, `chain`                                                        |
+| `domain_budgets`           | Rozpočty útraty pro jednotlivé domény        | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Historie resetování rozpočtu                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Sledování nákladů na doménu                  | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Stav omezení sazby domény                    | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Stav jističe na doménu                       | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | mezipaměť odpovědí LLM                       | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Snímky historických kvót                     | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | šablony klíčů API                            | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Další tabulky (přidané pozdějšími migracemi)
+### Další tabulky (přidané pozdější migrací)
 
-Následné migrace přidávají tabulky, jako jsou:
+Následné migrace přidávají tabulky jako:
 
-- `cli_tool_state` (migrace 011) — stav nástroje CLI
-- tabulky `mcp_*` — audit serveru MCP
-- tabulky `a2a_*` — stav úloh A2A
-- tabulky `usage_*` — sledování využití
-- tabulky `plugin_*` — systém pluginů
-- `skill_executions` — historie provádění dovedností
-- tabulky `memory_*` — paměťový systém
-- tabulky `compression_*` — kompresní systém
-- tabulky `webhook_*` — protokol doručování webhooků
-- tabulky `acp_*` — Agent Client Protocol
-- tabulky `oneproxy_*` — tržiště 1proxy
-- `proxy_assignments` — vazby rozsahu proxy
-- `detailed_call_artifacts` — metadata artefaktů protokolu volání
-- `quota_alert_history` — audit upozornění na kvóty
-- `command_code_auth_sessions` — relace OAuth pro Command Code
+- stav nástroje `cli_tool_state` (migrace 011) — CLI
+- `mcp_*` tabulky — MCP audit serveru
+- `a2a_*` tabulky — A2A stav úlohy
+- tabulky `usage_*` sledování využití —
+- `plugin_*` tabulky — plugin systém
+- historie provádění dovedností `skill_executions` —
+- `memory_*` tabulky — paměťový systém
+- `compression_*` tabulky — kompresní systém
+- `webhook_*` tabulky — webhook delivery log
+- `acp_*` tabulky — Agent Client Protocol
+- `oneproxy_*` tabulky — 1proxy marketplace
+- `proxy_assignments` — proxy rozsah vazby
+- `detailed_call_artifacts` — metadata protokolu volání artefaktů
+- audit kvóty `quota_alert_history` —
+- `command_code_auth_sessions` — příkazový kód OAuth relace
 
-Úplný seznam více než 30 tabulek se nachází v `src/lib/db/migrations/`.
+Úplný seznam stolů je v `src/lib/db/migrations/`.
 
 ---
 
@@ -579,16 +580,16 @@ Pokud příkaz vrátí cokoli jiného než `ok`, **okamžitě přestaňte datab�
 
 ## Obnova po havárii
 
-### Scénář 1: Soubor WAL byl ztracen
+### Scénář 1: Ztráta souboru WAL
 
-Soubor `-wal` chybí, ale soubor `-shm` a hlavní databáze jsou neporušené:
+Soubor `-wal` chybí, ale `-shm` a hlavní DB jsou nedotčené:
 
 ```bash
-# Automaticky se obnoví při příštím otevření
+# Recovers automatically on next open
 omniroute
 ```
 
-Pokud SQLite nedokáže provést automatickou obnovu:
+Pokud SQLite nemůže automaticky obnovit:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Scénář 2: Hlavní databázový soubor je poškozen
+### Scénář 2: Hlavní soubor DB je poškozen
 
-Obnovte jej ze zálohy:
+Obnovit ze zálohy:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` pouze stáhne úplný archiv `.tar.gz` ze spuštěného serveru
-(`GET /api/db-backups/exportAll`, vyžadováno oprávnění operátora); žádnou obnovu neprovede.
+`omniroute sync pull [outPath]` stáhne pouze celý archiv `.tar.gz` ze spuštěného serveru (`GET /api/db-backups/exportAll`, vyžadováno pověření operátora); nic neobnovuje.
 
-### Scénář 3: Šifrovací klíč byl ztracen
+### Scénář 3: Ztráta šifrovacího klíče
 
-Bez klíče **není obnova možná**. Zašifrovaná pole nelze přečíst. Znovu ručně přidejte všechny poskytovatele s novými přihlašovacími údaji.
+**Není možné zotavení** bez klíče. Zašifrovaná pole jsou nečitelná. Znovu ručně přidejte všechny poskytovatele s novými přihlašovacími údaji.
 
-> **Zmírnění rizika**: Šifrovací klíč vždy zálohujte samostatně, ideálně ve správci hesel nebo systému KMS.
+> **Zmírnění** : Vždy zálohujte šifrovací klíč samostatně, ideálně ve správci hesel nebo KMS.
 
-### Scénář 4: Plný disk
+### Scénář 4: Disk plný
 
-SQLite bude vracet chyby `SQLITE_FULL`. Uvolněte místo na disku a poté spusťte:
+SQLite vrátí chyby `SQLITE_FULL`. Uvolněte místo na disku a poté:
 
 ```bash
-# Proveďte kontrolní bod WAL a uvolněte místo
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,7 +722,7 @@ Abyste tomu předešli, vždy migrace nejprve otestujte na kopii.
 
 ## Viz také
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — tabulky využití
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — monitorování stavu
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — proces vydání
-- Zdroj: `src/lib/db/` (více než 80 souborů, přibližně 25 tisíc řádků kódu)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) tabulky použití —
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) sledování zdraví —
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — uvolnit tok
+- Zdroj: `src/lib/db/`

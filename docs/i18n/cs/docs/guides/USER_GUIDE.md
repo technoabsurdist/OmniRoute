@@ -15,19 +15,19 @@ Kompletní průvodce konfigurací poskytovatelů, vytvářením kombinací, inte
 - [Přehled cen](#-pricing-at-a-glance)
 - [Případy použití](#-use-cases)
 - [Nastavení poskytovatele](#-provider-setup)
-- [Integrace CLI](#-cli-integration)
+- [CLI integrace](#-cli-integration)
 - [Nasazení](#-deployment)
 - [Dostupné modely](#-available-models)
 - [Pokročilé funkce](#-advanced-features)
-- [Automatické směrování (bez konfigurace)](#-auto-routing-zero-config)
+- [Automatické směrování (Zero-config)](#-auto-routing-zero-config)
 - [Integrace MCP a A2A](#-mcp--a2a-integration)
 - [Systém dovedností](#-skills-system)
 - [Paměťový systém](#-memory-system)
 - [Webhooky](#-webhooks)
-- [Cloudoví agenti](#-cloud-agents)
-- [Programová správa](#-programmatic-management)
-- [Interní CLI](#-internal-cli)
-- [Desktopová aplikace (Electron)](#-desktop-application-electron)
+- [Cloud Agenti](#️-cloud-agents)
+- [Programatická správa](#️-programmatic-management)
+- [Vnitřní CLI](#-internal-cli)
+- [Desktopová aplikace (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -769,7 +769,7 @@ Tyto klíče jdou do `providerSpecificData` připojení (například přes `PUT 
 
 - `toolNameMaxLength` (celé číslo, 1–1024) — pro připojení kompatibilní s formátem chatu OpenAI, jejichž brána odmítá dlouhé názvy nástrojů. Delší názvy jsou odesílány jako krátké aliasy a obnoveny v odpovědi. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go a Muse Code již aliasové názvy delší než 64 znaků bez nastavení. Hodnota připojení nahrazuje výchozí nastavení Azure OpenAI / Azure AI Foundry (připojení Azure za přísnější bránou) a nastavuje limit pro vlastní kompatibilní uzel; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go a Muse Code zachovávají svůj limit registru a ignorují ho.
 - `quotaEndpoint` — koncový bod quota/credits brány, přečtěte si pás kvót řídicího panelu a směrování s ohledem na kvóty. Funguje na připojení kompatibilních s OpenAI i Anthropic; plný tvar je dokumentován v `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: nastavte jej na `"openai-format"`, chcete-li zachovat klientské značky `cache_control` v požadavcích ve formátu OpenAI pro upstreamy, které je přijímají, jako jsou proxy kompatibilní se LiteLLM nebo Anthropic. Ve výchozím nastavení je vypnuto. Připojení kompatibilní s OpenAI to mají také na palubní desce, as** Průchod řízením mezipaměti** v dialogových oknech Přidat a Upravit připojení. Tato možnost sama o sobě nestačí. S** Řízení mezipaměti klienta** na automatice (výchozí nastavení) se značky uchovávají pouze pro požadavky kódu Claude a pouze tehdy, když připojení také nastaví `cache.supportsPromptCaching` na `true`, jako v příkladu níže. Chcete-li je zachovat pro každého klienta, vyberte si** Vždy zachovat** místo toho. `PUT` nahradí celý objekt `cache`, pošlete tedy oba klíče.
+- `cache.cacheControlPassthrough`: nastavte jej na `"openai-format"`, chcete-li zachovat klientské značky `cache_control` v požadavcích ve formátu OpenAI pro upstreamy, které je přijímají, jako jsou proxy kompatibilní se LiteLLM nebo Anthropic. Ve výchozím nastavení je vypnuto. Připojení kompatibilní s OpenAI to mají také na palubní desce, as** Průchod řízením mezipaměti** v dialogových oknech Přidat a Upravit připojení. Tato možnost sama o sobě nestačí. S** Řízení mezipaměti klienta** na automatice (výchozí nastavení) se značky uchovávají pouze pro požadavky kódu Claude a pouze tehdy, když připojení také nastaví `cache.supportsPromptCaching` na `true`, jako v příkladu níže. Chcete-li je zachovat pro každého klienta, ponechte průchod zapnutý a nastavte jej** Řízení mezipaměti klienta** na** Vždy zachovat** . `PUT` nahradí celý objekt `cache`, pošlete tedy oba klíče.
 
 ```json
 {
@@ -787,7 +787,7 @@ Tyto klíče jdou do `providerSpecificData` připojení (například přes `PUT 
 
 ### Řetězení OmniRoute Peers
 
-Další bránu OmniRoute lze přidat jako a** Vlastní kompatibilní s OpenAI** poskytovatel. Použijte základ `/v1` URL partnera a vyhrazený klíč API s nejnižším oprávněním vydaný tímto partnerem.
+Další bránu OmniRoute lze přidat jako a** Vlastní kompatibilní s OpenAI** poskytovatel. Použijte základní `/v1` URL partnera a vyhrazený klíč API s nejnižším oprávněním vydaný tímto partnerem.
 
 U recipročních nebo víceskokových řetězců povolte volitelnou ochranu smyčky na každé bráně:
 
@@ -894,18 +894,18 @@ Přístup přes** Překladač palubní desky →** . Laďte a vizualizujte, jak 
 
 ### Strategie směrování
 
-Konfigurovat přes** Ovládací panel → Nastavení → Směrování** . Přístrojová deska odhaluje šest nejpoužívanějších strategií; komba a auto-router interně podporují širší sadu.
+Konfigurovat přes** Ovládací panel → Nastavení → Směrování** . Na palubní desce je zobrazeno šest nejpoužívanějších strategií; komba a auto-router interně podporují širší sadu.
 
 **Strategie viditelné na panelu (směrování na úrovni účtu):**
 
-| Strategie                    | Popis                                                                                                |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Nejprve vyplnit**          | Používá účty v pořadí priority — primární účet zpracovává všechny požadavky, dokud není k dispozici  |
-| **Round Robin**              | Prochází všechny účty s nastavitelným limitem (výchozí: 3 volání na účet)                            |
-| **P2C (síla dvou možností)** | Vybere 2 náhodné účty a cesty ke zdravějšímu — vyrovnává zátěž s vědomím zdraví                      |
-| **Náhodný**                  | Náhodně vybere účet pro každý požadavek pomocí Fisher-Yates shuffle                                  |
-| **Nejméně používané**        | Směruje na účet s nejstarším časovým razítkem `lastUsedAt`, distribuuje provoz rovnoměrně            |
-| **Optimalizace nákladů**     | Směruje na účet s nejnižší hodnotou priority, optimalizuje se pro poskytovatele s nejnižšími náklady |
+| Strategie                    | Popis                                                                                               |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Nejprve vyplnit**          | Používá účty v pořadí priority — primární účet zpracovává všechny požadavky, dokud není k dispozici |
+| **Round Robin**              | Prochází všechny účty s nastavitelným limitem (výchozí: 3 volání na účet)                           |
+| **P2C (síla dvou možností)** | Vybere 2 náhodné účty a cesty ke zdravějšímu — vyrovnává zátěž s vědomím zdraví                     |
+| **Náhodný**                  | Náhodně vybere účet pro každý požadavek pomocí Fisher-Yates shuffle                                 |
+| **Nejméně používané**        | Směruje na účet s nejstarším časovým razítkem `lastUsedAt`, distribuuje provoz rovnoměrně           |
+| **Optimalizace nákladů**     | Směruje na účet s nejnižší prioritou, optimalizuje se pro poskytovatele s nejnižšími náklady        |
 
 **Pokročilé kombinované a automatické strategie** (lze konfigurovat pomocí kombinace nebo pomocí předpon `auto/*` — viz [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -1031,7 +1031,7 @@ OmniRoute implementuje odolnost na úrovni poskytovatele s pěti komponentami:
    - **Maximální počet souběžných požadavků** — Maximální počet souběžných požadavků na účet
 
 2. **Ochlazování připojení** — Konfigurace typu Per-auth pro jedno připojení po opakovaných selháních:
-   - **Base Cooldown** — Výchozí ochlazovací okno pro opakovatelné selhání upstreamu
+   - **Base Cooldown** — Výchozí ochlazovací okno pro opakovatelné upstream selhání
    - **Použijte Upstream Retry Hints** — Oceňuje autoritativní `Retry-After` nebo resetovací rady, pokud jsou poskytovány
    - **Maximální kroky při ústupu** — Maximální exponenciální úroveň backoff pro opakované selhání
 3. **Jistič poskytovatele** — Sleduje selhání end-to-end poskytovatele, označí poskytovatele za degradovaného na nakonfigurovaném prahu varování a otevře jistič, když je dosaženo nakonfigurovaného prahu selhání:
@@ -1143,10 +1143,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` je nativní trasa Deepgramu a potřebuje klíč Deepgram API. Pokud je nakonfigurováno pouze OpenRouter, použijte `openrouter/deepgram/nova-3`.
+Předpona vybere poskytovatele. Když tento poskytovatel nemá žádný klíč, požadavek jde prvnímu připojenému poskytovateli, který uvádí stejný model, takže `deepgram/nova-3` prochází OpenRouter pokud má klíč pouze OpenRouter.
 
 **Převod řeči na text (přepis)** poskytovatelé:
 
@@ -1248,19 +1248,19 @@ Auto-router je plně popsán v [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — vč
 
 ---
 
-## 🔌 Integrace MCP a A2A
+## 🔌 MCP & A2A integrace
 
-OmniRoute je současně **server MCP** (Model Context Protocol) a **server A2A** (Agent-to-Agent JSON-RPC 2.0). Libovolné IDE kompatibilní s MCP nebo hostitel agentů může nástroje OmniRoute volat přímo — není vyžadována žádná další obálka.
+OmniRoute je obojí**MCP server** (Model Context Protocol) a an**A2A server** (Agent-to-Agent JSON-RPC 2.0). Jakýkoli hostitel IDE nebo agenta kompatibilní s MCP může volat nástroje OmniRoute přímo — není potřeba žádný další obal.
 
-### Přenosy MCP
+### MCP transporty
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Streamovatelné HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (pro pluginy IDE, které upřednostňují stdio)
+- **Streamovatelné HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (pro pluginy IDE, které preferují stdio)
 
-### Připojení aplikace Claude Desktop
+### Připojte Claude Desktop
 
-Upravte soubor `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) nebo jeho ekvivalent ve Windows/Linuxu:
+Upravit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) nebo ekvivalent na Windows/Linux:
 
 ```json
 {
@@ -1273,13 +1273,13 @@ Upravte soubor `~/Library/Application Support/Claude/claude_desktop_config.json`
 }
 ```
 
-### Připojení Cursoru / Continue / MCP ve VS Code
+### Připojit Cursor / Pokračovat / VS Kód MCP
 
-Použijte adresu URL SSE `http://localhost:20128/api/mcp/sse` a klíč API typu Bearer vygenerovaný v části **Řídicí panel → Klíče API**.
+Použijte SSE URL `http://localhost:20128/api/mcp/sse` a klíč Bearer API vygenerovaný v** Klávesy palubní desky → API** .
 
-### Rozsahy oprávnění
+### Rozsahy
 
-MCP aktuálně definuje 32 pojmenovaných rozsahů oprávnění. Každý klíč typu Bearer lze omezit na konkrétní rozsahy — autoritativní seznam rozsahů a nástrojů naleznete v dokumentu [MCP-SERVER.md](../frameworks/MCP-SERVER.md) a schéma JSON-RPC v dokumentu [A2A-SERVER.md](../frameworks/A2A-SERVER.md).
+MCP definuje pojmenované rozsahy. Každý nosný klíč lze omezit na konkrétní rozsahy — viz [MCP-SERVER.md](../frameworks/MCP-SERVER.md) pro autoritativní rozsah a inventář nástrojů a [A2A-SERVER.md](../frameworks/A2A-SERVER.md) pro schéma JSON-RPC.
 
 ---
 

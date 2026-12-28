@@ -8,77 +8,76 @@
 
 ## විධායක සාරාංශය
 
-OmniRoute යනු Next.js මත ගොඩනගා ඇති දේශීය AI routing gateway සහ dashboard එකකි.
-එය තනි OpenAI-compatible endpoint එකක් (`/v1/*`) සපයන අතර, translation, fallback, token refresh සහ usage tracking සමඟ බහු upstream providers හරහා traffic යොමු කරයි.
+OmniRoute යනු Next.js මත ගොඩනගා ඇති දේශීය AI මාර්ගගත ද්වාර සහ උපකරණ පුවරුවකි. එය තනි OpenAI-අනුකූල අන්ත ලක්ෂ්‍යයක් (`/v1/*`) සපයන අතර පරිවර්තනය, පසුබැසීම, ටෝකන නැවුම් කිරීම සහ භාවිත ලුහුබැඳීම සමඟින් බහු උඩුගං සැපයුම්කරුවන් හරහා ගමනාගමනය සිදු කරයි.
 
 මූලික හැකියාවන්:
 
-- CLI/tools සඳහා OpenAI-compatible API surface එක (providers 541ක්, executor modules 159ක්)
-- Provider ආකෘති අතර request/response translation
-- Model combo fallback (බහු-model අනුක්රමය)
-- Structured combo steps (`provider + model + connection`), `compositeTiers` මගින් runtime ordering සමඟ
-- Account-level fallback (provider එකකට accounts කිහිපයක්)
-- ප්රධාන chat path එකෙහි quota preflight සහ quota-aware P2C account තේරීම
-- OAuth + API-key provider connection කළමනාකරණය (OAuth provider modules 27ක්)
-- `/v1/embeddings` හරහා embedding generation (providers 18ක්)
-- `/v1/images/generations` හරහා image generation (providers 10කට වැඩි, models 20කට වැඩි)
-- `/v1/audio/transcriptions` හරහා audio transcription (providers 18ක්)
-- `/v1/audio/speech` හරහා text-to-speech (built-in providers 24ක්)
-- `/v1/videos/generations` හරහා video generation (ComfyUI + SD WebUI)
-- `/v1/music/generations` හරහා music generation (ComfyUI)
-- `/v1/search` හරහා web search (providers 20ක්)
-- `/v1/moderations` හරහා moderations
-- `/v1/rerank` හරහා reranking
-- Reasoning models සඳහා think tag parsing (`<think>...</think>`)
-- Strict OpenAI SDK compatibility සඳහා response sanitization
-- Cross-provider compatibility සඳහා role normalization (developer→system, system→user)
-- Structured output conversion (json_schema → Gemini responseSchema)
-- Providers, keys, aliases, combos, settings, pricing සඳහා local persistence (DB modules 213ක්)
-- Usage/cost tracking සහ request logging
-- Multi-device/state sync සඳහා විකල්ප cloud sync
-- API access control සඳහා IP allowlist/blocklist
-- Thinking budget කළමනාකරණය (passthrough/auto/custom/adaptive)
-- Global system prompt injection
-- Session tracking සහ fingerprinting
-- Provider-specific profiles සමඟ account එකකට enhanced rate limiting
-- Provider resilience සඳහා circuit breaker pattern
-- Mutex locking සමඟ anti-thundering herd ආරක්ෂාව
-- Signature-based request deduplication cache
-- Domain layer: cost rules, fallback policy, lockout policy
-- Context Relay: account rotation අඛණ්ඩතාව සඳහා session handoff summaries
-- Domain state persistence (fallbacks, budgets, lockouts, circuit breakers සඳහා SQLite write-through cache)
-- මධ්යගත request evaluation සඳහා policy engine එක (lockout → budget → fallback)
-- p50/p95/p99 latency aggregation සමඟ request telemetry
-- `combo_execution_key` / `combo_step_id` හරහා combo target telemetry සහ historical combo target health
-- End-to-end tracing සඳහා Correlation ID (X-Request-Id)
-- API key එකකට opt-out හැකියාව සහිත compliance audit logging
-- LLM quality assurance සඳහා eval framework
-- Real-time provider circuit breaker status සහිත health dashboard
-- MCP Server (tools 110ක්), transports 3ක් සමඟ (stdio/SSE/Streamable HTTP)
-- Skills සහ task lifecycle සහිත A2A Server (JSON-RPC 2.0 + SSE)
-- Memory system (extraction, injection, retrieval, summarization)
-- Skills system (registry, executor, sandbox, built-in skills)
-- Certificate management සහ DNS handling සහිත MITM proxy
-- Prompt injection guard middleware
-- Caveman, RTK, stacked pipelines, compression combos, language packs සහ analytics සහිත prompt compression pipeline
-- ACP (Agent Communication Protocol) registry
-- Modular OAuth providers (`src/lib/oauth/providers/` යටතේ individual modules 22ක්)
-- Uninstall/full-uninstall scripts
-- OAuth environment repair action
-- OpenAI-compatible WS clients සඳහා WebSocket bridge (`/v1/ws`)
-- Sync token කළමනාකරණය (issue/revoke, ETag-versioned config bundle download)
-- පළමු පන්තියේ provider preset එකක් ලෙස GLM Thinking (`glmt`)
-- Hybrid token counting (provider-side `/messages/count_tokens` සහ estimation fallback)
-- Model alias auto-seeding (ආරම්භයේදී cross-proxy dialect normalizations 30කට වැඩි)
-- SSRF guard, private URL blocking සහ වින්යාස කළ හැකි retry සහිත safe outbound fetch
-- වින්යාස කළ හැකි `requestRetry` සහ `maxRetryIntervalSec` සමඟ cooldown-aware chat retries
-- ආරම්භයේදී Zod සමඟ runtime environment validation
-- Pagination, provider CRUD events සහ SSRF-blocked validation logging සහිත compliance audit v2
+- CLI/tools සඳහා OpenAI-අනුකූල API මතුපිට (සපයන්නන් 541, විධායක මොඩියුල 159)
+- සපයන්නන්ගේ ආකෘති හරහාRequest/response පරිවර්තනය
+- Model Combo Falback (බහු මාදිලි අනුපිළිවෙල)
+- `compositeTiers` මඟින් ධාවන කාල අනුපිළිවෙල සමඟ ව්‍යුහගත සංයුක්ත පියවර (`provider + model + connection`).
+- ගිණුම් මට්ටමේ පසුබැසීම (සපයන්නෙකුට බහු ගිණුම්)
+- ප්‍රධාන කතාබස් මාර්ගයෙහි කෝටා පෙර පියාසර කිරීම සහ කෝටා-දැනුවත් P2C ගිණුම් තේරීම
+- OAuth + API-ප්‍රධාන සැපයුම්කරු සම්බන්ධතා කළමනාකරණය ( OAuth සපයන්නාගේ මොඩියුල 27)
+- `/v1/embeddings` හරහා උත්පාදනය කාවැද්දීම (සපයන්නන් 18)
+- `/v1/images/generations` හරහා රූප උත්පාදනය (10 + සපයන්නන්, 20 + මාදිලි)
+- `/v1/audio/transcriptions` හරහා ශ්‍රව්‍ය පිටපත් කිරීම (සපයන්නන් 18)
+- `/v1/audio/speech` හරහා පෙළ සිට කථනය (24 බිල්ට් සපයන්නන්)
+- `/v1/videos/generations` හරහා වීඩියෝ උත්පාදනය (ComfyUI + SD WebUI)
+- `/v1/music/generations` (ComfyUI) හරහා සංගීත උත්පාදනය
+- `/v1/search` හරහා වෙබ් සෙවීම (සපයන්නන් 20)
+- `/v1/moderations` හරහා නවීකරණය
+- `/v1/rerank` හරහා නැවත ශ්‍රේණිගත කිරීම
+- තර්ක කිරීමේ ආකෘති සඳහා ටැග් විග්‍රහ කිරීම (`<think>...</think>`) සිතන්න
+- දැඩි OpenAI SDK අනුකූලතාව සඳහා ප්‍රතිචාර සනීපාරක්ෂකකරණය
+- හරස් සපයන්නාගේ ගැළපුම සඳහා භූමිකාව සාමාන්‍යකරණය (සංවර්ධක → පද්ධතිය, පද්ධති→ පරිශීලක)
+- ව්‍යුහගත ප්‍රතිදාන පරිවර්තනය (json_schema → Gemini responseSchema)
+- සපයන්නන්, යතුරු, අන්වර්ථ, සංයෝජන, සැකසීම්, මිලකරණය ( DB මොඩියුල 213) සඳහා දේශීය අඛණ්ඩ පැවැත්ම
+- Usage/cost ලුහුබැඳීම සහ ලොග් කිරීම ඉල්ලීම
+- multi-device/state සමමුහුර්ත කිරීම සඳහා විකල්ප වලාකුළු සමමුහුර්තකරණය
+- API ප්රවේශ පාලනය සඳහාIP allowlist/blocklist
+- චින්තන අයවැය කළමනාකරණය (passthrough/auto/custom/adaptive)
+- ගෝලීය පද්ධති ක්ෂණික එන්නත් කිරීම
+- සැසි ලුහුබැඳීම සහ ඇඟිලි සලකුණු
+- සැපයුම්කරු-විශේෂිත පැතිකඩ සමඟ එක් ගිණුමකට වැඩි දියුණු කළ අනුපාතය සීමා කිරීම
+- සැපයුම්කරුගේ ඔරොත්තු දීමේ හැකියාව සඳහා පරිපථ කඩන රටාව
+- මුටෙක්ස් අගුලු දැමීම සමඟ ගිගුරුම් විරෝධී රංචු ආරක්ෂාව
+- අත්සන මත පදනම් වූ ඉල්ලීම් අඩු කිරීමේ හැඹිලිය
+- වසම් ස්තරය: පිරිවැය රීති, පසුබැසීමේ ප්‍රතිපත්තිය, අගුලු දැමීමේ ප්‍රතිපත්තිය
+- සන්දර්භය රිලේ: ගිණුම් භ්‍රමණ අඛණ්ඩතාව සඳහා සැසි භාර දීමේ සාරාංශ
+- වසම් රාජ්‍ය ස්ථීරභාවය ( වැටීම්, අයවැය, අගුලු දැමීම්, පරිපථ කඩනයන් සඳහාSQLite ලිවීම-හරහා හැඹිලිය)
+- මධ්‍යගත ඉල්ලීම් ඇගයීම සඳහා ප්‍රතිපත්ති එන්ජිම (lockout → අයවැය → පසුබැසීම)
+- p50/p95/p99 ප්‍රමාදය එකතු කිරීම සමඟින් ටෙලිමෙට්‍රි ඉල්ලන්න
+- Combo target telemetry සහ historical combo target health `combo_execution_key` / `combo_step_id` හරහා
+- සහසම්බන්ධය ID (X-Request-Id) අන්තයේ සිට අවසානය දක්වා සොයා ගැනීම සඳහා
+- API යතුරකින් ඉවත් වීම සමග අනුකූලතා විගණන ලොග් වීම
+- LLM තත්ත්ව සහතිකය සඳහා Eval රාමුව
+- තත්‍ය කාලීන සැපයුම්කරු පරිපථ කඩන තත්ත්වය සහිත සෞඛ්‍ය උපකරණ පුවරුව
+- ප්‍රවාහන 3ක් සහිත MCP සේවාදායකය (stdio/SSE/Streamable HTTP)
+- A2A සේවාදායකය (JSON-RPC 2.0 + SSE) කුසලතා සහ කාර්ය ජීවන චක්‍රය සමඟ
+- මතක පද්ධතිය (නිස්සාරණය, එන්නත් කිරීම, ලබා ගැනීම, සාරාංශ කිරීම)
+- නිපුණතා පද්ධතිය (රෙජිස්ට්‍රි, ක්‍රියාත්මක කරන්නා, වැලිපිල්ල, ගොඩනඟන ලද කුසලතා)
+- සහතික කළමනාකරණය සහ DNS හැසිරවීම සමඟ MITM proxy
+- ඉක්මන් එන්නත් ආරක්ෂක මිඩ්ල්වෙයාර්
+- Caveman, RTK, ස්ටැක් කරන ලද නල මාර්ග, සම්පීඩන සංයෝජන, භාෂා ඇසුරුම් සහ විශ්ලේෂණ සමඟ ඉක්මන් සම්පීඩන නල මාර්ගය
+- ACP (නියෝජිත සන්නිවේදන ප්‍රොටෝකෝලය) රෙජිස්ට්‍රිය
+- මොඩියුලර් OAuth සපයන්නන් ( `src/lib/oauth/providers/` යටතේ තනි මොඩියුල 22)
+- Uninstall/full-uninstall ස්ක්‍රිප්ට්
+- OAuth පරිසරය අලුත්වැඩියා කිරීමේ ක්‍රියාව
+- OpenAI-අනුකූල WS සේවාදායකයන් සඳහාWebSocket පාලම (`/v1/ws`)
+- සමමුහුර්ත ටෝකන් කළමනාකරණය (issue/revoke, ETag-අනුවාද සහිත වින්‍යාස මිටි බාගැනීම)
+- GLM චින්තනය (`glmt`) පළමු පන්තියේ සැපයුම්කරු පෙරසැකසුම
+- දෙමුහුන් ටෝකන් ගණන් කිරීම (ඇස්තමේන්තු පසුබැසීම සමඟ සැපයුම්කරුගේ පැත්තේ `/messages/count_tokens` )
+- මාදිලිය අන්වර්ථය ස්වයං-බීජ කිරීම (ආරම්භයේදී 30 + හරස් ප්‍රොක්සි උපභාෂා සාමාන්‍යකරණය)
+- SSRF ආරක්ෂකය, පුද්ගලික URL අවහිර කිරීම සහ වින්‍යාසගත කළ හැකි නැවත උත්සාහ කිරීම සමඟ ආරක්ෂිත පිටතට ගෙන ඒම
+- වින්‍යාසගත කළ හැකි `requestRetry` සහ `maxRetryIntervalSec` සමඟ Cooldown-aware chat නැවත උත්සාහ කරයි
+- ආරම්භයේදී Zod සමඟ ධාවන කාල පරිසරය වලංගු කිරීම
+- පිටුකරණය, සැපයුම්කරු CRUD සිදුවීම් සහ SSRF-අවහිර කළ වලංගුකරණ ලොග් කිරීම සමඟ අනුකූලතා විගණනය v2
 
-ප්රධාන runtime ආකෘතිය:
+ප්‍රාථමික ධාවන කාල ආකෘතිය:
 
-- `src/app/api/*` යටතේ ඇති Next.js app routes dashboard APIs සහ compatibility APIs දෙකම ක්රියාත්මක කරයි
-- `src/sse/*` + `open-sse/*` හි ඇති shared SSE/routing core එක provider execution, translation, streaming, fallback සහ usage හසුරුවයි
+- `src/app/api/*` යටතේNext.js යෙදුම් මාර්ග උපකරණ පුවරුව APIs සහ ගැළපුම APIs යන දෙකම ක්‍රියාත්මක කරයි
+- `src/sse/*` + `open-sse/*` හි හවුල් SSE/routing හරයක් සැපයුම්කරු ක්‍රියාත්මක කිරීම, පරිවර්තනය, ප්‍රවාහය, පසුබැසීම සහ භාවිතය හසුරුවයි
 
 ## යොමු රූප සටහන්
 
@@ -112,51 +111,46 @@ v3.8.0 වේදිකාව සඳහා සම්මත, අනුවාද �
 - දේශීය ක්රියාවලියෙන් පිටත සැපයුම්කරුගේ SLA/පාලන තලය
 - බාහිර CLI ද්විමය ගොනුම (Claude CLI, Codex CLI, ආදිය)
 
-## ඩෑෂ්බෝඩ් මතුපිට (වත්මන්)
+## උපකරණ පුවරුව මතුපිට (වත්මන්)
 
-`src/app/(dashboard)/dashboard/` යටතේ ඇති ප්රධාන පිටු:
+`src/app/(dashboard)/dashboard/` යටතේ ප්‍රධාන පිටු:
 
-- `/dashboard` — ඉක්මන් ආරම්භය + සැපයුම්කරු පිළිබඳ දළ විශ්ලේෂණය
-- `/dashboard/endpoint` — endpoint proxy + MCP + A2A + API endpoint ටැබ්
-- `/dashboard/providers` — සැපයුම්කරු සම්බන්ධතා සහ අක්තපත්ර
-- `/dashboard/combos` — combo උපායමාර්ග, සැකිලි, පියවර මත පදනම් වූ builder, model routing නීති, අතින් පවත්වාගෙන යන අනුපිළිවෙළ
-- `/dashboard/auto-combo` — Auto Combo Engine: ලකුණුකරණ බර, mode packs, virtual factory පෙරසිටුවම්, telemetry
-- `/dashboard/costs` — පිරිවැය සමූහනය සහ මිල දෘශ්යතාව
-- `/dashboard/analytics` — භාවිත විශ්ලේෂණ, ඇගයීම්, combo target සෞඛ්යය
+- `/dashboard` — ඉක්මන් ආරම්භය + සපයන්නා දළ විශ්ලේෂණය
+- `/dashboard/endpoint` — endpoint proxy + MCP + A2A + API ලක්ෂ්‍ය ටැබ්
+- `/dashboard/providers` — සපයන්නාගේ සම්බන්ධතා සහ අක්තපත්‍ර
+- `/dashboard/combos` — කොම්බෝ උපාය මාර්ග, සැකිලි, පියවර-පාදක සාදන්නා, ආකෘති මාර්ගගත කිරීමේ නීති, අතින් අඛණ්ඩව ඇණවුම් කිරීම
+- `/dashboard/auto-combo` — ඔටෝ කොම්බෝ එන්ජිම: ලකුණු කිරීමේ බර, මාදිලි ඇසුරුම්, අතථ්‍ය කර්මාන්තශාලා පෙරසිටුවීම්, ටෙලිමෙට්‍රි
+- `/dashboard/costs` — පිරිවැය එකතු කිරීම සහ මිල දර්ශනය
+- `/dashboard/analytics` — භාවිත විශ්ලේෂණ, ඇගයීම්, ඒකාබද්ධ ඉලක්ක සෞඛ්‍යය
 - `/dashboard/limits` — quota/rate පාලන
-- `/dashboard/cli-tools` — CLI ආරම්භක සැකසුම, runtime හඳුනාගැනීම, config ජනනය
-- `/dashboard/agents` — හඳුනාගත් ACP agents + අභිරුචි agent ලියාපදිංචිය
-- `/dashboard/cloud-agents` — cloud-hosted agent කාර්යයන් (Codex Cloud, Devin, Jules) සහ කාර්ය ජීවන චක්රය
-- `/dashboard/skills` — A2A skill registry, sandbox ක්රියාත්මක කිරීම, අන්තර්ගත skill නාමාවලිය
-- `/dashboard/memory` — ස්ථිර සංවාද මතකය පරීක්ෂා කිරීම සහ නැවත ලබාගැනීම
-- `/dashboard/webhooks` — පිටතට යන webhook දායකත්ව, රහස් යතුරු මාරු කිරීම, නැවත උත්සාහ කිරීමේ සංඛ්යාලේඛන
-- `/dashboard/batch` — batch job ඉදිරිපත් කිරීම සහ ප්රගතිය
-- `/dashboard/cache` — read-through සහ reasoning cache සංඛ්යාලේඛන, ඉවත් කිරීමේ පාලන
-- `/dashboard/playground` — වින්යාස කළ ඕනෑම combo/model එකකට එරෙහි අන්තර්ක්රියාකාරී chat playground
-- `/dashboard/changelog` — යෙදුම තුළ changelog නරඹනය (`CHANGELOG.md` render කරයි)
-- `/dashboard/system` — runtime නිර්ණය, අනුවාද තොරතුරු, පරිසරය වලංගු කිරීමේ මතුපිට
-- `/dashboard/onboarding` — නව ස්ථාපනයන් සඳහා පළමු ධාවන සැකසුම් විශාරදය
-- `/dashboard/media` — රූප/වීඩියෝ/සංගීත playground
+- `/dashboard/cli-tools` — CLI ඇතුල්වීම, ධාවන කාල හඳුනාගැනීම, වින්‍යාස උත්පාදනය
+- `/dashboard/agents` — අනාවරණය කරගත් ACP නියෝජිතයන් + අභිරුචි නියෝජිත ලියාපදිංචිය
+- `/dashboard/cloud-agents` — cloud-hosted නියෝජිත කාර්යයන් (Codex Cloud, Devin, Jules) සහ කාර්ය ජීවන චක්‍රය
+- `/dashboard/skills` — A2A කුසලතා ලියාපදිංචිය, වැලිපිල්ල ක්‍රියාත්මක කිරීම, ගොඩනඟන ලද කුසලතා නාමාවලිය
+- `/dashboard/memory` — ස්ථීර සංවාද මතක පරීක්ෂාව සහ නැවත ලබා ගැනීම
+- `/dashboard/webhooks` — පිටතට යන webhook දායකත්වයන්, රහස් භ්‍රමණය, නැවත උත්සාහ කිරීමේ සංඛ්‍යාලේඛන
+- `/dashboard/batch` — කාණ්ඩයේ රැකියා ඉදිරිපත් කිරීම සහ ප්‍රගතිය
+- `/dashboard/cache` — කියවීම හරහා සහ තර්කනය හැඹිලි සංඛ්‍යාලේඛන, නෙරපා හැරීම පාලනය
+- ඕනෑම වින්‍යාසගත combo/model වලට එරෙහිව `/dashboard/playground` — අන්තර්ක්‍රියාකාරී කතාබස් ක්‍රීඩා පිටියක්
+- `/dashboard/changelog` — in-app changelog viewer (renders `CHANGELOG.md`)
+- `/dashboard/runtime` — සජීවී පරිපථ කඩනයන්, කූල්ඩවුන්, ආදර්ශ අගුලු දැමීම්, සැසි සහ කෝටා ඇඟවීම්
+- පිටතට යන සැපයුම්කරු සම්බන්ධතා සඳහා`/dashboard/system/proxy` — upstream proxy සැකසුම්
+- නව ස්ථාපනයන් සඳහා`/dashboard/onboarding` — පළමු-ධාවන සැකසුම් විශාරද
+- `/dashboard/media-providers` — සපයන්නන් රූප, වීඩියෝ, සංගීතය සහ කථනය වැනි මාධ්‍ය වර්ග අනුව කාණ්ඩ කර ඇත
 - `/dashboard/search-tools` — සෙවුම් සැපයුම්කරු පරීක්ෂා කිරීම සහ ඉතිහාසය
-- `/dashboard/health` — uptime, circuit breakers, rate limits, quota නිරීක්ෂිත sessions
-- `/dashboard/logs` — request/proxy/audit/console logs
-- `/dashboard/settings` — පද්ධති සැකසුම් ටැබ් (සාමාන්ය, routing, combo පෙරනිමි ආදිය)
-- `/dashboard/context/caveman` — Caveman සම්පීඩන නීති, භාෂා ඇසුරුම්, පෙරදසුන සහ ප්රතිදාන ආකාරය
-- `/dashboard/context/rtk` — RTK command-output filters, පෙරදසුන සහ runtime ආරක්ෂණ සැකසුම්
-- `/dashboard/context/combos` — routing combos වෙත පවරා ඇති නම් කළ සම්පීඩන pipelines
-- `/dashboard/translator` — translator පරීක්ෂාව සහ request ආකෘති පරිවර්තන පෙරදසුන
-- `/dashboard/audit` — pagination සහ ව්යුහගත metadata සහිත අනුකූලතා audit log බ්රවුසරය
-- `/dashboard/usage` — `usage_history` වෙත සම්බන්ධ එක් එක් request සඳහා භාවිත බ්රවුසරය
-- `/dashboard/compression` — සම්පීඩන විශ්ලේෂණ, සංඛ්යාලේඛන සහ pipeline පැවරීම
-- `/dashboard/api-manager` — API key ජීවන චක්රය සහ model අවසර
+- `/dashboard/health` — අතිකාල, පරිපථ කඩන, අනුපාත සීමාවන්, කෝටා-අධීක්ෂණ සැසි
+- `/dashboard/logs` — request/proxy/audit/console ලඝු-සටහන්
+- `/dashboard/settings` — පද්ධති සැකසුම් ටැබ් (සාමාන්‍ය, මාර්ගගත කිරීම, සංයුක්ත පෙරනිමි, ආදිය)
+- `/dashboard/context/caveman` — Caveman සම්පීඩන රීති, භාෂා ඇසුරුම්, පෙරදසුන, සහ ප්‍රතිදාන මාදිලිය
+- `/dashboard/context/rtk` — RTK විධාන-ප්‍රතිදාන පෙරහන්, පෙරදසුන, සහ ධාවන කාල ආරක්ෂණ සැකසුම්
+- `/dashboard/context/combos` — නම් කරන ලද සම්පීඩන නල මාර්ග රවුටින් සංයෝජන සඳහා පවරා ඇත
+- `/dashboard/translator` — පරිවර්තක පරීක්ෂාව සහ ඉල්ලීම් ආකෘති පරිවර්තනය පෙරදසුන
+- `/dashboard/audit` — අනුකූලතා විගණන ලොග් බ්‍රවුසරය පිටුකරණය සහ ව්‍යුහගත පාර-දත්ත
+- `/dashboard/usage` — එක් ඉල්ලීමකට භාවිත බ්‍රවුසරය `usage_history` වෙත බැඳී ඇත
+- `/dashboard/compression` — සම්පීඩන විශ්ලේෂණ, සංඛ්‍යාලේඛන සහ නල මාර්ග පැවරීම
+- `/dashboard/api-manager` — API යතුරු ජීවන චක්‍රය සහ ආකෘති අවසර
 
-UI ස්තරය: සෑම පිටුවක්ම එක් shell එකක් තුළ render වේ — `src/app/(dashboard)/layout.tsx` →
-`src/shared/components/layouts/DashboardLayout.tsx` → `DashboardShell.tsx` (kit එකේ
-`SidebarProvider`/`SidebarInset`, OmniRoute හි `Sidebar.tsx` සහ `Header.tsx`). පිටු තම
-ගොඩනැගුම් කොටස් `@/shared/components` වෙතින් (`packages/ui-kit` තුළ vendor කර ඇති Keak CI UI Kit මත ඇති adapters)
-හෝ kit component උපමාර්ගවලින් (`@omniroute/ui-kit/table`, `…/page-header`) import කරන අතර,
-icons `<Icon>` හරහා (`ICON_MAP` → Lucide) ලබාගනී. Theme එක (`system` පෙරනිමියෙන්, light/dark) සහ tokens,
-`src/app/globals.css` හි bridge එක හරහා kit එකෙන් පැමිණේ. විස්තර: `docs/architecture/DESIGN_SYSTEM.md`.
+UI ස්ථරය: සෑම පිටුවක්ම — `src/app/(dashboard)/layout.tsx` → `src/shared/components/layouts/DashboardLayout.tsx` → `DashboardShell.tsx` (කට්ටලයේ `SidebarProvider`/`SidebarInset`, OmniRoute ගේ `Sidebar.tsx` සහ `Header.tsx`) ඇතුළත විදැහුම්කරණය කරයි. පිටු `@/shared/components` ( `packages/ui-kit` හි අලෙවි කරන ලද Keak CI UI කට්ටලය හරහා ඇඩප්ටර) හෝ කට්ටල සංරචක උපපථවලින් (`@omniroute/ui-kit/table`, `…/page-header`) සහ `<Icon>` හරහා අයිකන (`ICON_MAP` → Lucide) වෙතින් ඔවුන්ගේ ගොඩනැඟිලි කොටස් ආනයනය කරයි. තේමාව (පෙරනිමියෙන්`system`, light/dark) සහ ටෝකන කට්ටලයෙන් `src/app/globals.css` හි පාලම හරහා පැමිණේ. විස්තර: `docs/architecture/DESIGN_SYSTEM.md`.
 
 ## ඉහළ මට්ටමේ පද්ධති සන්දර්භය
 
@@ -370,7 +364,7 @@ OmniRoute හට දේශීයව ක්රියාත්මක වන, **ක
 
 - **මාර්ගගත කිරීමේ උපාය මාර්ග 22** (ප්‍රමුඛත්වය, බර කළ, පුරවන්න-පළමු, වට-රොබින්, P2C, අහඹු, අඩුවෙන් භාවිත කළ, පිරිවැය-ප්‍රශස්ත, යළි පිහිටුවීම-දැනුවත් කිරීම, යළි පිහිටුවීම-කවුළුව, කල් ඉකුත්වන-පළමු, ප්‍රධාන කාමරය, කෝටා-බර, දැඩි-අහඹු** ස්වයංක්‍රීය** , lkgp, සන්දර්භය-ප්‍රශස්ත, හැඹිලි-ප්‍රශස්ත, සන්දර්භය-රිලේ,** විලයනය** , නල මාර්ගය, jev) — auto යනු v3.8.0 හි සිරස්තල එකතු කිරීමකි; `fusion` (panel fan-out + Judge synthesis, `open-sse/services/fusion.ts`) v3.8.36 හි අලුත් ය.
 - **16-සාධක ලකුණු කිරීම** : කෝටාව, සෞඛ්‍යය, ප්‍රතිලෝම පිරිවැය, ප්‍රතිලෝම ප්‍රමාදය, කාර්ය යෝග්‍යතාවය සහ තවත් දහය. කැනොනිකල් සාධක වගුව සහ ඒවායේ පෙරනිමි බර [`docs/routing/AUTO-COMBO.md`](../routing/AUTO-COMBO.md) — හි ජීවත් වන අතර එය මෙහි නැවත දැක්වීමෙන් එය පරණ වීමට දෙවන ස්ථානය ලබා දෙනු ඇත.
-- **අතථ්‍ය කර්මාන්ත ශාලාව** නම් වූ සංයෝජනයක් නොපවතින විට ephemeral combos ද්‍රව්‍යගත කරයි, සෞඛ්‍ය සම්පන්න ක්‍රියාකාරී සැපයුම්කරු සම්බන්ධතා වලින් අපේක්ෂකයින් ලබා ගනී.
+- **අතථ්‍ය කර්මාන්ත ශාලාව** නම් වූ සංයෝජනයක් නොපවතින විට තාවකාලික සංයෝජන ද්‍රව්‍යගත කරයි, සෞඛ්‍ය සම්පන්න ක්‍රියාකාරී සැපයුම්කරු සම්බන්ධතා වලින් අපේක්ෂකයින් ලබා ගනී.
 - **ස්වයංක්‍රීය උපසර්ග** : `auto/coding`, `auto/cheap`, `auto/fast`, `auto/offline`, `auto/smart`, `auto/lkgp` — සෑම එකක්ම සුසර කරන ලද බර පැතිකඩකින් අනුබල දෙයි.
 - **මාදිලි ඇසුරුම් 6 ක්** : `ship-fast`, `cost-saver`, `quality-first`, `offline-friendly`, `reliability-first` සහ `chaos-mode` — පෙරසැකසුම් බර වින්‍යාසයන් උපකරණ පුවරුවෙන් ඇමතීමට හැකිය. (ඉහත `auto/*` උපසර්ග සමඟ පටලවා නොගත යුතුය, ඒවා ඉල්ලීම්-කාල ප්‍රභේද වේ.)
 
@@ -428,7 +422,7 @@ Guardrails මොඩියුලය යනු PII, ක්ෂණික එන්�
 බලය පැවරීමේ නල මාර්ගය පැමිණෙන සෑම ඉල්ලීමක්ම වර්ග කරන අතර යැවීමට පෙර සුදුසු ප්‍රතිපත්ති දාමය යොදයි.
 
 - නල මාර්ගයට ඇතුල් වීම: `src/server/authz/pipeline.ts`
-- ඉල්ලීම් වර්ගීකාරකය: `src/server/authz/classify.ts` — කළමනාකරණ මාර්ගවලින් පොදු අනුකූලතා මාර්ග වෙන්කර හඳුනා ගනී
+- ඉල්ලීම් වර්ගීකරණය: `src/server/authz/classify.ts` — කළමනාකරණ මාර්ගවලින් පොදු ගැළපුම් මාර්ග වෙන්කර හඳුනා ගනී
 - පොදු මාර්ග ඉන්වෙන්ටරි: `src/shared/constants/publicApiRoutes.ts`
 - ප්‍රතිපත්ති: `src/server/authz/policies/` — සංයුක්ත පුරෝකථන (`requireApiKey`, `requireManagement`, `requireFreshAuth`, ආදිය)
 - ශීර්ෂ උපයෝගිතා: `src/server/authz/headers.ts`
@@ -442,6 +436,8 @@ Guardrails මොඩියුලය යනු PII, ක්ෂණික එන්�
 ### F. Workflow FSM සහ Task-Aware Router
 
 හඳුනාගත් කාර්ය ප්‍රවාහ අදියර (සැලසුම් කිරීම, ක්‍රියාත්මක කිරීම, සමාලෝචනය) සහ පසුබිම් කාර්ය බැඳීම මත පදනම්ව ගමනාගමනය මෙහෙයවීම සඳහා සංයුක්ත තේරීමට ඉහළින් ඇති පරිමිත-රාජ්ය යන්ත්‍ර ධාවනය වන රවුටරයක්.
+
+කාර්ය-දැනුවත් රවුටරය [ප්‍රතික්ෂේප කරන](../routing/AUTO-COMBO.md#when-an-auto-route-is-refused-http-503) `auto` මාර්ගයක් තෝරා ගත් විට, ඉල්ලීම එය ඉල්ලූ ආකෘතිය තබා ගනී (`src/sse/handlers/chat/taskAwareRoute.ts`).
 
 - කාර්ය ප්‍රවාහය FSM: `open-sse/services/workflowFSM.ts`
 - කාර්ය-දැනුවත් රවුටරය: `open-sse/services/taskAwareRouter.ts`

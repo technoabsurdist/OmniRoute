@@ -735,7 +735,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Provayder qovşaqlarını yenidən sıralayın:** `POST /v1/rerank` həmçinin `<node-prefix>/<model>` kimi ünvanlanan OpenAI-a uyğun provayder qovşaqlarına (oMLX, vLLM, Sonsuzluq, şlüz arxasında TEI, …) istiqamətləndirir. Geri dönmə qovşaqları (`localhost`, `127.0.0.1`, `172.16.0.0/12`) həmişə uyğundur və operatorun `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` də sadaladığı host adları da (məsələn `http://reranker:8080/v1` kimi Docker/Compose xidmət adı; bunlar birbaşa çağırılır, heç vaxt `HTTP(S)_PROXY` və ya əlaqənin bərkidilmiş proksisi vasitəsilə deyil). İstənilən digər host — a LAN box və ya Tailscale peer — dəki qovşaqlar yalnız operator `RERANK_REMOTE_PROVIDER_NODES` funksiyası bayrağını aktiv etdikdə uyğundur** və** qovşağın URL bazası provayderin gedən URL siyasətini (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`) keçir. Yaddaş mühərrikinin təkrar sıralama addımı bu marşrutu geri dönmə yolu ilə çağırır, buna görə də Yaddaş parametrlərində eyni qayda `rerankProviderModel` idarə edir.
 >
-> **Yerli server formaları:** qovşaq `<base>/v1/rerank` da və 404-də `<base>/rerank` də (Sonsuzluq, TEI) çağırılır. Yuxarı orqan həm Cohere/OpenAI yazımını (`documents`, `return_documents`) həm də TEI yazımını (`texts`, `return_text`) daşıyır və yuxarı axın cavabı Cohere zərfinə normallaşdırılır: TEI nin çılpaq `[{index, score, text}]`, `{results: [{index, score}]}` from the thin gateways from all back- `{results: [{index, relevance_score, document?}]}`, hesaba görə sıralanır və `{data: [...]}` `top_n` məhdudlaşdırılır .
+> **Yerli server formaları:** qovşaq `<base>/v1/rerank` da və 404-də `<base>/rerank` də (Sonsuzluq, TEI) çağırılır. Yolu artıq `/rerank` və ya `/reranks` ilə bitən URL əsası, — `/v1/rerank` əlavə etməklə, 404-ə bərabər olan ikiqat yol (`…/v1/reranks/v1/rerank`) yaradacaq. Yuxarı orqan həm Cohere/OpenAI yazımını (`documents`, `return_documents`) həm də TEI orfoqrafiyasını (`texts`, `return_text`) daşıyır və yuxarı axının cavabı Cohere zərfinə normallaşdırılır: TEI nin çılpaq `[{index, score, text}]`, `{results: [{index, score}]}` from the thin gateways `top_n` all backquz and `{results: [{index, relevance_score, document?}]}`, hesabla sıralanır və `{data: [...]}` ilə məhdudlaşır.
 
 > **Provayder-qovşaq kəşfi:** OpenAI-a uyğun provayder qovşağındakı modellər qovşaq prefiksi altında `GET /v1/models` -da görünür. Heç bir son nöqtə metadatası daşıyan sətirlər (yerli `/v1/models` siyahıları üçün tipikdir) qovşağın `apiType` miras alır, beləliklə, `embeddings` node modelləri `type: "embedding"` və `rerank` node modelləri söhbət üçün defolt əvəzinə `type: "rerank"` dir; sinxronlaşdırılmış və ya əl ilə əlavə edilmiş cərgədə açıq `supportedEndpoints` hələ də üstünlük təşkil edir.
 
@@ -778,11 +778,11 @@ OpenAI bağlantısı üçün OmniRoute `persistent_mode: true` `reasoning.experi
 
 Cavabı id-si ilə izləmək üçün onu `background: true` ilə və axın etmədən yaradın. Codex proqram serverində bu da Davamlı rejimi tələb edir. Yayımlanan cavablar izlənilmir, ona görə də bu marşrutlar onlar üçün 404 qaytarır. OpenAI-də defolt baza URL ilə əlaqə və API Cavablarını dəstəkləyən kataloq modeli ilə əlaqədən istifadə edin: OmniRoute Çat Tamamlamaları vasitəsilə göndərməli olduğu sorğu `background` itirir və orijinal zəngdə tamamlanır.
 
-- `GET /v1/responses/{id}` cari statusunu qaytarır. Codex proqram-server növbəsinin çıxışı yalnız onu başlatmış OmniRoute prosesi başa çatdıqdan sonra 24 saata qədər növbəni saxladığı zaman mövcuddur; yenidən başladıqdan sonra status boş çıxışla geri qayıdır. Əgər sorğu qeydi API açarı üçün söndürülübsə, `output` həmişə boşdur.
+- `GET /v1/responses/{id}` cari statusunu qaytarır. Codex proqram-server növbəsinin çıxışı yalnız onu başlatmış OmniRoute prosesi başa çatdıqdan sonra 24 saata qədər növbəni saxladığı zaman mövcuddur; yenidən başladıqdan sonra status boş çıxışla geri qayıdır. Əgər API açarı üçün sorğu qeydi söndürülübsə, `output` həmişə boşdur.
 - `POST /v1/responses/{id}/cancel` onu ləğv edir.
 - `{ "input": "..." }` ilə `POST /v1/responses/{id}/steer` işləyən Codex tətbiq serverinə yeni təlimatlar göndərir. OpenAI əlaqələri 400 (`persistent_steering_unsupported`) qaytarır.
 
-API açarı yalnız yaratdığı cavabları oxuya, ləğv edə və ya yönləndirə bilər; hər hansı digər id 404 qaytarır. Zənglər cavabı yaradan əlaqəyə gedir və heç vaxt başqa hesaba keçmir. OmniRoute sorğu, çıxış və ya etimadnaməsini deyil, bu cavablar üçün marşrutlaşdırma metadatasını saxlayır.
+API açarı yalnız yaratdığı cavabları oxuya, ləğv edə və ya yönləndirə bilər; hər hansı digər id 404 qaytarır. Zənglər cavabı yaradan əlaqəyə gedir və heç vaxt başqa hesaba keçmir. OmniRoute sorğu, çıxış və ya etimadnamələri deyil, bu cavablar üçün marşrutlaşdırma metadatasını saxlayır.
 
 ### Xüsusi Provayder Marşrutları
 
@@ -1542,7 +1542,7 @@ Kanal modeli (`latest` = v3 qədər 4.0 GA, `next` = rc, `nightly` = `develop` b
 
 ---
 
-## Audio Transkripsiyası
+## Audio Transkripsiya
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1550,29 +1550,13 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-İstənilən konfiqurasiya edilmiş STT provayderindən istifadə etməklə audio fayllarını transkripsiya edin. Yolun ilk
-seqmenti yerli provayderi seçir (`openai/…`, `deepgram/…`). Başqa təchizatçının modelini
-yenidən ixrac edən şlüzlər ixtisaslı identifikatordan istifadə edir
-(`openrouter/deepgram/nova-3`).
+İstənilən konfiqurasiya edilmiş STT provayderindən istifadə edərək audio faylları transkripsiya edin. Birinci yol seqmenti yerli provayderi (`openai/…`, `deepgram/…`) seçir. Başqa bir satıcının modelini yenidən ixrac edən şlüzlər ixtisaslı id (`openrouter/deepgram/nova-3`) istifadə edir.
 
-**Codex Transcribe (OAuth)** seçimini **Nitqdən mətnə** sekmesində seçin və ya
-`model=cx/transcribe` göndərin (`codex/transcribe` də işləyir). OmniRoute mövcud
-Codex OAuth bağlantısından yenidən istifadə edir və yazını ChatGPT-nin daxili
-transkripsiya endpoint-inə göndərir.
+seçin**Codex Transkripsiya (OAuth)** ildə** Danışıqdan Mətnə** tab və ya `model=cx/transcribe` göndərin (`codex/transcribe` də işləyir). OmniRoute mövcud Codex OAuth bağlantısından yenidən istifadə edir və qeydi ChatGPT-ın daxili transkripsiya son nöqtəsinə göndərir.
 
-> **Qeyri-rəsmi endpoint.** Bu, sənədləşdirilmiş OpenAI API-si deyil. Audio
-> Codex OAuth hesabı vasitəsilə (bağlantıda konfiqurasiya edilmiş proksi üzərindən)
-> OpenAI-yə göndərilir və endpoint xəbərdarlıq edilmədən dəyişdirilə və ya işləməyi dayandıra bilər.
-> Bu, yalnız model vasitəsilə seçimə əsaslanır:
-> `cx/transcribe` heç vaxt avtomatik seçilmir. Ondan yalnız OpenAI-yə göndərməyə
-> icazəniz olan audio üçün istifadə edin.
+> **Qeyri-rəsmi son nöqtə.** Bu sənədləşdirilmiş OpenAI API deyil. Audio Codex OAuth hesabı altında OpenAI -ə göndərilir (bağlantının konfiqurasiya edilmiş proksisi vasitəsilə) və son nöqtə xəbərdarlıq etmədən dəyişə və ya fəaliyyətini dayandıra bilər. O, yalnız modelə görə seçilir: `cx/transcribe` heç vaxt avtomatik seçilmir. Onu yalnız OpenAI a göndərmək icazəniz olan audio üçün istifadə edin.
 
-Bu model 25 MiB-ə və 120 saniyəyə qədər multipart `file` qəbul edir. İxtiyari
-`response_format` `json` (standart, `text` sahəsi ilə) və ya `text` ola bilər. Dil,
-sorğular, zaman nişanları və subtitr formatları dəstəklənmir. FFmpeg audionu yerli olaraq
-mono 16 kHz PCM16 WAV formatına çevirir. FFmpeg `PATH` üzərində olmalıdır: standart Docker
-imicində FFmpeg yoxdur, buna görə `--build-arg OMNIROUTE_INSTALL_FFMPEG=1` ilə build edin.
-FFmpeg olmadan sorğu 503 xətası ilə uğursuz olur.
+Bu model 25 MiB və 120 saniyəyə qədər çoxhissəli `file` qəbul edir. İsteğe bağlı `response_format` `json` (defolt, `text` sahəsi ilə) və ya `text`. Dil, göstərişlər, vaxt ştampları və altyazı formatları dəstəklənmir. FFmpeg səsi yerli olaraq mono 16 kHz PCM16 WAV-a çevirir. FFmpeg `PATH` üzərində olmalıdır: standart Docker şəkli onu daxil etmir, ona görə də `--build-arg OMNIROUTE_INSTALL_FFMPEG=1` ilə qurun. FFmpeg olmadan sorğu 503 ilə uğursuz olur.
 
 **Sorğu:**
 
@@ -1580,7 +1564,7 @@ FFmpeg olmadan sorğu 503 xətası ilə uğursuz olur.
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
 **Cavab:**
@@ -1588,28 +1572,17 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Nümunə model identifikatorları:** `openai/whisper-1` (OpenAI açarı tələb edir),
-`openrouter/deepgram/nova-3` (OpenRouter açarı tələb edir),
-`deepgram/nova-3` (yerli Deepgram açarı tələb edir). Sadə
-`deepgram/nova-3` sorğusu **OpenRouter**-dən istifadə etmir.
+**Model id nümunələri:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Prefiks provayderi seçir. Həmin provayderdə açar olmadıqda, sorğu eyni modeli sadalayan və API açarınızın bloklanmadığı ilk qoşulmuş provayderə gedir, belə ki, yalnız OpenRouter açar varsa, `deepgram/nova-3` OpenRouter dən keçir. Fərdi provayder üçün audio həmin provayderdə qalır.
 
 **Dəstəklənən formatlar:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** Gemini Live
-WebSocket üzərindən fayl rejimində transkripsiya (Gemini API açarı tələb edir). Yüklənən fayl
-`ffmpeg` ilə 16 kHz mono PCM formatına çevrilir (`PATH` üzərində olmalıdır; fayl artıq
-16 kHz mono PCM WAV formatındadırsa, bu tələb olunmur), sessiyaya axınla göndərilir və
-yekun mətn `{ "text": "..." }` kimi qaytarılır. İxtiyari `language` və `prompt` form sahələri
-ötürülür. Məhdudiyyətlər: 25 MiB-dən böyük yükləmələr və ya dekodlaşdırılmış audio müddəti
-10 dəqiqədən uzun olduqda `413` cavabı qaytarılır; konversiya 60 saniyədən uzun çəkərsə,
-proses dayandırılır və `504` cavabı qaytarılır. API açarı yalnız `x-goog-api-key` başlığında
-göndərilir, WebSocket URL-də heç vaxt göndərilmir.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** `json` formatını `gpt-transcribe` ilə istifadə edin. O, təkrar `languages[]` və `keywords[]` forma sahələrini alır; tək `language` `languages[]` kimi yönləndirilir. Zaman ştampları, `verbose_json`, `srt` və ya `vtt` üçün `whisper-1` istifadə edin, OpenAI 2027-02-26 tarixində `/v1/audio/translations` ilə birlikdə bağlanır.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** Gemini Live WebSocket üzərindən fayl rejimi transkripsiyası ( Gemini API açarı tələb olunur). Yükləmə `ffmpeg` ilə 16 kHz mono PCM -a çevrilir (fayl artıq 16 kHz mono PCM WAV olmadığı halda `PATH` üzərində olmalıdır), sessiyaya axın edilir və yekun mətn `{ "text": "..." }` olaraq qaytarılır. Könüllü `language` və `prompt` forma sahələri yönləndirilir. Limitlər: 25 MiB -dən yuxarı yükləmələr və ya 10 dəqiqədən çox deşifrə edilmiş audio cavab `413`; 60 s-dən çox davam edən dönüşüm öldürülür və `504` cavab verir. API açarı yalnız `x-goog-api-key` başlığında göndərilir, heç vaxt WebSocket URL.
 
 ---
 
@@ -1711,7 +1684,7 @@ Content-Type: application/json
 
 > **Sxem qeydləri** (`setBudgetSchema`): `apiKeyId` tələb olunur; `dailyLimitUsd`, `weeklyLimitUsd` və ya `monthlyLimitUsd` -dən ən azı biri sıfırdan böyük olmalıdır. Əlavə sahələr: `warningThreshold` (0–1), `resetInterval` (`daily` | `weekly` | `monthly`), `resetTime` (`HH:MM`). Köhnə `{keyId, limit, period}` forması `400 Bad Request` qaytarır.
 
-> Sıfırdan yuxarı olan hər bir limit öz dövrü ərzində tətbiq edilir (Bazar ertəsindən başlayaraq gün, həftə, təqvim ayı; UTC, `resetTime` ilə dəyişdirilir). `resetInterval` xülasə və xəbərdarlıq hesabatının verildiyi dövrü seçir. Bir köhnə qayda hələ də yuxarıda tətbiq olunur: `resetInterval` `weekly` və ya `monthly` olduqda və həmin dövrün həddi sıfır olduqda, `dailyLimitUsd` də bütün dövrün xərclərinə qarşı yoxlanılır. Rədd edilmiş sorğunun `Retry-After` onu rədd edən limitin sıfırlanmasıdır; bir neçə etdikdə, ən son.
+> Sıfırdan yuxarı olan hər bir limit öz dövrü ərzində tətbiq edilir (bazar ertəsindən başlayaraq gün, həftə, təqvim ayı; UTC, `resetTime` ilə dəyişdirilir). `resetInterval` xülasə və xəbərdarlıq hesabatının verildiyi dövrü seçir. Bir köhnə qayda hələ də yuxarıda tətbiq olunur: `resetInterval` `weekly` və ya `monthly` olduqda və həmin dövrün həddi sıfır olduqda, `dailyLimitUsd` də bütün dövrün xərclərinə qarşı yoxlanılır. Rədd edilmiş sorğunun `Retry-After` ondan imtina edən limitin sıfırlanmasıdır; bir neçə etdikdə, ən son.
 
 ## Token Limitləri
 

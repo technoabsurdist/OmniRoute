@@ -25,36 +25,36 @@ Teljes körű útmutató az OmniRoute telepítéséhez és konfigurálásához e
 
 ---
 
-## 1. A virtuális gép konfigurálása
+## 1. Állítsa be a VM
 
-### 1.1 A példány létrehozása
+### 1.1 Hozza létre a példányt
 
-A választott VPS-szolgáltatónál:
+Az Ön által preferált VPS szolgáltatónál:
 
-- Válassza az Ubuntu 24.04 LTS rendszert
-- Válassza a minimális csomagot (1 vCPU / 1 GB RAM)
-- Állítson be erős root jelszót, vagy konfiguráljon SSH-kulcsot
-- Jegyezze fel a **nyilvános IP-címet** (pl. `203.0.113.10`)
+- Válassza az Ubuntu 24.04 LTS
+- Válassza ki a minimális tervet (1 vCPU / 1 GB RAM)
+- Állítson be erős root jelszót, vagy konfigurálja SSH kulcsot
+- Jegyezze meg a** nyilvános IP** (pl. `203.0.113.10`)
 
-### 1.2 Csatlakozás SSH-n keresztül
+### 1.2 Csatlakozás SSH keresztül
 
 ```bash
 ssh root@203.0.113.10
 ```
 
-### 1.3 A rendszer frissítése
+### 1.3 Frissítse a rendszert
 
 ```bash
 apt update && apt upgrade -y
 ```
 
-### 1.4 A Docker telepítése
+### 1.4 Telepítse Docker
 
 ```bash
-# Függőségek telepítése
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# A hivatalos Docker-tároló hozzáadása
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -69,18 +69,18 @@ apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 apt install -y nginx
 ```
 
-### 1.6 A tűzfal (UFW) konfigurálása
+### 1.6 Tűzfal konfigurálása (UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (átirányítás)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **Tipp**: A maximális biztonság érdekében korlátozza a 80-as és a 443-as port elérését kizárólag a Cloudflare IP-címeire. Lásd a [Speciális biztonság](#advanced-security) című részt.
+> **Tipp** : A maximális biztonság érdekében korlátozza a 80-as és 443-as portot csak Cloudflare IPs -re. A [Speciális biztonság](#6-advanced-security) szakasz konfigurálja a megbízható proxycímeket az nginxben, de nem korlátozza ezekhez a portokhoz való hozzáférést. Ezt a tűzfalkorlátozást külön alkalmazza.
 
 ---
 

@@ -4,16 +4,16 @@
 
 ---
 
-> **Ní ṣókí**: OmniRoute ń lo **SQLite pẹ̀lú ìkọ̀wé àkọsílẹ̀ WAL** gẹ́gẹ́ bí ibi ìpamọ́ àkọ́kọ́ rẹ̀, pẹ̀lú ìfipamọ́ **AES-256-GCM** fún àwọn ààyè ìsọfúnni tó ṣe pàtàkì nígbà tí wọ́n wà ní ìpamọ́. Ìtọ́sọ́nà yìí ṣàlàyé ètò schema, àwọn ìṣíkiri, àfẹ́yìntì/ìmúpadàbọ̀sípò, àti àwọn ìtọ́sọ́nà iṣẹ́.
+> **TL;DR** : OmniRoute**SQLite pẹlu WAL akọọlẹ** bi awọn jc re itaja, pẹlu**AES-256-GCM** ìsekóòdù ni isinmi fun kókó aaye. Itọsọna yii ni wiwa eto, awọn ijira, backup/recovery, ati awọn iwe ṣiṣe ṣiṣe.
 
-**Àwọn orísun:**
+**Awọn orisun:**
 
-- `src/lib/db/core.ts` — ẹyọ kan ṣoṣo + SCHEMA_SQL (àwọn tábìlì ìpìlẹ̀ 17)
-- `src/lib/db/migrationRunner.ts` — àwọn ìṣíkiri tó ní nọ́ńbà ẹ̀yà
-- `src/lib/db/migrations/` — àwọn fáìlì SQL 167 tó ní nọ́ńbà ẹ̀yà
-- `src/lib/db/encryption.ts` — àwọn ohun èlò ìrànlọ́wọ́ ìfipamọ́
-- `src/lib/db/backup.ts` — ìkójáde/ìkó wọlé àfẹ́yìntì
-- `src/lib/db/healthCheck.ts` — àyẹ̀wò ìlera
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (awọn tabili ipilẹ)
+- `src/lib/db/migrationRunner.ts` — versioned migrations
+- `src/lib/db/migrations/` — ti ikede SQL awọn faili
+- `src/lib/db/encryption.ts` — ìsekóòdù olùrànlọwọ
+- `src/lib/db/backup.ts` — afẹyinti export/import
+- `src/lib/db/healthCheck.ts` — ilera aisan
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Àgbékalẹ̀ Modulu Ìkápá
+## Ašẹ Module Architecture
 
-Básì dátà OmniRoute ní **àwọn modulu TypeScript ipele-òkè 110** nínú `src/lib/db/`. Modulu ìkápá kọ̀ọ̀kan:
+OmniRoute's database koodu ngbe ni oke-ipele TypeScript module ni `src/lib/db/`. Modulu agbegbe kọọkan:
 
-- Ní tábìlì pàtó kan tàbí jù bẹ́ẹ̀ lọ
-- Ṣe àgbéjáde àwọn iṣẹ́ CRUD tí a ti sọ irú wọn
-- Kì í fọwọ́ kan àwọn tábìlì modulu mìíràn láéláé
-- Lo `getDbInstance()` láti inú `core.ts` láti ráyè sí DB
+- Ti o ni ọkan tabi diẹ ẹ sii pato tabili
+- Awọn okeere ti tẹ awọn iṣẹ CRUD
+- Kò fọwọkan miiran module ká tabili
+- Nlo `getDbInstance()` lati `core.ts` lati wọle si DB naa
 
-### Àwọn Modulu DB Ipele-Òkè 110 Náà
+### Top-Level DB Modules
 
-OmniRoute ní **àwọn fáìlì TypeScript ipele-òkè 110** nínú `src/lib/db/`. Ní ìsàlẹ̀ ni àpẹẹrẹ díẹ̀ lára àwọn modulu pàtàkì; wo àkójọ àpótí-fáìlì fún àkójọ pípé:
+Ni isalẹ ni a iṣapẹẹrẹ ti mojuto modulu; wo itọsọna `src/lib/db/` fun atokọ pipe:
 
-| Modulu                  | Àwọn Tábìlì                                                    | Ojúṣe                                                                                |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `providers.ts`          | `provider_connections`                                         | Ìforúkọsílẹ̀ olùpèsè OAuth/API key àti àwọn ìwé-ẹ̀rí ìwọlé                             |
-| `models.ts`             | `key_value` (dátà model)                                       | Àwọn ìtumọ̀ model, agbára, àti ìṣirò owó                                              |
-| `combos.ts`             | `combos`                                                       | Àwọn àtòjọ ìṣàkóso ipa ọ̀nà combo àti bí a ṣe tò wọ́n                                  |
-| `apiKeys.ts`            | `api_keys`                                                     | Ìgbésí-ayé API key, àwọn scope, àti ìtọ́pinpin quota                                  |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Ìṣètò ètò àti ibi ìpamọ́ KV tí a jọ ń lò                                              |
-| `backup.ts`             | —                                                              | Àwọn iṣẹ́ àgbéjáde/àgbéwọlé afẹ́yinti                                                  |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Àwọn àtòjọ ìṣètò proxy àti àwọn òfin ìdarí ipa ọ̀nà                                   |
-| `prompts.ts`            | `prompt_templates`                                             | Àwọn àwòṣe prompt tí a lè tún lò àti ìṣàkóso ẹ̀yà                                     |
-| `webhooks.ts`           | `webhooks`                                                     | Àwọn ìforúkọsílẹ̀ webhook tí ìṣẹ̀lẹ̀ ń darí àti àwọn àkọsílẹ̀ wọn                        |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Ìkọ̀wé àyẹ̀wò fún ìbéèrè kọ̀ọ̀kan (àṣàyàn, ìwọ̀n gíga)                                    |
-| `domainState.ts`        | `domain_*` (tábìlì 5)                                          | Àwọn ìnáwó ìkápá, circuit breakers, lockouts, àwọn fallback chains, àti ìtàn iye owó |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Àwọn API key tí a fọwọ́ sí fún MCP/A2A                                                |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Ìtàn lílo quota                                                                      |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | So àwọn model pọ̀ mọ́ àwọn àiyipada combo                                              |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Ipò pípẹ́ tó jẹ́ ti CLI                                                                |
-| `encryption.ts`         | —                                                              | Àwọn olùrànlọ́wọ́ fún fífi ìpamọ́ sí àwọn field àti yíyọ ọ́ kúrò                         |
-| `readCache.ts`          | —                                                              | Cache inú-memory fún àwọn iṣẹ́ kíkà lọ́pọ̀lọpọ̀                                          |
-| `secrets.ts`            | `key_value` (àwọn àkọọlẹ̀ tí a fi ìpamọ́ sí)                     | Ìpamọ́ àwọn àṣírí tí a ti fi ìpamọ́ sí                                                 |
-| `stateReset.ts`         | —                                                              | Pa/tún ipò DB ṣe fún ìdánwò                                                          |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Àyíká session fún fífi iṣẹ́ lé agent lọ́wọ́                                             |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Ìtọ́pinpin lílo                                                                       |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Ìṣètò compression                                                                    |
+| Modulu                  | Awọn tabili                                                    | Ojuse                                                                                  |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | iforukọsilẹ bọtini olupese OAuth/API ati awọn iwe-ẹri                                  |
+| `models.ts`             | `key_value` (data awoṣe)                                       | Awọn asọye awoṣe, awọn agbara, idiyele                                                 |
+| `combos.ts`             | `combos`                                                       | Konbo afisona configs ati ibere                                                        |
+| `apiKeys.ts`            | `api_keys`                                                     | igbesi aye bọtini API, awọn aaye, ipasẹ ipin                                           |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Iṣeto eto ati ibi ipamọ KV pinpin                                                      |
+| `backup.ts`             | —                                                              | Afẹyinti export/import                                                                 |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Awọn atunto aṣoju ati awọn ofin ipa-ọna                                                |
+| `prompts.ts`            | `prompt_templates`                                             | Awọn awoṣe kiakia ti a tun lo, ti ikede                                                |
+| `webhooks.ts`           | `webhooks`                                                     | Awọn ṣiṣe alabapin webhook ti o ṣakoso iṣẹlẹ ati awọn akọọlẹ                           |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Gbigbasilẹ iṣayẹwo fun-kọọkan (aṣayan, iwọn didun giga)                                |
+| `domainState.ts`        | `domain_*`                                                     | Awọn iṣuna owo agbegbe, awọn fifọ iyika, awọn titiipa, awọn ẹwọn ipadabọ, itan idiyele |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Awọn bọtini API ti a ṣe funfun fun MCP/A2A                                             |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Lilo ipin-itan                                                                         |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Awọn awoṣe maapu lati kopọ awọn aiyipada                                               |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-pato ipo itẹramọṣẹ                                                                 |
+| `encryption.ts`         | —                                                              | Awọn oluranlọwọ fun awọn aaye encrypting/decrypting                                    |
+| `readCache.ts`          | —                                                              | Kaṣe iranti-iranti fun awọn ops ti o wuwo                                              |
+| `secrets.ts`            | `key_value` (awọn titẹ sii ti paroko)                          | Ti paroko ipamọ ipamọ                                                                  |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB ipinle fun igbeyewo                                                      |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Ipilẹ akoko fun handoff oluranlowo                                                     |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Titele lilo                                                                            |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | atunto funmorawon                                                                      |
 
-### Àwọn Ààlà Modulu
+### Module aala
 
-Òfin àgbékalẹ̀ pàtàkì kan ni pé: **àwọn modulu kì í ráyè sí tábìlì ara wọn ní tààrà**. Láti ṣiṣẹ́ pẹ̀lú dátà modulu mìíràn, ṣe àgbéwọlé iṣẹ́ náà láti inú modulu yẹn.
+Ofin ayaworan pataki kan:** modulu ko wọle si kọọkan miiran ká tabili taara** . Lati ṣiṣẹ pẹlu data module miiran, gbe iṣẹ naa wọle lati inu module yẹn.
 
 ```ts
-// ❌ ÀÌTỌ́: SQL tààrà láti inú modulu mìíràn
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ Ó TỌ́: lo iṣẹ́ modulu providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Àyẹ̀wò kóòdù ló ń mú kí a tẹ̀ lé òfin yìí — kò sí àyẹ̀wò static, ṣùgbọ́n a máa ń ṣàmì sí àwọn ìrúfin.
+Ofin yii ni imuse nipasẹ atunyẹwo koodu — ko si ayẹwo aimi, ṣugbọn awọn irufin jẹ aami.
 
 ---
 
-## Àwòrán Ìpilẹ̀ (tábìlì 17)
+## Eto ipilẹ
 
-`core.ts` ṣàlàyé àwọn tábìlì ìpilẹ̀ 17 inú `SCHEMA_SQL`. Ìṣípayá `001_initial_schema.sql` ló ṣẹ̀dá wọn, wọ́n sì jẹ́ àwòrán pàtàkì.
+`core.ts` n ṣalaye awọn tabili ipilẹ ni `SCHEMA_SQL` ati ṣẹda wọn nigbati o ṣii ibi ipamọ data, ṣaaju ki awọn iṣiwa to ṣiṣẹ. Iṣilọ `001_initial_schema.sql` nitorina ni igbasilẹ bi a ti lo tẹlẹ.
 
-### Àwọn Tábìlì Pàtàkì (tí a ṣẹ̀dá nínú ìṣípayá àkọ́kọ́)
+### mojuto Tables
 
-| Tábìlì                     | Ìdí rẹ̀                                  | Àwọn ọ̀wọ̀n pàtàkì                                                        |
-| -------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Àwọn ẹ̀rí ìdánimọ̀ olùpèsè (tí a paroko)  | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Àlàyé ìdarí node olùpèsè                | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Ibi ìpamọ́ KV gbogbogbòò                 | `namespace`, `key`, `value`                                             |
-| `combos`                   | Àwọn ìtumọ̀ àkójọpọ̀ ìdarí                | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Àwọn kọ́kọ́rọ́ API fún gateway             | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Metadata ibi ìpamọ́ dátà                 | `key`, `value`                                                          |
-| `usage_history`            | Àwọn àkọsílẹ̀ lílò ìbéèrè                | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Àkóónú ìbéèrè àti àwọn ìdáhùn           | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Àwọn àkọsílẹ̀ ìbéèrè proxy               | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Àwọn ẹ̀wọ̀n láti model sí olùpèsè         | `model`, `chain`                                                        |
-| `domain_budgets`           | Àwọn ìnáwó tí a yàn fún domain kọ̀ọ̀kan   | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Ìtàn àtúntò ìnáwó                       | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Títọpinpin iye owó fún domain kọ̀ọ̀kan    | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Ipò òpin-oṣùwọ̀n domain                  | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Ipò olùdáwọ́lé circuit fún domain kọ̀ọ̀kan | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Cache ìdáhùn LLM                        | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Àwọn àwòrán quota ìtàn                  | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Tabili                     | Idi                                    | Awọn ọwọn bọtini                                                        |
+| -------------------------- | -------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Awọn iwe-ẹri olupese (ti paroko)       | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Alaye ipa ọna olupese                  | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Gbogbogbo KV itaja                     | `namespace`, `key`, `value`                                             |
+| `combos`                   | Awọn itumọ konbo ipa-ọna               | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | awọn bọtini API fun ẹnu-ọna            | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Awọn metadata aaye data                | `key`, `value`                                                          |
+| `usage_history`            | Beere awọn igbasilẹ lilo               | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Beere awọn fifuye isanwo & awọn idahun | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Aṣoju ìbéèrè àkọọlẹ                    | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Awoṣe-si-olupese dè                    | `model`, `chain`                                                        |
+| `domain_budgets`           | Fun-ašẹ inawo inawo                    | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Itan atunto isuna                      | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Titọpa iye owo-ašẹ fun-ašẹ             | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Iwọn-ašẹ ipo-ipin                      | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Circuit fifọ ipinle fun ibugbe         | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM idahun kaṣe                        | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Awọn aworan iwoye ipin itan            | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API bọtini awọn awoṣe                  | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Àwọn Tábìlì Àfikún (tí àwọn ìṣípayá tó tẹ̀lé fi kún un)
+### Awọn tabili afikun (fikun nipasẹ awọn iṣikiri nigbamii)
 
-Àwọn ìṣípayá tó tẹ̀lé fi àwọn tábìlì bíi wọ̀nyí kún un:
+Awọn iṣiwa ti o tẹle fi awọn tabili kun bii:
 
-- `cli_tool_state` (ìṣípayá 011) — ipò irinṣẹ́ CLI
-- àwọn tábìlì `mcp_*` — àyẹ̀wò olupin MCP
-- àwọn tábìlì `a2a_*` — ipò iṣẹ́ A2A
-- àwọn tábìlì `usage_*` — títọpinpin lílò
-- àwọn tábìlì `plugin_*` — ètò plugin
-- `skill_executions` — ìtàn ìṣiṣẹ́ ọgbọ́n
-- àwọn tábìlì `memory_*` — ètò ìrántí
-- àwọn tábìlì `compression_*` — ètò ìpọ́pọ̀
-- àwọn tábìlì `webhook_*` — àkọsílẹ̀ ìfiránṣẹ́ webhook
-- àwọn tábìlì `acp_*` — Ìlànà Oníbàárà Agent
-- àwọn tábìlì `oneproxy_*` — ọjà 1proxy
-- `proxy_assignments` — àwọn ìsopọ̀ ààlà proxy
-- `detailed_call_artifacts` — metadata àwọn artifact àkọsílẹ̀ ìpè
-- `quota_alert_history` — àyẹ̀wò ìkìlọ̀ quota
-- `command_code_auth_sessions` — àwọn session OAuth Command Code
+- `cli_tool_state` (ijira 011) — CLI ipinle
+- `mcp_*` tabili — MCP se ayewo
+- `a2a_*` tabili — A2A ipinle iṣẹ-ṣiṣe
+- `usage_*` tabili — ipasẹ lilo
+- `plugin_*` tabili — itanna eto
+- `skill_executions` — olorijori ipaniyan itan
+- `memory_*` tabili — iranti eto
+- `compression_*` tabili — funmorawon eto
+- `webhook_*` tabili — webhook ifijiṣẹ log
+- `acp_*` tabili — Agent Client Protocol
+- `oneproxy_*` tabili — 1aṣoju ọjà
+- `proxy_assignments` — aṣoju dopin abuda
+- `detailed_call_artifacts` — ipe log artifacts metadata
+- `quota_alert_history` — kota gbigbọn se ayewo
+- `command_code_auth_sessions` — Òfin koodu OAuth igba
 
-Àkójọ kíkún àwọn tábìlì tó tó ~30+ wà nínú `src/lib/db/migrations/`.
+Akojọ kikun ti awọn tabili wa ni `src/lib/db/migrations/`.
 
 ---
 
@@ -577,18 +578,18 @@ Tí ó bá dá ohunkóhun mìíràn padà yàtọ̀ sí `ok`, **dá lílo databa
 
 ---
 
-## Ìmúpadàbọ̀sípò Lẹ́yìn Àjálù
+## Imularada Ajalu
 
-### Ìṣẹ̀lẹ̀ 1: Fáìlì WAL Sọnù
+### Oju iṣẹlẹ 1: WAL Faili Ti sọnu
 
-Fáìlì `-wal` kò sí, ṣùgbọ́n `-shm` àti DB àkọ́kọ́ ṣì pé:
+Faili `-wal` nsọnu ṣugbọn `-shm` ati DB akọkọ wa ni mimule:
 
 ```bash
-# Yóò mú ara rẹ̀ padà bọ̀ sípò nígbà tí a bá tún ṣí i
+# Recovers automatically on next open
 omniroute
 ```
 
-Tí SQLite kò bá lè mú ara rẹ̀ padà bọ̀ sípò:
+Ti SQLite ko ba le ṣe atunṣe laifọwọyi:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Ìṣẹ̀lẹ̀ 2: Fáìlì DB Àkọ́kọ́ Bàjẹ́
+### Oju iṣẹlẹ 2: Faili DB akọkọ ti bajẹ
 
-Mú un padà láti inú afẹ́yìntì:
+Mu pada lati afẹyinti:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` ń ṣe ìgbàsílẹ̀ péré fún àkójọpọ̀ `.tar.gz` kíkún láti inú olupin tí ń ṣiṣẹ́
-(`GET /api/db-backups/exportAll`, a nílò ẹ̀rí ìdánimọ̀ olùdarí); kò mú ohunkóhun padà bọ̀ sípò.
+`omniroute sync pull [outPath]` ṣe igbasilẹ iwe-ipamọ `.tar.gz` ni kikun lati ọdọ olupin ti nṣiṣẹ (`GET /api/db-backups/exportAll`, ijẹrisi oniṣẹ nilo); ko da nkankan pada.
 
-### Ìṣẹ̀lẹ̀ 3: Kọ́kọ́rọ́ Ìfipamọ́ Aṣírí Sọnù
+### Oju iṣẹlẹ 3: Ti sọnu bọtini fifi ẹnọ kọ nkan
 
-**Kò sí ọ̀nà láti mú un padà bọ̀ sípò** láìsí kọ́kọ́rọ́ náà. A kò lè ka àwọn ààyè tí a fi pamọ́ ní aṣírí. Fi gbogbo àwọn olùpèsè kún un lẹ́ẹ̀kan sí i pẹ̀lú ẹ̀rí ìdánimọ̀ tuntun.
+**Ko si imularada ṣee ṣe** laisi bọtini. Awọn aaye ti paroko ko ṣee ka. Tun-fi gbogbo awọn olupese kun pẹlu ọwọ pẹlu awọn iwe eri titun.
 
-> **Ìdínkù ewu**: Máa ṣe afẹ́yìntì kọ́kọ́rọ́ ìfipamọ́ aṣírí lọ́tọ̀ nígbà gbogbo, ó dára jù lọ nínú olùṣàkóso ọ̀rọ̀ aṣínà tàbí KMS.
+> **Idinku** : Ṣe afẹyinti bọtini fifi ẹnọ kọ nkan nigbagbogbo, ni pipe ni oluṣakoso ọrọ igbaniwọle tabi KMS.
 
-### Ìṣẹ̀lẹ̀ 4: Dísíkì Kún
+### Oju iṣẹlẹ 4: Disk ni kikun
 
-SQLite yóò dá àwọn àṣìṣe `SQLITE_FULL` padà. Ṣe ààyè sílẹ̀ lórí dísíkì, lẹ́yìn náà:
+SQLite yoo da awọn aṣiṣe `SQLITE_FULL` pada. Aaye disk ọfẹ, lẹhinna:
 
 ```bash
-# Ṣe checkpoint WAL láti dá ààyè sílẹ̀
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -720,9 +720,9 @@ Láti dènà èyí, máa kọ́kọ́ dán àwọn ìṣíkiri wò lórí ẹ̀d
 
 ---
 
-## Tún Wo
+## Wo Tun
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — àwọn tábìlì lílò
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — àbójútó ìlera
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — ìṣàn ìtújáde
-- Orísun: `src/lib/db/` (fáìlì 80+, ~25K LOC)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — awọn tabili lilo
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — ilera monitoring
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — itusilẹ sisan
+- Orisun: `src/lib/db/`

@@ -44,126 +44,123 @@ Ha a OmniRoute biztonsági rését fedezi fel, kérjük, felelősségteljesen je
 
 ## Biztonsági architektúra
 
-Az OmniRoute többrétegű biztonsági modellt valósít meg:
+A OmniRoute többrétegű biztonsági modellt valósít meg:
 
 ```
-Kérés → CORS → Authz-folyamat (osztályozás → szabályzatok → kikényszerítés)
-      → Védőkorlátok (PII-maszkoló, promptinjektálás, képfeldolgozási híd)
-      → Sebességkorlátozó → Megszakító → Várakozási idő → Modellzárolás → Szolgáltató
+Request → CORS → Authz pipeline (classify → policies → enforce)
+       → Guardrails (PII masker, prompt injection, vision bridge)
+       → Rate Limiter → Circuit Breaker → Cooldown → Model Lockout → Provider
 ```
 
-### 🔐 Hitelesítés és jogosultságkezelés
+### 🔐 hitelesítés és engedélyezés
 
-| Funkció                        | Megvalósítás                                                                                                                                                                                   |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Irányítópult-bejelentkezés** | Jelszóalapú hitelesítés JWT-tokenekkel (HttpOnly sütik)                                                                                                                                        |
-| **API-kulcsos hitelesítés**    | HMAC-aláírású kulcsok CRC-ellenőrzéssel                                                                                                                                                        |
-| **OAuth 2.0 + PKCE**           | A szolgáltatóspecifikus böngésző-/eszközalapú OAuth támogatás esetén PKCE-t használ; a csak importálható Devin hitelesítő adatok kezelése külön történik.                                      |
-| **Tokenfrissítés**             | Az OAuth-tokenek automatikus frissítése lejárat előtt                                                                                                                                          |
-| **Biztonságos sütik**          | `AUTH_COOKIE_SECURE=true` HTTPS-környezetekben                                                                                                                                                 |
-| **Authz-folyamat**             | Útvonal-osztályozás (PUBLIC / CLIENT_API / MANAGEMENT) — lásd: `docs/architecture/AUTHZ_GUIDE.md`                                                                                              |
-| **Útvonalvédelmi szintek**     | Háromszintű modell a felügyeleti útvonalakhoz (LOCAL_ONLY / ALWAYS_PROTECTED / MANAGEMENT) — lásd: `docs/security/ROUTE_GUARD_TIERS.md`                                                        |
-| **Manage-Scope MCP**           | A távoli `/api/mcp/*` hozzáférést `manage` hatókörű API-kulcsok védik; az `/api/cli-tools/runtime/*` továbbra is szigorúan csak visszacsatolási interfészen érhető el. Lásd: ROUTE_GUARD_TIERS |
-| **MCP-hatókörök**              | 32 részletes hatókör (read:health, write:combos, execute:completions stb.) — lásd: `docs/frameworks/MCP-SERVER.md`                                                                             |
+| Funkció                   | Végrehajtás                                                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Belépés a műszerfalra** | Jelszó alapú hitelesítés JWT tokenekkel (HttpOnly cookie-k)                                                                                          |
+| **API Key Auth**          | HMAC aláírt kulcsok CRC érvényesítéssel                                                                                                              |
+| **OAuth 2.0 + PKCE**      | Szolgáltató-specifikus browser/device OAuth PKCE használja, ahol támogatott; a csak importálható Devin hitelesítő adatokat külön kezeljük.           |
+| **Token frissítése**      | OAuth token automatikus frissítése a lejárat előtt                                                                                                   |
+| **Biztonságos cookie-k**  | `AUTH_COOKIE_SECURE=true` HTTPS környezetekhez                                                                                                       |
+| **Authz Pipeline**        | Útvonal osztályozás (PUBLIC / CLIENT_API / MANAGEMENT) — lásd `docs/architecture/AUTHZ_GUIDE.md`                                                     |
+| **Útvonalőrségi szintek** | 3-szintű modell a kezelési útvonalakhoz (LOCAL_ONLY / ALWAYS_PROTECTED / MANAGEMENT) — lásd `docs/security/ROUTE_GUARD_TIERS.md`                     |
+| **Manage-Scope MCP**      | Távoli `/api/mcp/*` hozzáférés API kulcsokkal, `manage` hatókörrel; `/api/cli-tools/runtime/*` szigorú visszacsatolású marad. Lásd ROUTE_GUARD_TIERS |
+| **MCP Scopes**            | Granuláris hatókörök (read:health, write:combos, execute:completions stb.) — lásd `docs/frameworks/MCP-SERVER.md`                                    |
 
-### 🛡️ Tárolt adatok titkosítása
+### 🛡️ titkosítás nyugalmi állapotban
 
-Az SQLite-ban tárolt összes érzékeny adat **AES-256-GCM** használatával, scrypt kulcsszármaztatással van titkosítva:
+SQLite ban tárolt összes érzékeny adat titkosítva van**AES-256-GCM** scrypt kulcs származtatással:
 
-- API-kulcsok, hozzáférési tokenek, frissítési tokenek és azonosító tokenek
-- Verziózott formátum: `enc:v1:<iv>:<ciphertext>:<authTag>`
-- Közvetlen továbbítási mód (egyszerű szöveg), ha a `STORAGE_ENCRYPTION_KEY` nincs beállítva
+- API kulcsok, hozzáférési tokenek, frissítési tokenek és ID tokenek
+- Verziós formátum: `enc:v1:<iv>:<ciphertext>:<authTag>`
+- Passthrough mód (sima szöveg), ha `STORAGE_ENCRYPTION_KEY` nincs beállítva
 
 ```bash
-# Titkosítási kulcs létrehozása:
+# Generate encryption key:
 STORAGE_ENCRYPTION_KEY=$(openssl rand -hex 32)
 ```
 
-### 🛡️ Védőkorlát-keretrendszer
+### 🛡️ Guardrails Framework
 
-Az OmniRoute egy menet közben újratölthető **védőkorlát-nyilvántartást** (`src/lib/guardrails/`) tartalmaz, amelyben 3 beépített védőkorlát található prioritás szerint rendezve:
+A OmniRoute melegen újratölthetőt szállít** védőkorlátok nyilvántartása** (`src/lib/guardrails/`) 3 beépített védőkorláttal, prioritás szerint rendezve:
 
-| Védőkorlát         | Prioritás | Cél                                                                                                          |
-| ------------------ | --------- | ------------------------------------------------------------------------------------------------------------ |
-| `vision-bridge`    | 5         | A képfeldolgozást nem támogató modellek összekapcsolása képtudatos leírásokkal; SSRF-védelem a kép-URL-ekhez |
-| `pii-masker`       | 10        | Hívás előtti és utáni PII-kitakarás (e-mail-címek, telefonszámok, CPF, CNPJ, bankkártyaadatok, SSN)          |
-| `prompt-injection` | 20        | Felülírási, szerepeltérítési, jailbreak- és adatszivárgási minták észlelése                                  |
+| Védőkorlát         | Prioritás | Cél                                                                               |
+| ------------------ | --------- | --------------------------------------------------------------------------------- |
+| `vision-bridge`    | 5         | Képérzékeny leírásokkal áthidalja a nem látásmodelleket; SSRF védelem URLs képhez |
+| `pii-masker`       | 10        | + hívás előtti PII szerkesztés (e-mailek, telefon, CPF, CNPJ, hitelkártyák, SSN)  |
+| `prompt-injection` | 20        | Érzékeli override/role-hijack/jailbreak/leak mintákat                             |
 
-Az egyéni védőkorlátok a `registerGuardrail(new MyGuardrail())` használatával regisztrálhatók. A modell nyitott hibakezelést alkalmaz (a kivételek soha nem blokkolják a forgalmat). Kérésenkénti letiltás az `x-omniroute-disabled-guardrails` fejléc használatával. → Lásd: [`docs/security/GUARDRAILS.md`](docs/security/GUARDRAILS.md).
+Egyedi védőkorlátok regisztrálása `registerGuardrail(new MyGuardrail())` keresztül. A modell hibamentes (a kivételek soha nem blokkolják a forgalmat). Kérelemenkénti leiratkozás `x-omniroute-disabled-guardrails` fejlécen keresztül. → Lásd [`docs/security/GUARDRAILS.md`](docs/security/GUARDRAILS.md).
 
-### 🧠 Promptinjektálás elleni védelem
+### 🧠 Prompt Injection Guard
 
-Bevált gyakorlatokon alapuló heurisztikus köztes szoftver, amely észleli a promptinjektálási mintákat az LLM-kérésekben.
-**Nem teljes körű promptinjektálás elleni tűzfal** — téves pozitív (ártalmatlan
-személyiség-/szerepjáték-promptok) és téves negatív eredményeket (leetspeak, szóközök, nem angol nyelvű minták) is adhat.
+A legjobb heurisztikus köztes szoftver, amely észleli LLM kérések azonnali befecskendezési mintáit.** Nem egy teljes azonnali befecskendezési tűzfal** — téves pozitív (jóindulatú persona/RPG prompt) és hamis negatív (leetspeak, térköz, nem angol minták) produkálására képes.
 
-| Mintatípus           | Súlyosság | Példa                                              |
-| -------------------- | --------- | -------------------------------------------------- |
-| Rendszer felülírása  | Magas     | "hagyj figyelmen kívül minden korábbi utasítást"   |
-| Szerepeltérítés      | Közepes   | "mostantól DAN vagy, bármit megtehetsz"            |
-| Elválasztóinjektálás | Magas     | Kódolt elválasztók a kontextushatárok áttöréséhez  |
-| DAN/Jailbreak        | Közepes   | Ismert jailbreak-promptminták                      |
-| Utasításszivárgás    | Magas     | "mutasd meg a rendszerpromptodat"                  |
-| Kódolásos megkerülés | Közepes   | base64/rot13/hex dekódolás + utasítási kulcsszavak |
+| Minta típusa            | Súlyosság | Példa                                                |
+| ----------------------- | --------- | ---------------------------------------------------- |
+| Rendszer felülbírálása  | Magas     | "figyelmen kívül hagyja az összes korábbi utasítást" |
+| Eltérítő szerep         | Közepes   | "Most DAN vagy, bármit megtehetsz"                   |
+| Határoló befecskendezés | Magas     | Kódolt elválasztók a kontextushatárok áttörésére     |
+| DAN/Jailbreak           | Közepes   | Ismert jailbreak prompt minták                       |
+| Utasítás Szivárgás      | Magas     | "mutasd meg a rendszerkérőd"                         |
+| Evasion kódolása        | Közepes   | base64/rot13/hex dekódolja + utasítás kulcsszavait   |
 
-`block` módban csak a **Magas** súlyosságú észlelések lesznek blokkolva. A közepes súlyosságú
-kategóriák naplózásra kerülnek, de a `sanitizeRequest` soha nem blokkolja őket.
+Csak** Magas** a súlyossági észlelések blokkolva vannak `block` módban. A közepes súlyosságú családokat `sanitizeRequest` naplózza, de soha nem blokkolja.
 
-Konfigurálja az irányítópulton (Beállítások → Biztonság) vagy a `.env` fájlban:
+Konfigurálás az irányítópulton (Settings → Security) vagy `.env` keresztül:
 
 ```env
 INPUT_SANITIZER_ENABLED=true
-INPUT_SANITIZER_MODE=block    # warn | block (injektálási szabályzat; az örökölt "redact" nem távolítja el az injektált szöveget)
-INPUT_SANITIZER_BLOCK_THRESHOLD=high  # high (alapértelmezett) | medium | low — block módban az ezen a szinten vagy e fölött lévő súlyosságok blokkolva lesznek
+INPUT_SANITIZER_MODE=block    # warn | block (injection policy; legacy "redact" does not strip injection text)
+INPUT_SANITIZER_BLOCK_THRESHOLD=high  # high (default) | medium | low — severities at/above this are blocked in block mode
 ```
 
-### 🔒 Személyes adatok kitakarása
+### 🔒 PII szerkesztés
 
-A személyazonosításra alkalmas adatok automatikus észlelése és opcionális kitakarása:
+A személyazonosításra alkalmas adatok automatikus felismerése és opcionális szerkesztése:
 
-| Személyes adat típusa | Minta                 | Helyettesítés      |
-| --------------------- | --------------------- | ------------------ |
-| E-mail                | `user@domain.com`     | `[EMAIL_REDACTED]` |
-| CPF (Brazília)        | `123.456.789-00`      | `[CPF_REDACTED]`   |
-| CNPJ (Brazília)       | `12.345.678/0001-00`  | `[CNPJ_REDACTED]`  |
-| Bankkártya            | `4111-1111-1111-1111` | `[CC_REDACTED]`    |
-| Telefonszám           | `+55 11 99999-9999`   | `[PHONE_REDACTED]` |
-| SSN (USA)             | `123-45-6789`         | `[SSN_REDACTED]`   |
+| PII típus       | Minta                 | Csere              |
+| --------------- | --------------------- | ------------------ |
+| Email           | `user@domain.com`     | `[EMAIL_REDACTED]` |
+| CPF (Brazília)  | `123.456.789-00`      | `[CPF_REDACTED]`   |
+| CNPJ (Brazília) | `12.345.678/0001-00`  | `[CNPJ_REDACTED]`  |
+| Hitelkártya     | `4111-1111-1111-1111` | `[CC_REDACTED]`    |
+| Telefon         | `+55 11 99999-9999`   | `[PHONE_REDACTED]` |
+| SSN (US)        | `123-45-6789`         | `[SSN_REDACTED]`   |
 
 ```env
-PII_REDACTION_ENABLED=true   # a kérésekben található személyes adatok átírása; az INPUT_SANITIZER_MODE beállítástól független
-PII_RESPONSE_SANITIZATION=true  # opcionális: kitakarja a személyes adatokat az ügyfeleknek visszaküldött szolgáltatói válaszokban
+PII_REDACTION_ENABLED=true   # request PII rewrite; independent of INPUT_SANITIZER_MODE
+PII_RESPONSE_SANITIZATION=true  # optional: redact PII in provider responses returned to clients
 ```
 
-### 🌐 Hálózati biztonság
+### 🌐 Network Security
 
-| Funkció                            | Leírás                                                                                                      |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **CORS**                           | Explicit, eltérő eredetű tartományok engedélyezési listája (`CORS_ALLOWED_ORIGINS`; örökölt: `CORS_ORIGIN`) |
-| **IP-szűrés**                      | IP-tartományok engedélyezési és tiltólistája az irányítópulton                                              |
-| **Sebességkorlátozás**             | Szolgáltatónkénti sebességkorlátok automatikus visszaléptetéssel                                            |
-| **Terhelési roham elleni védelem** | Mutex + kapcsolatonkénti zárolás akadályozza meg a sorozatos 502-es hibákat                                 |
-| **TLS-ujjlenyomat**                | Böngészőszerű TLS-ujjlenyomat utánzása a botészlelés csökkentésére                                          |
-| **CLI-ujjlenyomat**                | Szolgáltatónkénti fejléc-/törzssorrend a natív CLI-aláírások utánzásához                                    |
+| Funkció                       | Leírás                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------ |
+| **CORS**                      | Explicit, több eredetű engedélyezési lista (`CORS_ALLOWED_ORIGINS`; örökölt `CORS_ORIGIN`) |
+| **IP szűrés**                 | Allowlist/blocklist IP tartományok a műszerfalon                                           |
+| **Rate Limiting**             | Szolgáltatónkénti díjkorlátok automatikus visszalépéssel                                   |
+| **Mennydörgésellenes csorda** | A Mutex + csatlakozásonkénti reteszelés megakadályozza az 502-es kaszkádolást              |
+| **TLS ujjlenyomat**           | Böngészőszerű TLS ujjlenyomat-hamisítás a botfelismerés csökkentése érdekében              |
+| **CLI ujjlenyomat**           | Szolgáltatónkénti header/body rendezés a natív CLI aláírásoknak megfelelően                |
 
-### 🔌 Hibatűrés és rendelkezésre állás
+### 🔌 rugalmasság és elérhetőség
 
-| Funkció                          | Leírás                                                                                     |
-| -------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Megszakító**                   | 3 állapotú (Zárt → Nyitott → Félig nyitott), szolgáltatónként, SQLite-adatbázisban tárolva |
-| **Kérések idempotenciája**       | 5 másodperces deduplikációs időablak az ismétlődő kérésekhez                               |
-| **Exponenciális visszaléptetés** | Automatikus újrapróbálkozás növekvő késleltetésekkel                                       |
-| **Állapot-irányítópult**         | A szolgáltatók állapotának valós idejű figyelése                                           |
+| Funkció                       | Leírás                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| **Áramköri megszakító**       | 3-állapotú (Zárt → Nyitott → Félig Nyitott) szolgáltatónként, SQLite-perzisztált |
+| **Idempotencia kérése**       | 5 másodperces dedup ablak a duplikált kérésekhez                                 |
+| **Exponenciális visszalépés** | Automatikus újrapróbálkozás növekvő késleltetéssel                               |
+| **Egészségügyi irányítópult** | Valós idejű szolgáltatói állapotfigyelés                                         |
 
-### 📋 Megfelelőség
+### 📋 megfelelőség
 
-| Funkció                | Leírás                                                              |
-| ---------------------- | ------------------------------------------------------------------- |
-| **Naplómegőrzés**      | Automatikus törlés `CALL_LOG_RETENTION_DAYS` nap után               |
-| **Naplózás letiltása** | Az API-kulcsonkénti `noLog` jelző letiltja a kérések naplózását     |
-| **Auditnapló**         | Az adminisztratív műveletek nyomon követése az `audit_log` táblában |
-| **MCP-audit**          | SQLite-alapú auditnaplózás minden MCP-eszközhíváshoz                |
-| **Zod-validáció**      | Minden API-bemenet ellenőrzése Zod v4-sémákkal a modul betöltésekor |
+| Funkció               | Leírás                                                               |
+| --------------------- | -------------------------------------------------------------------- |
+| **Napló megtartása**  | Automatikus tisztítás `CALL_LOG_RETENTION_DAYS` után                 |
+| **No-Log Opt-out**    | API kulcsonkénti `noLog` jelző letiltja a kérések naplózását         |
+| **Ellenőrzési napló** | `audit_log` táblázatban nyomon követett adminisztratív műveletek     |
+| **MCP Audit**         | SQLite által támogatott naplózás minden MCP eszközhíváshoz           |
+| **Zod Érvényesítés**  | Minden API bemenet Zod v4 sémákkal érvényesítve a modul betöltésekor |
 
 ---
 

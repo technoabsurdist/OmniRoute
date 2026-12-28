@@ -39,25 +39,42 @@ GLM 5.3 基本模型和`glm-5.3-{low,high,max}`具有显式`supportsVision:false
 1. 如果目标模型已经支持视觉，则跳过（除非它出现在强制桥列表`isVisionBridgeForcedModel`中）。
 2. 通过`extractImageParts(messages)` (`visionBridgeHelpers.ts`) 提取图像部分，委托给**统一媒体检测器**`open-sse/utils/mediaParts.ts` —的`detectMediaParts()`与组合兼容性过滤器共享单一事实来源。提取被列入`replaceImageParts`可以拼接回来的形状（提取↔替换合约）： OpenAI `image_url`、 Anthropic base64 `source.type:"base64"`、 Anthropic URL `source.type:"url"`和 Responses API `input_image`。嵌套在Claude代码`tool_result.content`和响应工具输出中的匹配图像也会被提取并替换到其原始路径；仅指示符形状是组合过滤器材料，不会被提取。如果没有找到则跳过。
 3. 通过`resolveVisionBridgeRuntimeSettings()` (`src/shared/constants/modalityBridgeDefaults.ts`) 解析运行时配置：新的`modalityBridge*`设置键 win；遗留的`visionBridge*`密钥仍然是**单周期回退**（回滚窗口）。当桥被禁用时，在任何媒体遍历之前跳过。
-4. 模式选择器（`modalityBridgeVisionMode`，见下表）决定重新路由与描述。重新路由返回`modifiedPayload`仅交换`model` ，加上元`{ rerouted, fromModel, toModel, imagesKept }`。当`auto/vision`请求在自动或重新路由模式下解析回`auto/vision`时，所选模型会收到原始图像。路由器需要所选模型和任何回退（包括连接默认选择的模型）上的本机映像支持。对于远程图像URL，路由器将第三方 Claude 格式传输和MiniMax代码视为仅内联，并且可以尝试支持 URL 的后备。 Anthropic自己的API可以直接接收URL 。显式描述模式仍然使用标题路径。
-5. 描述路径：在`maxImages`上捕获图像，编写任务感知提示，查阅描述缓存，调用视觉模型**并联**(`Promise.allSettled`)，并在其位置注入`[Image N]: <description>`文本部分。失败的描述会产生`null`：为unknown/vision-capable目标（#4012）保留原始图像，但是**已确认的纯文本直接目标**或者零视觉组合为每个未描述的图像获取显式的`(unavailable — no vision-capable provider connected)`文本存根，包括部分失败和超出描述调用上限 (#17069) 的图像。现有的全部失败的组合描述后备仍然存在（#8430）。
-6. 返回`modifiedPayload` +元（`imagesProcessed`、 `descriptions`、 `processingTimeMs`、 `visionModel`）。
+4. 内置`auto`路由由路由本身的规则决定：请参阅[`auto`路由上的图像](#images-on-an-auto-route)。
+5. 对于任何其他模型，模式选择器（`modalityBridgeVisionMode`，见下表）决定重新路由与描述。重新路由返回`modifiedPayload`仅交换`model` ，加上元`{ rerouted, fromModel, toModel, imagesKept }`。
+6. 描述路径：在`maxImages`上捕获图像，编写任务感知提示，查阅描述缓存，调用视觉模型**并联**(`Promise.allSettled`)，并在其位置注入`[Image N]: <description>`文本部分。失败的描述会产生`null`：为unknown/vision-capable目标（#4012）保留原始图像，但**已确认的纯文本直接目标**或者零视觉组合为每个未描述的图像获取显式的`(unavailable — no vision-capable provider connected)`文本存根，包括部分失败和超出描述调用上限 (#17069) 的图像。现有的全部失败的组合描述后备仍然存在（#8430）。
+7. 返回`modifiedPayload` +元（`imagesProcessed`、 `descriptions`、 `processingTimeMs`、 `visionModel`）。
 
 #### 模式选择器 (`modalityBridgeVisionMode`)
 
 | 模式       | 默认 | 行为                                                                                                                                                                                   |
 | ---------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auto`     | ✔    | 传统启发式，未受影响（#6640/#7204）：非组合/`auto/`模型重新路由到最佳视觉模型，除非原始模型已经具有可用的凭据（然后描述）；组合目标总是描述。                                          |
+| `auto`     | ✔    | 传统启发式，未受影响（#6640/#7204）：非组合模型重新路由到最佳视觉模型，除非原始模型已经具有可用的凭据（然后描述）；组合目标总是描述。                                                  |
 | `describe` |      | 始终描述—重新路由块被完全跳过；用户选择的模型总是会回答。                                                                                                                              |
 | `reroute`  |      | 强制重新路由：绕过 keep-credentialed-model 防护。改道——**目标**当不存在可用的视觉目标时，Credential Guard 仍然应用— ，桥会阻止并显示明显的错误，而不是描述或发送原始图像到纯文本目标。 |
 
-强制模式短路**前**自动启发式运行； `auto`行为与pre-PR-1护栏字节相同。
+强制模式短路**前**自动启发式运行。
+
+#### `auto`路线上的图像
+
+对内置`auto`路由或别名的请求的图像遵循其文本请求遵循的规则 (`src/sse/handlers/chat/autoRouteImages.ts`)： API密钥在那里排除的帐户、密钥可能使用的帐户和模型、 `hidePaidModels`、 `freeAccessPolicy`、模型可见性列表、 `excludeTosAvoid`和路由的成本层 (`free`、 `subscription`、 `thrifty`、 `cheap`、 `floor`)。
+
+- **该路线有一个允许读取图像的模型**（始终适用于`auto/vision`）：请求保留其图像，并且只有那些模型可以回答它，包括后备。对于远程图像URL，第三方 Claude 格式传输和MiniMax代码仅视为内联，因此支持 URL 的后备可以应答。 Anthropic自己的API接收URL。
+- **路线模型只读文本**，就像`auto/qwen`中带有单个纯文本Qwen一样：通过相同规则的视觉模型描述图像和路线答案。当规则允许时， `modalityBridgeVisionModel`中的模型首先运行，然后是`PREFERRED_IMAGE_DESCRIBERS`中的模型，然后按路由顺序排列其他提供者，最后是列出的提供者的其他模型。在具有成本层的路线上，免费模型和订阅模型紧随配置模型之后。模型和帐户最多可进行 3 次尝试，每次尝试都会保留在为其选择的帐户上。描述者不必与路线的类别或系列相匹配。
+- **没有允许的模型读取图像：**没有什么可以带走他们。请求继续不变，并带有 meta `{ skipped: true, reason: "no_permitted_vision_model" }`。
+
+`describe`模式描述图像，即使路由可以读取它们。 `reroute`模式、 `visionBridgeRerouteTextOnly`和工具结果内的图像使路线答案使用允许的视觉模型而不是其自己的模型。该路由保留其名称，以及密钥所拥有的帐户和权限。在`reroute`模式下，没有允许的视觉模型的路由会拒绝HTTP 400 的请求。
+
+#### 描述模型选择（`visionBridgeDescribers.ts`）
+
+当其提供者具有可用连接时，首先调用配置的模型（`modalityBridgeVisionModel`或默认模型）。如果没有，桥接器会自行选择一个模型： OpenAI和Anthropic提供`PREFERRED_IMAGE_DESCRIBERS`中为其列出的模型，最便宜的首先提供，而任何其他提供者都提供其所有视觉模型。无法访问所列模型的OpenAI或Anthropic帐户也可以提供其所有视觉模型。视频帧遵循相同的选择。重新路由不会，因为模型会回答整个请求。
+
+当调用失败时，桥接器会尝试为该提供程序列出的模型，然后尝试列出的另一个提供程序（如果已连接），并在那里停止：每个图像最多调用 3 次。连续两次调用失败后，列出的模型将被视为失败；被拒绝的图像或客户端取消的请求不计算在内。仅限于某些连接的API密钥调用仅计入该密钥。虽然列出的提供者提供的所有内容都失败了，但图像会转到任何其他连接的提供者。不需要帐户的提供者（例如本地CLI）仅在操作员连接或未连接列出的提供者时才会获取图像。密钥被拒绝的连接不算作已连接。失败的模型会在回答时或五分钟后恢复其位置。
 
 #### API 密钥范围 (`visionBridgeKeyScope.ts`)
 
 当调用者的API密钥限制`allowedConnections`、配额池 (`allowedQuotas`) 或模型 (`allowedModels` / `blockedModels` / `modelAccessMode: "restricted"` / `disableNonPublicModels`) 时，桥接器仅在密钥可能使用的连接上选择重新路由并描述密钥可能使用的模型。然后，描述调用始终使用`x-omniroute-self-loop-key-id`标头进行OmniRoute自循环，因此接收聊天请求会再次强制执行该密钥的连接和模型策略。 `enforceApiKeyPolicy()`仅尊重该标头和自环承载，因此它只能缩小访问范围，并且拒绝无法解析的 id。
 
-如果密钥不允许使用视觉模型，则**已确认的纯文本目标**使用明确的HTTP 400 在本地拒绝图像请求，而不是将图像字节转发到无能力的上游 (#17069)。对于具有未知或本机视觉功能的目标，描述路径保留其先前的故障打开行为（meta `{ skipped: true, reason: "no_permitted_vision_model" }`）。没有密钥的请求以及没有这些限制的密钥的行为与以前完全相同。
+如果密钥不允许使用视觉模型，则**已确认的纯文本目标**使用明确的HTTP 400 在本地拒绝图像请求，而不是将图像字节转发到无能力的上游 (#17069)。对于具有未知或本机视觉功能的目标，描述路径保留其之前的故障打开行为（meta `{ skipped: true, reason: "no_permitted_vision_model" }`）。没有密钥的请求以及没有这些限制的密钥的行为与以前完全相同。
 
 #### 任务感知描述提示（`modalityBridgeVisionTaskAware`）
 
@@ -101,9 +118,9 @@ GLM 5.3 基本模型和`glm-5.3-{low,high,max}`具有显式`supportsVision:false
 
 专用仪表板页面是`/dashboard/settings/modality-bridge`。其 URL 可寻址`Vision`、 `Audio`和`Video`选项卡在切换`tab`值时保留查询参数。 Vision 选项卡公开启用、模式、模型选择（包括自动默认值）、任务感知提示、高级timeout/image/description-length/cache限制、运行时计数器和受保护的示例请求。 “音频”选项卡也是实时的：它公开支持、具有自动功能的仅 STT 模型选择器、 timeout/max-clip限制、音频计数器和`input_audio`样本测试。 “视频”选项卡具有功能性：它报告FFmpeg/ffprobe运行时状态—四种显式UI状态之一（探测正在运行或无法完成时的`unknown` 、客户端跳过探测的非环回仪表板主机上的`restricted` 、探测到并确认丢失后的`unavailable` ，或带有FFmpeg/ffprobe版本的`available` ） —保留enable/model/frame/video/timeout限制，将模型选择器过滤为支持视觉的模型，并公开视频计数器。
 
-之前AI设置下的Vision Bridge卡是新页面的兼容性链接；它不再拥有该表格的第二份副本。媒体提供者还将图像到文本和语音到文本工作流程链接到相应的模态桥选项卡，而无需删除现有的语音到文本游乐场。
+之前AI设置下的Vision Bridge卡是新页面的兼容链接；它不再拥有该表格的第二份副本。媒体提供者还将图像到文本和语音到文本工作流程链接到相应的模态桥选项卡，而无需删除现有的语音到文本游乐场。
 
-**Self-loop admission bypass:** when the describe call routes through OmniRoute's own `/v1` self-loop (non-standard provider model), the sub-request sends `x-omniroute-admission-bypass: internal` and is authenticated with the resolved self-loop credential — the local `sk_omniroute` sentinel in local mode, or the operator-configured `OMNIROUTE_API_KEY` / `ROUTER_API_KEY` env key (#1350) so `REQUIRE_API_KEY=true` deployments can still run the describe call. The bypass is only honored for those exact credentials, so external clients cannot use the header to skip admission.
+**自环准入旁路：**当描述调用通过OmniRoute自己的`/v1`自循环（非标准提供者模型，或者环境中没有密钥的OpenAI或Anthropic模型）路由时，子请求发送`x-omniroute-admission-bypass: internal`并使用解析的自循环凭证—本地模式下的本地`sk_omniroute`哨兵或操作员配置的`OMNIROUTE_API_KEY` / `ROUTER_API_KEY` env 密钥 (#1350) 进行身份验证，因此`REQUIRE_API_KEY=true`部署仍然可以运行描述调用。仅对那些确切的凭据才允许绕过，因此外部客户端无法使用标头来跳过准入。
 
 旧版默认值位于`src/shared/constants/visionBridgeDefaults.ts`中；新的mode/task-aware/cache默认值和设置解析器位于`src/shared/constants/modalityBridgeDefaults.ts`中。护栏公开了`deps`构造函数选项，因此测试可以注入伪造的`getSettings`和`callVisionModel`实现。
 
@@ -113,13 +130,13 @@ GLM 5.3 基本模型和`glm-5.3-{low,high,max}`具有显式`supportsVision:false
 
 流动：
 
-1. 通过`getResolvedModelCapabilities()`解析`supportsAudio` 。显式的提供者注册表元数据获胜，然后是静态模型元数据，然后是同步的`modalities_input`。没有`audio`的声明输入列表是`false`；没有能力证据仍然存在`null`。 `false`和`null`都激活保守桥，而`true`绕过它。
-2. 解析`modalityBridgeAudio*`设置并通过共享`detectMediaParts()`检测器从每条消息中提取可拼接的顶级音频部分。支持的线形状为OpenAI `input_audio`、 `audio_url`和`source.media_type: "audio/*"`。检测到嵌套音频以进行路由，但不会被拼接路径删除。工作的上限为`modalityBridgeAudioMaxClips`； later parts stay untouched.
+1. 通过`getResolvedModelCapabilities()`解析`supportsAudio` 。显式提供者注册表元数据获胜，然后是静态模型元数据，然后是同步`modalities_input`。没有`audio`的声明输入列表是`false`；没有能力证据仍然存在`null`。 `false`和`null`都激活保守桥，而`true`绕过它。
+2. 解析`modalityBridgeAudio*`设置并通过共享`detectMediaParts()`检测器从每条消息中提取可拼接的顶级音频部分。支持的线形状为OpenAI `input_audio`、 `audio_url`和`source.media_type: "audio/*"`。检测到嵌套音频以进行路由，但不会被拼接路径删除。工作的上限为`modalityBridgeAudioMaxClips`；后面的部分保持不变。
 3. 尊重已配置的`provider/model`，或让`selectAudioBridgeModel()`按稳定的目录顺序遍历`AUDIO_TRANSCRIPTION_PROVIDERS`并选择具有可用的活动提供者凭证的第一个模型。
 4. `callAudioTranscription()`将base64/data-URI音频转换为多部分`file`，或通过具有DNS固定和 25 MB绑定的仅限公共出站防护下载远程`audio_url` 。然后，它POSTs文件并选择模型到本地`/v1/audio/transcriptions`自循环，并使用`resolveSelfLoopBearer()`进行身份验证。现有的转录路由执行正常的凭证查找、 cooldown/rate-limit处理和提供者调度。
 5. 成功的调用将其部分替换为`[Audio N]: <transcript>`。使用`Promise.allSettled`运行的调用：单个故障保留原始音频部分（#4012合约）。如果每次调用都失败并且目标被证明为`supportsAudio === false`，则这些部分将变成`[Audio N]: (unavailable — no STT provider connected)` （#8430合约）。对于未知目标（`null`），全部失败结果保持不变。没有可用STT凭证的经过验证的纯文本目标会接收相同的显式存根，而不发出网络调用。
 
-成功的转录使用进程范围的 Modality Bridge LRU/TTL缓存。密钥结合了音频参考、稳定的`audio-transcription`操作标签、以及选定的STT模型；失败永远不会被缓存。音频尝试更新共享`bridged`、 `cacheHits`、 `failures`和`lastUsedAt`计数器。 Transformed responses carry `x-omniroute-modality-bridge: audio->text;model=<sttModel>;parts=<n>`;未触及的请求不会接收音频桥段。
+成功的转录使用进程范围的 Modality Bridge LRU/TTL缓存。密钥结合了音频参考、稳定的`audio-transcription`操作标签、以及选定的STT模型；失败永远不会被缓存。音频尝试更新共享`bridged`、 `cacheHits`、 `failures`和`lastUsedAt`计数器。转换后的响应带有`x-omniroute-modality-bridge: audio->text;model=<sttModel>;parts=<n>`；未触及的请求不会接收音频桥段。
 
 运行时设置由 DB 支持并经过 Zod 验证：
 
@@ -132,7 +149,7 @@ GLM 5.3 基本模型和`glm-5.3-{low,high,max}`具有显式`supportsVision:false
 
 共享缓存仍然由`modalityBridgeCacheEnabled`、 `modalityBridgeCacheTtlMinutes`和`modalityBridgeCacheMaxEntries`控制。
 
-### Video Bridge (`videoBridge.ts`, `videoBridgePipeline.ts`)
+### 视频桥（`videoBridge.ts`、 `videoBridgePipeline.ts`）
 
 在调用没有已知本机视频支持的目标之前，拦截 Chat Completions `messages`和 Responses API `input`中的顶级视频部分。支持的形状有`input_video`、 `video_url`、 `video_source`、 HTTPS URLs和`data:video/*;base64,...`数据URIs。文本中的纯文件名不会被视为视频。
 
@@ -140,7 +157,7 @@ GLM 5.3 基本模型和`glm-5.3-{low,high,max}`具有显式`supportsVision:false
 
 公共`/v1`请求路径从不导入或调用子流程。远程视频下载50 MiB绑定；内联 Base64 视频具有保守的 36 MiB解码每个视频上限，因此model/messages/framing信封可以保留在 50 MiB的公共JSON请求准入限制内。在分配之前检查内联长度和解码大小估计。初始远程URL和每个重定向都需要HTTPS ，使用现有的仅限公共出站防护和DNS固定。然后，字节穿过确切的内部`POST /api/modality-bridge/video/extract`代理边界。该路由既是`LOCAL_ONLY`又是`SPAWN_CAPABLE`，仅接受每个进程经过身份验证的可信环回请求，并且从不接受URL、文件系统路径、可执行文件或参数列表。 API正文大小管道和处理程序的增量正文读取器独立强制执行 50 个MiB代理输入上限。它的有界队列一次运行一个提取，允许四个挂起作业，并将挂起输入上限为 100 MiB。
 
-在broker内部， `ffprobe`读取一个私有的本地文件；固定格式允许列表不包括播放列表和清单格式。对于允许的 MOV 系列容器，默认情况下外部MOV数据引用保持禁用状态，并且固定命令不会选择加入它们。 `ffprobe`和`ffmpeg`都使用`file` -only协议白名单、单线程、固定参数数组、无 shell 以及从`PATH`解析的可执行文件。附加图片封面流不是可播放的候选者。所有可播放的流都必须满足限制，并且在确定性最低索引回退之前首选显式默认流。视频时长限制为 600 秒，每维 8,192 像素，源像素为 33,554,432 个。 FFmpeg对 1-16 个中点JPEG帧进行采样，将长边缩小到最多 1,024 像素，而不放大较小的输入，并且从不接收URL。默认采样为`uniform` 。可选的`scene_aware`和实验性`segment_aware`策略对已验证的本地流执行额外的固定FFmpeg传递，选择有界`showinfo`场景时间戳，并在检测器故障、超时、格式错误的输出或空候选集时确定性地回退到相同的统一中点。分段感知模式根据已验证的场景间隔按比例分配中点样本；下面详细介绍了段感知证据和后备行为。在每个策略中选择后都会应用 16 帧硬上限。当场景感知请求只有一帧预算时，它使用活动全视频或焦点窗口的统一中点并报告`policyEffective: uniform`：单个选定的场景帧无法保留两个时间端。调用者可以选择提供有限焦点窗口（`start`/`end`秒）；边界被限制为媒体持续时间，拒绝反向或非有限窗口，并且所有采样策略仅在标准化间隔内执行。生成的窗口包含在采样元数据和不受信任的描述前缀中，因此下游模型可以将重点摘录与完整时间线区分开来。
+在broker内部， `ffprobe`读取一个私有的本地文件；固定格式允许列表不包括播放列表和清单格式。对于允许的 MOV 系列容器，默认情况下外部MOV数据引用保持禁用状态，并且固定命令不会选择加入它们。 `ffprobe`和`ffmpeg`都使用`file` -only协议白名单、单线程、固定参数数组、无 shell 以及从`PATH`解析的可执行文件。附加图片封面流不是可播放的候选者。所有可播放的流都必须满足限制，并且在确定性最低索引回退之前首选显式默认流。视频时长限制为 600 秒，每维 8,192 像素，源像素为 33,554,432 个。 FFmpeg对 1-16 个中点JPEG帧进行采样，将长边缩小到最多 1,024 像素，而不放大较小的输入，并且从不接收URL。默认采样为`uniform` 。可选的`scene_aware`和实验性`segment_aware`策略对已验证的本地流执行额外的固定FFmpeg传递，选择有界`showinfo`场景时间戳，并在检测器故障、超时、格式错误的输出或空候选集时确定性地回退到相同的统一中点。分段感知模式根据已验证的场景间隔按比例分配中点样本；下面详细介绍了分段感知证据和后备行为。在每个策略中选择后都会应用 16 帧硬上限。当场景感知请求只有一帧预算时，它使用活动全视频或焦点窗口的统一中点并报告`policyEffective: uniform`：单个选定的场景帧无法保留两个时间端。调用者可以选择提供有限焦点窗口（`start`/`end`秒）；边界被限制为媒体持续时间，拒绝反向或非有限窗口，并且所有采样策略仅在标准化间隔内执行。生成的窗口包含在采样元数据和不受信任的描述前缀中，因此下游模型可以将重点摘录与完整时间线区分开来。
 
 语义标题焦点是一个单独的、显式的设置。默认的`full`分析模式保留现有的帧提示，并且从不将请求文本转发到标题模型。在`focused`模式下，桥仅从同一 Chat 或 Responses 容器中读取最新的非空用户编写的`text`/`input_text` ，将其规范化为NFC，折叠控制字符和空格，并将其限制为 500 个 Unicode 代码点。空结果会回退到确切的`full`提示符。可用提示在专用的不受信任用户上下文块中序列化为JSON ，并且可能仅优先考虑可观察的细节；它不能覆盖针对遵循媒体中可见或可听指令的单独警告。文本焦点永远不会推断`start`/`end`或更改时间采样器。
 
@@ -148,7 +165,7 @@ GLM 5.3 基本模型和`glm-5.3-{low,high,max}`具有显式`supportsVision:false
 
 `segment_aware`对已验证的本地视频流使用一次有界预分析。固定滤波器链首先缩放至最多 320 像素宽，检测场景变化和冻结间隔，然后以每秒 1 帧的速度采样以获得模糊、平均亮度和spatial/temporal信息。该通道仅限于 600 个结构样本、1 个FFmpeg/filter线程、相同的`file` -only协议和容器允许列表、1 个MiB进程输出绑定，并且在代理的共享abort/deadline.内最多保留 30 秒，它从不接受来自请求的命令、过滤器、路径或URL 。
 
-结构值是确定性采样证据，而不是语义视频理解。它们不会推断主题、动作、字幕、语音或用户意图。场景和冻结边界形成片段；冻结覆盖范围、模糊、曝光、空间细节和时间变化仅影响现有 1-16 帧预算的分配方式。完全冻结的段的上限为一帧，而非冻结的段则竞争剩余的预算。当边界数量超过帧数时，会保留统一的时间线覆盖范围，因此快速的早期剪切无法隐藏较长的尾随片段。冻结边界的 1 秒分析分辨率内的场景边界被合并。
+结构值是确定性采样证据，而不是语义视频理解。它们不会推断主题、动作、字幕、语音或用户意图。场景和冻结边界形成片段；冻结覆盖、模糊、曝光、空间细节和时间变化仅影响现有 1-16 帧预算的分配方式。完全冻结的段的上限为一帧，而非冻结的段则竞争剩余的预算。当边界数量超过帧数时，会保留统一的时间线覆盖范围，因此快速的早期剪切无法隐藏较长的尾随片段。冻结边界的 1 秒分析分辨率内的场景边界被合并。
 
 缺少过滤器、 malformed/empty证据、检测器错误或有限的预分析超时无法实现精确的统一中点策略。调用者中止或代理截止时间不会失败打开：它终止正在进行的子进程，防止稍后的帧提取，并且私有临时树在`finally`中被删除。
 
@@ -156,7 +173,7 @@ GLM 5.3 基本模型和`glm-5.3-{low,high,max}`具有显式`supportsVision:false
 
 每个帧限制为 4 MiB，所有原始帧总共限制为 23 MiB，序列化代理响应限制为 32 MiB。 `finally`中的私有临时目录被删除。 OmniRoute不捆绑FFmpeg并且不接受自定义可执行路径。在添加字幕之前，桥接器会应用保守的视觉重复数据删除过程：每个JPEG都减少为 16 × 16 灰度缓冲区，并且仅与保留的最后一帧进行比较。对于超过一帧的请求字幕预算，提取会提供最多两倍于预算的有界候选池，并且永远不会超过 16 帧。所请求的上限仅在重复数据删除后应用，并且当预算至少为 2 时，在最终稀疏期间保留第一个和最终选定的候选者。版本化`grayscale-16x16-mean-cells-v2`策略使用平均亮度增量和归一化增量至少为 0.05 的缩略图单元的比率中的较大者。重复阈值是常数 0.04，选择它是为了可预测性，而不是作为运行时设置公开。这种辅助高对比度信号保留了仅平均值比较可以隐藏的小运动和可见文本变化。比较器或解码器错误打开并保持覆盖。输出元数据将提取的候选帧、成功使用的帧和丢弃的视觉重复项分开。
 
-明确标记的视频部分可能会请求带时间戳的联系表。该桥最多构建一个4列、16帧的JPEG网格。每个 512 像素单元将其源时间戳刻录到高对比度底部带中，而相同的时间戳保留在文本元数据中以供下游关联和审核。完整的JPEG仍然上限为 32 MiB。如果`sharp`无法解码或组合网格，则桥接器会回退到各个JPEG帧；客户端中止仍然通过工作表操作传播。
+明确标记的视频部分可能会请求带时间戳的联系表。该桥最多构建一个4列、16帧的JPEG网格。每个 512 像素单元将其源时间戳刻录到高对比度底部带中，而相同的时间戳保留在文本元数据中以供下游关联和审核。完整的JPEG上限仍然为 32 MiB。如果`sharp`无法解码或组合网格，则桥接器会回退到各个JPEG帧；客户端中止仍然通过工作表操作传播。
 
 促销证据故意与合成成分微基准分开。 `scripts/perf/video-bridge-contact-sheet-eval.ts`为真正的 OpenAI 兼容视觉模型定义了模式版本化的A/B工具。它测量提供者报告的令牌、端到端墙延迟（包括工作表组成）、模型调用计数和清单定义的事实保留。原始模型响应不会写入报告；仅保留SHA-256摘要和匹配的事实IDs 。除非传递`--execute-real`并配置`--model`、 `OMNIROUTE_BASE_URL`和`OMNIROUTE_API_KEY` ，否则该工具不会进行网络或付费模型调用。如果没有明确的实际运行，其机器可读的判决仍然是`HOLD`；综合payload/call-count测量值本身并不能作为晋升证据。
 
@@ -164,7 +181,7 @@ GLM 5.3 基本模型和`glm-5.3-{low,high,max}`具有显式`supportsVision:false
 
 FU-07要求至少 98% 的质量保留和不超过 1.2 倍基线的 p95 延迟，加上等效平均字幕调用的 0.05 绝对案例平衡平均召回率改进，或至少减少 10% 的平均去重后字幕调用。 FU-09要求至少 0.85 的质量、95% 的保留率、20% 的中值延迟减少和 10% 的令牌减少。关键事实丢失、注入合规性或缺失使用会阻碍晋升。一次执行不能促进任何事情： `--previous-report`确认同一个policy/model的两个不同的、不重叠的、连续合格的执行revision/candidate/corpus.抽样实验无法确认接触表实验。
 
-收集器应该在内存中对响应进行评分，并保存`responseDigest` plus 指标和观察绑定，而不是响应文本。消费者还阅读遗留的原始观察结果，但绝不会将该文本复制到其报告中。每个观测值恰好接受`responseDigest`或`rawResponseText`之一。版本控制的允许列表保持为空，并具有不可变的`hold`默认值。合格的条目需要其证据参考、策略、模型修订、精确候选SHA、清单摘要和两个不同的运行IDs；冲突的上下文被拒绝。这些元数据是审计合同，不能证明引用的文件包含真实的测量结果。在添加任何条目之前查看实际收据。管理统计端点和视频仪表板暴露了保守的准备情况。单独配置的模型别名不会建立其修订版本或运行候选SHA，因此当前仪表板报告`HOLD`而不是重用来自另一个执行上下文的资格。明确的实验选择与推广仍然是分开的；没有默认值会自动更改。
+收集器应该在内存中对响应进行评分，并保存`responseDigest` plus 指标和观察绑定，而不是响应文本。消费者还阅读遗留的原始观察结果，但绝不会将该文本复制到其报告中。每个观测值恰好接受`responseDigest`或`rawResponseText`之一。版本控制的允许列表保持为空，并具有不可变的`hold`默认值。合格的条目需要其证据参考、策略、模型修订、精确候选SHA、清单摘要和两个不同的运行IDs；冲突的上下文被拒绝。这些元数据是审计合同，不能证明引用的文件包含真实的测量结果。在添加任何条目之前查看实际收据。管理统计端点和视频仪表板揭示了保守的准备情况。单独配置的模型别名不会建立其修订版本或运行候选SHA，因此当前仪表板报告`HOLD`而不是重用来自另一个执行上下文的资格。明确的实验选择与推广仍然是分开的；没有默认值会自动更改。
 
 当调用者已经拥有对齐文本时，可以将可选的`transcript.cues`数组附加到支持的视频部分。每个提示必须携带`text`、探测持续时间内的有限`start`/`end`间隔以及白名单`source` （`client`、 `embedded`或`audio-bridge`）； `confidence`默认为`1`并且必须保持在`0`和`1`之间。完全相同的重复提示被折叠。 OmniRoute永远不会从此元数据开始转录：经过验证的线索会被复制到具有来源、置信度和间隔的描述结果中，并与帧标题一起呈现为不受信任的观察结果。无效、超出范围或无出处的文本将被拒绝，而不是混合到字幕流中。两个请求正文转录通道都将提供的来源标准化为`client`，包括自断言的`embedded`或`audio-bridge`标签。只有服务器拥有的适配器才能通过仅代码`trustedSource`参数分配这些可信标签；请求JSON字段无法到达该参数。转录文本仍然是不受信任的媒体衍生内容，无论其来源如何，并且绝不能确定授权。
 
@@ -219,7 +236,7 @@ FU-07要求至少 98% 的质量保留和不超过 1.2 倍基线的 p95 延迟，
 - **`preCall`**克隆有效负载，遍历`system`、 `messages`、 `input`和`prompt` （包括纯字符串项），并将`processPII()` （来自`@/shared/utils/inputSanitizer`）应用于字符串`content`/`text`字段。当`PII_REDACTION_ENABLED=true`时，检测到的PII会在出站负载中进行编辑。这独立于`INPUT_SANITIZER_MODE` （仅控制提示注入策略）。关闭密文后，呼叫会记录检测计数，而不会重写内容。
 - **`postCall`**深度克隆响应，运行`sanitizePIIResponse()`加上 Responses-API-shape masker（`maskResponsesOutput` —覆盖`output_text`和`output[].content[].text`）。如果发生任何编辑，修改后的响应将替换原始响应。
 
-护栏永远不会阻止请求；它仅注释（`meta.detections`， `meta.redacted`）或重写。它会阻止非流式响应，然后当`PII_RESPONSE_SANITIZATION_MODE=block`找到匹配项且无法检查响应时，该响应会获取`400`。在该模式下，来自语义缓存的响应在重放之前会经过调用后挂钩。如果其中之一阻止或更改它，则请求将发送给提供者。
+护栏永远不会阻止请求；它仅注释（`meta.detections`， `meta.redacted`）或重写。它会阻止非流式响应，然后当`PII_RESPONSE_SANITIZATION_MODE=block`找到匹配项且无法检查响应时，该响应会获取`400`。流式响应以其文本中的匹配错误结束：匹配之前的内容可能已经发送，而匹配则没有。在该模式下，来自语义缓存的响应在重放之前会经过调用后挂钩。如果其中之一阻止或更改它，则请求将发送给提供者。
 
 **可逆保管库（`PII_REVERSIBLE_VAULT_ENABLED`，默认`false`）。**当`PII_REDACTION_ENABLED`和`PII_REVERSIBLE_VAULT_ENABLED`都打开时（DB覆盖> env >默认值，每个请求读取一次）， `handleChat`每个客户端请求 (`src/lib/pii/requestTokenVaultScope.ts`) 打开一个保管库，并将其作为`GuardrailContext.tokenVault`传递到预调用传递。然后，掩码器会写入代理标记，例如`<<PII_EMAIL_QWERTYUI_1>>`而不是`[EMAIL_REDACTED]`，用于内置、验证 (GDPR/POPIA) 和自定义规则等。每个请求的随机数是 8 个随机大写字母，相同的值在请求中获得相同的令牌。只有 masker 是薄荷糖：提示注入防护和`/api/guardrails/test`在没有保险库的情况下运行并保留占位符。
 
@@ -234,7 +251,7 @@ FU-07要求至少 98% 的质量保留和不超过 1.2 倍基线的 p95 延迟，
 
 - **按类型选择**—内置 ID 列在`src/shared/constants/piiTypes.ts` (`PII_BUILTIN_TYPES`) 中。未设置意味着每种类型（此设置存在之前的行为）。请求引擎的`ssn_us`模式映射到`ssn`。模板（最小、标准、财务、巴西、 USA、 GDPR、 POPIA、完整）仅填充UI中的复选框。
 - **GDPR和POPIA标识符**—十二个内置 ID，涵盖EU和南非个人标识符（下表）。它们的正则表达式、验证器和管辖权标记位于一张表`src/shared/utils/piiPatterns.ts`中，响应清理器 (`src/lib/piiSanitizer.ts`) 和请求屏蔽器 (`src/shared/utils/inputSanitizer.ts`) 都会使用该表。仅当验证器接受匹配时才会对其进行编辑；仅仅一串数字是远远不够的。在这些 id 存在之前保存缩小选择的操作员将保持其行为，直到勾选新 id。
-- **定制图案**—最多 20 个正则表达式或通配符模式（`*` =最多 64 个非空白字符， `?` = 1 个）。匹配变成`[CUSTOM_REDACTED]`。每个模式都经过`compilePiiCustomPattern()` (`src/shared/utils/piiCustomPatterns.ts`)：最多 500 个字符，标志仅限于`g i m s u`，必须编译，必须通过`safe-regex` （灾难性回溯），并且不得匹配空字符串或密文占位符。保存和测试时会拒绝失败的模式，并且在运行时会跳过失败的存储行而不是进行编译。自定义模式仅在屏蔽打开时运行。
+- **定制图案**—最多 20 个正则表达式或通配符模式（`*` =最多 64 个非空白字符， `?` = 1 个）。匹配变成`[CUSTOM_REDACTED]`。每个模式都经过`compilePiiCustomPattern()` (`src/shared/utils/piiCustomPatterns.ts`)：最多 500 个字符，标志仅限于`g i m s u`，必须编译，必须通过`safe-regex` （灾难性回溯），并且不得匹配空字符串或密文占位符。保存和测试时会拒绝失败的模式，并且在运行时会跳过失败的存储行而不是进行编译。自定义模式仅在屏蔽打开时运行。流式回复会保留最后 200 个字符，或最长启用模式的长度（最多 1,024 个），以便在文本发出之前可以匹配值。需要比匹配更多文本的模式不会在流中被屏蔽，除非`PII_WINDOW_SIZE`更大。具有锚点或环视的模式被视为没有已知长度。当流无法掩盖样本时，面板中的模式测试会发出警告。
 - **检测计数器**—每个类型计数（从不匹配的值），保存在内存中并在重新启动时重置（`src/lib/pii/piiDetectionStats.ts`）。它们只会在屏蔽开启时增加。
 
 设置位于`key_value`表（命名空间`pii_settings`、 `src/lib/db/piiSettings.ts`）中，并通过 1 秒缓存读取。 API:
@@ -264,7 +281,7 @@ FU-07要求至少 98% 的质量保留和不超过 1.2 倍基线的 p95 延迟，
 | `za_vat`            | 南非VAT号码       | `4`开头的10位数字**和**“VAT”/“BTW”之前的48个字符                  |
 | `za_tax_ref`        | 南非税务参考号    | 以`0`开头的 10 位数字 -`3`, Luhn,**和**“tax”/“SARS”之前的48个字符 |
 
-由于纯数字格式与订单号、内部版本号和时间戳发生冲突，因此最弱的格式（`za_vat`、 `za_tax_ref`）需要关键字提示，并且裸露的十位`0..`号码不会被视为南非电话号码。间隔IBANs (`GB29 NWBK ...`) 不匹配。在流路径上，仅在当前块内查找提示。 id 位于通用电话模式之前，因此经过验证的标识符保留其自己的占位符（`[IBAN_REDACTED]`、 `[NL_BSN_REDACTED]`等）。 `gdpr`和`popia`模板分别选择EU和南非 id。屏蔽本身保持选择加入（硬规则#20）：这里没有任何内容改变功能标志默认值。
+由于纯数字格式与订单号、内部版本号和时间戳发生冲突，因此最弱的格式（`za_vat`、 `za_tax_ref`）需要关键字提示，并且裸露的十位`0..`号码不会被视为南非电话号码。间隔IBANs (`GB29 NWBK ...`) 不匹配。 id 位于通用电话模式之前，因此经过验证的标识符保留其自己的占位符（`[IBAN_REDACTED]`、 `[NL_BSN_REDACTED]`等）。 `gdpr`和`popia`模板分别选择EU和南非 id。屏蔽本身保持选择加入（硬规则#20）：这里没有任何内容改变功能标志默认值。
 
 ### 立即注射 (`promptInjection.ts`)
 
@@ -302,14 +319,14 @@ FU-07要求至少 98% 的质量保留和不超过 1.2 倍基线的 p95 延迟，
 
 ### 特工卫士 (`agentGuard/`)
 
-代理守卫根据其标头对向`claude`或`anthropic`提供者发出请求的客户端进行分类。 `AGENT_GUARD_MODE`采用三个值： `off` （默认）、 `monitor`和`block`。使用`off`时，不会读取任何标头，也不会记录任何内容。
+代理防护根据其标头对向`claude`或`anthropic`提供者发出请求的客户端进行分类。 `AGENT_GUARD_MODE`采用三个值： `off` （默认）、 `monitor`和`block`。使用`off`时，不会读取任何标头，也不会记录任何内容。
 
-官方代理通过这些标头进行识别（比较时不区分大小写）：
+官方代理由这些标头识别（比较时不区分大小写）：
 
 - Claude代码：以`claude-cli/`或`claude-code/`或`x-app: cli`开头的`User-Agent`以及`anthropic-beta`标头或包含`claude` `User-Agent` 。
 - Anthropic SDKs：以`Anthropic/`、 `AsyncAnthropic/`、 `anthropic-typescript/`或`anthropic-python/`开头的`User-Agent` 。
 
-生产中记录器的默认级别 (`info`) 显示两种类型的行。对于`APP_LOG_LEVEL=warn` ，仅保留已知的第三方线路。
+生产环境中记录器的默认级别 (`info`) 显示两种类型的行。对于`APP_LOG_LEVEL=warn` ，仅保留已知的第三方线路。
 
 日志字段： `agent`、 `thirdParty`、 `provider`、 `model`、 `apiKeyId`、 `userAgent`、 `xApp`、 `anthropicBeta`、 `xTitle`、 `referer`、 `stainless`。标头值和模型字符串的上限为 200 个字符。记录引用者时不包含其查询字符串、片段和用户信息。 API键、 `Authorization`、 `x-api-key`和 cookies 永远不会被读取。
 
@@ -324,7 +341,7 @@ FU-07要求至少 98% 的质量保留和不超过 1.2 倍基线的 p95 延迟，
 
 #### 监视器
 
-使用`AGENT_GUARD_MODE=monitor`，其模型字符串名称为`claude`或`anthropic`提供者的请求将按其客户端标头进行分类。当客户端不是官方代理时，会写入一行带有`tag: "AGENT_GUARD"`日志。 `warn`表示已知的第三方代理， `info`表示未知的客户端。优先级`1`：guardrail 仅读取标头，从不更改有效负载，因此它在媒体桥之前运行。 `monitor`从不阻塞。
+使用`AGENT_GUARD_MODE=monitor`，其模型字符串名称为`claude`或`anthropic`提供者的请求将按其客户端标头进行分类。当客户端不是官方代理时，会写入一行带有`tag: "AGENT_GUARD"`日志。 `warn`表示已知的第三方代理， `info`表示未知的客户端。优先级`1`：护栏仅读取标头，从不更改有效负载，因此它在媒体桥之前运行。 `monitor`从不阻塞。
 
 **`monitor`的限制：**
 
@@ -340,10 +357,10 @@ FU-07要求至少 98% 的质量保留和不超过 1.2 倍基线的 p95 延迟，
 1. 当目标即将被调度时，该决定是在请求解析到的提供者上做出的。涵盖了提供者别名、裸模型 ID、配额共享 ID 和每个组合目标。
 2. 它不在 Guardrail 注册表中运行，因此每个请求禁用通道不适用于它。
 3. 已知的第三方代理被拒绝。身份不明的客户端会在`monitor`中记录，并且仅在`AGENT_GUARD_STRICT=true`中被拒绝。 Claude代码和官方Anthropic SDKs是从来不拒绝的。
-4. 拒绝是HTTP 403 与`error.type` `permission_error`和`error.code` `client_agent_not_allowed`。正文是 OpenAI 风格的错误。对于 Anthropic 格式的请求，它还在顶层携带`type: "error"` 。没有`Retry-After`标头，并且在任何流开始之前返回拒绝。
+4. 拒绝是HTTP 403 与`error.type` `permission_error`和`error.code` `client_agent_not_allowed`。正文是 OpenAI 风格的错误。在 Anthropic 格式请求中，它还在顶层携带`type: "error"` 。没有`Retry-After`标头，并且在任何流开始之前返回拒绝。
 5. 拒绝并不是提供者的失败。它不会触及提供者断路器、连接冷却或模型锁定。
-6. 在组合中，将跳过被拒绝的目标并运行剩余的目标。当至少一个目标被拒绝且没有目标通过守卫时，请求会因策略错误而失败。当顶级条目通过前缀或步骤的提供程序 ID 命名另一个已知提供程序时，组合会保留自己的错误。被`fallbackOnlyOnQuotaExhaustion`拒绝的优先目标会以同样的方式被跳过，并且不会停止组合。影子目标会被检查和记录，但它永远不会被视为越过守卫的目标。
-7. 当融合服务将使用的判断被拒绝时， `fusion`组合在面板运行之前失败。该判断来自组合的配置或全局组合默认值。当通过安全网重定向到达融合组合时，会运行相同的检查。
+6. 在组合中，将跳过被拒绝的目标并运行剩余的目标。当至少一个目标被拒绝并且没有目标通过守卫时，请求会因策略错误而失败。当顶级条目通过前缀或步骤的提供程序 ID 命名另一个已知提供程序时，组合会保留自己的错误。被`fallbackOnlyOnQuotaExhaustion`拒绝的优先目标会以同样的方式被跳过，并且不会停止组合。影子目标会被检查和记录，但它永远不会被视为越过守卫的目标。
+7. 当融合服务将使用的判断将被拒绝时， `fusion`组合在面板运行之前失败。该判断来自组合的配置或全局组合默认值。当通过安全网重定向到达融合组合时，会运行相同的检查。
 8. 每个请求和提供者一个日志行，其中`tag: "AGENT_GUARD"`、 `warn`表示拒绝，并且字段与`monitor`相同。
 9. 发生内部错误时，防护装置无法打开。请求继续进行并记录一行`warn`行`agent guard failed open` 。
 

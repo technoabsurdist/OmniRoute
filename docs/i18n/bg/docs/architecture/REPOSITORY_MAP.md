@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | Файл        | Цел                                                                                           |
 | ----------- | --------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Един източник на истина за всеки AI асистент: конвенции, прегради за качество, твърди правила |
-| `CLAUDE.md` | Claude Code – специфични делти; импортира `AGENTS.md`                                         |
+| `CLAUDE.md` | Claude специфични за кода делти; импортира `AGENTS.md`                                        |
 | `GEMINI.md` | Специфични за Близнаци делти; сочи обратно към `AGENTS.md`                                    |
 
 Вложени ръководства също съществуват до кода, който описват: `open-sse/services/AGENTS.md` и `src/lib/db/AGENTS.md`.
@@ -116,22 +116,22 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | Самостоятелна конфигурация само с ядро `complexity` + `max-lines-per-function` (използвано от тестове)            |
 | `prettier.config.mjs` / `.prettierignore` | Prettier правила и изключения                                                                                     |
 | `.editorconfig`                           | Стандартни настройки на редактора (отстъп с 2 интервала)                                                          |
-| `.markdownlint.json`                      | Препоръка за намаление (`npm run lint:md`)                                                                        |
+| `.markdownlint.json`                      | Консултативен маркдаун lint (`npm run lint:md`), файлове, които пропуска в `.markdownlint-cli2.jsonc`             |
 | `.vale.ini`                               | Консултативна проза lint (`npm run lint:prose`), лексика в `.vale/`                                               |
 
 ### Тестове, оценка и покритие
 
-| Файл                          | Цел                                                                                                       |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `vitest.config.ts`            | jsdom Vitest пакет: `npm run test:vitest:ui` (табло за управление `.tsx`, кукички, memory/skills тестове) |
-| `vitest.mcp.config.ts`        | Нод Vitest пакет: `npm run test:vitest` (MCP сървър, autoCombo, комбо, API `.spec.ts`)                    |
-| `vitest.quarantine.config.ts` | Изпълнява файловете под карантина, изброени в `config/quality/vitest-exclusions.json`                     |
-| `vitest.e2e-live.config.ts`   | Vitest пакети за сървър на живо (`tests/e2e/ecosystem.test.ts`, `tests/e2e/protocol-clients.test.ts`)     |
-| `playwright.config.ts`        | Playwright E2E (`tests/e2e/**/*.spec.ts`, `npm run test:e2e`)                                             |
-| `stryker.conf.mjs`            | Тестване на мутации на Stryker (`npm run test:mutation`; изчислява `tap.testFiles` от `mutate`)           |
-| `stryker.disablebail.mjs`     | Вариант Stryker без гаранция, за измерване на излишък от тестове                                          |
-| `promptfooconfig.yaml`        | promptfoo LLM пакет за сигурност                                                                          |
-| `codecov.yml`                 | Настройки за покритие на корекция на Codecov                                                              |
+| Файл                          | Цел                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `vitest.config.ts`            | jsdom Vitest пакет: `npm run test:vitest:ui` (табло за управление `.tsx`, куки, memory/skills тестове) |
+| `vitest.mcp.config.ts`        | Нод Vitest пакет: `npm run test:vitest` (MCP сървър, autoCombo, комбо, API `.spec.ts`)                 |
+| `vitest.quarantine.config.ts` | Изпълнява файловете под карантина, изброени в `config/quality/vitest-exclusions.json`                  |
+| `vitest.e2e-live.config.ts`   | Vitest пакети за сървър на живо (`tests/e2e/ecosystem.test.ts`, `tests/e2e/protocol-clients.test.ts`)  |
+| `playwright.config.ts`        | Playwright E2E (`tests/e2e/**/*.spec.ts`, `npm run test:e2e`)                                          |
+| `stryker.conf.mjs`            | Тестване на мутации на Stryker (`npm run test:mutation`; изчислява `tap.testFiles` от `mutate`)        |
+| `stryker.disablebail.mjs`     | Вариант Stryker без гаранция, за измерване на излишък от тестове                                       |
+| `promptfooconfig.yaml`        | promptfoo LLM пакет за сигурност                                                                       |
+| `codecov.yml`                 | Настройки за покритие на корекция на Codecov                                                           |
 
 ### Docker и внедряване
 
@@ -148,19 +148,19 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### Ботове за сигурност, верига за доставки и хранилища
 
-| Файл                                         | Цел                                                                                            |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `.gitleaks.toml`                             | gitleaks правила за тайно сканиране и списъци с разрешени                                      |
-| `.trivyignore`                               | Потискане на приет риск за сканиране на изображение на контейнер                               |
-| `.zizmor.yml`                                | zizmor GitHub Конфиг. сигурност-одит на действията                                             |
-| `socket.yml`                                 | Конфигурация на приложението Socket.dev (пътят игнорира; не е CI порта)                        |
-| `sonar-project.properties`                   | SonarQube/SonarCloud конфигурация на проект                                                    |
-| `knip.json`                                  | Отрежете неизползваната конфигурация files/exports/deps (подава `npm run check:dead-code`)     |
-| `.size-limit.json`                           | Бюджети с размер на пакет                                                                      |
-| `.mergify.yml`                               | Конфигурация на Mergify merge-queue                                                            |
-| `.coderabbit.yaml`                           | CodeRabbit преглед на конф                                                                     |
-| `.cbmignore`                                 | Списък за игнориране за кодовия индекс на codebase-memory-mcp                                  |
-| `.gitignore` / `.gitattributes` / `.mailmap` | Правила за игнориране, завършвания на LF редове за скриптове, самоличности на канонични автори |
+| Файл                                         | Цел                                                                                          |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `.gitleaks.toml`                             | gitleaks правила за тайно сканиране и списъци с разрешени                                    |
+| `.trivyignore`                               | Потискане на приет риск за сканиране на изображение на контейнер                             |
+| `.zizmor.yml`                                | zizmor GitHub Конфиг. сигурност-одит на действията                                           |
+| `socket.yml`                                 | Конфигурация на приложението Socket.dev (пътят игнорира; не е CI порта)                      |
+| `sonar-project.properties`                   | SonarQube/SonarCloud конфигурация на проект                                                  |
+| `knip.json`                                  | Отрежете неизползваната конфигурация files/exports/deps (подава `npm run check:dead-code`)   |
+| `.size-limit.json`                           | Бюджети с размер на пакет                                                                    |
+| `.mergify.yml`                               | Конфигурация на Mergify merge-queue                                                          |
+| `.coderabbit.yaml`                           | CodeRabbit преглед на конфигурацията                                                         |
+| `.cbmignore`                                 | Списък за игнориране за кодовия индекс на codebase-memory-mcp                                |
+| `.gitignore` / `.gitattributes` / `.mailmap` | Правила за игнориране, окончания на LF редове за скриптове, самоличности на канонични автори |
 
 ### Шаблони за среда, състояние и канали
 
@@ -225,7 +225,7 @@ src/
 
 API маршрутите следват `Route → CORS → Zod validation → optional auth → policy → handler`; вижте [ARCHITECTURE.md](ARCHITECTURE.md) и [API_REFERENCE.md](../reference/API_REFERENCE.md).
 
-Радарните екрани са видими по подразбиране. Синхронизирането на емисията започва след съгласие от екрана с радар или безплатни нива. Вижте [Активиране на радар](../frameworks/RADAR.md#flag-radar_enabled-default-off).
+Радарните екрани са видими по подразбиране. Синхронизирането на емисиите започва след съгласие от екрана с радар или безплатни нива. Вижте [Активиране на радар](../frameworks/RADAR.md#flag-radar_enabled-default-off).
 
 ### `src/lib/` — сървърни библиотеки
 
@@ -258,7 +258,7 @@ API маршрутите следват `Route → CORS → Zod validation → o
 | `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | Проверки на изправността на фоновите идентификационни данни и верига за опресняване |
 | `streamingPiiTransform.ts`, `streamingCredentialTransform.ts`  | Дезинфектанти за отговор на поточно предаване                                       |
 | `gracefulShutdown.ts`, `serverLifecycle.ts`                    | Жизнен цикъл на процеса                                                             |
-| `*.stub.ts`                                                    | Пънчетата на профил на компилация, сменени с псевдоними в `next.config.mjs`         |
+| `*.stub.ts`                                                    | Мъничетата на профил на компилация, сменени с псевдоними в `next.config.mjs`        |
 
 ### `src/lib/db/` — база данни
 

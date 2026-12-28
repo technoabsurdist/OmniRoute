@@ -25,16 +25,16 @@ Cloudflare vasitəsilə idarə olunan domenlə OmniRoute-u VM-də (VPS) quraşd�
 
 ---
 
-## 1. VM-i konfiqurasiya edin
+## 1. VM nı konfiqurasiya edin
 
-### 1.1 İnstanı yaradın
+### 1.1 Nümunə yaradın
 
-Üstünlük verdiyiniz VPS provayderində:
+Tercih etdiyiniz VPS provayderində:
 
 - Ubuntu 24.04 LTS seçin
 - Minimum planı seçin (1 vCPU / 1 GB RAM)
-- Güclü root parolu təyin edin və ya SSH açarını konfiqurasiya edin
-- **İctimai IP** ünvanını qeyd edin (məsələn, `203.0.113.10`)
+- Güclü bir kök parol təyin edin və ya SSH düyməsini konfiqurasiya edin
+- qeyd edin** ictimai IP** (məsələn, `203.0.113.10`)
 
 ### 1.2 SSH vasitəsilə qoşulun
 
@@ -48,13 +48,13 @@ ssh root@203.0.113.10
 apt update && apt upgrade -y
 ```
 
-### 1.4 Docker-i quraşdırın
+### 1.4 Docker quraşdırın
 
 ```bash
-# Asılılıqları quraşdırın
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# Rəsmi Docker repozitoriyasını əlavə edin
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -63,24 +63,24 @@ apt update
 apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 ```
 
-### 1.5 nginx-i quraşdırın
+### 1.5 Nginx quraşdırın
 
 ```bash
 apt install -y nginx
 ```
 
-### 1.6 Təhlükəsizlik divarını (UFW) konfiqurasiya edin
+### 1.6 Firewall-u konfiqurasiya edin (UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (yönləndirmə)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **Məsləhət**: Maksimum təhlükəsizlik üçün 80 və 443 portlarına girişi yalnız Cloudflare IP-ləri ilə məhdudlaşdırın. [Qabaqcıl təhlükəsizlik](#advanced-security) bölməsinə baxın.
+> **İpucu** : Maksimum təhlükəsizlik üçün 80 və 443 portlarını yalnız Cloudflare IPs ilə məhdudlaşdırın. [Qabaqcıl Təhlükəsizlik](#6-advanced-security) bölməsi nginx-də etibarlı proxy ünvanlarını konfiqurasiya edir, lakin bu portlara girişi məhdudlaşdırmır. Bu firewall məhdudiyyətini ayrıca tətbiq edin.
 
 ---
 

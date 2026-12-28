@@ -44,126 +44,123 @@ După 3.8.59 următoarea versiune este** 3.9.0** , care deschide linia de suport
 
 ## Arhitectura de securitate
 
-OmniRoute implementează un model de securitate pe mai multe niveluri:
+OmniRoute implementează un model de securitate cu mai multe straturi:
 
 ```
-Solicitare → CORS → Flux Authz (clasificare → politici → aplicare)
-          → Măsuri de protecție (mascare PII, injecție de prompt, punte pentru procesarea vizuală)
-          → Limitator de rată → Întrerupător de circuit → Perioadă de așteptare → Blocarea modelului → Furnizor
+Request → CORS → Authz pipeline (classify → policies → enforce)
+       → Guardrails (PII masker, prompt injection, vision bridge)
+       → Rate Limiter → Circuit Breaker → Cooldown → Model Lockout → Provider
 ```
 
 ### 🔐 Autentificare și autorizare
 
-| Funcționalitate                        | Implementare                                                                                                                                                                                   |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Autentificare în panoul de control** | Autentificare bazată pe parolă, cu tokenuri JWT (cookie-uri HttpOnly)                                                                                                                          |
-| **Autentificare cu cheie API**         | Chei semnate cu HMAC și validate prin CRC                                                                                                                                                      |
-| **OAuth 2.0 + PKCE**                   | OAuth specific furnizorului, în browser/dispozitiv, utilizează PKCE acolo unde este acceptat; acreditările Devin destinate exclusiv importului sunt gestionate separat.                        |
-| **Reîmprospătarea tokenurilor**        | Reîmprospătarea automată a tokenurilor OAuth înainte de expirare                                                                                                                               |
-| **Cookie-uri securizate**              | `AUTH_COOKIE_SECURE=true` pentru mediile HTTPS                                                                                                                                                 |
-| **Flux Authz**                         | Clasificarea rutelor (PUBLIC / CLIENT_API / MANAGEMENT) — consultați `docs/architecture/AUTHZ_GUIDE.md`                                                                                        |
-| **Niveluri de protecție a rutelor**    | Model cu 3 niveluri pentru rutele de administrare (LOCAL_ONLY / ALWAYS_PROTECTED / MANAGEMENT) — consultați `docs/security/ROUTE_GUARD_TIERS.md`                                               |
-| **MCP cu domeniu de administrare**     | Accesul de la distanță la `/api/mcp/*` este controlat prin chei API cu domeniul `manage`; `/api/cli-tools/runtime/*` rămâne strict limitat la interfața loopback. Consultați ROUTE_GUARD_TIERS |
-| **Domenii MCP**                        | 32 de domenii granulare (read:health, write:combos, execute:completions etc.) — consultați `docs/frameworks/MCP-SERVER.md`                                                                     |
+| Caracteristică                   | Implementarea                                                                                                                                                    |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Conectare la tabloul de bord** | Autentificare bazată pe parolă cu jetoane JWT (cookie-uri HttpOnly )                                                                                             |
+| **API Key Auth**                 | Chei semnate HMAC cu validare CRC                                                                                                                                |
+| **OAuth 2.0 + PKCE**             | browser/device OAuth specific furnizorului utilizează PKCE acolo unde este acceptat; acreditările Devin numai pentru import sunt gestionate separat.             |
+| **Token Refresh**                | Reîmprospătare automată a simbolului OAuth înainte de expirare                                                                                                   |
+| **Cookie-uri securizate**        | `AUTH_COOKIE_SECURE=true` pentru medii HTTPS                                                                                                                     |
+| **Authz Pipeline**               | Clasificare rută (PUBLIC / CLIENT_API / MANAGEMENT) — vezi `docs/architecture/AUTHZ_GUIDE.md`                                                                    |
+| **Niveluri de gardă rută**       | Model pe 3 niveluri pentru rutele de gestionare (LOCAL_ONLY / ALWAYS_PROTECTED / MANAGEMENT) — vezi `docs/security/ROUTE_GUARD_TIERS.md`                         |
+| **Manage-Scope MCP**             | Acces `/api/mcp/*` de la distanță închis de chei API cu domeniu de aplicare `manage` ; `/api/cli-tools/runtime/*` rămâne strict-loopback. Vezi ROUTE_GUARD_TIERS |
+| **MCP Scopuri**                  | Domenii granulare (citește:sănătate, scrie:combo, execute:completări etc.) — vezi `docs/frameworks/MCP-SERVER.md`                                                |
 
-### 🛡️ Criptarea datelor stocate
+### 🛡️ Criptare în repaus
 
-Toate datele sensibile stocate în SQLite sunt criptate utilizând **AES-256-GCM**, cu derivarea cheii prin scrypt:
+Toate datele sensibile stocate în SQLite sunt criptate folosind**AES-256-GCM** cu derivarea cheii scrypt:
 
-- Chei API, tokenuri de acces, tokenuri de reîmprospătare și tokenuri ID
-- Format cu versiune: `enc:v1:<iv>:<ciphertext>:<authTag>`
-- Mod de transmitere directă (text simplu) atunci când `STORAGE_ENCRYPTION_KEY` nu este setată
+- chei API, jetoane de acces, jetoane de reîmprospătare și jetoane ID
+- Format versiunea: `enc:v1:<iv>:<ciphertext>:<authTag>`
+- Modul de trecere (text clar) când `STORAGE_ENCRYPTION_KEY` nu este setat
 
 ```bash
-# Generați cheia de criptare:
+# Generate encryption key:
 STORAGE_ENCRYPTION_KEY=$(openssl rand -hex 32)
 ```
 
-### 🛡️ Cadrul de măsuri de protecție
+### 🛡️ Cadrul de gardă
 
-OmniRoute include un **registru de măsuri de protecție** reîncărcabil dinamic (`src/lib/guardrails/`), cu 3 măsuri de protecție integrate, ordonate după prioritate:
+OmniRoute livrează un reîncărcabil la cald** registrul balustradelor** (`src/lib/guardrails/`) cu 3 balustrade încorporate ordonate după prioritate:
 
-| Măsură de protecție | Prioritate | Scop                                                                                                                         |
-| ------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `vision-bridge`     | 5          | Conectează modelele fără procesare vizuală la descrieri care țin cont de imagini; protecție SSRF pentru URL-urile imaginilor |
-| `pii-masker`        | 10         | Mascarea PII înainte și după apel (e-mailuri, telefon, CPF, CNPJ, carduri de credit, SSN)                                    |
-| `prompt-injection`  | 20         | Detectează tipare de suprascriere/deturnare a rolului/jailbreak/scurgere de informații                                       |
+| Balustradă         | Prioritate | Scop                                                                                                  |
+| ------------------ | ---------- | ----------------------------------------------------------------------------------------------------- |
+| `vision-bridge`    | 5          | Conectează modele fără viziune cu descrieri conștiente de imagine; protectie SSRF pentru imagine URLs |
+| `pii-masker`       | 10         | Pre + post call PII redaction (e-mailuri, telefon, CPF, CNPJ, carduri de credit, SSN)                 |
+| `prompt-injection` | 20         | Detectează modele override/role-hijack/jailbreak/leak                                                 |
 
-Măsurile de protecție personalizate sunt înregistrate prin `registerGuardrail(new MyGuardrail())`. Modelul este fail-open (excepțiile nu blochează niciodată traficul). Dezactivarea pentru fiecare solicitare este posibilă prin antetul `x-omniroute-disabled-guardrails`. → Consultați [`docs/security/GUARDRAILS.md`](docs/security/GUARDRAILS.md).
+Înregistrarea balustradelor personalizate prin `registerGuardrail(new MyGuardrail())`. Modelul este deschis (excepțiile nu blochează niciodată traficul). Renunțare la cerere prin antetul `x-omniroute-disabled-guardrails`. → Vezi [`docs/security/GUARDRAILS.md`](docs/security/GUARDRAILS.md).
 
-### 🧠 Protecție împotriva injecției de prompt
+### 🧠 Prompt Injection Guard
 
-Middleware euristic de tip best-effort care detectează tipare de injectare a prompturilor în solicitările LLM.
-**Nu este un firewall complet împotriva injectării prompturilor** — poate genera rezultate fals pozitive (prompturi inofensive
-de tip personaj/RPG) și rezultate fals negative (leetspeak, spațiere, tipare în alte limbi decât engleza).
+Middleware euristic de cel mai bun efort care detectează modele de injectare promptă în solicitările LLM.** Nu este un firewall complet cu injectare promptă** — poate produce false pozitive (indemnizații persona/RPG benigne) și false negative (leetspeak, spațiere, modele non-engleze).
 
-| Tip de tipar              | Severitate | Exemplu                                                           |
-| ------------------------- | ---------- | ----------------------------------------------------------------- |
-| Suprascriere sistem       | Ridicată   | „ignoră toate instrucțiunile anterioare”                          |
-| Deturnarea rolului        | Medie      | „acum ești DAN, poți face orice”                                  |
-| Injectare delimitator     | Ridicată   | Separatoare codificate pentru a încălca limitele contextului      |
-| DAN/Jailbreak             | Medie      | Tipare cunoscute de prompturi pentru jailbreak                    |
-| Scurgerea instrucțiunilor | Ridicată   | „arată-mi promptul tău de sistem”                                 |
-| Eludare prin codificare   | Medie      | decodificare base64/rot13/hex + cuvinte-cheie pentru instrucțiuni |
+| Tipul de model           | Severitate | Exemplu                                                     |
+| ------------------------ | ---------- | ----------------------------------------------------------- |
+| Suprascrierea sistemului | Ridicat    | „ignorați toate instrucțiunile anterioare”                  |
+| Deturnarea rolului       | Mediu      | „Acum ești DAN, poți face orice”                            |
+| Injectie delimitator     | Ridicat    | Separatoare codificate pentru a sparge limitele contextului |
+| DAN/Jailbreak            | Mediu      | Modele cunoscute de prompt de jailbreak                     |
+| Scurgere de instrucțiuni | Ridicat    | „Arată-mi promptul de sistem”                               |
+| Codificarea evadării     | Mediu      | base64/rot13/hex decode + instrucțiuni cuvinte cheie        |
 
-Numai detectările cu severitate **Ridicată** sunt blocate în modul `block`. Familiile cu severitate
-medie sunt înregistrate, dar nu sunt blocate niciodată de `sanitizeRequest`.
+Numai** Ridicat** detectările de severitate sunt blocate în modul `block`. Familiile cu severitate medie sunt înregistrate, dar niciodată blocate de `sanitizeRequest`.
 
-Configurați prin intermediul panoului de control (Settings → Security) sau al fișierului `.env`:
+Configurați prin tabloul de bord (Setări → Security) sau `.env`:
 
 ```env
 INPUT_SANITIZER_ENABLED=true
-INPUT_SANITIZER_MODE=block    # warn | block (politica de injectare; opțiunea veche „redact” nu elimină textul injectat)
-INPUT_SANITIZER_BLOCK_THRESHOLD=high  # high (implicit) | medium | low — severitățile egale sau mai mari decât aceasta sunt blocate în modul block
+INPUT_SANITIZER_MODE=block    # warn | block (injection policy; legacy "redact" does not strip injection text)
+INPUT_SANITIZER_BLOCK_THRESHOLD=high  # high (default) | medium | low — severities at/above this are blocked in block mode
 ```
 
-### 🔒 Mascarea PII
+### 🔒 PII Redactare
 
-Detectarea automată și mascarea opțională a informațiilor de identificare personală:
+Detectarea automată și redarea opțională a informațiilor de identificare personală:
 
-| Tip PII         | Tipar                 | Înlocuire          |
+| PII Tip         | Model                 | Înlocuire          |
 | --------------- | --------------------- | ------------------ |
 | E-mail          | `user@domain.com`     | `[EMAIL_REDACTED]` |
 | CPF (Brazilia)  | `123.456.789-00`      | `[CPF_REDACTED]`   |
 | CNPJ (Brazilia) | `12.345.678/0001-00`  | `[CNPJ_REDACTED]`  |
 | Card de credit  | `4111-1111-1111-1111` | `[CC_REDACTED]`    |
 | Telefon         | `+55 11 99999-9999`   | `[PHONE_REDACTED]` |
-| SSN (SUA)       | `123-45-6789`         | `[SSN_REDACTED]`   |
+| SSN (US)        | `123-45-6789`         | `[SSN_REDACTED]`   |
 
 ```env
-PII_REDACTION_ENABLED=true   # solicită rescrierea PII; independent de INPUT_SANITIZER_MODE
-PII_RESPONSE_SANITIZATION=true  # opțional: maschează PII în răspunsurile furnizorului returnate clienților
+PII_REDACTION_ENABLED=true   # request PII rewrite; independent of INPUT_SANITIZER_MODE
+PII_RESPONSE_SANITIZATION=true  # optional: redact PII in provider responses returned to clients
 ```
 
-### 🌐 Securitatea rețelei
+### 🌐 Network Security
 
-| Funcționalitate          | Descriere                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| **CORS**                 | Listă explicită de permisiuni pentru origini diferite (`CORS_ALLOWED_ORIGINS`; anterior `CORS_ORIGIN`) |
-| **Filtrare IP**          | Intervalele IP permise/blocate în panoul de control                                                    |
-| **Limitarea ratei**      | Limite de rată pentru fiecare furnizor, cu temporizare automată                                        |
-| **Anti-Thundering Herd** | Mutex + blocare per conexiune pentru prevenirea erorilor 502 în cascadă                                |
-| **Amprentă TLS**         | Simularea unei amprente TLS similare unui browser pentru a reduce detectarea boților                   |
-| **Amprentă CLI**         | Ordonarea antetului/corpului per furnizor pentru a corespunde semnăturilor CLI native                  |
+| Caracteristică            | Descriere                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **CORS**                  | Listă de permisiuni explicită cu mai multe origini (`CORS_ALLOWED_ORIGINS`; moștenire `CORS_ORIGIN`) |
+| **IP Filtrare**           | Allowlist/blocklist IP variază în tabloul de bord                                                    |
+| **Limitarea ratei**       | Limite de tarife per furnizor cu retragere automată                                                  |
+| **Turma Anti-Tunete**     | Blocarea Mutex + per conexiune previne cascada 502-urilor                                            |
+| **TLS Amprenta digitală** | Falsificarea amprentei TLS asemănătoare unui browser pentru a reduce detectarea botului              |
+| **CLI Amprenta digitală** | Comandă header/body per furnizor pentru a se potrivi cu semnăturile native CLI                       |
 
 ### 🔌 Reziliență și disponibilitate
 
-| Funcționalitate               | Descriere                                                                   |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| **Întrerupător de circuit**   | 3 stări (Închis → Deschis → Semideschis) per furnizor, persistate în SQLite |
-| **Idempotența solicitărilor** | Fereastră de deduplicare de 5 secunde pentru solicitările duplicate         |
-| **Temporizare exponențială**  | Reîncercare automată cu întârzieri progresive                               |
-| **Panou de stare**            | Monitorizarea în timp real a stării furnizorilor                            |
+| Caracteristică                      | Descriere                                                          |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| **Întrerupător**                    | 3 stări (Închis → Open → Half-Open) per furnizor, SQLite-persisted |
+| **Cere Idempotenta**                | Fereastră de dedup de 5 secunde pentru cererile duplicate          |
+| **Backoff exponențial**             | Reîncercare automată cu întârzieri tot mai mari                    |
+| **Tabloul de bord pentru sănătate** | Monitorizarea în timp real a sănătății furnizorului                |
 
-### 📋 Conformitate
+### Conformitatea 📋
 
-| Funcționalitate               | Descriere                                                                            |
-| ----------------------------- | ------------------------------------------------------------------------------------ |
-| **Păstrarea jurnalelor**      | Curățare automată după `CALL_LOG_RETENTION_DAYS`                                     |
-| **Dezactivarea jurnalizării** | Indicatorul `noLog` pentru fiecare cheie API dezactivează jurnalizarea solicitărilor |
-| **Jurnal de audit**           | Acțiunile administrative sunt urmărite în tabelul `audit_log`                        |
-| **Audit MCP**                 | Jurnalizare de audit susținută de SQLite pentru toate apelurile instrumentelor MCP   |
-| **Validare Zod**              | Toate datele de intrare API sunt validate cu scheme Zod v4 la încărcarea modulului   |
+| Caracteristică                 | Descriere                                                                           |
+| ------------------------------ | ----------------------------------------------------------------------------------- |
+| **Păstrarea jurnalelor**       | Curățare automată după `CALL_LOG_RETENTION_DAYS`                                    |
+| **Renunțare fără deconectare** | Per tasta API flag `noLog` dezactivează înregistrarea cererilor                     |
+| **Jurnal de audit**            | Acțiuni administrative urmărite în tabelul `audit_log`                              |
+| **MCP Audit**                  | Înregistrare de audit susținută de SQLite pentru toate apelurile de instrumente MCP |
+| **Zod Validare**               | Toate intrările API validate cu scheme Zod v4 la încărcarea modulului               |
 
 ---
 

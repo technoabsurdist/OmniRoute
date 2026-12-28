@@ -12,31 +12,31 @@ Cloudflare හරහා කළමනාකරණය කෙරෙන ඩොමේ
 
 ## පූර්ව අවශ්යතා
 
-| අයිතමය        | අවමය                           | නිර්දේශිතය       |
-| ------------- | ------------------------------ | ---------------- |
-| **CPU**       | 1 vCPU                         | 2 vCPU           |
-| **RAM**       | 1 GB                           | 2 GB             |
-| **තැටිය**     | 10 GB SSD                      | 25 GB SSD        |
-| **OS**        | Ubuntu 22.04 LTS               | Ubuntu 24.04 LTS |
+| අයිතමය        | අවමය                       | නිර්දේශිතය          |
+| ------------ | -------------------------- | ---------------- |
+| **CPU**      | 1 vCPU                     | 2 vCPU           |
+| **RAM**      | 1 GB                       | 2 GB             |
+| **තැටිය**     | 10 GB SSD                  | 25 GB SSD        |
+| **OS**       | Ubuntu 22.04 LTS           | Ubuntu 24.04 LTS |
 | **වසම් නාමය** | Cloudflare හි ලියාපදිංචි කර ඇත | —                |
-| **Docker**    | Docker Engine 24+              | Docker 27+       |
+| **Docker**   | Docker Engine 24+          | Docker 27+       |
 
 **පරීක්ෂා කළ සැපයුම්කරුවන්**: Akamai (Linode), DigitalOcean, Vultr, Hetzner, AWS Lightsail.
 
 ---
 
-## 1. VM එක වින්යාස කරන්න
+## 1. VM වින්‍යාස කරන්න
 
-### 1.1 Instance එක සාදන්න
+### 1.1 උදාහරණය සාදන්න
 
-ඔබ කැමති VPS සැපයුම්කරු මත:
+ඔබ කැමති VPS සපයන්නා මත:
 
 - Ubuntu 24.04 LTS තෝරන්න
 - අවම සැලැස්ම තෝරන්න (1 vCPU / 1 GB RAM)
-- ශක්තිමත් root මුරපදයක් සකසන්න, නැතහොත් SSH යතුරක් වින්යාස කරන්න
-- **පොදු IP ලිපිනය** සටහන් කරගන්න (උදා., `203.0.113.10`)
+- ශක්තිමත් මූල මුරපදයක් සකසන්න හෝ SSH යතුර වින්‍යාස කරන්න
+- සටහන් කරන්න** පොදු IP** (උදා, `203.0.113.10`)
 
-### 1.2 SSH හරහා සම්බන්ධ වන්න
+### 1.2 SSH හරහා සම්බන්ධ කරන්න
 
 ```bash
 ssh root@203.0.113.10
@@ -51,10 +51,10 @@ apt update && apt upgrade -y
 ### 1.4 Docker ස්ථාපනය කරන්න
 
 ```bash
-# පරායත්තතා ස්ථාපනය කරන්න
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# නිල Docker නිධිය එක් කරන්න
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -69,18 +69,18 @@ apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 apt install -y nginx
 ```
 
-### 1.6 Firewall (UFW) වින්යාස කරන්න
+### 1.6 ෆයර්වෝල් වින්‍යාස කරන්න (UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (යළි යොමු කිරීම)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **ඉඟිය**: උපරිම ආරක්ෂාව සඳහා, 80 සහ 443 ports Cloudflare IP ලිපිනවලට පමණක් සීමා කරන්න. [උසස් ආරක්ෂාව](#advanced-security) කොටස බලන්න.
+> **ඉඟිය** : උපරිම ආරක්ෂාව සඳහා, වරාය 80 සහ 443 Cloudflare IPs වෙත පමණක් සීමා කරන්න. [උසස් ආරක්ෂක](#6-advanced-security) අංශය nginx හි විශ්වාසදායක ප්‍රොක්සි ලිපින වින්‍යාස කරයි, නමුත් මෙම වරායන් වෙත ප්‍රවේශය සීමා නොකරයි. එම ෆයර්වෝල් සීමාව වෙන වෙනම යොදන්න.
 
 ---
 
@@ -265,8 +265,8 @@ nginx -t && systemctl reload nginx
 Cloudflare උපකරණ පුවරුවේ → DNS:
 
 | වර්ගය | නම     | අන්තර්ගතය                     | ප්රොක්සිය         |
-| ----- | ------ | ----------------------------- | ----------------- |
-| A     | `llms` | `203.0.113.10` (VM IP ලිපිනය) | ✅ ප්රොක්සි කර ඇත |
+| ---- | ------ | --------------------------- | -------------- |
+| A    | `llms` | `203.0.113.10` (VM IP ලිපිනය) | ✅ ප්රොක්සි කර ඇත |
 
 ### 4.2 SSL වින්යාස කරන්න
 
@@ -409,11 +409,11 @@ npx wrangler deploy
 ## පෝට් සාරාංශය
 
 | පෝට් එක | සේවාව       | ප්රවේශය                          |
-| ------- | ----------- | -------------------------------- |
-| 22      | SSH         | පොදු (fail2ban සමඟ)              |
-| 80      | nginx HTTP  | යළි යොමු කිරීම → HTTPS           |
-| 443     | nginx HTTPS | Cloudflare Proxy හරහා            |
-| 20128   | OmniRoute   | Localhost සඳහා පමණි (nginx හරහා) |
+| ------ | ----------- | ------------------------------- |
+| 22     | SSH         | පොදු (fail2ban සමඟ)              |
+| 80     | nginx HTTP  | යළි යොමු කිරීම → HTTPS              |
+| 443    | nginx HTTPS | Cloudflare Proxy හරහා           |
+| 20128  | OmniRoute   | Localhost සඳහා පමණි (nginx හරහා) |
 
 ## අඩු මතක / කුඩා VPS ප්රශස්තකරණය
 

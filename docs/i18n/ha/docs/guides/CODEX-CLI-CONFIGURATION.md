@@ -272,47 +272,36 @@ codex -p chat     # cx/gpt-5.5, ba a saita ƙoƙari ba (tsohon saitin saba)
 
 ---
 
-## Samar da bayanan martaba ta atomatik da `omniroute setup-codex`
+## Samar da bayanan martaba ta atomatik tare da `omniroute setup-codex`
 
-Idan kana gudanar da OmniRoute a kan VPS, za ka iya samar da fayilolin bayanan martaba ta atomatik daga kundin samfurori da ke aiki kai tsaye:
+Idan kuna gudanar da OmniRoute akan VPS, zaku iya ƙirƙirar fayilolin bayanan martaba ta atomatik daga kundin ƙirar ƙirar rayuwa:
 
 ```bash
-# Daga VPS (yana amfani da OmniRoute na gida a tashar 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Daga kowace na'ura — nuna VPS ɗinka
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Yi samfoti ba tare da rubuta fayiloli ba
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Samar da bayanan martabar GLM da Kimi kawai
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Rubuta zuwa kundin adireshi na musamman
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Umurnin yana ɗauko `/v1/models`, yana amfani da bayanan martaba da aka daidaita don sanannun samfura, yana komawa ga metadata na kundin don sauran samfuran rubutu masu dacewa, sannan yana rubuta `~/.codex/<name>.config.toml` ga kowannensu. Ba ya haifar da canji idan aka maimaita shi — ba shi da haɗari a sake gudanar da shi.
+Umurnin yana ɗaukar `/v1/models`, yana amfani da bayanan martaba don sanannun ƙira, yana komawa ga metadata na kasida don sauran ƙirar rubutu masu jituwa, kuma yana rubuta `~/.codex/<name>.config.toml` ga kowane. — mai aminci don sake kunnawa.
 
-Idan babban `config.toml` ba shi da ma'anar `model_providers.omniroute`, gudanar da
-`setup-codex` kai tsaye zai haɗa wannan ma'anar a cikin kowane shimfiɗaɗɗen fayil da aka samar, ta amfani da
-wurin haɗin gida ko na nesa da aka zaɓa. Ba ya canza babban fayil ɗin. Za a gaji ma'anar mai samarwa
-da ta riga ta kasance, ciki har da wurin haɗinta da saitunan tabbatar da sahihanci. TOML mara inganci
-a babban fayil yana dakatar da samarwa kafin a rubuta bayanan martaba.
+Idan tushen `config.toml` ba shi da ma'anar `model_providers.omniroute`, bayyane `setup-codex` ya haɗa da wannan ma'anar a cikin kowane mai rufi da aka samar, ta amfani da zaɓin wurin ƙarshe na gida ko na nesa. Yana barin tushen fayil ɗin baya canzawa. An gaji ma'anar mai bada data kasance, gami da ƙarshenta da saitunan tabbatarwa. TOML mara inganci yana dakatar da tsarawa kafin rubuta bayanan martaba.
 
-Lokacin da ka bayar da `--api-key` ko `OMNIROUTE_API_KEY`, sabon mai samarwa da aka ayyana yana nuni zuwa
-`env_key = "OMNIROUTE_API_KEY"`; ba a taɓa adana maɓallin kansa ko buga shi a cikin
-samfoti. Saita wannan canjin a muhallin da kake ƙaddamar da Codex. Idan ba a
-bayar da maɓalli ba, sabuwar ma'anar ba ta buƙatar maɓalli, don wani misalin OmniRoute
-da aka saita ya karɓi buƙatun da ba su da tabbatar da sahihanci.
+Lokacin da kuka ba da `--api-key` ko `OMNIROUTE_API_KEY`, sabon ma'anar mai bayarwa yana nufin `env_key = "OMNIROUTE_API_KEY"`; maɓallin kanta ba a taɓa ajiyewa ko buga shi a cikin samfoti ba. Saita wannan canjin a cikin mahallin da kuka ƙaddamar da Codex. Ba tare da maɓalli da aka kawo ba, sabon ma'anar ba shi da buƙatun maɓalli, don misalin OmniRoute da aka saita don karɓar buƙatun da ba su da tabbas.
 
-Daidaitawar kundin ta atomatik da ake iya kunna wa, wadda aka bayyana a ƙasa, tana kiyaye ma'anonin masu samarwa da suka riga
-suke cikin shimfiɗaɗɗen fayil amma ba ta fara sabbin saitunan mai samarwa; fara saita mai samarwar
-ta hanyar saitawa kai tsaye ko dashboard. Ana cire saitunan mai samarwa da suke akwai
-daga samfotin dry-run saboda suna iya ƙunsar bayanan shaidar shiga da mai gudanarwa ke sarrafawa.
+Keɓancewar shiga kundin adireshi kai-tsaye da aka kwatanta a ƙasa yana adana ma'anonin mai bada riga a cikin abin rufewa amma baya ɗaure sabbin saitunan mai badawa; saita mai badawa da farko tare da saitin bayyane ko dashboard. Ana cire saitunan mai ba da sabis na yanzu daga busassun samfoti saboda suna iya ƙunsar takaddun shaida da afareta ke sarrafa.
 
-OmniRoute kuma zai iya **daidaita ta atomatik** waɗannan fayilolin bayanan martaba iri ɗaya bayan nasarar gano/shigo da samfurin mai samarwa ya canza kundin da ke aiki kai tsaye. Wannan **na zaɓi ne kuma a kashe yake ta tsohuwa**: kunna shi daga **CLI Code dashboard** ("CLI profile auto-sync" → Codex), ko saita `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (yana kuma mutunta `CLI_ALLOW_CONFIG_WRITES`, wanda yake kunne ta tsohuwa). Idan an kunna shi, yana rubuta fayilolin bayanan martaba na `~/.codex/*.config.toml` daban-daban kawai; ba ya taɓa canza `~/.codex/config.toml` mai aiki/na tsohuwa, saitunan Codex-lb, tabbatar da sahihanci, ko zaɓin mai samarwa.
+OmniRoute ka iya** auto-sync** waɗannan fayilolin bayanin martaba iri ɗaya bayan samfurin mai ba da nasara mai nasara discovery/import yana canza kas ɗin kai tsaye. Wannan shine** ficewa da kashewa ta tsohuwa** : juya shi daga**CLI Code dashboard** ("CLI profile auto-sync" → Codex), ko saita `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (shima yana girmama `CLI_ALLOW_CONFIG_WRITES`, ta tsohuwa). Lokacin da aka kunna shi kawai yana rubuta fayilolin bayanin martaba `~/.codex/*.config.toml` daban; ba zai taɓa canza saitunan active/default `~/.codex/config.toml`, Codex-lb, auth, ko zaɓin mai bayarwa.
 
 ---
 

@@ -167,7 +167,7 @@ Zie [A2A-SERVER.md](./A2A-SERVER.md) voor protocoldetails.
 | `omni-sync-cloud`      | synchronisatie-cloud | Cloudsynchronisatie                   |
 | `omni-db-backups`      | db-back-ups          | Databaseback-ups                      |
 | `omni-webhooks`        | webhaken             | Webhook-gebeurtenisverzender          |
-| `omni-mcp`             | mcp                  | MCP server (110 tools, 3 transporten) |
+| `omni-mcp`             | mcp                  | MCP server (stdio, SSE, HTTP stream)  |
 | `omni-agents-a2a`      | agents-a2a           | A2A -agentprotocol                    |
 | `omni-version-manager` | versiebeheer         | Versie- en updatebeheer               |
 | `omni-inference`       | gevolgtrekking       | Directe gevolgtrekking / aanvullingen |

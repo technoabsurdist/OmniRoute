@@ -232,7 +232,7 @@ Većina brojki "besplatnih tokena mjesečno" u ovom prostoru su zbrojevi oznaka 
 
 ## ToS tablica pažnje
 
-> **ToS zastavica je savjetodavna, a ne vrata za usmjeravanje.** Davatelji označeni `tos` i dalje su uključeni u usmjeravanje i combo/fallback prema zadanim postavkama; zastava se pojavljuje samo na `/dashboard/free-tiers` i `/api/free-tier/summary`. Parametar upita `excludeTosAvoid` utječe samo na prikaz sažetka, a ne na globalno usmjeravanje. Presuda se nalazi u `open-sse/config/freeTierCatalog.ts` (informativno, ne čitaju je motori za usmjeravanje).
+> **`avoid` također drži pružatelja izvan `auto` ruta.** Prema zadanim postavkama (`excludeTosAvoid`), automatsko usmjeravanje preskače pružatelje označene `avoid`, čak i s povezanim računom; izravno traženje modela i dalje radi. Da biste ih uključili, uključite "Uključi pružatelje označene ToS: izbjegavaj automatski" na stranici Kombinacije. Ostale presude su savjetodavne i pojavljuju se samo na `/dashboard/free-tiers` i `/api/free-tier/summary`. Parametar upita `excludeTosAvoid` te krajnje točke filtrira samo sažetak, ne i usmjeravanje. Presuda živi u `open-sse/config/freeTierCatalog.ts`.
 
 > Kratko čitanje uvjeta svakog davatelja za osobni proxy s vlastitim hostingom za jednog korisnika. `caution` = klauzula za osobnu upotrebu ili proxy koju vrijedi provjeriti; `ambiguous` = nejasno; `ok` = izričito dopušteno. Informativni, a ne pravni savjet — Vi odlučujete.
 
@@ -265,7 +265,7 @@ Većina brojki "besplatnih tokena mjesečno" u ovom prostoru su zbrojevi oznaka 
 | `aimlapi`        | dvosmislen | ToS daje neisključivu licencu za korištenje, ali ne dopušta izričito niti zabranjuje proxy s vlastitim hostingom ili preprodaju; nema "osoba...                             |
 | `baichuan`       | dvosmislen | U javno dostupnim dokumentima nema eksplicitne zabrane osobnih proxyja s vlastitim hostingom; međutim, M3 Plus besplatni pl…                                                |
 | `bluesminds`     | dvosmislen | Nisu pronađene eksplicitne ToS klauzule u vezi s proxyjem ili preprodajom s vlastitim hostingom; stranica s cijenama fokusirana je na feature/rate ograničenja...           |
-| `bytez`          | dvosmislen | Nijedna eksplicitna ToS stranica nije bila dostupna (404); u dokumentima nema klauzula samo za javnu evaluaciju ili bez proxyja, ali platforma...                           |
+| `bytez`          | dvosmislen | Nijedna eksplicitna ToS stranica nije bila dostupna (404); u dokumentima nema klauzula samo za javnu procjenu ili bez proxyja, ali platforma...                             |
 | `doubao`         | dvosmislen | U javno indeksiranoj dokumentaciji nije pronađena izričita zabrana proxy/resale ; Volcengine je oblak orijentiran na programere …                                           |
 | `gitlawb-gmi`    | dvosmislen | Nije pronađena eksplicitna ToS klauzula koja zabranjuje korištenje osobnih proxy poslužitelja koji se sami hostiraju; besplatni model Nemotron nosi NVIDIA disk...          |
 | `monsterapi`     | dvosmislen | MonsterAPIToS stranica (monsterapi.ai/terms-of-service) bila je nedostupna tijekom istraživanja; nema specifičnog proxy/resale/person a...                                  |
@@ -273,7 +273,7 @@ Većina brojki "besplatnih tokena mjesečno" u ovom prostoru su zbrojevi oznaka 
 | `stepfun`        | dvosmislen | Nije pronađena eksplicitna zabrana osobnog proxyja koji se samostalno hostira, ali Step Plan ToS cilja na programere koji koriste određene ko…                              |
 | `api-airforce`   | Oprez      | ToS izričito zabranjuje "izgradnju konkurentskih usluga bez dopuštenja" i "dijeljenje vjerodajnica" — osoba s vlastitim hostingom…                                          |
 | `arcee-ai`       | Oprez      | Besplatan pristup je putem OpenRouter-ovog :free sloja usmjeravanja (ne Arcee-jevih izravnih API uvjeta); OpenRouter ToS dopušta osobni razvoj…                             |
-| `baidu`          | Oprez      | ToS nije eksplicitno pregledan za klauzule proxy/resale, ali platforma zahtijeva autentifikaciju pravim imenom (kineski ID tipica…                                          |
+| `baidu`          | Oprez      | ToS nije izričito pregledan za proxy/resale klauzule, ali platforma zahtijeva autentifikaciju pravim imenom (kineski ID tipica…                                             |
 | `baseten`        | Oprez      | ToS ograničava upotrebu na "Kupčeve interne poslovne svrhe" i izričito zabranjuje podlicenciranje, preprodaju ili dopuštanje...                                             |
 | `bazaarlink`     | Oprez      | ToS izričito zabranjuje preprodaju ili podlicenciranje API ključeva trećim stranama; osobni proxy s vlastitim hostom za osobne...                                           |
 | `brave-search`   | Oprez      | ToS zabranjuje redistribuciju, preprodaju i podlicenciranje rezultata pretraživanja; koristeći API za "repliciranje ili pokušaj ponavljanja...                              |
@@ -285,7 +285,7 @@ Većina brojki "besplatnih tokena mjesečno" u ovom prostoru su zbrojevi oznaka 
 | `deepseek`       | Oprez      | Otvorena platforma ToS (na snazi od 29. travnja 2026.) dopušta široku upotrebu uključujući "izvedeni razvoj proizvoda" i personal/comm...                                   |
 | `dify`           | Oprez      | Samostalni osobni proxy za jednog korisnika dopušten je prema modificiranoj licenci Apache 2.0; međutim, implementacija s više stanara...                                   |
 | `exa-search`     | Oprez      | Nisu pronađene eksplicitne klauzule "bez posrednika" ili "samo evaluacija"; Exa aktivno nudi partnerski program prodavača koji omogućuje API...                             |
-| `firecrawl`      | Oprez      | Cloud API ToS nema izričitu zabranu osobnog proxyja, ali verzija otvorenog koda koja se samostalno hostira je AGPL-3.0 (re…                                                 |
+| `firecrawl`      | Oprez      | Cloud API ToS nema eksplicitnu zabranu osobnog proxyja, ali verzija otvorenog koda koja se samostalno hostira je AGPL-3.0 (re…                                              |
 | `gemini`         | Oprez      | ToS izričito navodi da je besplatna razina za "programere koji grade sa Google AI modele za profesionalne ili poslovne purp...                                              |
 | `groq`           | Oprez      | Ugovor o uslugama §6.3 zabranjuje preprodaju, podlicenciranje ili distribuciju API pristupa; §3.2 takta reselling/leasing prema…                                            |
 | `huggingchat`    | Oprez      | Hugging Face ToS ne zabranjuje eksplicitno osobne proxy poslužitelje, već dodatne uvjete (na koje se upućuje, ali ne u potpunosti...                                        |
@@ -293,7 +293,7 @@ Većina brojki "besplatnih tokena mjesečno" u ovom prostoru su zbrojevi oznaka 
 | `hyperbolic`     | Oprez      | ToS daje API pristup "isključivo za vaše osobne ili interne poslovne svrhe" i izričito zabranjuje licenciranje, …                                                           |
 | `inference-net`  | Oprez      | ToS izričito zabranjuje "podlicenciranje, preprodaju, distribuciju" i prijenos API ključeva bez pisanog pristanka; jedan-u…                                                 |
 | `jina-ai`        | Oprez      | Besplatni tokeni od 10 milijuna izričito su nekomercijalni (licenca modela CC-BY-NC 4.0); osobni proxy za jednog korisnika za osobne L...                                   |
-| `jina-reader`    | Oprez      | ToS zabranjuje korištenje izlaza za izgradnju konkurentskih usluga i zabranjuje "automatizirane metode za izvlačenje informacija putem scrapinga...                         |
+| `jina-reader`    | Oprez      | ToS zabranjuje korištenje izlaza za izgradnju konkurentskih usluga i zabranjuje "automatizirane metode za izvlačenje informacija putem skrapinga...                         |
 | `llm7`           | Oprez      | ToS pozicionira uslugu kao "eksperimentiranje, razvoj i istraživanje"; nema izričite zabrane osobnog hostinga...                                                            |
 | `longcat`        | Oprez      | Ugovor o usluzi platforme API (longcat.chat/platform/private/) dopušta komercijalnu integraciju i aplikacije s vlastitim hostingom…                                         |
 | `mistral`        | Oprez      | Potrošački ToS izričito navodi da se APIs smije koristiti samo za "osobne potrebe" i zabranjuje stavljanje API ključeva na raspolaganje...                                  |
@@ -325,13 +325,13 @@ Većina brojki "besplatnih tokena mjesečno" u ovom prostoru su zbrojevi oznaka 
 | `360ai`          | nepoznato  | ToS za programera API nije javno dostupan bez registracije; za pristup je potrebno odobrenje aplikacije što podrazumijeva...                                                |
 | `chutes`         | nepoznato  | ToS stranica postoji na chutes.ai/terms, ali sadržaj nije bio dostupan putem dohvaćanja; nema eksplicitnih proxy/resale klauzula pronađenih u...                            |
 | `freemodel-dev`  | nepoznato  | Stranica Uvjeti usluge (freemodel.dev/terms) vratila je samo zaglavlje bez čitljivog sadržaja preko WebFetch; nema klauzule…                                                |
-| `gitlawb`        | nepoznato  | Nije pronađena ToS ili politika prihvatljive upotrebe; proxy/resale ograničenja nepoznata — pretpostavljaju oprez pri korištenju proxyja koji se samostalno hostira.        |
+| `gitlawb`        | nepoznato  | Nije pronađena ToS ili politika prihvatljive upotrebe; proxy/resale ograničenja nepoznata — pretpostavljaju oprez pri korištenju proxyja s vlastitim hostom.                |
 | `liquid`         | nepoznato  | Ne postoji hostirani API za proxy; Komercijalna upotreba modela otvorenog koda besplatna je za organizacije ispod 10 milijuna USD godišnjeg prihoda. Nema samoposluživanja… |
 | `yi`             | nepoznato  | ToS nije javno dostupan bez prijave; nema proxy/resale klauzula koje se mogu pregledati. Samostalni osobni proxy koji koristi st…                                           |
-| `comfyui`        | U redu     | GPL-3.0 licenca otvorenog izvornog koda izričito dopušta korištenje osobnog proxyja s vlastitim hostom; Comfy Org ToS potvrđuje komercijalnu upotrebu…                      |
+| `comfyui`        | U redu     | GPL-3.0 licenca otvorenog izvornog koda izričito dopušta korištenje osobnih proxy poslužitelja s vlastitim hostom; Comfy Org ToS potvrđuje komercijalnu upotrebu…           |
 | `scaleway`       | U redu     | Opći uvjeti usluge Scalewaya standardni su ugovor o komercijalnom oblaku bez izričite zabrane samohos…                                                                      |
-| `sdwebui`        | U redu     | AGPL-3.0 licenca: besplatno za samostalno hosting za osobnu upotrebu bez ograničenja količine korištenja; osobni proxy koji koristi ovo...                                  |
-| `searxng-search` | U redu     | AGPL-3.0 licenca otvorenog izvornog koda izričito dopušta korištenje osobnog proxyja s vlastitim hostingom bez ograničenja vrste upotrebe, preprodaje...                    |
+| `sdwebui`        | U redu     | AGPL-3.0 licenca: besplatno za samostalno udomljavanje za osobnu upotrebu bez ograničenja količine korištenja; osobni proxy koji koristi ovo...                             |
+| `searxng-search` | U redu     | AGPL-3.0 licenca otvorenog izvornog koda izričito dopušta korištenje osobnog proxyja s vlastitim hostom bez ograničenja vrste upotrebe, preprodaje...                       |
 
 ---
 

@@ -104,7 +104,8 @@ Indekslar: `expires_at`, `provider`, `model`, `created_at`. `expires_at` Unix ep
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; `-nothink` variantlari bundan mustasno)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -157,11 +158,12 @@ Kesh `src/app/api/cache/reasoning/route.ts` ostida ikkita so'nggi nuqtani ochib 
 ## Operatsion eslatmalar
 
 - **Tozalash:** `cleanupReasoningCache()` muddati o'tgan xotira yozuvlarini tozalaydi va `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')` ishga tushiradi. Tibbiyot xodimlari buni vaqti-vaqti bilan chaqirishadi.
-- **Nosozlikni tiklash:** Qayta ishga tushirilgandan so'ng, xotira bo'sh, lekin DB hali ham muddati o'tmagan yozuvlarni saqlaydi. Berilgan `tool_call_id` uchun birinchi qidiruv DB hitdir; keyingi qidiruvlar xotira xitlari hisoblanadi.
+- **Nosozlikni tiklash:** Qayta ishga tushirilgandan so'ng, xotira bo'sh, lekin DB hali ham muddati o'tmagan yozuvlarni saqlaydi. Berilgan `tool_call_id` uchun birinchi qidiruv DB hitdir; keyingi qidiruvlar xotira hitlaridir.
 - **Yangilash eslatmasi:** provider/model nom maydoni o'zgarishidan oldin saqlanib qolgan yozuvlar oldingi dayjestdan foydalanadi va endi mos kelmaydi; ular 2 soat TTL muddati tugaguncha SQLite ichida qoladi va keyin tozalanadi.
 - **Hech qanday asos yo'q, kesh yo'q:** Agar yordamchi xabarda `reasoning_content` / `reasoning` maydoni bo'lmasa, `cacheReasoningFromAssistantMessage` `0` qaytaradi, shuning uchun o'ylamagan javoblar hech qanday xarajat qilmaydi.
 - **Write ham yopiq:** `chatCore.ts` ikkala qo'ng'iroq saytlari (oqimsiz va oqimli) faqat `requiresReasoningReplay(provider, model)` `true` bo'lganda `cacheReasoningFromAssistantMessage()` qo'ng'iroq qiladi — bir xil predikat o'qilgan tomonni tekshiradi. Takrorlash provayderiga hech qachon tegmaydigan o'rnatishlar har bir mantiqiy javobda yozish, indeksni yangilash va try/catch uchun to'lashni to'xtatadi.
 - **Qattiq bo'lmagan provayderlar:** `requiresReasoningReplay` `false` va maqsad formati OpenAI bo'lsa, tarjimon** chiziqlar** chiquvchi xabarlardan har qanday `reasoning_content` maydoni — OpenAI Chat Completions uni qabul qilmaydi.
+- **Qwen4 opportunistik saqlanishi:** Qwen4 ning `preserve_thinking` sukut bo‘yicha parametri yoqilgan va NVIDIA/Inferway `reasoning_content` qabul qiladi, keyingi asboblar burilishlarida aks sado beradi. Ushbu modellar OpenAI formatidagi asboblar tarixida haqiqiy client/translated yoki olingan mulohazalarni saqlaydi va Klod-target asboblari tarixida keshlangan fikrlashni takrorlaydi, `-nothink` variantlari istisno bo'lib qoladi va qat'iy bo'lmagan xostlar har ikkala maqsad formati uchun keshda sintetik to'ldiruvchini olmaydilar.
 
 ## Muse Opaque-Reasoning Egalik
 

@@ -19,7 +19,7 @@ Objektivna primerjava funkcij s priljubljenimi odprtokodnimi usmerjevalniki AI.
 | **Tier 1/2/3 backback (naročnina → poceni → brezplačno)** |                   ✅ + UI                    |      priročnik       |        n/a        | priročnik |
 | **Stiskanje žetonov**                                     | 12-motorni sklop (RTK + Caveman + LLMLingua) |         nič          |        nič        |    nič    |
 | **Multimodalna generacija (speech/music/video)**          |                      ✅                      |          ❌          |      prehod       |    ❌     |
-| **Vgrajen strežnik MCP**                                  |        ✅ 110 orodij, 33 daljnogledov        |          ❌          |        ❌         |    ❌     |
+| **Vgrajen strežnik MCP**                                  |            ✅ z obsegi po ključu             |          ❌          |        ❌         |    ❌     |
 | **protokol A2A**                                          |               ✅ 6 spretnosti                |          ❌          |        ❌         |    ❌     |
 | **Pomnilnik (vektor FTS5 + )**                            |                      ✅                      |          ❌          |        ❌         |    ❌     |
 | **Zaščitne ograje (PII, injekcija, vid)**                 |                      ✅                      |        delno         |        ❌         | ✅ plačan |

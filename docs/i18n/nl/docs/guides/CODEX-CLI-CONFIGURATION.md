@@ -285,36 +285,36 @@ codex -p chat     # cx/gpt-5.5, geen inspanning ingesteld (serverstandaard)
 
 ---
 
-## Profielen automatisch genereren met `omniroute setup-codex`
+## Automatisch profielen genereren met `omniroute setup-codex`
 
-Als je OmniRoute op een VPS uitvoert, kun je automatisch profielbestanden genereren op basis van de actuele modelcatalogus:
+Als u OmniRoute op een VPS uitvoert, kunt u automatisch profielbestanden genereren vanuit de live-modellencatalogus:
 
 ```bash
-# Vanaf een VPS (gebruikt de lokale OmniRoute op poort 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Vanaf elke machine — verwijs naar je VPS
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Voorbeeld weergeven zonder bestanden te schrijven
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Alleen GLM- en Kimi-profielen genereren
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Naar een aangepaste map schrijven
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-De opdracht haalt `/v1/models` op, gebruikt geoptimaliseerde profielen voor bekende modellen, valt voor andere compatibele tekstmodellen terug op catalogusmetadata en schrijft voor elk model `~/.codex/<name>.config.toml`. Idempotent — kan veilig opnieuw worden uitgevoerd.
+De opdracht haalt `/v1/models` op, gebruikt afgestemde profielen voor bekende modellen, valt terug op catalogusmetagegevens voor andere compatibele tekstmodellen, en schrijft `~/.codex/<name>.config.toml` voor elk model. Idempotente — veilig om opnieuw uit te voeren.
 
-Als het basisbestand `config.toml` geen definitie voor `model_providers.omniroute` bevat, neemt een expliciete uitvoering van `setup-codex` die definitie op in elke gegenereerde overlay, waarbij het geselecteerde lokale of externe eindpunt wordt gebruikt. Het basisbestand blijft ongewijzigd. Een bestaande providerdefinitie wordt overgenomen, inclusief het eindpunt en de authenticatie-instellingen. Ongeldige TOML in het basisbestand stopt het genereren voordat profielen worden geschreven.
+Als de basis- `config.toml` geen `model_providers.omniroute` definitie heeft, neemt expliciete `setup-codex` die definitie op in elke gegenereerde overlay, met behulp van het geselecteerde lokale of externe eindpunt. Het basisbestand blijft ongewijzigd. Een bestaande providerdefinitie wordt overgenomen, inclusief het eindpunt en de authenticatie-instellingen. Ongeldige basis TOML stopt het genereren voordat profielen worden geschreven.
 
-Wanneer je `--api-key` of `OMNIROUTE_API_KEY` opgeeft, verwijst een nieuw gedefinieerde provider naar `env_key = "OMNIROUTE_API_KEY"`; de sleutel zelf wordt nooit opgeslagen of in het voorbeeld weergegeven. Stel deze variabele in binnen de omgeving waarin je Codex start. Zonder een opgegeven sleutel bevat de nieuwe definitie geen sleutelvereiste, voor een OmniRoute-instantie die is geconfigureerd om niet-geverifieerde verzoeken te accepteren.
+Wanneer u `--api-key` of `OMNIROUTE_API_KEY` aanbiedt, verwijst een nieuw gedefinieerde aanbieder naar `env_key = "OMNIROUTE_API_KEY"`; de sleutel zelf wordt nooit opgeslagen of afgedrukt in het voorbeeld. Stel die variabele in in de omgeving waarin u Codex start. Zonder een meegeleverde sleutel heeft de nieuwe definitie geen sleutelvereiste voor een OmniRoute instantie die is geconfigureerd om niet-geverifieerde verzoeken te accepteren.
 
-De hieronder beschreven optionele automatische catalogussynchronisatie behoudt providerdefinities die al in een overlay aanwezig zijn, maar initialiseert geen nieuwe providerinstellingen; configureer de provider eerst via een expliciete installatie of het dashboard. Bestaande providerinstellingen worden niet in `--dry-run`-voorbeelden opgenomen, omdat ze door de beheerder beheerde referenties kunnen bevatten.
+De hieronder beschreven automatische synchronisatie van de opt-in-catalogus behoudt providerdefinities die al in een overlay staan, maar start geen nieuwe providerinstellingen op; configureer eerst de provider met expliciete instellingen of het dashboard. Bestaande providerinstellingen worden weggelaten uit de proefversies, omdat deze mogelijk door de operator beheerde referenties bevatten.
 
-OmniRoute kan dezelfde profielbestanden ook **automatisch synchroniseren** nadat een geslaagde detectie of import van providermodellen de actuele catalogus heeft gewijzigd. Dit is **optioneel en standaard uitgeschakeld**: schakel het in via het **CLI Code-dashboard** ("Automatische synchronisatie van CLI-profielen" → Codex), of stel `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` in (ook `CLI_ALLOW_CONFIG_WRITES` wordt gerespecteerd, standaard ingeschakeld). Wanneer deze functie is ingeschakeld, schrijft deze alleen afzonderlijke profielbestanden naar `~/.codex/*.config.toml`; het actieve/standaardbestand `~/.codex/config.toml`, de Codex-lb-instellingen, authenticatie of providerselectie worden nooit gewijzigd.
+OmniRoute kan ook** automatisch synchroniseren** deze zelfde profielbestanden nadat een succesvol providermodel discovery/import de live catalogus verandert. Dit is** standaard aan- en uitzetten** : schakel het van de**CLI Code-dashboard** ("CLI profile auto-sync" → Codex), of stel `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` in (het respecteert ook `CLI_ALLOW_CONFIG_WRITES`, standaard ingeschakeld). Wanneer ingeschakeld, schrijft het alleen afzonderlijke `~/.codex/*.config.toml` profielbestanden; het verandert nooit de active/default `~/.codex/config.toml`, Codex-lb-instellingen, auth of providerselectie.
 
 ---
 

@@ -46,8 +46,8 @@ Quyidagi buyruqlar siz o'zgartirgan xatti-harakatni to'g'ridan-to'g'ri qamrab ol
 ```bash
 npm run check:provider-consistency
 npm run check:provider-assets
-node --import tsx/esm --test tests/unit/provider-translate-path-golden.test.ts
-node --import tsx/esm --test tests/unit/<provider-or-executor>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/provider-translate-path-golden.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<provider-or-executor>.test.ts
 npm run gen:provider-reference   # preview the generated reference; do not commit it
 npm run lint
 ```
@@ -66,7 +66,7 @@ Shuningdek, har bir ta'sirlangan so'rovlar guruhini sinab ko'ring: chat, Javobla
 **Fokuslangan halqa**
 
 ```bash
-node --import tsx/esm --test tests/unit/combo-<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/combo-<behavior>.test.ts
 npm run test:combo:matrix        # strategy or dispatch changes
 npm run check:known-symbols      # strategy registration changes
 npm run lint
@@ -85,7 +85,7 @@ Mahalliy deterministik masxaralangan yuqori oqim testlaridan foydalaning. Jonli 
 **Fokuslangan halqa**
 
 ```bash
-node --import tsx --test tests/unit/dashboard/<feature>.test.ts
+node --import tsx --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/dashboard/<feature>.test.ts
 npx vitest run --config vitest.config.ts tests/unit/ui/<component>.test.tsx
 npm run check:dashboard-typecheck
 npm run lint
@@ -115,7 +115,7 @@ npm run i18n:check-glossary
 npm run lint
 ```
 
-`--mode=pr` bo'lmasa, bu eshiklar mahalliy ravishda bo'shatish rejimida ishlaydi va `en.json` da qo'shilgan yoki qayta yozilgan har bir kalit haqida hisobot beradi; Bu sizning PR ning emas, balki relizni yangilashning ishi.
+`--mode=pr` bo'lmasa, bu eshiklar mahalliy ravishda bo'shatish rejimida ishlaydi va `en.json` da qo'shilgan yoki qayta yozilgan har bir kalit haqida hisobot beradi; Bu sizning PR emas, balki relizni yangilashning ishi.
 
 Bu mavjud tizim uchun yo'l-yo'riq, uning asboblari yoki asosiy modelini kengaytirish taklifi emas. O'zgartirish tizimi ishlab chiqilayotganda i18n yamoqlarini jarrohlik holatida saqlang. Tashqi xizmatlarni chaqiradigan tarjima buyruqlarini bajarmang, agar vazifa aniq yaratilgan tarjimalarni talab qilmasa va natijada farqni ko'rib chiqmasangiz.
 
@@ -130,7 +130,7 @@ Bu mavjud tizim uchun yo'l-yo'riq, uning asboblari yoki asosiy modelini kengayti
 **Fokuslangan halqa**
 
 ```bash
-node --import tsx/esm --test tests/unit/cli/<command>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/cli/<command>.test.ts
 node scripts/check/check-cli-i18n.mjs --mode=pr
 npm run build:cli             # generated/bundled CLI changes
 npm run check:pack-policy     # package-surface changes
@@ -152,8 +152,8 @@ Xulq-atvor tahlil qilish, fayllar yoki chiqish holatiga bog'liq bo'lsa, vaqtinch
 ```bash
 npm run check:migration-numbering
 npm run check:db-rules
-node --import tsx/esm --test tests/unit/db/<domain>.test.ts
-node --import tsx/esm --test tests/unit/db/migration-<number>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/<domain>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/migration-<number>.test.ts
 npm run lint
 ```
 
@@ -170,7 +170,7 @@ Yangi ma'lumotlar bazasini sinab ko'ring va migratsiya qo'shayotganda oldingi sx
 **Fokuslangan halqa**
 
 ```bash
-node --import tsx/esm --test tests/unit/build/<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/build/<behavior>.test.ts
 npm run check:build-scope
 npm run check:lockfile         # dependency or lockfile changes
 npm run check:pack-policy      # published package surface changes

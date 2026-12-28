@@ -68,7 +68,11 @@ Theo mặc định, quá trình xuất chỉ mang các trường tóm tắt Nh�
 | `pipeline_error`                 | Chi tiết lỗi cấp quy trình cho cuộc gọi không thành công           |
 | `bodies_truncated`               | Đúng khi bất kỳ trường nào ở trên chạm vào `maxBodyBytes`          |
 
-Đây là nội dung nhắc nhở, vì vậy nó là** tắt theo mặc định** và cố tình lựa chọn mỗi điểm đến. Những chuyến tàu nào là những gì bảng điều khiển hiển thị, bởi vì độ phân giải chi tiết về xuất và `getCallLogById` chia sẻ: tải trọng đã được khử trùng PII và biên tập lại bí mật khi chúng được viết và lệnh gọi được thực hiện bằng khóa `noLog` API sẽ không lưu trữ tải trọng nào cả, vì vậy không có gì để xuất.
+Đây là nội dung nhắc nhở, vì vậy nó là** tắt theo mặc định** và cố ý lựa chọn theo từng điểm đến. Những gì được vận chuyển là những gì bảng điều khiển hiển thị, bởi vì độ phân giải chi tiết xuất và `getCallLogById` chia sẻ. Việc chỉnh sửa xảy ra khi một cuộc gọi được ghi lại, không phải khi nó được xuất:
+
+- **Thông tin xác thực:** các trường như `api_key`, `authorization` và `password` được lưu trữ dưới dạng `[REDACTED]`. Khóa được dán vào dấu nhắc là văn bản chứ không phải trường nên nó được lưu dưới dạng đã nhập.
+- **Dữ liệu cá nhân:** được lưu trữ như đã nhận theo mặc định. Khi bật `PII_RESPONSE_SANITIZATION`, ở chế độ `redact` (chế độ mặc định) hoặc `block`, các loại được chọn trong** Bảng điều khiển → Cài → Bảo mật → PII che** được che giấu trong các yêu cầu và phản hồi. Chỉ `PII_REDACTION_ENABLED` thôi là chưa đủ: nó che dấu yêu cầu được gửi đến nhà cung cấp, trong khi yêu cầu mà khách hàng gửi đi và các câu trả lời được lưu trữ như đã nhận. Bật cờ không thay đổi các cuộc gọi đã được ghi lại.
+- **Khóa không đăng nhập:** cuộc gọi được thực hiện bằng khóa `noLog` API sẽ không lưu trữ tải trọng nào cả, vì vậy không có gì để xuất.
 
 Tải trọng được đọc trên mỗi hàng từ tạo phẩm hệ thống tập tin, do đó quá trình hydrat hóa chỉ chạy cho các đích được yêu cầu. Một tạo phẩm bị thiếu hoặc bị hỏng xuất bản tóm tắt của nó với tải trọng rỗng thay vì không thực hiện được lô và khiến con trỏ bị mắc kẹt.
 

@@ -59,7 +59,7 @@ omniroute launch --profile glm52  # استخدام Claude Code للنموذج gl
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | حصة   | رأس `x-claude-code-session-id` (نفس قيمة `metadata.user_id.session_id`)، ثابت لكل جلسة                                                     |
 | مشروع | يرسل خط `Primary working directory:` رمز Claude في رسالة البيئة الخاصة به؛ مجلدات شجرة العمل ضمن `.claude/worktrees/` تحل محل اسم المستودع |
-| فرع   | `Current branch:` من حالة git، يُرسل رمز Claude مع الرسالة الأولى                                                                          |
+| فرع   | `Current branch:` من حالة git، يُرسل رمز Claude مع الرسالة الأولى                                                                           |
 | عميل  | `user-agent` (`claude-cli/<version>`)                                                                                                      |
 
 يتم التعرف على Codex (`<environment_context><cwd>`) و OpenCode (`x-opencode-session`) بنفس الطريقة. مفاتيح مع** بدون تسجيل** تمكين الاحتفاظ فقط بمعرف الجلسة وحقول المشروع المقدمة في الرأس؛ لا يتم تخزين أي شيء للقراءة من الموجه (المسار، الفرع).
@@ -133,10 +133,10 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 يكسب)، بحيث لا يضاعف OmniRoute العادي فهرسه أبدًا للعملاء الذين لا يستخدمون
 Claude Code:
 
-| المستوى | المكان                                                                      |
-| ------- | --------------------------------------------------------------------------- |
-| النموذج | صفحة تفاصيل المزوّد → مفتاح "Expose in Claude Code" لكل نموذج               |
-| المزوّد | صفحة تفاصيل المزوّد → مفتاح على مستوى المزوّد (يغطي جميع نماذجه)            |
+| المستوى | المكان                                                                    |
+| ------- | ------------------------------------------------------------------------- |
+| النموذج | صفحة تفاصيل المزوّد → مفتاح "Expose in Claude Code" لكل نموذج              |
+| المزوّد  | صفحة تفاصيل المزوّد → مفتاح على مستوى المزوّد (يغطي جميع نماذجه)            |
 | العام   | الإعدادات → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (معطّل افتراضيًا) |
 
 يفرض متغيّر البيئة `EXPOSE_CC_DISCOVERY_ALIASES` تفعيل المستوى العام ويتقدّم على
@@ -187,13 +187,9 @@ URL الأساسي هو الذي تم حله بواسطة البطاقة (بما
 
 ## الملفات الشخصية (`CLAUDE_CONFIG_DIR`)
 
-لا يحتوي Claude Code على **ملفات ملفات شخصية أصلية** (بخلاف ملفات Codex من النمط `~/.codex/<name>.config.toml`).
-الآلية المتعارف عليها هي `CLAUDE_CONFIG_DIR` — دليل إعدادات منفصل لكل
-ملف شخصي، ولكل منها ملف `settings.json` وبيانات اعتماد وسجل وذاكرة تخزين مؤقت خاصة به.
+رمز Claude لديه** لا توجد ملفات تعريف أصلية** (على عكس Codex's `~/.codex/<name>.config.toml`). الآلية الاصطلاحية هي `CLAUDE_CONFIG_DIR` — وهو دليل تكوين منفصل لكل ملف تعريف، ولكل منها `settings.json` وبيانات الاعتماد والتاريخ وذاكرة التخزين المؤقت الخاصة بها.
 
-يجلب `omniroute setup-claude` كتالوج `/v1/models` المباشر وينشئ
-ملفًا شخصيًا لكل نموذج في `~/.claude/profiles/<name>/settings.json`، مع إعادة استخدام
-**الأسماء نفسها المستخدمة في `setup-codex`** (`glm52`، و`kimi-k27`، و`deepseek-pro`، و…):
+يقوم `omniroute setup-claude` بجلب كتالوج `/v1/models` المباشر ويكتب ملفًا شخصيًا واحدًا لكل نموذج في `~/.claude/profiles/<name>/settings.json`، مع إعادة استخدام** نفس أسماء `setup-codex`** (`glm52`، `kimi-k27`، `deepseek-pro`، …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -210,39 +206,30 @@ URL الأساسي هو الذي تم حله بواسطة البطاقة (بما
 }
 ```
 
-> **لا تُكتب أبدًا وحدة مصادقة الوصول في الملف الشخصي.** شغّل باستخدام
-> `omniroute launch --profile <name>` (وهو يحقن `ANTHROPIC_AUTH_TOKEN` من
-> السياق النشط)، أو صدّر `ANTHROPIC_AUTH_TOKEN` بنفسك وشغّل
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **لا يتم كتابة رمز المصادقة أبدًا في الملف الشخصي.** ابدأ باستخدام `omniroute launch --profile <name>` (يقوم بإدخال `ANTHROPIC_AUTH_TOKEN` من السياق النشط)، أو قم بتصدير `ANTHROPIC_AUTH_TOKEN` بنفسك وتشغيل `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**المزامنة التلقائية بعد اكتشاف النماذج (اختيارية).** يمكن لـ OmniRoute إعادة إنشاء ملفات
-`~/.claude/profiles/<name>/settings.json` نفسها تلقائيًا كلما غيّرت مزامنة نماذج أحد المزوّدين
-الكتالوج المباشر — بحيث تحصل النماذج الجديدة أو المُعاد تسميتها على ملفات شخصية دون إعادة تشغيل
-الأمر. تكون هذه الميزة **معطّلة افتراضيًا**: يمكنك تبديلها من **لوحة معلومات CLI Code** ("المزامنة
-التلقائية لملفات CLI الشخصية" ← Claude Code)، أو تعيين `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (كما أنها تراعي
-`CLI_ALLOW_CONFIG_WRITES`، المفعّل افتراضيًا). عند تمكينها، لا تكتب سوى ملفات الملفات الشخصية؛ ولا تغيّر أبدًا
-إعدادات Claude النشطة/الافتراضية أو المصادقة أو الملف `~/.claude/settings.json`.
+**المزامنة التلقائية بعد اكتشاف النموذج (الاشتراك).** يمكن لـ OmniRoute إعادة إنشاء ملفات `~/.claude/profiles/<name>/settings.json` نفسها تلقائيًا عندما تقوم مزامنة نموذج الموفر بتغيير الكتالوج المباشر — بحيث تحصل نماذج new/renamed على ملفات التعريف دون إعادة تشغيل الأمر. إنها** إيقاف بشكل افتراضي** : تبديله من** لوحة تحكم كود CLI** ("المزامنة التلقائية لملف تعريف CLI " → Claude Code)، أو قم بتعيين `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (يكرم أيضًا `CLI_ALLOW_CONFIG_WRITES`، ويتم تشغيله افتراضيًا). عند تمكينه فإنه يكتب ملفات التعريف فقط؛ فهو لا يغير أبدًا تكوين active/default Claude أو auth أو `~/.claude/settings.json`.
 
-### إنشاء الملفات الشخصية واستخدامها
+### توليد + باستخدام التشكيلات الجانبية
 
 ```bash
-# OmniRoute المحلي
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# خادم VPS بعيد (يضمّن عنوان URL الخاص بخادم VPS في كل ملف شخصي)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# بعض المزوّدين فقط
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# اكتب أيضًا ملفات شخصية لمزوّدي CLI المحليين (zcode، وauggie، وdevin-cli-agentic،
-# وcodex-app-server) الذين لم يُكتشفوا على هذا المضيف (يتم تخطيهم افتراضيًا لهدف محلي)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# عاين دون كتابة
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# شغّل ملفًا شخصيًا
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

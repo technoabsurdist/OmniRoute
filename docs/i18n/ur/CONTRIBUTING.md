@@ -137,7 +137,7 @@ git push -u origin feat/your-feature-name
 | ----------- | ----------------------- |
 | `feat/`     | نئی خصوصیات             |
 | `fix/`      | بگ کی اصلاحات           |
-| `refactor/` | کوڈ کی تنظیمِ نو        |
+| `refactor/` | کوڈ کی تنظیمِ نو         |
 | `docs/`     | دستاویزات میں تبدیلیاں  |
 | `test/`     | ٹیسٹس میں اضافے/اصلاحات |
 | `chore/`    | ٹولنگ، CI، dependencies |
@@ -165,7 +165,7 @@ refactor(db): consolidate rate limit tables
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -223,7 +223,7 @@ npm run test:combo:live:vps:failover     # adds a real cross-provider failover s
 
 PR کھولنے سے پہلے، [کنٹریبیوشن گولڈن پاتھ کا](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) استعمال کریں تاکہ آپ نے جو تبدیل کیا ہے اس کے لیے فوکسڈ لوپ کو چلائیں۔ مکمل یونٹ سوٹ ( CI میں شارڈڈ، [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) دیکھیں)، Vitest، کوریج فلور اور ریچیٹ (اوپر "کوریج نوٹس" دیکھیں)، اور پروڈکشن کی تعمیر CI کی ذمہ داری ہے — انہیں مقامی طور پر چلانا کوئی اشارہ نہیں دیتا ہے کہ PR چیک آپ کو پہلے سے نہیں دے گا، اور چھوٹی مشینوں پر یہ #8084 کر سکتا ہے:
 
-- ان ٹیسٹ فائلوں کو چلائیں جو آپ کی تبدیلی کا احاطہ کرتی ہیں: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- ان ٹیسٹ فائلوں کو چلائیں جو آپ کی تبدیلی کا احاطہ کرتی ہیں: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - `npm run lint` چلائیں۔
 - جب بھی پروڈکشن کوڈ تبدیل ہوتا ہے اسی PR میں خودکار ٹیسٹ شامل کریں یا اپ ڈیٹ کریں۔
 - `node:test` فائلوں میں، ہر اعلی سطحی `await` (جیسے `await import(...)`) کو پہلے `test()` / `describe()` سے پہلے رکھیں: `--test-force-exit` کے تحت، اس کے بعد رجسٹرڈ ٹیسٹ خاموشی سے کبھی نہیں چل سکتے (#18045؛ `npm run check:test-tla-order` کے ذریعے نافذ کردہ)
@@ -235,7 +235,7 @@ PR کھولنے سے پہلے، [کنٹریبیوشن گولڈن پاتھ کا](
 - فراہم کنندہ مترجم اور فارمیٹ کی تبدیلی
 - شرح محدود، سرکٹ بریکر، اور لچک
 - سیمنٹک کیش، آئیڈیمپوٹینسی، پروگریس ٹریکنگ
-- ڈیٹا بیس آپریشنز اور اسکیما (21 DB ماڈیولز)
+- ڈیٹا بیس آپریشنز اور اسکیما
 - OAuth بہاؤ اور تصدیق
 - API اختتامی نقطہ کی توثیق (Zod v4)
 - MCP سرور ٹولز اور اسکوپ انفورسمنٹ
@@ -293,7 +293,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -311,7 +311,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -389,7 +389,7 @@ OAuth اسناد `src/lib/oauth/constants/oauth.ts` میں اور سروس `src/
 ## 10 منٹ میں مفت پلان طے کریں۔
 
 1. فراہم کنندہ کا آفیشل صفحہ کھولیں۔ اس جملے یا JSON فیلڈ کو کاپی کریں جو تبدیلی کو ظاہر کرتا ہے۔
-2. `open-sse/config/freeModelCatalog.data.ts` میں قطار تلاش کریں۔ `monthlyTokens`، `freeType`، یا IDs کو ضرورت کے مطابق اپ ڈیٹ کریں۔ `// evidence:` تبصرہ کو URL، تاریخ اور اقتباس کے ساتھ اپ ڈیٹ کریں۔ `FREE_CATALOG_CURATED_AT` اس تاریخ پر سیٹ کریں جب آپ نے ماخذ کو چیک کیا تھا۔
+2. `open-sse/config/freeModelCatalog.data.ts` میں قطار تلاش کریں۔ `monthlyTokens`، `freeType`، یا IDs کو ضرورت کے مطابق اپ ڈیٹ کریں۔ `// evidence:` تبصرہ کو URL، تاریخ، اور اقتباس کے ساتھ اپ ڈیٹ کریں۔ `FREE_CATALOG_CURATED_AT` اس تاریخ پر سیٹ کریں جب آپ نے ماخذ کو چیک کیا تھا۔
 3. ایک قطار کے لیے جو اب بھی مفت رسائی فراہم کرتی ہے، مددگار کو اپ ڈیٹ کردہ فراہم کنندہ اور ماڈل IDs اور آفیشل سورس URL کے ساتھ چلائیں۔
 
    ```bash
@@ -403,7 +403,7 @@ OAuth اسناد `src/lib/oauth/constants/oauth.ts` میں اور سروس `src/
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. PR کھولیں اور اس کی تفصیل میں `Closes #<issue>` شامل کریں۔

@@ -273,47 +273,36 @@ codex -p chat     # cx/gpt-5.5, intensitāte nav iestatīta (servera noklusējum
 
 ---
 
-## Automātiska profilu ģenerēšana ar `omniroute setup-codex`
+## Automātiska profilu ģenerēšana, izmantojot `omniroute setup-codex`
 
-Ja OmniRoute darbināt VPS serverī, varat automātiski ģenerēt profilu failus no aktuālā modeļu kataloga:
+Ja palaižat OmniRoute uz VPS, varat automātiski ģenerēt profila failus no tiešsaistes modeļu kataloga:
 
 ```bash
-# No VPS servera (izmanto lokālo OmniRoute portā 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# No jebkuras ierīces — norādiet savu VPS serveri
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Priekšskatījums bez failu ierakstīšanas
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Ģenerēt tikai GLM un Kimi profilus
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Ierakstīt pielāgotā direktorijā
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Komanda iegūst `/v1/models`, zināmajiem modeļiem izmanto optimizētus profilus, citiem saderīgiem teksta modeļiem izmanto kataloga metadatus un katram izveido `~/.codex/<name>.config.toml`. Tā ir idempotenta — to var droši palaist atkārtoti.
+Komanda ienes `/v1/models`, izmanto noregulētus profilus zināmiem modeļiem, atgriežas pie kataloga metadatiem citiem saderīgiem teksta modeļiem un raksta `~/.codex/<name>.config.toml` katram. Idempotent — droši palaist atkārtoti.
 
-Ja pamata failā `config.toml` nav `model_providers.omniroute` definīcijas, tieša
-`setup-codex` palaišana iekļauj šo definīciju katrā ģenerētajā pārklājumā, izmantojot atlasīto
-lokālo vai attālo galapunktu. Pamata fails netiek mainīts. Esošā nodrošinātāja
-definīcija tiek mantota kopā ar tās galapunkta un autentifikācijas iestatījumiem. Nederīgs
-pamata TOML aptur ģenerēšanu pirms profilu ierakstīšanas.
+Ja pamata `config.toml` nav `model_providers.omniroute` definīcijas, tiešā `setup-codex` iekļauj šo definīciju katrā ģenerētajā pārklājumā, izmantojot atlasīto lokālo vai attālo galapunktu. Tas atstāj bāzes failu nemainīgu. Esošā nodrošinātāja definīcija tiek mantota, tostarp tās galapunkta un autentifikācijas iestatījumi. Nederīgs bāzes TOML pārtrauc ģenerēšanu pirms profilu rakstīšanas.
 
-Ja norādāt `--api-key` vai `OMNIROUTE_API_KEY`, jaunizveidotā nodrošinātāja definīcija atsaucas uz
-`env_key = "OMNIROUTE_API_KEY"`; pati atslēga nekad netiek saglabāta vai izdrukāta
-priekšskatījumā. Iestatiet šo mainīgo vidē, kurā palaižat Codex. Ja atslēga
-nav norādīta, jaunā definīcija nepieprasa atslēgu, lai tā būtu piemērota OmniRoute instancei,
-kas konfigurēta neautentificētu pieprasījumu pieņemšanai.
+Kad jūs piegādājat `--api-key` vai `OMNIROUTE_API_KEY`, tikko definēts pakalpojumu sniedzējs atsaucas uz `env_key = "OMNIROUTE_API_KEY"`; pati atslēga nekad netiek saglabāta vai izdrukāta priekšskatījumā. Iestatiet šo mainīgo vidē, kurā palaižat Codex. Bez piegādātās atslēgas jaunajai definīcijai nav atslēgas prasības OmniRoute instancei, kas konfigurēta, lai pieņemtu neautentificētus pieprasījumus.
 
-Tālāk aprakstītā kataloga automātiskā sinhronizācija, kas jāiespējo atsevišķi, saglabā pārklājumā jau esošās
-nodrošinātāju definīcijas, bet neveido jaunus nodrošinātāja iestatījumus; vispirms konfigurējiet nodrošinātāju,
-tieši palaižot iestatīšanu vai izmantojot informācijas paneli. Esošie nodrošinātāja iestatījumi netiek iekļauti
-izmēģinājuma priekšskatījumos, jo tie var saturēt operatora pārvaldītus akreditācijas datus.
+Tālāk aprakstītā izvēles kataloga automātiskā sinhronizācija saglabā nodrošinātāja definīcijas, kas jau atrodas pārklājumā, bet nebootstrap jaunos nodrošinātāja iestatījumus; vispirms konfigurējiet pakalpojumu sniedzēju, izmantojot skaidru iestatīšanu vai informācijas paneli. Esošie nodrošinātāja iestatījumi sausās darbības priekšskatījumos tiek izlaisti, jo tajos var būt operatora pārvaldīti akreditācijas dati.
 
-OmniRoute var arī **automātiski sinhronizēt** šos pašus profilu failus pēc tam, kad veiksmīga nodrošinātāja modeļu atrašana/importēšana maina aktuālo katalogu. Šī funkcija ir **jāiespējo atsevišķi, un pēc noklusējuma tā ir izslēgta**: pārslēdziet to **CLI Code informācijas panelī** („CLI profilu automātiskā sinhronizācija” → Codex) vai iestatiet `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (tiek ņemts vērā arī `CLI_ALLOW_CONFIG_WRITES`, kas pēc noklusējuma ir ieslēgts). Kad šī funkcija ir iespējota, tā ieraksta tikai atsevišķus `~/.codex/*.config.toml` profilu failus; tā nekad nemaina aktīvo/noklusējuma `~/.codex/config.toml`, Codex-lb iestatījumus, autentifikāciju vai nodrošinātāja atlasi.
+OmniRoute arī var** automātiskā sinhronizācija** šie paši profila faili pēc veiksmīga pakalpojumu sniedzēja modeļa discovery/import izmaiņām tiešajā katalogā. Tas ir** izvēlēties un izslēgt pēc noklusējuma** : pārslēgt to no**CLI koda informācijas panelis** ("CLI profila automātiskā sinhronizācija" → Codex) vai iestatiet `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (tas arī ievēro `CLI_ALLOW_CONFIG_WRITES`, pēc noklusējuma ieslēgts). Kad tas ir iespējots, tas raksta tikai atsevišķus `~/.codex/*.config.toml` profila failus; tas nekad nemaina active/default `~/.codex/config.toml`, Codex-lb iestatījumus, autentifikāciju vai pakalpojumu sniedzēja atlasi.
 
 ---
 

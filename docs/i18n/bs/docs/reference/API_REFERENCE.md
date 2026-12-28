@@ -761,44 +761,44 @@ Ugovori upstreama: [zvučni efekti](https://elevenlabs.io/docs/api-reference/tex
 
 ## Krajnje tačke kompatibilnosti
 
-| Metoda | Putanja                                   | Format                                       |
-| ------ | ----------------------------------------- | -------------------------------------------- |
-| POST   | `/v1/chat/completions`                    | OpenAI                                       |
-| POST   | `/v1/messages`                            | Anthropic                                    |
-| POST   | `/v1/responses`                           | OpenAI Responses                             |
-| GET    | `/v1/responses/{id}`                      | Status odgovora u pozadini                   |
-| POST   | `/v1/responses/{id}/cancel`               | Otkažite odgovor u pozadini                  |
-| POST   | `/v1/responses/{id}/steer`                | Upravljajte Codex app-serverom               |
-| POST   | `/v1/embeddings`                          | OpenAI                                       |
-| POST   | `/v1/images/generations`                  | OpenAI Images                                |
-| POST   | `/v1/images/edits`                        | OpenAI Images (uređivanje/inpainting)        |
-| POST   | `/v1/videos/generations`                  | Generisanje videozapisa u stilu OpenAI-ja    |
-| POST   | `/v1/music/generations`                   | Generisanje muzike u stilu OpenAI-ja         |
-| POST   | `/v1/audio/transcriptions`                | OpenAI Audio (STT)                           |
-| POST   | `/v1/audio/speech`                        | OpenAI TTS (vraća tijelo audiozapisa)        |
-| POST   | `/v1/rerank`                              | Ponavljanje rangiranja u stilu Cohere/Voyage |
-| POST   | `/v1/classify`                            | Jina classify (`api.jina.ai`)                |
-| POST   | `/v1/segment`                             | Jina segmenter (`segment.jina.ai`)           |
-| POST   | `/v1/moderations`                         | OpenAI Moderations                           |
-| POST   | `/v1/systemone`                           | Tipizirane odluke System One                 |
-| POST   | `/v1/decisions`                           | OpenAI Decisions (izvorno)                   |
-| GET    | `/v1/systemone/models`                    | Katalog modela odluka                        |
-| GET    | `/v1/models`                              | OpenAI                                       |
-| POST   | `/v1/models/query`                        | Uži izbor filtriranih modela                 |
-| POST   | `/v1/messages/count_tokens`               | Anthropic                                    |
-| GET    | `/v1beta/models`                          | Gemini                                       |
-| POST   | `/v1beta/models/{...path}`                | Gemini generateContent                       |
-| POST   | `/v1/api/chat`                            | Ollama                                       |
-| GET    | `/api/v1/vscode/{token}/`                 | Alias OpenAI kataloga                        |
-| GET    | `/api/v1/vscode/{token}/models`           | Alias OpenAI modela                          |
-| POST   | `/api/v1/vscode/{token}/chat/completions` | Tokenizirani alias OpenAI-ja                 |
-| POST   | `/api/v1/vscode/{token}/responses`        | Tokenizirani alias OpenAI Responses          |
-| POST   | `/api/v1/vscode/{token}/api/chat`         | Tokenizirani alias Ollame                    |
-| GET    | `/api/v1/vscode/{token}/api/tags`         | Tokenizirani alias Ollama oznaka             |
+| Metoda | Put                                       | Format                             |
+| ------ | ----------------------------------------- | ---------------------------------- |
+| POST   | `/v1/chat/completions`                    | OpenAI                             |
+| POST   | `/v1/messages`                            | Anthropic                          |
+| POST   | `/v1/responses`                           | OpenAI Responses                   |
+| GET    | `/v1/responses/{id}`                      | Status odgovora u pozadini         |
+| POST   | `/v1/responses/{id}/cancel`               | Otkažite odgovor u pozadini        |
+| POST   | `/v1/responses/{id}/steer`                | Upravljajte Codex app-serverom     |
+| POST   | `/v1/embeddings`                          | OpenAI                             |
+| POST   | `/v1/images/generations`                  | OpenAI                             |
+| POST   | `/v1/images/edits`                        | OpenAI slike (edit/inpaint)        |
+| POST   | `/v1/videos/generations`                  | Generacija videa u OpenAI stilu    |
+| POST   | `/v1/music/generations`                   | Generacija muzike u OpenAI stilu   |
+| POST   | `/v1/audio/transcriptions`                | OpenAI audio (STT)                 |
+| POST   | `/v1/audio/speech`                        | OpenAI TTS (vraća audio tijelo)    |
+| POST   | `/v1/rerank`                              | Cohere/Voyage-style rerank         |
+| POST   | `/v1/classify`                            | Jina klasifikovati (`api.jina.ai`) |
+| POST   | `/v1/segment`                             | Jina segmenter (`segment.jina.ai`) |
+| POST   | `/v1/moderations`                         | OpenAI Moderations                 |
+| POST   | `/v1/systemone`                           | Odluke koje je ukucao System One   |
+| POST   | `/v1/decisions`                           | OpenAI odluke (native)             |
+| GET    | `/v1/systemone/models`                    | Katalog modela odluka              |
+| GET    | `/v1/models`                              | OpenAI                             |
+| POST   | `/v1/models/query`                        | Uži izbor filtriranih modela       |
+| POST   | `/v1/messages/count_tokens`               | Anthropic                          |
+| GET    | `/v1beta/models`                          | Gemini                             |
+| POST   | `/v1beta/models/{...path}`                | Gemini generateContent             |
+| POST   | `/v1/api/chat`                            | Ollama                             |
+| GET    | `/api/v1/vscode/{token}/`                 | OpenAI kataloški alias             |
+| GET    | `/api/v1/vscode/{token}/models`           | OpenAI models alias                |
+| POST   | `/api/v1/vscode/{token}/chat/completions` | OpenAI tokenizirani alias          |
+| POST   | `/api/v1/vscode/{token}/responses`        | OpenAI Odgovori tokenizirani alias |
+| POST   | `/api/v1/vscode/{token}/api/chat`         | Ollama tokenizirani alias          |
+| GET    | `/api/v1/vscode/{token}/api/tags`         | Ollama oznake tokenizirani alias   |
 
-Sve POST rute slijede isti oblik: `Bearer your-api-key` + JSON tijelo validirano pomoću Zoda (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema` itd.; pogledajte `src/shared/validation/schemas.ts`). Kod neuspješne validacije sheme vraća se status 4xx.
+Sve POST rute prate isti oblik: `Bearer your-api-key` + Zod validirano JSON tijelo (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema`, itd., vidi `src/shared/validation/schemas.ts`). 4xx se vraća u slučaju neuspjeha sheme.
 
-Za klijente koji ne mogu dodati `Authorization: Bearer ...`, OmniRoute prihvata API ključeve i u URL-u, putem kompatibilnosti s nizom upita (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) ili putem namjenskih `/api/v1/vscode/{token}/...` krajnjih tačaka dokumentovanih u nastavku.
+Za klijente koji ne mogu priložiti `Authorization: Bearer ...`, OmniRoute također prihvaća API ključeve u URL putem kompatibilnosti nizova upita (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) ili namjenskih krajnjih tačaka `/api/v1/vscode/{token}/...` dokumentiranih u nastavku.
 
 ```bash
 # Rerank (cloud registry provider, or an OpenAI-compatible provider node as "<prefix>/<model>")
@@ -841,43 +841,19 @@ POST /v1/videos/generations { "model": "runway/gen-3", "prompt": "..." }
 POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 ```
 
-> **Čvorovi provajdera za ponovno rangiranje:** `POST /v1/rerank` takođe usmjerava zahtjeve na čvorove provajdera kompatibilne s OpenAI-jem
-> (oMLX, vLLM, Infinity, TEI iza gatewaya, …) adresirane kao `<node-prefix>/<model>`. Loopback
-> čvorovi (`localhost`, `127.0.0.1`, `172.16.0.0/12`) uvijek ispunjavaju uslove, kao i nazivi hostova koje
-> operator navede u `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (npr. naziv Docker/Compose servisa kao što je
-> `http://reranker:8080/v1`; oni se pozivaju direktno, nikad putem `HTTP(S)_PROXY` ili fiksiranog proksija
-> neke konekcije). Čvorovi na bilo kojem drugom
-> hostu — računar u LAN-u ili Tailscale peer — ispunjavaju uslove samo kada operator omogući
-> zastavicu funkcije `RERANK_REMOTE_PROVIDER_NODES` **i** osnovni URL čvora prođe politiku izlaznih URL-ova provajdera
-> (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`).
-> Korak ponovnog rangiranja memorijskog mehanizma poziva ovu rutu preko
-> loopbacka, pa isto pravilo uređuje `rerankProviderModel` u postavkama memorije.
+> **Ponovno rangiranje čvorova dobavljača:** `POST /v1/rerank` također usmjerava do čvorova dobavljača kompatibilnih s OpenAI-om (oMLX, vLLM, Infinity, TEI iza gateway-a,…) adresiranih kao `<node-prefix>/<model>`. Čvorovi povratne petlje (`localhost`, `127.0.0.1`, `172.16.0.0/12`) su uvijek prihvatljivi, kao i imena hostova koje operator navodi u `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (npr. naziv usluge Docker/Compose kao što je `http://reranker:8080/v1`; oni se pozivaju direktno, nikada preko `HTTP(S)_PROXY` ili zakačenog proxyja veze). Čvorovi na bilo kojem drugom hostu — a LAN box ili Tailscale peer — su podobni samo kada operater omogući oznaku funkcije `RERANK_REMOTE_PROVIDER_NODES`** i** baza čvora URL prosljeđuje odlaznu URL politiku dobavljača (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Korak ponovnog rangiranja memorijskog mehanizma poziva ovu rutu preko povratne petlje, tako da isto pravilo upravlja `rerankProviderModel` u postavkama memorije.
 >
-> **Oblici lokalnog servera:** čvor se poziva na `<base>/v1/rerank`, a u slučaju 404 na `<base>/rerank`
-> (Infinity, TEI). Tijelo zahtjeva prema upstreamu sadrži oba oblika naziva, Cohere/OpenAI (`documents`,
-> `return_documents`) i TEI (`texts`, `return_text`), a odgovor upstreama
-> normalizuje se u Cohere omotač: TEI-jev goli `[{index, score, text}]`, `{results: [{index, score}]}`
-> iz tankih gatewaya i Voyage-stilski `{data: [...]}` svi se klijentu vraćaju kao
-> `{results: [{index, relevance_score, document?}]}`, sortirani prema rezultatu i ograničeni na `top_n`.
+> **Lokalni oblici servera:** čvor se poziva na `<base>/v1/rerank` i, na 404, na `<base>/rerank` (Beskonačnost, TEI). Baza URL čija se putanja već završava na `/rerank` ili `/reranks` naziva se kao što je — dodavanjem `/v1/rerank` tu bi proizvela udvostručenu putanju (`…/v1/reranks/v1/rerank`) koja iznosi 404s. Uzvodno tijelo nosi i Cohere/OpenAI pravopis (`documents`, `return_documents`) i TEI pravopis (`texts`, `return_text`), a uzvodni odgovor je normaliziran na Cohere omotnicu: TEI goli `[{index, score, text}]`, `{results: [{index, score}]}` iz tankih gatewaya i klijent u stilu Voyage `{data: [...]}`, sortiranje po `{results: [{index, relevance_score, document?}]}` nazad na `top_n`.
 
-> **Otkrivanje čvorova provajdera:** modeli na čvoru provajdera kompatibilnom s OpenAI-jem pojavljuju se u `GET /v1/models`
-> pod prefiksom čvora. Redovi koji ne sadrže metapodatke o endpointu (uobičajeno za lokalne `/v1/models` liste)
-> nasljeđuju `apiType` čvora, tako da modeli čvora `embeddings` imaju `type: "embedding"`, a
-> modeli čvora `rerank` imaju `type: "rerank"`, umjesto da podrazumijevano postanu chat modeli;
-> eksplicitni `supportedEndpoints` na sinhronizovanom ili ručno dodatom redu i dalje ima prednost.
+> **Otkrivanje čvora dobavljača:** modeli na OpenAI-kompatibilnom čvoru dobavljača pojavljuju se u `GET /v1/models` pod prefiksom čvora. Redovi koji ne nose metapodatke o krajnjoj tački (tipično za lokalne `/v1/models` liste) nasljeđuju `apiType` čvora, tako da su modeli `embeddings` čvora `type: "embedding"`, a modeli `rerank` čvora `type: "rerank"` umjesto da podrazumevaju chat; eksplicitni `supportedEndpoints` na sinhronizovanom ili ručno dodanom redu i dalje ima prednost.
 
-### Tipizirane odluke
+### Otkucane odluke
 
-Modeli odluka odgovaraju na tipizirana pitanja kalibrisanim vjerovatnoćama umjesto generisanja
-teksta. Oni nikada nisu chat modeli, a dva formata žice nikada se ne prevode jedan u drugi:
+Modeli odlučivanja odgovaraju na otkucana pitanja sa kalibriranim vjerovatnoćama umjesto da generišu tekst. Oni nikada nisu modeli chata, a dva formata žice se nikada ne prevode jedan u drugi:
 
 - `POST /v1/systemone` — Sistem One `{ model, state, questions: { <id>: … } }` (TypeSafe Jev, OpenRouter odluke, Cloudflare Radnici AI, lokalni Ollama, Nace, Liquid AI, LunaRoute). Nace služi `nace/drex-max-v1.2` i `nace/drex-max-finance`. Tekući AI modeli odlučivanja koriste `liquid/` prefiks (na primjer `liquid/d1.2`), a LunaRoute služi `lunaroute/clef-flash` i `lunaroute/djev` (`lr/` također radi). Svaki od njih koristi API ključ svoje veze.
-- `POST /v1/decisions` — nativne OpenAI Decisions `{ model, input, questions: [...] }`, koje pruža
-  `openai` konekcija. Model je `openai/gpt-6-luna` (funkcioniše i samostalni `gpt-6-luna`).
-  Odgovori se vraćaju redoslijedom pitanja, neizmijenjeni.
-- `GET /v1/systemone/models` — jedan katalog obje vrste; svaki red navodi svoj `api_format`
-  (`systemone` ili `decisions`). `limit` / `after` listaju konačnu listu po stranicama.
-  Zaglavlje `X-OmniRoute-Catalog-Status` ima vrijednost `complete`, `partial` ili `unavailable` (503).
+- `POST /v1/decisions` — izvorne OpenAI Odluke `{ model, input, questions: [...] }`, opslužene `openai` vezom. Model je `openai/gpt-6-luna` (goli `gpt-6-luna` također radi). Odgovori se vraćaju upitnim redoslijedom, netaknuti.
+- `GET /v1/systemone/models` — jedan katalog obje vrste; svaki red imenuje svoj `api_format` (`systemone` ili `decisions`). `limit` / `after` stranica konačna lista. Zaglavlje `X-OmniRoute-Catalog-Status` glasi `complete`, `partial` ili `unavailable` (503).
 
 ```bash
 POST /v1/decisions {
@@ -891,15 +867,7 @@ POST /v1/decisions {
 }
 ```
 
-Na `/v1/decisions` provjeravaju se lista dozvoljenih modela za API ključ, kategorija endpointa
-`decisions`, budžet i opseg konekcije prije čitanja bilo kojeg akreditiva. Akreditiv je sačuvana
-`openai` konekcija unutar opsega ključa (nikad ključ iz okruženja); osnovni URL konekcije
-uvažava se samo kada je riječ o `http(s)` URL-u bez akreditiva, upita ili fragmenta koji ne
-upućuje na ovaj OmniRoute. Poziv izlazi kroz isti zaštićeni transport kao i automatsko usmjeravanje
-`decision` ([AUTO-COMBO](../routing/AUTO-COMBO.md)): zaštita izlaznog saobraćaja provajdera, bez ponovnih pokušaja,
-bez preusmjeravanja, vremensko ograničenje od 5 s i ograničenje odgovora od 64 KB (veći odgovor je 502).
-Tijela zahtjeva ograničena su na 4 MiB. Svaki poziv šalje novi `Idempotency-Key`. Greške sadrže
-samo status upstreama, nikad njegovo tijelo, URL, ključ ili upit.
+Na `/v1/decisions` listi dozvoljenih modela API ključa, kategorija krajnje tačke `decisions`, budžet i opseg veze se provjeravaju prije nego što se pročita bilo koja vjerodajnica. Akreditiv je pohranjena `openai` veza unutar opsega ključa (nikada ključ okruženja); baza veze URL se poštuje samo kada je `http(s)` URL bez vjerodajnica, upita ili fragmenta koji ne pokazuje na ovaj OmniRoute. Poziv odlazi kroz isti zaštićeni transport kao i `decision` auto-ruter ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ): zaštita odlaznog signala dobavljača, bez ponovnih pokušaja, bez preusmjeravanja, vremensko ograničenje od 5 s i ograničenje odgovora od 64 KB (veći odgovor je 502). Tijela zahtjeva su ograničena na 4 MiB. Svaki poziv šalje novi `Idempotency-Key`. Greške nose samo uzvodni status, nikada njegovo tijelo, URL, ključ ili prompt.
 
 ### Pozadina i trajni odgovori
 
@@ -914,7 +882,7 @@ POST /v1/responses {
 }
 ```
 
-Za OpenAI vezu, OmniRoute pretvara `persistent_mode: true` u `reasoning.experimental.persistent.deadline: "24h"` i dodaje `clock` alat kada nedostaje. Također možete sami poslati `reasoning.experimental.persistent`. `"24h"` je jedini prihvaćeni rok. `reasoning.effort: "persistent"` radi samo na Codex app-serveru. Fiksni `reasoning.effort`, `truncation` ili `conversation` u istom zahtjevu vraća 400, kao i dobavljač koji ne podržava način rada.
+Za OpenAI vezu, OmniRoute pretvara `persistent_mode: true` u `reasoning.experimental.persistent.deadline: "24h"` i dodaje alat `clock` kada nedostaje. Također možete sami poslati `reasoning.experimental.persistent`. `"24h"` je jedini prihvaćeni rok. `reasoning.effort: "persistent"` radi samo na Codex app-serveru. Fiksni `reasoning.effort`, `truncation` ili `conversation` u istom zahtjevu vraća 400, kao i dobavljač koji ne podržava način rada.
 
 Da biste pratili odgovor po njegovom ID-u, kreirajte ga pomoću `background: true` i bez streaminga. Na Codex app-serveru ovo također zahtijeva Persistent mod. Streaming odgovori se ne prate, tako da ove rute vraćaju 404 za njih. Na OpenAI, koristite vezu sa podrazumevanom bazom URL i kataloškim modelom koji podržava odgovore API: zahtev koji OmniRoute mora da pošalje kroz Dovršavanje ćaskanja gubi `background` i završava se u originalnom pozivu.
 
@@ -922,7 +890,7 @@ Da biste pratili odgovor po njegovom ID-u, kreirajte ga pomoću `background: tru
 - `POST /v1/responses/{id}/cancel` ga otkazuje.
 - `POST /v1/responses/{id}/steer` sa `{ "input": "..." }` šalje nove instrukcije pokrenutom Codex app-serveru. OpenAI veze vraćaju 400 (`persistent_steering_unsupported`).
 
-Ključ API može samo čitati, otkazivati ili upravljati odgovorima koji je kreirao; bilo koji drugi id vraća 404. Pozivi idu na vezu koja je kreirala odgovor i nikada ne prelaze na drugi račun. OmniRoute pohranjuje metapodatke o usmjeravanju za ove odgovore, a ne prompt, izlaz ili vjerodajnice.
+API ključ može samo čitati, poništavati ili upravljati odgovorima koji je kreirao; bilo koji drugi id vraća 404. Pozivi idu na vezu koja je kreirala odgovor i nikada ne prelaze na drugi nalog. OmniRoute pohranjuje metapodatke o usmjeravanju za ove odgovore, a ne prompt, izlaz ili vjerodajnice.
 
 ### Rute namjenskih dobavljača
 
@@ -1797,7 +1765,7 @@ Model kanala (`latest` = v3 do GA izdanja 4.0, `next` = rc, `nightly` = izgradnj
 
 ---
 
-## Transkripcija zvuka
+## Audio transkripcija
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1805,27 +1773,13 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Transkribujte audio datoteke koristeći bilo kojeg konfigurisanog STT pružaoca usluge. Prvi segment putanje
-bira izvornog pružaoca (`openai/…`, `deepgram/…`). Gateway-i koji ponovo izlažu model drugog
-proizvođača koriste kvalifikovani identifikator
-(`openrouter/deepgram/nova-3`).
+Transkribirajte audio datoteke koristeći bilo koji konfigurirani STT provajder. Prvi segment putanje bira izvornog dobavljača (`openai/…`, `deepgram/…`). Gateway-i koji ponovo izvoze model drugog dobavljača koriste kvalificirani id (`openrouter/deepgram/nova-3`).
 
-Izaberite **Codex Transcribe (OAuth)** u kartici **Govor u tekst** ili pošaljite
-`model=cx/transcribe` (`codex/transcribe` takođe radi). OmniRoute ponovo koristi postojeću Codex OAuth
-vezu i šalje snimak na ChatGPT-ovu internu krajnju tačku za transkripciju.
+Odaberite**Codex transkripcija (OAuth)** u** Govor u tekst** tab, ili pošaljite `model=cx/transcribe` (`codex/transcribe` takođe radi). OmniRoute ponovo koristi postojeću Codex OAuth vezu i šalje snimak na ChatGPT-ovu internu krajnju tačku transkripcije.
 
-> **Nezvanična krajnja tačka.** Ovo nije dokumentovani OpenAI API. Audio se šalje
-> OpenAI-ju pod Codex OAuth nalogom (putem konfigurisanog proksija veze), a
-> krajnja tačka se može promijeniti ili prestati raditi bez obavještenja. Ovo je opcionalno
-> samo na osnovu modela: `cx/transcribe` se nikada ne bira automatski. Koristite ga samo za audio
-> zapise koje ste ovlašteni slati OpenAI-ju.
+> **Nezvanična krajnja tačka.** Ovo nije dokumentovani OpenAI API. Zvuk se šalje u OpenAI pod Codex OAuth nalogom (preko konfigurisanog proxy servera), a krajnja tačka se može promeniti ili prestati da radi bez prethodne najave. Omogućava se samo prema modelu: `cx/transcribe` se nikada ne bira automatski. Koristite ga samo za zvuk koji ste ovlašteni poslati na OpenAI.
 
-Ovaj model prihvata multipart `file` veličine do 25 MiB i trajanja do 120 sekundi. Opcioni
-`response_format` može biti `json` (podrazumijevano, s poljem `text`) ili `text`. Jezik,
-upiti, vremenske oznake i formati titlova nisu podržani. FFmpeg lokalno pretvara
-audio u mono 16 kHz PCM16 WAV. FFmpeg mora biti na `PATH`-u: podrazumijevana Docker
-slika ga ne uključuje, zato izgradite sliku pomoću `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`.
-Bez FFmpeg-a zahtjev ne uspijeva uz status 503.
+Ovaj model prihvata višedelni `file` do 25 MiB i 120 sekundi. Opcioni `response_format` je `json` (podrazumevano, sa poljem `text` ) ili `text`. Jezik, upiti, vremenske oznake i formati titlova nisu podržani. FFmpeg pretvara zvuk lokalno u mono 16 kHz PCM16 WAV. FFmpeg mora biti na `PATH`: zadana Docker slika ga ne uključuje, pa gradite sa `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Bez FFmpeg zahtjev ne uspijeva sa 503.
 
 **Zahtjev:**
 
@@ -1833,7 +1787,7 @@ Bez FFmpeg-a zahtjev ne uspijeva uz status 503.
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
 **Odgovor:**
@@ -1841,26 +1795,17 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Primjeri ID-ova modela:** `openai/whisper-1` (zahtijeva OpenAI ključ),
-`openrouter/deepgram/nova-3` (zahtijeva OpenRouter ključ),
-`deepgram/nova-3` (zahtijeva izvorni Deepgram ključ). Zahtjev sa samim
-`deepgram/nova-3` **ne koristi OpenRouter**.
+**Primjeri ID modela:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Prefiks bira provajdera. Kada taj provajder nema ključ, zahtjev ide prvom povezanom dobavljaču koji navodi isti model i koji vaš API ključ ne blokira, tako da `deepgram/nova-3` prolazi kroz OpenRouter ako samo OpenRouter ima ključ. Audio za prilagođenog provajdera ostaje kod tog provajdera.
 
 **Podržani formati:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** transkripcija u režimu datoteke putem Gemini Live
-WebSocket-a (zahtijeva Gemini API ključ). Otpremljena datoteka se pretvara u
-16 kHz mono PCM pomoću `ffmpeg`-a (mora biti na `PATH`-u, osim ako je datoteka već 16 kHz mono PCM WAV), strimuje u sesiju i
-konačni tekst se vraća kao `{ "text": "..." }`. Opciona polja obrasca `language` i `prompt`
-prosljeđuju se dalje. Ograničenja: za otpremanja veća od 25 MiB ili dekodirani audio duži od 10 minuta vraća se
-`413`; konverzija koja traje duže od 60 s prekida se i vraća `504`. API ključ se šalje
-samo u zaglavlju `x-goog-api-key`, nikada u URL-u WebSocket-a.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** koristite `json` format sa `gpt-transcribe`. Potrebno je ponavljanje polja obrasca `languages[]` i `keywords[]` ; jedan `language` se prosljeđuje kao `languages[]`. Za vremenske oznake, `verbose_json`, `srt` ili `vtt`, koristite `whisper-1`, koji OpenAI gasi 26.02.2027 zajedno sa `/v1/audio/translations`.
+
+**Gemini uživo (`gemini/gemini-3.5-transcribe-live`):** transkripcija u načinu datoteke preko Gemini Live WebSocket (zahtijeva Gemini API ključ). Upload se konvertuje u 16 kHz mono PCM sa `ffmpeg` (mora biti na `PATH`, osim ako je datoteka već 16 kHz mono PCM WAV), prenosi se na sesiju i finalizirani tekst se vraća kao `{ "text": "..." }`. Opcionalna polja obrasca `language` i `prompt` se prosljeđuju. Ograničenja: otpremanje iznad 25 MiB ili dekodirani zvuk duži od 10 minuta odgovor `413`; konverzija koja traje duže od 60 s je uništena i odgovara `504`. Ključ API se šalje samo u `x-goog-api-key` zaglavlju, nikada u WebSocket URL.
 
 ---
 

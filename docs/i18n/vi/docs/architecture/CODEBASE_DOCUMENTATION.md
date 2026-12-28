@@ -68,60 +68,54 @@ OmniRoute/
 
 ---
 
-## 3. `src/` — Ứng dụng Next.js
+## 3. Ứng dụng `src/` — Next.js
 
 ```
 src/
-├── app/                  Các trang App Router + các route API
-├── lib/                  Các thư viện cốt lõi (DB, xác thực, OAuth, kỹ năng, bộ nhớ, …)
-├── domain/               Lớp miền thuần (chính sách, dự phòng, chi phí, khóa truy cập, …)
-├── server/               Các mô-đun chỉ chạy trên server (phân quyền, cors, xác thực)
-├── shared/               Kiểu, hằng số, xác thực, hợp đồng, tiện ích (an toàn khi dùng xuyên ranh giới)
-├── mitm/                 Các helper proxy trung gian cho tích hợp CLI
-├── models/               Siêu dữ liệu / bí danh mô hình cục bộ
-├── sse/                  Các trình xử lý SSE cũ vẫn nằm dưới src/ (không phải open-sse/)
-├── store/                Các kho trạng thái phía client
-├── middleware/           Các tiện ích middleware cấp route (không phải middleware toàn cục của Next.js)
-├── scripts/              Các script trong cây mã nguồn có thể được mã ứng dụng import
-├── types/                Các kiểu TS ambient và dùng chung
-├── i18n/                 Các gói bản địa hóa
-├── instrumentation.ts    Hook instrumentation của Next.js
+├── app/                  App Router pages + API routes
+├── lib/                  Core libraries (DB, auth, OAuth, skills, memory, …)
+├── domain/               Pure domain layer (policy, fallback, cost, lockout, …)
+├── server/               Server-only modules (authz, cors, auth)
+├── shared/               Types, constants, validation, contracts, utils (cross-boundary safe)
+├── mitm/                 Man-in-the-middle proxy helpers for CLI integration
+├── models/               Local model metadata / aliasing
+├── sse/                  Legacy SSE handlers that still live under src/ (not open-sse/)
+├── store/                Client-side state stores
+├── middleware/           Route-level middleware utilities (not Next.js global middleware)
+├── scripts/              In-tree scripts importable by app code
+├── types/                Ambient and shared TS types
+├── i18n/                 Locale bundles
+├── instrumentation.ts    Next.js instrumentation hook
 ├── instrumentation-node.ts
-└── proxy.ts              Helper khởi động proxy cấp cao nhất
+└── proxy.ts              Top-level proxy bootstrap helper
 ```
 
-### 3.1 `src/app/` — App Router
+### 3.1 Bộ định tuyến ứng dụng `src/app/` —
 
-App Router cung cấp cả giao diện người dùng dashboard và HTTP API công khai/quản trị.
-**Không có middleware toàn cục** — việc chặn được thực hiện theo từng route.
+Bộ định tuyến ứng dụng hiển thị cả bảng điều khiển UI và public/management HTTP API. có** không có phần mềm trung gian toàn cầu** việc chặn — được thực hiện trên mỗi tuyến đường.
 
-Các phân đoạn cấp cao nhất dưới `src/app/`:
+Các phân đoạn cấp cao nhất trong `src/app/`:
 
-| Path                                                                          | Mục đích                                               |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `api/`                                                                        | Tất cả các route HTTP API (xem phân tích bên dưới)     |
-| `a2a/`                                                                        | Endpoint A2A JSON-RPC 2.0 (`POST /a2a`)                |
-| `.well-known/agent.json/`                                                     | Tài liệu phát hiện A2A Agent Card                      |
-| `(dashboard)/`                                                                | Giao diện dashboard (nhóm route, không có tiền tố URL) |
-| `auth/`, `login/`, `forgot-password/`, `callback/`                            | Các luồng xác thực                                     |
-| `landing/`                                                                    | Trang tiếp thị/landing                                 |
-| `docs/`                                                                       | Trình xem tài liệu API được nhúng                      |
-| `status/`, `maintenance/`, `offline/`                                         | Các trang vận hành                                     |
-| `privacy/`, `terms/`                                                          | Các trang pháp lý                                      |
-| `400/`, `401/`, `403/`, `408/`, `429/`, `500/`, `502/`, `503/`                | Các trang lỗi tĩnh                                     |
-| `error.tsx`, `global-error.tsx`, `not-found.tsx`, `forbidden/`, `loading.tsx` | Các boundary lỗi/tải của framework                     |
-| `layout.tsx`, `page.tsx`, `globals.css`, `manifest.ts`                        | Shell gốc                                              |
+| Con đường                                                                     | Mục đích                                                     |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `api/`                                                                        | Tất cả các tuyến API HTTP xem phân tích bên dưới)            |
+| `a2a/`                                                                        | điểm cuối A2A JSON-RPC 2.0 (`POST /a2a`)                     |
+| `.well-known/agent.json/`                                                     | tài liệu khám phá thẻ đại lý A2A                             |
+| `(dashboard)/`                                                                | Bảng điều khiển UI (nhóm tuyến đường, không có tiền tố URL ) |
+| `auth/`, `login/`, `forgot-password/`, `callback/`                            | Luồng xác thực                                               |
+| `landing/`                                                                    | trang Marketing/landing                                      |
+| `docs/`                                                                       | Trình xem tài liệu API được nhúng                            |
+| `status/`, `maintenance/`, `offline/`                                         | Trang hoạt động                                              |
+| `privacy/`, `terms/`                                                          | Trang pháp lý                                                |
+| `400/`, `401/`, `403/`, `408/`, `429/`, `500/`, `502/`, `503/`                | Các trang lỗi tĩnh                                           |
+| `error.tsx`, `global-error.tsx`, `not-found.tsx`, `forbidden/`, `loading.tsx` | Khung ranh giới error/loading                                |
+| `layout.tsx`, `page.tsx`, `globals.css`, `manifest.ts`                        | Vỏ rễ                                                        |
 
-#### 3.1.1 `src/app/(dashboard)/dashboard/` — Các trang UI
+#### 3.1.1 `src/app/(dashboard)/dashboard/` — UI trang
 
-`agents`, `analytics`, `api-manager`, `audit`, `auto-combo`, `batch`, `cache`,
-`changelog`, `cli-tools`, `cloud-agents`, `combos`, `compression`, `context`,
-`costs`, `endpoint`, `health`, `limits`, `logs`, `memory`, `onboarding`,
-`playground`, `providers`, `search-tools`, `settings`, `skills`, `system`,
-`translator`, `usage`, `webhooks`, cùng với `page.tsx` gốc, `HomePageClient.tsx`,
-`BootstrapBanner.tsx`.
+`agents`, `analytics`, `api-manager`, `audit`, `auto-combo`, `batch`, `cache`, `changelog`, `cli-tools`, `cloud-agents`, `combos`, `compression`, `costs`, `context`, `endpoint`, `health`, `limits`, `logs`, `memory`, `onboarding`, `playground`, `providers` `BootstrapBanner.tsx` `search-tools`, `settings`, `skills`, `system`, `translator`, `usage`, cộng với gốc `page.tsx`, `webhooks`, `HomePageClient.tsx`.
 
-#### 3.1.2 `src/app/api/` — Các nhóm API cấp cao nhất
+#### 3.1.2 `src/app/api/` — Nhóm API cấp cao nhất
 
 ```
 src/app/api/
@@ -174,144 +168,137 @@ src/app/api/
 ├── token-health/
 ├── translator/
 ├── tunnels/
-├── services/   Quản lý dịch vụ được nhúng (9router, cliproxy) — LOCAL_ONLY
+├── services/   Embedded service management (9router, cliproxy) — LOCAL_ONLY
 ├── upstream-proxy/
 ├── usage/
-├── v1/         API công khai tương thích với OpenAI
-├── v1beta/     Tương thích theo kiểu Gemini
+├── v1/         OpenAI-compatible public API
+├── v1beta/     Gemini-style compat
 ├── version-manager/
 └── webhooks/
 ```
 
-#### 3.1.2a `src/app/api/services/` — Quản lý dịch vụ được nhúng
+#### 3.1.2a `src/app/api/services/` — Quản lý dịch vụ nhúng
 
-Các route để cài đặt, khởi động, dừng và giám sát 9Router và CLIProxyAPI.
-Tất cả các đường dẫn đều được phân loại là **LOCAL_ONLY** (chỉ loopback, quy tắc cứng #17) vì chúng
-có thể gọi `npm install` và tạo các tiến trình con.
+Các lộ trình cài đặt, khởi động, dừng và giám sát 9Router và CLIProxyAPI. Tất cả các đường dẫn được phân loại**LOCAL_ONLY** (chỉ vòng lặp, quy tắc cứng #17) vì chúng có thể gọi `npm install` và sinh ra các tiến trình con.
 
 ```
 src/app/api/services/
 ├── 9router/
-│   ├── _lib.ts             helper getOrInitSupervisor()
-│   ├── install/route.ts    POST — npm install thông qua execFile
+│   ├── _lib.ts             getOrInitSupervisor() helper
+│   ├── install/route.ts    POST — npm install via execFile
 │   ├── start/route.ts      POST — supervisor.start()
 │   ├── stop/route.ts       POST — supervisor.stop()
 │   ├── restart/route.ts    POST — supervisor.restart()
-│   ├── update/route.ts     POST — npm install phiên bản mới hơn
-│   ├── rotate-key/route.ts POST — tạo API key mới + khởi động lại
-│   ├── status/route.ts     GET  — trạng thái trực tiếp + trạng thái DB + siêu dữ liệu phiên bản
-│   └── auto-start/route.ts POST — chuyển đổi cờ auto_start
+│   ├── update/route.ts     POST — npm install newer version
+│   ├── rotate-key/route.ts POST — generate new API key + restart
+│   ├── status/route.ts     GET  — live + DB status + version metadata
+│   └── auto-start/route.ts POST — toggle auto_start flag
 ├── cliproxy/
-│   ├── _lib.ts             helper getOrInitSupervisor()
+│   ├── _lib.ts             getOrInitSupervisor() helper
 │   ├── install/route.ts    POST — npm install
 │   ├── start/route.ts      POST — supervisor.start()
 │   ├── stop/route.ts       POST — supervisor.stop()
 │   ├── restart/route.ts    POST — supervisor.restart()
-│   ├── update/route.ts     POST — npm install phiên bản mới hơn
-│   ├── status/route.ts     GET  — trạng thái trực tiếp + trạng thái DB + siêu dữ liệu phiên bản
-│   └── auto-start/route.ts POST — chuyển đổi cờ auto_start
+│   ├── update/route.ts     POST — npm install newer version
+│   ├── status/route.ts     GET  — live + DB status + version metadata
+│   └── auto-start/route.ts POST — toggle auto_start flag
 └── [name]/
-    └── logs/route.ts       GET  — truyền đuôi nhật ký SSE (dùng chung cho tất cả dịch vụ)
+    └── logs/route.ts       GET  — SSE log tail (shared by all services)
 ```
 
-Giao diện dashboard tương ứng:
-`src/app/(dashboard)/dashboard/providers/services/` — trang hai tab (CLIProxyAPI + 9Router).
-Reverse proxy cho giao diện nhúng của 9Router:
-`src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
+Bảng điều khiển tương ứng UI: `src/app/(dashboard)/dashboard/providers/services/` — trang hai tab (CLIProxyAPI + 9Router). Proxy ngược cho 9Router nhúng UI: `src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
 
-Phân tích chuyên sâu: `docs/frameworks/EMBEDDED-SERVICES.md`
+Tìm hiểu sâu: `docs/frameworks/EMBEDDED-SERVICES.md`
 
 #### 3.1.3 `src/app/api/v1/` — API công khai tương thích với OpenAI
 
 ```
 v1/
-├── accounts/[id]/                       tra cứu tài khoản
-├── agents/tasks/[id]/, agents/tasks/    các endpoint tác vụ theo phong cách A2A
-├── api/                                 các helper API nội bộ được cung cấp dưới v1/api
+├── accounts/[id]/                       account lookup
+├── agents/tasks/[id]/, agents/tasks/    A2A-flavored task endpoints
+├── api/                                 internal API helpers exposed under v1/api
 ├── audio/{speech, transcriptions}/      TTS + STT
 ├── batches/[id]/{cancel}, batches/      OpenAI Batches API
-├── chat/completions/                    Chat Completions (endpoint chính)
-├── completions/                         hoàn tất văn bản kế thừa
+├── chat/completions/                    Chat Completions (the main endpoint)
+├── completions/                         Legacy text completions
 ├── embeddings/                          Embeddings
 ├── files/[id]/, files/                  Files API
-├── _helpers/                            các helper route dùng chung (không có URL công khai)
-├── images/{edits, generations}/         tạo + chỉnh sửa hình ảnh
-├── issues/                              các endpoint helper phân loại sự cố
-├── management/{proxies}/                các route trong phạm vi quản lý bên trong v1
-├── messages/{count_tokens}/             khả năng tương thích messages theo phong cách Anthropic
-├── models/                              liệt kê model (`route.ts`, `catalog.ts`)
-├── moderations/                         kiểm duyệt
-├── music/                               tạo nhạc
-├── providers/[provider]/                các thao tác theo từng provider
-├── quotas/{check}                       kiểm tra quota
-├── registered-keys/                     quản trị key đã đăng ký
-├── rerank/                              xếp hạng lại
-├── responses/[...path]/                 OpenAI Responses API (bắt tất cả)
-├── search/                              tìm kiếm web
-├── videos/                              tạo video
-├── ws/                                  cầu nối WebSocket
-└── route.ts                             trình xử lý chỉ mục
+├── _helpers/                            Shared route helpers (no public URL)
+├── images/{edits, generations}/         Image gen + edit
+├── issues/                              Triage helper endpoints
+├── management/{proxies}/                Management-scoped routes inside v1
+├── messages/{count_tokens}/             Anthropic-style messages compat
+├── models/                              Model listing (`route.ts`, `catalog.ts`)
+├── moderations/                         Moderation
+├── music/                               Music gen
+├── providers/[provider]/                Per-provider operations
+├── quotas/{check}                       Quota probes
+├── registered-keys/                     Registered key admin
+├── rerank/                              Reranking
+├── responses/[...path]/                 OpenAI Responses API (catch-all)
+├── search/                              Web search
+├── videos/                              Video gen
+├── ws/                                  WebSocket bridge
+└── route.ts                             Index handler
 ```
 
-Mọi tệp route đều tuân theo cùng một mẫu:
+Mọi tệp lộ trình đều tuân theo cùng một mẫu:
 
 ```
-Route → CORS preflight → Xác thực body bằng Zod → xác thực tùy chọn
-      → thực thi chính sách API key → ủy quyền xử lý (open-sse)
+Route → CORS preflight → Zod body validation → optional auth
+      → API key policy enforcement → handler delegation (open-sse)
 ```
 
-`v1beta/` là bề mặt tương thích theo phong cách Gemini (một lớp wrapper mỏng chuyển đổi thành cùng
-pipeline `open-sse/handlers/`).
+`v1beta/` là bề mặt tương thích kiểu Gemini (một lớp bọc mỏng chuyển thành cùng một đường dẫn `open-sse/handlers/` ).
 
-### 3.2 `src/lib/` — Các thư viện cốt lõi
+### 3.2 `src/lib/` — Thư viện lõi
 
-Luôn import dữ liệu, đồng bộ hóa, OAuth, skill, memory, v.v. thông qua các module này. Bảng
-này nhóm các thư mục thực tế và những tệp cấp cao nhất đáng chú ý.
+Luôn nhập dữ liệu, đồng bộ hóa, OAuth, kỹ năng, bộ nhớ, v.v. thông qua các mô-đun này. Bảng này nhóm các thư mục thực tế và các tệp cấp cao nhất đáng chú ý.
 
-| Module            | Mục đích                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `a2a/`            | Máy chủ giao thức A2A: `taskManager.ts`, `streaming.ts`, `taskExecution.ts`, `routingLogger.ts`, `skills/` (6 kỹ năng: phân tích chi phí, báo cáo tình trạng, khám phá nhà cung cấp, quản lý hạn ngạch, định tuyến thông minh, liệt kê các khả năng)                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `acp/`            | Agent-Control-Protocol: `index.ts`, `manager.ts`, `registry.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `api/`            | Các trình trợ giúp API nội bộ: `requireManagementAuth.ts`, `requireCliToolsAuth.ts`, `errorResponse.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `auth/`           | `managementPassword.ts` (đặt lại / băm mật khẩu)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `batches/`        | Dịch vụ API Batches của OpenAI (`service.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `catalog/`        | Đồng bộ danh mục OpenRouter (`openrouterCatalog.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `cloudAgent/`     | Sổ đăng ký tác nhân đám mây: `api.ts`, `baseAgent.ts`, `db.ts`, `index.ts`, `registry.ts`, `types.ts`, `agents/{codex, devin, jules}.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `combos/`         | Các trình trợ giúp phân giải combo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `compliance/`     | Kiểm toán + kiểm toán nhà cung cấp: `index.ts`, `providerAudit.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `config/`         | Kết nối cấu hình thời gian chạy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `db/`             | Các mô-đun miền SQLite (xem §3.2.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `display/`        | Các trình trợ giúp giao diện người dùng/hiển thị được API sử dụng trong các phản hồi                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `embeddings/`     | Sổ đăng ký dịch vụ embedding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `env/`            | Tải và tự kiểm tra Env                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `evals/`          | Môi trường thời gian chạy đánh giá                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `guardrails/`     | `piiMasker.ts`, `promptInjection.ts`, `visionBridge.ts`, `visionBridgeHelpers.ts`, `registry.ts`, `base.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `jobs/`           | Các tác vụ nền (`autoUpdate.ts`, …)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `memory/`         | Bộ nhớ liên tục: `store.ts`, `cache.ts`, `retrieval.ts`, `summarization.ts`, `extraction.ts`, `injection.ts`, `qdrant.ts`, `settings.ts`, `verify.ts`, `schemas.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `monitoring/`     | `observability.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `oauth/`          | Các mô-đun nhà cung cấp OAuth/nhập (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex`, `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder`, `trae`, `xai-oauth`, `zed-hosted`, `zed`, cùng với `services/`, `utils/` và `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                                |
-| `plugins/`        | Trình tải plugin (`index.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `promptCache/`    | `prefixAnalyzer.ts`, `index.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `providerModels/` | Quản lý vòng đời mô hình: `modelDiscovery.ts`, `managedModelImport.ts`, `managedAvailableModels.ts`, `cursorAgent.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `providers/`      | Các trình trợ giúp cho nhà cung cấp: `catalog.ts`, `validation.ts`, `imageValidation.ts`, `claudeExtraUsage.ts`, `codexConnectionDefaults.ts`, `codexFastTier.ts`, `webCookieAuth.ts`, `managedAvailableModels.ts`, `requestDefaults.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `resilience/`     | `settings.ts` — các tùy chọn cho bộ ngắt mạch, thời gian giảm nhiệt và thời gian khóa                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `runtime/`        | Phát hiện tính năng thời gian chạy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `services/`       | Khung dịch vụ nhúng: `ServiceSupervisor.ts` (trình giám sát tiến trình con tổng quát với khóa thao tác, bộ đệm vòng và trình kiểm tra tình trạng), `bootstrap.ts` (đăng ký ở cấp tiến trình và tự động khởi động), `registry.ts` (ánh xạ công cụ → trình giám sát), `apiKey.ts` (kho khóa AES-256-GCM), `modelSync.ts` (đồng bộ mô hình định kỳ), `ringBuffer.ts` (bộ đệm nhật ký vòng 5 MB), `healthCheck.ts` (thăm dò tình trạng HTTP), `types.ts`, `embedWsProxy.ts` (proxy WebSocket), `installers/{ninerouter,cliproxy}.ts`. Xem `docs/frameworks/EMBEDDED-SERVICES.md`                                                                                                                          |
-| `agentSkills/`    | Danh mục và trình tạo Agent Skills: `catalog.ts` (getCatalog/getSkillById/filterCatalog/computeCoverage), `generator.ts` (generateAgentSkills → ghi vào `skills/{id}/SKILL.md`), `openapiParser.ts` (trích xuất các endpoint REST từ đặc tả OpenAPI), `cliRegistryParser.ts` (trích xuất các lệnh con CLI từ bin/cli-registry), `schemas.ts` (Zod: AgentSkillSchema, SkillCoverageSchema, ListQuerySchema, GenerateBodySchema), `types.ts` (AgentSkill, SkillCoverage, SkillMarkdown, GeneratorReport). Được sử dụng bởi các tuyến REST (`/api/agent-skills/*`), các công cụ MCP (`omniroute_agent_skills_*`) và skill A2A `list-capabilities`. Xem [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md). |
-| `skills/`         | Khung kỹ năng: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `spend/`          | `batchWriter.ts` (bộ đệm ghi phía sau)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `sync/`           | `bundle.ts`, `tokens.ts` (Đồng bộ đám mây)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `system/`         | Các trình trợ giúp cấp hệ thống                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `translator/`     | Lớp kết nối translator cấp cao nhất (ủy quyền cho `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `usage/`          | Hạch toán mức sử dụng: `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `versionManager/` | Tự động cập nhật + tệp kê khai phiên bản                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `ws/`             | Cầu nối WebSocket                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `zed-oauth/`      | Quy trình OAuth của trình soạn thảo Zed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| mô-đun            | Mục đích                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `a2a/`            | máy chủ giao thức A2A : `taskManager.ts`, `streaming.ts`, `taskExecution.ts`, `routingLogger.ts`, `skills/` (6 kỹ năng: phân tích chi phí, báo cáo tình trạng, khám phá nhà cung cấp, quản lý hạn ngạch, định tuyến thông minh, khả năng danh sách)                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `acp/`            | Giao thức kiểm soát tác nhân: `index.ts`, `manager.ts`, `registry.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `api/`            | Người trợ giúp API nội bộ: `requireManagementAuth.ts`, `requireCliToolsAuth.ts`, `errorResponse.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `auth/`           | `managementPassword.ts` (đặt lại/băm mật khẩu)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `batches/`        | OpenAI Dịch vụ API hàng loạt (`service.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `catalog/`        | đồng bộ danh mục OpenRouter (`openrouterCatalog.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `cloudAgent/`     | Đăng ký đại lý đám mây: `api.ts`, `baseAgent.ts`, `db.ts`, `index.ts`, `registry.ts`, `types.ts`, `agents/{codex, devin, jules}.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `combos/`         | Combo trợ giúp giải quyết                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `compliance/`     | Kiểm tra nhà cung cấp + kiểm tra: `index.ts`, `providerAudit.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `config/`         | Keo cấu hình thời gian chạy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `db/`             | mô-đun miền SQLite (xem §3.2.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `display/`        | người trợ giúp UI/display được sử dụng bởi phản hồi API                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `embeddings/`     | Nhúng đăng ký dịch vụ                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `env/`            | Env tải + xem xét nội tâm                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `evals/`          | Đánh giá thời gian chạy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `guardrails/`     | `piiMasker.ts`, `promptInjection.ts`, `visionBridge.ts`, `visionBridgeHelpers.ts`, `registry.ts`, `base.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `jobs/`           | Công việc nền (`autoUpdate.ts`, …)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `memory/`         | Bộ nhớ liên tục: `store.ts`, `cache.ts`, `retrieval.ts`, `summarization.ts`, `extraction.ts`, `injection.ts`, `qdrant.ts`, `settings.ts`, `verify.ts`, `schemas.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `monitoring/`     | `observability.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `oauth/`          | OAuth/import provider modules (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex`, `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder`, `trae`, `xai-oauth`, `zed-hosted`, `zed`, plus `services/`, `utils/`, and `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                                      |
+| `plugins/`        | Trình tải plugin (`index.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `promptCache/`    | `prefixAnalyzer.ts`, `index.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `providerModels/` | Vòng đời mô hình được quản lý: `modelDiscovery.ts`, `managedModelImport.ts`, `managedAvailableModels.ts`, `cursorAgent.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `providers/`      | Người trợ giúp nhà cung cấp: `catalog.ts`, `validation.ts`, `imageValidation.ts`, `claudeExtraUsage.ts`, `codexConnectionDefaults.ts`, `codexFastTier.ts`, `webCookieAuth.ts`, `managedAvailableModels.ts`, `requestDefaults.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `resilience/`     | cài đặt `settings.ts` — cho bộ ngắt mạch, thời gian hồi chiêu, khóa                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `runtime/`        | Phát hiện tính năng thời gian chạy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `services/`       | Khung dịch vụ nhúng: `ServiceSupervisor.ts` (trình giám sát quy trình con chung có khóa thao tác, bộ đệm vòng, trình kiểm tra tình trạng), `bootstrap.ts` (đăng ký cấp quy trình và tự động khởi động), `registry.ts` (bản đồ giám sát → của công cụ), `apiKey.ts` ( kho khóa AES-256-GCM ), `modelSync.ts` (đồng bộ hóa mô hình định kỳ), `ringBuffer.ts` (bộ đệm nhật ký vòng 5 MB ), `healthCheck.ts` ( thăm dò tình trạng HTTP ), `types.ts`, `embedWsProxy.ts` ( proxy WebSocket ), `installers/{ninerouter,cliproxy}.ts`. Xem `docs/frameworks/EMBEDDED-SERVICES.md`                                                                                                                           |
+| `agentSkills/`    | Danh mục kỹ năng của tác nhân trình tạo + : `catalog.ts` (getCatalog/getSkillById/filterCatalog/computeCoverage), `generator.ts` (generateAgentSkills → viết `skills/{id}/SKILL.md`), `openapiParser.ts` (trích xuất điểm cuối REST từ OpenAPI spec), `cliRegistryParser.ts` (trích xuất các lệnh con CLI từ bin/cli-registry), `schemas.ts` (Zod: AgentSkillSchema, SkillCoverageSchema, ListQuerySchema, GenerateBodySchema), `types.ts` (AgentSkill, SkillCoverage, SkillMarkdown, GeneratorReport). Được tiêu thụ bởi các tuyến REST (`/api/agent-skills/*`), công cụ MCP (`omniroute_agent_skills_*`) và kỹ năng A2A `list-capabilities`. Xem [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md). |
+| `skills/`         | Khung kỹ năng: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `spend/`          | `batchWriter.ts` (bộ đệm ghi phía sau)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `sync/`           | `bundle.ts`, `tokens.ts` (Đồng bộ hóa đám mây)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `system/`         | Người trợ giúp cấp hệ thống                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `translator/`     | Keo dịch thuật cấp cao nhất (đại biểu vào `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `usage/`          | Kế toán sử dụng: `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `versionManager/` | Tự động cập nhật bảng kê khai phiên bản +                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `ws/`             | cầu WebSocket                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `zed-oauth/`      | trình soạn thảo Zed luồng OAuth                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 Các tệp cấp cao nhất trong `src/lib/`:
 
-- Barrel `localDb.ts` cũ đã bị xóa — các consumer import trực tiếp những module `src/lib/db/*` cụ thể.
+- Thùng `localDb.ts` cũ đã bị loại bỏ — người tiêu dùng nhập trực tiếp các mô-đun `src/lib/db/*` cụ thể.
 - `proxyHealth.ts`, `proxyLogger.ts`, `tokenHealthCheck.ts`, `localHealthCheck.ts`
 - `apiBridgeServer.ts`, `cacheLayer.ts`, `semanticCache.ts`, `settingsCache.ts`
 - `cloudSync.ts`, `initCloudSync.ts`
@@ -325,128 +312,72 @@ Các tệp cấp cao nhất trong `src/lib/`:
 
 #### 3.2.1 `src/lib/db/`
 
-Cơ sở dữ liệu SQLite singleton (`getDbInstance()` trong `core.ts`, ghi nhật ký WAL).
-**Không bao giờ viết SQL thô trong các route hoặc handler** — hãy đi qua các module này.
+Cơ sở dữ liệu Singleton SQLite (`getDbInstance()` trong `core.ts`, ghi nhật ký WAL ).** Không bao giờ viết SQL thô trong các tuyến hoặc trình xử lý** — hãy xem qua các mô-đun này.
 
-![Tổng quan schema cơ sở dữ liệu (các bảng cốt lõi được chọn)](../diagrams/exported/db-schema-overview.svg)
+![Database schema overview (selected core tables)](../diagrams/exported/db-schema-overview.svg)
 
 > Nguồn: [diagrams/db-schema-overview.mmd](../diagrams/db-schema-overview.mmd)
 
-Các module miền (mỗi module sở hữu một hoặc nhiều bảng): `apiKeys.ts`, `backup.ts`,
-`batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`,
-`commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`,
-`compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`,
-`contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`,
-`detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`,
-`healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`,
-`modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`,
-`providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`,
-`readCache.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`,
-`sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`,
-`syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`,
-`webhooks.ts`.
+Domain modules (each owns one or more tables): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`, `readCache.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`, `webhooks.ts`.
 
-`migrations/` chứa 281 tệp `.sql` được đánh phiên bản (idempotent, có tính giao dịch) và được
-`migrationRunner.ts` thực thi khi khởi động.
+`migrations/` chứa 281 tệp `.sql` được phiên bản (idempotent, giao dịch) và được `migrationRunner.ts` thực thi khi khởi động.
 
-Các bảng được tạo trong toàn bộ các migration (tổng cộng 123 bảng):
+Một số bảng mà quá trình di chuyển tạo ra:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`,
-`combo_adaptation_state`, `combos`, `command_code_auth_sessions`,
-`compression_analytics`, `compression_cache_stats`,
-`compression_combo_assignments`, `compression_combos`, `context_handoffs`,
-`daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`,
-`domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`,
-`eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`,
-`key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`,
-`provider_connections`, `provider_key_limits`, `provider_nodes`,
-`proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`,
-`reasoning_cache`, `registered_keys`, `request_detail_logs`,
-`routing_decisions`, `semantic_cache`, `session_account_affinity`,
-`skill_executions`, `skills`, `sync_tokens`, `tier_assignments`,
-`tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`,
-`webhooks` (cùng với các bảng ảo FTS5 phục vụ tìm kiếm memory).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
 
-### 3.3 `src/domain/` — Tầng miền
+### 3.3 `src/domain/` — Lớp miền
 
-Các dịch vụ miền và các contract đánh giá. Một số module được gọi bởi đường dẫn
-request đang hoạt động; các module khác vẫn là những contract độc lập. Không nên
-giả định toàn bộ thư mục này không có I/O hoặc việc thay đổi mọi module sẽ ảnh hưởng đến
-định tuyến production.
+Dịch vụ tên miền và hợp đồng đánh giá. Một số mô-đun được gọi bằng đường dẫn yêu cầu trực tiếp; những người khác vẫn là hợp đồng độc lập. Đừng cho rằng toàn bộ thư mục này không có I/O hoặc việc thay đổi mọi mô-đun sẽ ảnh hưởng đến việc định tuyến sản xuất.
 
-Các bề mặt policy đang hoạt động là `src/shared/utils/apiKeyPolicy.ts` và
-`src/sse/handlers/chat/resolvedModelPolicy.ts`. Việc xử lý combo và phân giải target đang
-hoạt động sử dụng `open-sse/services/combo.ts`. Các contract `policyEngine.ts` và
-`comboResolver.ts` được kiểm thử, cùng với `src/lib/container.ts`, không phải là phần
-wiring của đường dẫn request chat được kiểm tra. Khi lập kế hoạch thay đổi định tuyến, hãy
-tách chúng khỏi những bề mặt đang hoạt động đó.
+Giao diện chính sách trực tiếp là `src/shared/utils/apiKeyPolicy.ts` và `src/sse/handlers/chat/resolvedModelPolicy.ts`. Xử lý kết hợp trực tiếp và phân giải mục tiêu sử dụng `open-sse/services/combo.ts`. Các hợp đồng `policyEngine.ts` và `comboResolver.ts` đã thử nghiệm, cùng với `src/lib/container.ts`, không phải là kết nối của đường dẫn yêu cầu trò chuyện đã được kiểm tra. Giữ chúng tách biệt khỏi các bề mặt hoạt động đó khi lập kế hoạch thay đổi định tuyến.
 
-| Tệp                                        | Mục đích                                            |
-| ------------------------------------------ | --------------------------------------------------- |
-| `policyEngine.ts`                          | Contract đánh giá policy dành riêng                 |
-| `fallbackPolicy.ts`                        | Cây quyết định fallback                             |
-| `costRules.ts`                             | Quy tắc tính chi phí                                |
-| `lockoutPolicy.ts`                         | Quyết định khóa model                               |
-| `tagRouter.ts`                             | Định tuyến dựa trên tag                             |
-| `comboResolver.ts`                         | Contract lựa chọn combo dành riêng                  |
-| `connectionModelRules.ts`                  | Bộ lọc model theo từng connection                   |
-| `modelAvailability.ts`                     | Kiểm tra tính khả dụng của model                    |
-| `degradation.ts`                           | Chuyển đổi sang chế độ suy giảm                     |
-| `providerExpiration.ts`                    | Phát hiện account/key hết hạn                       |
-| `quotaCache.ts`                            | Các quyết định quota được cache                     |
-| `responses.ts`, `omnirouteResponseMeta.ts` | Helper định dạng response                           |
-| `configAudit.ts`                           | Audit thay đổi cấu hình                             |
-| `assessment/`                              | Đánh giá model (theo RFC, được triển khai một phần) |
-| `types.ts`                                 | Các kiểu miền dùng chung                            |
+| Tài liệu                                   | Mục đích                                             |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `policyEngine.ts`                          | Hợp đồng đánh giá chính sách dự trữ                  |
+| `fallbackPolicy.ts`                        | Cây quyết định dự phòng                              |
+| `costRules.ts`                             | Nguyên tắc tính chi phí                              |
+| `lockoutPolicy.ts`                         | Quyết định khóa mô hình                              |
+| `tagRouter.ts`                             | Định tuyến dựa trên thẻ                              |
+| `comboResolver.ts`                         | Hợp đồng lựa chọn kết hợp dành riêng                 |
+| `connectionModelRules.ts`                  | Bộ lọc mô hình trên mỗi kết nối                      |
+| `modelAvailability.ts`                     | Kiểm tra tính khả dụng của mô hình                   |
+| `degradation.ts`                           | Chuyển đổi chế độ xuống cấp                          |
+| `providerExpiration.ts`                    | Phát hiện account/key đã hết hạn                     |
+| `quotaCache.ts`                            | Quyết định hạn ngạch được lưu vào bộ nhớ đệm         |
+| `responses.ts`, `omnirouteResponseMeta.ts` | Người trợ giúp hình dạng phản hồi                    |
+| `configAudit.ts`                           | Kiểm tra thay đổi cấu hình                           |
+| `assessment/`                              | Đánh giá mô hình (theo RFC, được thực hiện một phần) |
+| `types.ts`                                 | Các loại miền được chia sẻ                           |
 
 ### 3.4 `src/server/` — Chỉ dành cho máy chủ
 
-Không thể import từ các component client.
+Không thể nhập từ các thành phần máy khách.
 
 ```
 server/
 ├── auth/loginGuard.ts
 ├── authz/
-│   ├── classify.ts        Phân loại các route thành công khai hoặc quản trị
-│   ├── assertAuth.ts      Helper xác thực
-│   ├── context.ts         Ngữ cảnh authz cho từng request
+│   ├── classify.ts        Classifies routes as public vs management
+│   ├── assertAuth.ts      Assertion helper
+│   ├── context.ts         Per-request authz context
 │   ├── headers.ts
-│   ├── pipeline.ts        Pipeline authz
-│   ├── policies/          Các policy cụ thể
+│   ├── pipeline.ts        Authz pipeline
+│   ├── policies/          Concrete policies
 │   └── types.ts
-└── cors/origins.ts        Allowlist origin CORS
+└── cors/origins.ts        CORS origin allowlist
 ```
 
-### 3.5 `src/shared/` — An toàn để chia sẻ
+### 3,5 `src/shared/` — Chia sẻ an toàn
 
-Chia thành các thư mục con tập trung theo chức năng:
+Chia thành các thư mục con tập trung:
 
-- `constants/` — `providers.ts` (catalog provider được xác thực bằng Zod), `models.ts`,
-  `modelSpecs.ts`, `modelCompat.ts`, `pricing.ts`, `cliTools.ts`,
-  `cliCompatProviders.ts`, `routingStrategies.ts`, `comboConfigMode.ts`,
-  `headers.ts`, `upstreamHeaders.ts` (denylist), `mcpScopes.ts`,
-  `errorCodes.ts`, `publicApiRoutes.ts`, `batch.ts`, `batchEndpoints.ts`,
-  `bodySize.ts`, `colors.ts`, `appConfig.ts`, `config.ts`,
-  `sidebarVisibility.ts`, `visionBridgeDefaults.ts`.
-- `validation/` — `schemas.ts` (khoảng 80 schema Zod), `compressionConfigSchemas.ts`,
-  `providerSchema.ts`, `settingsSchemas.ts`, `helpers.ts`.
-- `contracts/` — các contract API công khai được phát hành lên npm.
-- `types/` — các kiểu TS dùng chung.
-- `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`,
-  `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`,
-  `cors.ts`, `featureFlags.ts`, `fetchTimeout.ts`, `formatting.ts`,
-  `inputSanitizer.ts`, `logger.ts`, `machine.ts`, `machineId.ts`, `maskEmail.ts`,
-  `modelCatalogSearch.ts`, `nodeRuntimeSupport.ts`, `parseApiKeys.ts`,
-  `providerHints.ts`, `providerModelAliases.ts`, `rateLimiter.ts`, `releaseNotes.ts`,
-  `a11yAudit.ts`, cùng các hook/component dashboard trong `services/`, `network/`,
-  `middleware/`, `schemas/`, `hooks/`, `components/`.
-- `components/` — API component của dashboard (`index.tsx` dạng barrel: `Button`, `Input`,
-  `Select`, `Modal`, `Card`, `DataTable`, …). Các primitive là adapter trên
-  kit được vendored (`packages/ui-kit`, được import theo subpath của component như
-  `@omniroute/ui-kit/button`), vì vậy các screen vẫn giữ nguyên import trong khi markup
-  thuộc về kit. Shell là `layouts/DashboardLayout.tsx` → `layouts/DashboardShell.tsx`
-  (`SidebarProvider`/`SidebarInset` của kit), cùng với `Sidebar.tsx` và `Header.tsx`; icon
-  đi qua `Icon.tsx` và `constants/iconMap.ts`. Xem `docs/architecture/DESIGN_SYSTEM.md`.
+- `constants/` — `providers.ts` (Danh mục nhà cung cấp đã được Zod xác thực), `models.ts`, `modelSpecs.ts`, `modelCompat.ts`, `pricing.ts`, `cliTools.ts`, `cliCompatProviders.ts`, `routingStrategies.ts`, `comboConfigMode.ts`, `headers.ts`, `upstreamHeaders.ts` (danh sách từ chối), `mcpScopes.ts`, `errorCodes.ts`, `publicApiRoutes.ts`, `batch.ts`, `batchEndpoints.ts`, `bodySize.ts`, `colors.ts`, `appConfig.ts`, `config.ts`, `sidebarVisibility.ts`, `visionBridgeDefaults.ts`.
+- `validation/` — `schemas.ts` (~ 80 Zod ), `compressionConfigSchemas.ts`, `providerSchema.ts`, `settingsSchemas.ts`, `helpers.ts`.
+- `contracts/` — hợp đồng API công khai được chuyển đến npm.
+- `types/` — chia sẻ các loại TS.
+- `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`, `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`, `cors.ts`, `fetchTimeout.ts`, `featureFlags.ts`, `formatting.ts`, `inputSanitizer.ts`, `logger.ts`, `machine.ts`, `machineId.ts`, `maskEmail.ts`, `modelCatalogSearch.ts`, `nodeRuntimeSupport.ts`, `parseApiKeys.ts`, `providerHints.ts`, `releaseNotes.ts` `providerModelAliases.ts` `rateLimiter.ts` `a11yAudit.ts` cộng với bảng điều khiển hooks/components dưới `services/`, `network/`, `middleware/`, `schemas/`, `hooks/`, `components/`.
+- `components/` — thành phần bảng điều khiển API (`index.tsx` thùng: `Button`, `Input`, `Select`, `Modal`, `Card`, `DataTable`, …). Các phiên bản gốc là các bộ điều hợp trên bộ công cụ được bán sẵn (`packages/ui-kit`, được nhập bởi đường dẫn phụ thành phần chẳng hạn như `@omniroute/ui-kit/button`), vì vậy màn hình sẽ giữ nguyên các mục nhập của chúng trong khi phần đánh dấu là của bộ công cụ. Vỏ là `layouts/DashboardLayout.tsx` → `layouts/DashboardShell.tsx` (kit `SidebarProvider`/`SidebarInset`) với `Sidebar.tsx` và `Header.tsx`; các biểu tượng đi qua `Icon.tsx` và `constants/iconMap.ts`. Xem `docs/architecture/DESIGN_SYSTEM.md`.
 
 ---
 
@@ -645,28 +576,28 @@ Hai tệp nhị phân được khai báo trong `package.json` → `bin`:
 
 ## 7. `tests/`
 
-| Thư mục                                              | Loại                                                                                                            |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Kiểm thử đơn vị qua trình chạy kiểm thử gốc của Node (1821 tệp, cùng các thư mục con `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Kiểm thử liên mô-đun + trạng thái DB                                                                            |
-| `tests/e2e/`                                         | Kiểm thử giao diện người dùng bằng Playwright                                                                   |
-| `tests/e2e/protocol-clients.test.ts`                 | Kiểm thử e2e giao thức MCP/A2A                                                                                  |
-| `tests/translator/`                                  | Kiểm thử dành riêng cho trình dịch                                                                              |
-| `tests/security/`                                    | Kiểm thử hồi quy bảo mật                                                                                        |
-| `tests/load/`                                        | Kiểm thử tải / chịu tải                                                                                         |
-| `tests/golden-set/`                                  | Đầu ra tham chiếu cho kiểm thử hồi quy trình dịch                                                               |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Hỗ trợ                                                                                                          |
+| Thư mục                                              | Kiểu                                                                                                                         |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Kiểm tra đơn vị thông qua trình chạy thử nghiệm gốc của Node (tệp 1821, cộng với các thư mục con `api/`, `auth/`, `authz/` ) |
+| `tests/integration/`                                 | Kiểm tra trạng thái DB + đa mô-đun                                                                                           |
+| `tests/e2e/`                                         | kiểm tra Playwright UI                                                                                                       |
+| `tests/e2e/protocol-clients.test.ts`                 | giao thức MCP/A2A e2e                                                                                                        |
+| `tests/translator/`                                  | Bài kiểm tra dành riêng cho người dịch                                                                                       |
+| `tests/security/`                                    | Hồi quy bảo mật                                                                                                              |
+| `tests/load/`                                        | Kiểm tra tải/căng thẳng                                                                                                      |
+| `tests/golden-set/`                                  | Kết quả đầu ra tham chiếu cho hồi quy của trình dịch                                                                         |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Ủng hộ                                                                                                                       |
 
-Các lệnh thường dùng:
+Các lệnh phổ biến:
 
-| Lệnh                                                     | Nội dung thực thi                                                             |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Tất cả `tests/unit/*.test.ts` qua trình chạy kiểm thử Node (mức đồng thời 10) |
-| `npm run test:vitest`                                    | Bộ kiểm thử Vitest (MCP, autoCombo, bộ nhớ đệm)                               |
-| `npm run test:e2e`                                       | Bộ kiểm thử giao diện người dùng Playwright                                   |
-| `npm run test:protocols:e2e`                             | Kiểm thử e2e giao thức MCP + A2A                                              |
-| `npm run test:coverage`                                  | Ngưỡng độ bao phủ (≥60% dòng/câu lệnh/hàm/nhánh)                              |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Chạy một tệp duy nhất                                                         |
+| Yêu cầu                                                                                                                                       | Nó chạy cái gì                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Tất cả `tests/unit/*.test.ts` thông qua trình chạy thử Node (đồng thời 10) |
+| `npm run test:vitest`                                                                                                                         | bộ Vitest (MCP, autoCombo, bộ đệm)                                         |
+| `npm run test:e2e`                                                                                                                            | Playwright UI                                                              |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A e2e                                                              |
+| `npm run test:coverage`                                                                                                                       | Cổng phủ sóng (≥ 60% lines/statements/functions/branches)                  |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Chạy một tập tin                                                           |
 
 ---
 

@@ -10,24 +10,24 @@ Guía completa para configurar proveedores, crear combinaciones, integrar herram
 
 ---
 
-## Tabla de contenidos
+## Tabla de contenido
 
 - [Precios de un vistazo](#-pricing-at-a-glance)
 - [Casos de uso](#-use-cases)
-- [Configuración de proveedores](#-provider-setup)
-- [Integración con la CLI](#-cli-integration)
+- [Configuración del proveedor](#-provider-setup)
+- [Integración CLI](#-cli-integration)
 - [Despliegue](#-deployment)
 - [Modelos disponibles](#-available-models)
 - [Funciones avanzadas](#-advanced-features)
-- [Enrutamiento automático (sin configuración)](#-auto-routing-zero-config)
-- [Integración con MCP y A2A](#-mcp--a2a-integration)
-- [Sistema de habilidades](#-skills-system)
+- [Enrutamiento automático (configuración cero)](#-auto-routing-zero-config)
+- [Integración MCP y A2A](#-mcp--a2a-integration)
+- [Sistema de Habilidades](#-skills-system)
 - [Sistema de memoria](#-memory-system)
-- [Webhooks](#-webhooks)
-- [Agentes en la nube](#-cloud-agents)
-- [Gestión programática](#-programmatic-management)
+- [Ganchos web](#-webhooks)
+- [Agentes de la nube](#️-cloud-agents)
+- [Gestión programática](#️-programmatic-management)
 - [CLI interna](#-internal-cli)
-- [Aplicación de escritorio (Electron)](#-desktop-application-electron)
+- [Aplicación de escritorio (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -768,7 +768,7 @@ Estas claves van en el `providerSpecificData` de una conexión (por ejemplo a tr
 
 - `toolNameMaxLength` (entero, 1–1024) — para conexiones compatibles con el formato de chat OpenAI cuya puerta de enlace rechaza nombres de herramientas largos. Los nombres más largos se envían como alias cortos y se restauran en la respuesta. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go y Muse Code ya tienen nombres de alias de más de 64 caracteres sin configuración. Un valor de conexión reemplaza el valor predeterminado de Azure OpenAI /Azure AI Foundry (una conexión de Azure detrás de una puerta de enlace más estricta) y establece el límite para un nodo compatible personalizado; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go y Muse Code mantienen su límite de registro y lo ignoran.
 - `quotaEndpoint` — el punto final quota/credits de la puerta de enlace, lea la franja de cuota del panel y el enrutamiento basado en cuotas. Funciona en conexiones compatibles con OpenAI y Anthropic; la forma completa está documentada en `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: configúrelo en `"openai-format"` para mantener los marcadores `cache_control` del cliente en solicitudes de formato OpenAI, para canales ascendentes que los acepten, como LiteLLM o proxies compatibles con Anthropic. Está desactivado de forma predeterminada. Las conexiones compatibles con OpenAI también lo tienen en el tablero, como** Paso de control de caché** en los cuadros de diálogo Agregar y Editar conexión. Esa opción no es suficiente por sí sola. Con** Control de caché del cliente** en automático (el valor predeterminado), los marcadores se mantienen solo para solicitudes de Código Claude, y solo cuando la conexión también establece `cache.supportsPromptCaching` en `true`, como en el siguiente ejemplo. Para conservarlos para cada cliente, elija** Preservar siempre** en cambio. `PUT` reemplaza todo el objeto `cache`, así que envíe ambas claves.
+- `cache.cacheControlPassthrough`: configúrelo en `"openai-format"` para mantener los marcadores `cache_control` del cliente en solicitudes de formato OpenAI, para canales ascendentes que los acepten, como LiteLLM o proxies compatibles con Anthropic. Está desactivado de forma predeterminada. Las conexiones compatibles con OpenAI también lo tienen en el tablero, como** Paso de control de caché** en los cuadros de diálogo Agregar y Editar conexión. Esa opción no es suficiente por sí sola. Con** Control de caché del cliente** en automático (el valor predeterminado), los marcadores se mantienen solo para solicitudes de Código Claude, y solo cuando la conexión también establece `cache.supportsPromptCaching` en `true`, como en el siguiente ejemplo. Para conservarlos para cada cliente, deje la transferencia activada y configure** Control de caché del cliente** a** Preservar siempre** . `PUT` reemplaza todo el objeto `cache`, así que envíe ambas claves.
 
 ```json
 {
@@ -904,7 +904,7 @@ Configurar mediante** Panel de control → Configuración → Enrutamiento** . E
 | **P2C (Poder de dos opciones)** | Elige 2 cuentas aleatorias y rutas hacia la más saludable. Los saldos — se cargan con conciencia de la salud.      |
 | **Aleatorio**                   | Selecciona aleatoriamente una cuenta para cada solicitud mediante la reproducción aleatoria de Fisher-Yates        |
 | **Menos usado**                 | Rutas a la cuenta con la marca de tiempo `lastUsedAt` más antigua, distribuyendo el tráfico de manera uniforme     |
-| **Costo optimizado**            | Rutas a la cuenta con el valor de prioridad más bajo, optimizando para proveedores de menor costo                  |
+| **Costo optimizado**            | Rutas a la cuenta con el valor de prioridad más bajo, optimizando para proveedores de menor costo.                 |
 
 **Combo avanzado y estrategias automáticas.** (configurable por combo o mediante prefijos `auto/*` — ver [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` es la ruta nativa de Deepgram y necesita una clave Deepgram API. Si solo está configurado OpenRouter, use `openrouter/deepgram/nova-3`.
+El prefijo elige al proveedor. Cuando ese proveedor no tiene una clave, la solicitud va al primer proveedor conectado que enumera el mismo modelo, por lo que `deepgram/nova-3` pasa por OpenRouter si solo OpenRouter tiene una clave.
 
 **Voz a texto (transcripción)** proveedores:
 
@@ -1247,19 +1247,19 @@ El enrutador automático se describe completamente en [AUTO-COMBO.md](../routing
 
 ---
 
-## 🔌 Integración con MCP y A2A
+## Integración 🔌 MCP y A2A
 
-OmniRoute funciona tanto como **servidor MCP** (Model Context Protocol) como **servidor A2A** (Agent-to-Agent JSON-RPC 2.0). Cualquier IDE o host de agentes compatible con MCP puede invocar directamente las herramientas de OmniRoute, sin necesidad de ningún adaptador adicional.
+OmniRoute es a la vez un** servidor MCP** (Protocolo de contexto modelo) y un** servidor A2A** (JSON-RPC 2.0 de agente a agente). Cualquier IDE o host de agente compatible con MCP puede llamar a las herramientas OmniRoute directamente sin necesidad de contenedor adicional —
 
-### Transportes MCP
+### transportes MCP
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **HTTP transmisible**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (para complementos de IDE que prefieran stdio)
+- **HTTP transmitible** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (para complementos IDE que prefieren stdio)
 
-### Conectar Claude Desktop
+### Conectar Claude escritorio
 
-Edita `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o el archivo equivalente en Windows/Linux:
+Edite `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o su equivalente en Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1272,13 @@ Edita `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) 
 }
 ```
 
-### Conectar Cursor / Continue / VS Code MCP
+### Conectar Cursor / Continuar / VS Código MCP
 
-Usa la URL de SSE `http://localhost:20128/api/mcp/sse` y una clave de API Bearer generada en **Panel de control → Claves de API**.
+Utilice la clave SSE URL `http://localhost:20128/api/mcp/sse` y una clave Bearer API generada en** Panel de control → API Teclas** .
 
-### Ámbitos
+### Alcances
 
-Actualmente, MCP define 32 ámbitos con nombre. Cada clave Bearer puede limitarse a ámbitos específicos; consulta [MCP-SERVER.md](../frameworks/MCP-SERVER.md) para ver el inventario oficial de ámbitos y herramientas, y [A2A-SERVER.md](../frameworks/A2A-SERVER.md) para consultar el esquema JSON-RPC.
+MCP define ámbitos con nombre. Cada clave de portador se puede limitar a ámbitos específicos. — consulte [MCP-SERVER.md](../frameworks/MCP-SERVER.md) para conocer el alcance autorizado y el inventario de herramientas y [A2A-SERVER.md](../frameworks/A2A-SERVER.md) para el esquema JSON-RPC.
 
 ---
 
@@ -1367,7 +1367,7 @@ Consulta [API_REFERENCE.md](../reference/API_REFERENCE.md) para ver el catálogo
 
 ## 💻 Interno CLI
 
-OmniRoute incluye un CLI interno (`omniroute …`) para configuración, diagnóstico y control del tiempo de ejecución. Esto es** Separado de la página "Herramientas CLI " en el tablero.** , que configura CLIs de terceros (Claude Code, Cursor, Codex, Cline,…) para que puedan hablar con OmniRoute.
+OmniRoute envía un CLI interno (`omniroute …`) para configuración, diagnóstico y control de tiempo de ejecución. Esto es** Separado de la página "Herramientas CLI " en el tablero.** , que configura CLIs de terceros (Claude Code, Cursor, Codex, Cline,…) para que puedan hablar con OmniRoute.
 
 ```bash
 omniroute setup                    # Interactive wizard (password, providers, combos)

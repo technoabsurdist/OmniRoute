@@ -270,36 +270,36 @@ codex -p chat     # cx/gpt-5.5，未设置 effort（服务器默认值）
 
 ---
 
-## 使用 `omniroute setup-codex` 自动生成配置文件
+## 使用`omniroute setup-codex`自动生成配置文件
 
-如果你在 VPS 上运行 OmniRoute，可以根据实时模型目录自动生成配置文件：
+如果您在VPS上运行OmniRoute ，您可以从实时模型目录自动生成配置文件：
 
 ```bash
-# 从 VPS 运行（使用端口 20128 上的本地 OmniRoute）
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# 从任意机器运行——指向你的 VPS
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# 预览而不写入文件
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# 仅生成 GLM 和 Kimi 配置文件
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# 写入自定义目录
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-该命令会获取 `/v1/models`，对已知模型使用经过调优的配置，对其他兼容的文本模型则回退使用目录元数据，并为每个模型写入 `~/.codex/<name>.config.toml`。此操作具有幂等性，可以安全地重复运行。
+该命令获取`/v1/models`，使用已知模型的调整配置文件，回退到其他兼容文本模型的目录元数据，并为每个模型写入`~/.codex/<name>.config.toml` 。幂等—可以安全地重新运行。
 
-如果基础 `config.toml` 中没有 `model_providers.omniroute` 定义，显式运行 `setup-codex` 时，会使用所选的本地或远程端点，在每个生成的覆盖配置中包含该定义。基础文件不会被修改。现有的提供者定义会被继承，包括其端点和身份验证设置。如果基础 TOML 无效，系统将在写入配置文件之前停止生成。
+如果基本`config.toml`没有`model_providers.omniroute`定义，则显式`setup-codex`使用选定的本地或远程端点在每个生成的覆盖中包含该定义。它保持基本文件不变。继承现有提供程序定义，包括其端点和身份验证设置。无效的基本TOML在写入配置文件之前停止生成。
 
-当你提供 `--api-key` 或 `OMNIROUTE_API_KEY` 时，新定义的提供者会引用 `env_key = "OMNIROUTE_API_KEY"`；密钥本身绝不会被保存，也不会显示在预览中。请在启动 Codex 的环境中设置该变量。如果未提供密钥，则新定义不会要求密钥，适用于配置为接受未经身份验证请求的 OmniRoute 实例。
+当您提供`--api-key`或`OMNIROUTE_API_KEY`时，新定义的提供者引用`env_key = "OMNIROUTE_API_KEY"`；密钥本身永远不会在预览中保存或打印。在启动Codex环境中设置该变量。如果没有提供密钥，对于配置为接受未经身份验证的请求OmniRoute实例，新定义没有密钥要求。
 
-下文所述的可选目录自动同步功能会保留覆盖配置中已有的提供者定义，但不会引导创建新的提供者设置；请先通过显式设置或仪表板配置提供者。试运行预览中会省略现有的提供者设置，因为其中可能包含由运维人员管理的凭据。
+下面描述的选择加入目录自动同步会保留覆盖层中已有的提供程序定义，但不会引导新的提供程序设置；首先使用显式设置或仪表板配置提供程序。试运行预览中会忽略现有的提供程序设置，因为它们可能包含操作员管理的凭据。
 
-成功发现或导入提供者模型并更改实时目录后，OmniRoute 还可以**自动同步**这些相同的配置文件。此功能**需要主动启用，默认关闭**：可在 **CLI Code 仪表板**中切换该功能（“CLI 配置文件自动同步”→ Codex），或设置 `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true`（它也遵循 `CLI_ALLOW_CONFIG_WRITES`，该设置默认启用）。启用后，它只会写入单独的 `~/.codex/*.config.toml` 配置文件；绝不会更改当前使用的/默认的 `~/.codex/config.toml`、Codex-lb 设置、身份验证或提供者选择。
+OmniRoute还可以**自动同步**在成功的提供者模型discovery/import更改实时目录后，这些相同的配置文件。这是**默认选择加入和关闭**：从**CLI代码仪表板**（“CLI配置文件自动同步” → Codex），或设置`OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` （它也支持`CLI_ALLOW_CONFIG_WRITES`，默认情况下处于启用状态）。启用后，它仅写入单独的`~/.codex/*.config.toml`配置文件；它永远不会更改active/default `~/.codex/config.toml`、Codex-lb 设置、身份验证或提供者选择。
 
 ---
 

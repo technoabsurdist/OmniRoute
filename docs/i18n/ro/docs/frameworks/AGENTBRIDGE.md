@@ -4,11 +4,9 @@
 
 ---
 
-AgentBridge este proxy-ul MITM (Man-in-the-Middle) al OmniRoute, care interceptează traficul HTTPS provenit de la agenții AI din IDE-uri și îl redirecționează prin motorul unificat de rutare al OmniRoute. Acesta acceptă **10 agenți IDE** — Antigravity, Kiro, GitHub Copilot, GHE Copilot, OpenAI Codex, Cursor, Zed, Claude Code, Open Code și Trae (în curs de investigare) — ceea ce face din OmniRoute proxy-ul MITM cu cea mai extinsă acoperire pentru asistenții AI de programare de pe piață.
+AgentBridge este proxy-ul MITM (Man-in-the-Middle) OmniRoute. Interceptează traficul HTTPS de la agenții IDE AI, îl înregistrează în Traffic Inspector și trimite cererile care au o mapare a modelului prin motorul de rutare al OmniRoute. Maparea modelului funcționează pentru Antigravity, GitHub Copilot, GHE Copilot, OpenAI Codex, Claude Code și Open Code. Pentru Kiro, AgentBridge interceptează numai `api.anthropic.com`, nu gazdele pe care le publică Kiro. Cursor și Zed sunt doar captură, iar Trae este încă sub investigație. §4 are detaliile pentru fiecare agent.
 
-**Locație în panoul de control:** `/dashboard/tools/agent-bridge`
-**Grup în bara laterală:** Instrumente (după Agenți cloud)
-**Consultați și:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — monitorizați în timp real întregul trafic interceptat; `docs/security/MITM-TPROXY-DECRYPT.md` (git; nu este compilat în `/docs`) — modul de capturare Linux TPROXY cu decriptare transparentă, controlat prin ruta `/api/tools/agent-bridge/tproxy`.
+**Locația tabloului de bord:** `/dashboard/tools/agent-bridge`** Grup de bară laterală:** Instrumente (după Cloud Agents)** Vezi și:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — monitorizează tot traficul interceptat în timp real; `docs/security/MITM-TPROXY-DECRYPT.md` (git; necompilat în `/docs`) — modul de captură Linux TPROXY transparent-decrypt condus de ruta `/api/tools/agent-bridge/tproxy`.
 
 ---
 
@@ -16,14 +14,14 @@ AgentBridge este proxy-ul MITM (Man-in-the-Middle) al OmniRoute, care intercepte
 
 ### Ce este AgentBridge?
 
-Când un agent IDE (de exemplu, GitHub Copilot, Cursor, Claude Code) efectuează un apel API, se conectează direct la furnizorul AI din amonte (OpenAI, Anthropic, etc.). AgentBridge interceptează acea conexiune în mod transparent la nivelul TLS — fără a necesita nicio modificare a configurației agentului — și rescrie cererea prin OmniRoute.
+Când un agent IDE (de exemplu, GitHub Copilot, Cursor, Claude Code) efectuează un apel API, se conectează direct la furnizorul AI din amonte (OpenAI, Anthropic, etc.). AgentBridge interceptează acea conexiune în mod transparent la nivelul TLS — fără a necesita nicio modificare a configurației agentului. O cerere al cărei model are o mapare salvată merge la OmniRoute; orice altă solicitare continuă către furnizorul inițial neschimbată.
 
 Aceasta înseamnă că puteți:
 
-- **Redirecționați orice agent către orice furnizor** : Copilot vorbesc cu OpenAI? Redirecționați-l către Anthropic Claude, Gemini sau către oricare dintre cei 541 de furnizori ai OmniRoute.
-- **Aplicați mapările modelului** : `gemini-3-flash` → `claude-sonnet-4.7` transparent la nivelul handlerului.
+- **Redirecționați un agent către alt furnizor** (pentru agenții care acceptă maparea, vezi §4): Copilot cere un model OpenAI ? Trimiteți-l la Anthropic Claude, Gemini sau la oricare dintre cei 541 de furnizori ai OmniRoute.
+- **Aplicați mapările modelului** : `gemini-3-flash` → `claude-sonnet-4.7`, fără a schimba agentul.
 - **Observați tot traficul de agenți** : fiecare cerere interceptată este publicată la [Inspectorul de Trafic](./TRAFFIC_INSPECTOR.md).
-- **Aplicați rezistența OmniRoute** : rutarea combinată, întreruptoarele de circuit, alternativele și urmărirea costurilor funcționează și pentru traficul agentului IDE.
+- **Aplicați rezistența OmniRoute** : rutarea combinată, întreruptoarele de circuit, alternativele și urmărirea costurilor funcționează și pentru cererile mapate.
 
 ### Poziționare față de piață
 
@@ -31,10 +29,10 @@ Aceasta înseamnă că puteți:
 | --------------------------- | :-----: | :------: | :-------------: | :-----------------------: |
 | Antigravity                 |    ✓    |    ✓     |        —        |             ✓             |
 | GitHub Copilot              |    ✓    |    ✓     |        —        |             ✓             |
-| Kiro (AWS)                  |    ✓    |    ✓     |        —        |             ✓             |
+| Kiro (AWS)                  |    ✓    |    ✓     |        —        |     Limitat (vezi §4)     |
 | OpenAI Codex                |    —    |    ✓     |        —        |             ✓             |
-| Cursor IDE                  |    ✓    |    ✓     |        —        |             ✓             |
-| Zed Industries              |    —    |    ✓     |        —        |             ✓             |
+| Cursor IDE                  |    ✓    |    ✓     |        —        |       Numai captură       |
+| Zed Industries              |    —    |    ✓     |        —        |       Numai captură       |
 | Codul Claude                |    —    |    —     |        ✓        |             ✓             |
 | Deschide codul              |    —    |    —     |        ✓        |             ✓             |
 | Trae                        |    —    |    —     |        —        |      🔍 Investigarea      |
@@ -47,60 +45,47 @@ Aceasta înseamnă că puteți:
 
 ---
 
-## §2 Arhitectură
+## §2 Arhitectura
 
 ### 2.1 Prezentare generală a componentelor
 
 ```
-Agent IDE (VS Code / Cursor / etc.)
-    │  HTTPS (portul 443)
+IDE Agent (VS Code / Cursor / etc.)
+    │  HTTPS (port 443)
     ▼
-/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← redirecționare DNS
+/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← DNS redirect
     │
     ▼
-src/mitm/server.cjs  (portul 443, proces copil CJS)
-    │  determină ținta după antetul Host și SNI
-    │  generează pentru fiecare SNI un certificat TLS semnat de CA-ul AgentBridge
-    ├── Corespunde listei de ocolire? → tranzit TCP (fără decriptare)
-    ├── Corespunde unei ținte? → fetch → routerul OmniRoute (portul 20128)
+src/mitm/server.cjs  (port 443, CJS child process)
+    │  resolves target by Host header SNI
+    │  generates per-SNI TLS cert signed by AgentBridge CA
+    ├── Bypass list match? → TCP passthrough (no decrypt)
+    ├── Target match, no saved mapping? → original provider, unchanged
+    ├── Target match and saved mapping? → fetch → OmniRoute router (port 20128)
     │       └── handler.intercept() — TypeScript
-    │               ├── maskSecrets() pentru corpul/antetele cererii
-    │               ├── TrafficBuffer.push() — publică în Inspectorul de trafic
+    │               ├── maskSecrets() on request body/headers
+    │               ├── TrafficBuffer.push() — publishes to Traffic Inspector
     │               └── fetchRouter() → /v1/chat/completions
-    └── Nicio potrivire? → tranzit TCP (fără decriptare)
+    └── No match? → TCP passthrough (no decrypt)
 ```
 
-### 2.2 Serverul MITM (`src/mitm/server.cjs`)
+### Server 2.2 MITM (`src/mitm/server.cjs`)
 
-Serverul MITM principal rulează ca proces copil Node.js CJS (pentru a evita rescrierea bazei de cod CJS existente). Acesta:
+Serverul de bază MITM rulează ca un proces copil Node.js CJS (pentru a evita rescrierea bazei de cod CJS existente). Acesta:
 
 - Ascultă pe portul 443 (necesită privilegii sau `authbind`/`setcap`)
-- Primește tuneluri CONNECT de la sistemul de operare (prin redirecționarea DNS din `/etc/hosts`)
-- Generează pentru fiecare SNI certificate TLS semnate de CA-ul AgentBridge (`DATA_DIR/mitm/ca.crt`)
-- Determină agentul țintă după antetul Host prin registrul `targets/index.ts`
-- Trimite către stratul de gestionare TypeScript prin HTTP la `http://127.0.0.1:20128`
+- Primește tuneluri CONNECT de la OS (prin redirecționare `/etc/hosts` DNS )
+- Generează certificate TLS per-SNI semnate de CA AgentBridge `DATA_DIR/mitm/ca.crt`)
+- Rezolvă agentul țintă prin antetul gazdei prin intermediul registrului `targets/index.ts`
+- Se trimite la stratul de gestionare TypeScript prin HTTP către `http://127.0.0.1:20128`
 
-`TARGET_HOSTS` este încărcat din `DATA_DIR/mitm/targets.json` (scris de `targets/index.ts` la pornire), permițând actualizări dinamice fără repornirea serverului CJS.
+`TARGET_HOSTS` este încărcat din `DATA_DIR/mitm/targets.json` (scris de `targets/index.ts` la pornire), permițând actualizări dinamice fără a reporni serverul CJS.
 
-> **Modelul CA rădăcină (#6684).** Descrierea de mai sus, bazată pe certificate per SNI semnate de o CA,
-> reprezintă modelul persistent cu CA rădăcină adăugat în #6684 (`src/mitm/cert/rootCa.ts` +
-> `src/mitm/_internal/rootCaShim.cjs`, reutilizând criptografia CA/certificat derivat deja
-> validată pentru TPROXY în `src/mitm/tproxy/dynamicCert.ts`) — acesta înlocuiește
-> vechiul certificat derivat unic, static și autosemnat (`src/mitm/cert/generate.ts`, încă
-> limitat doar la gazdele antigravity), indicat de simpla existență pe disc a unei perechi
-> `server.crt`/`server.key`. **Comportamentul migrării**: o instalare nouă (fără un
-> `server.crt` anterior) primește automat modelul cu CA rădăcină; o instalare care avea deja
-> încredere în vechiul certificat derivat static continuă să îl utilizeze până când operatorul setează
-> `MITM_ROOT_CA_ENABLED=true` și repornește puntea (`src/mitm/cert/migration.ts`
-> este funcția pură de decizie — o CA MITM de încredere care poate semna un certificat derivat pentru
-> **orice** gazdă este considerabil mai puternică decât vechiul certificat derivat cu SAN-uri fixe, astfel încât
-> comutarea nu se face niciodată în mod silențios pentru o instalare care acordase deja încredere). Certificatul CA este instalat
-> în același slot `omniroute-mitm.crt` din depozitul de încredere pe care îl utiliza vechiul certificat derivat
-> (`cert/install.ts::installCaCert`) — nu este necesară curățarea unei încrederi duale.
+> **Modelul Root-CA (#6684).** Descrierea per-SNI-cert-signed-by-a-CA de mai sus este modelul rădăcină-CA persistent adăugat în #6684 (`src/mitm/cert/rootCa.ts` + `src/mitm/_internal/rootCaShim.cjs`, reutilizand cripto-ul CA/leaf deja dovedit pentru TPROXY în `src/mitm/tproxy/dynamicCert.ts`) — înlocuiește vechea frunză auto-semnată statică unică (`src/mitm/cert/generate.ts`) care este încă găzduită de antipatie pentru a/grave `server.key` `server.crt` disc indică.** Comportamentul de migrare** : o instalare nouă (fără `server.crt` anterioară) primește automat modelul root-CA; o instalare care avea deja încredere în vechea frunză statică continuă să o folosească până când operatorul setează `MITM_ROOT_CA_ENABLED=true` și repornește puntea (`src/mitm/cert/migration.ts` este funcția de decizie pură — un MITM CA de încredere care poate semna o frunză pentru** orice** gazda este material mai puternică decât vechea frunză SAN fixă, astfel încât comutatorul nu este niciodată silențios pentru o instalare deja de încredere). Cert-ul CA instalează în același slot `omniroute-mitm.crt` trust-store vechiul leaf folosit (`cert/install.ts::installCaCert`) — nu este nevoie de curățare dual-trust.
 
-### 2.3 Clasa de bază pentru gestionare (`src/mitm/handlers/base.ts`)
+### 2.3 Baza manipulatorului (`src/mitm/handlers/base.ts`)
 
-Toate clasele de gestionare ale agenților extind `MitmHandlerBase`:
+Toți operatorii de agenți extind `MitmHandlerBase`:
 
 ```ts
 export abstract class MitmHandlerBase {
@@ -113,15 +98,15 @@ export abstract class MitmHandlerBase {
     mappedModel: string
   ): Promise<void>;
 
-  // Metode ajutătoare protejate: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
+  // Protected helpers: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
 }
 ```
 
-Fiecare clasă de gestionare apelează `hookBufferStart()` înainte de redirecționare și `hookBufferUpdate()` la finalizare. Acestea introduc intrări `InterceptedRequest` în `globalTrafficBuffer` (consultați [Inspectorul de trafic](./TRAFFIC_INSPECTOR.md) §4).
+Fiecare handler apelează `hookBufferStart()` înainte de proxy și `hookBufferUpdate()` când este complet. Acestea împing intrările `InterceptedRequest` în `globalTrafficBuffer` (vezi [Inspectorul de trafic](./TRAFFIC_INSPECTOR.md) §4).
 
-### 2.4 Registrul de ținte (`src/mitm/targets/`)
+### 2.4 Registrul țintelor (`src/mitm/targets/`)
 
-Fiecare agent are un fișier declarativ pentru țintă:
+Fiecare agent are un fișier țintă declarativ:
 
 ```ts
 // src/mitm/targets/copilot.ts
@@ -137,49 +122,46 @@ export const COPILOT_TARGET: MitmTarget = {
 };
 ```
 
-Registrul (`targets/index.ts`) exportă `ALL_TARGETS` și generează `DATA_DIR/mitm/targets.json` la pornire.
+Registrul (`targets/index.ts`) exportă `ALL_TARGETS` și emite `DATA_DIR/mitm/targets.json` la pornire.
 
-### 2.5 Tranzit și lista de ocolire (`src/mitm/passthrough.ts`)
+### 2.5 Lista de trecere și ocolire (`src/mitm/passthrough.ts`)
 
-**Lista de ocolire** (verificată prima, având prioritate față de potrivirea țintei):
+**Lista de ocolire** (bifat mai întâi, cu prioritate față de potrivirea țintă):
 
-- Modele implicite: gazde bancare, `.gov.`, furnizori OAuth/SSO (Okta, Auth0) etc.
-- Modele definite de utilizator: stocate în tabelul DB `agent_bridge_bypass`
-- Gazdele ocolite primesc un tunel TCP transparent — traficul TLS nu este **niciodată decriptat**
+- Modele implicite: gazde bancare, `.gov.`, furnizori OAuth/SSO (Okta, Auth0), etc.
+- Modele de utilizator: stocate în tabelul DB `agent_bridge_bypass`
+- Gazdele ocolite primesc un tunel TCP transparent — TLS is** niciodată decriptat**
 
-**Tranzitul implicit** (nicio potrivire cu o țintă și gazda nu se află în lista de ocolire):
+**Implicit de trecere** (fără potrivire țintă și nu în bypass):
 
-- Primește, de asemenea, un tunel TCP — conexiunile nu sunt niciodată întrerupte
-- Împiedică AgentBridge să afecteze traficul HTTPS general al sistemului
+- De asemenea, primește un tunel TCP, conexiunile — nu sunt niciodată întrerupte
+- Împiedică AgentBridge să perturbe traficul general al sistemului HTTPS
 
-Ordinea de prioritate a rutării:
+Prioritate de rutare:
 
 ```
-lista de ocolire → potrivire cu ținta → tranzit
+bypass list → target match → passthrough
 ```
 
-### 2.6 Certificatul CA din amonte (`src/mitm/upstreamTrust.ts`)
+### 2.6 Cert CA în amonte (`src/mitm/upstreamTrust.ts`)
 
-Pentru mediile de rețea corporative care utilizează o CA personalizată:
+Pentru medii de rețea corporative cu un CA personalizat:
 
 ```bash
 AGENTBRIDGE_UPSTREAM_CA_CERT=/path/to/corporate-ca.pem
 ```
 
-Când este setată, configurează dispecerul global al `undici` cu certificatul CA suplimentar, permițând AgentBridge să acceseze furnizorii din amonte prin proxy-uri corporative de terminare TLS.
+Când este setat, configurează dispeceratul global al lui `undici` cu certificatul CA suplimentar, permițând AgentBridge să ajungă la furnizorii din amonte prin proxy-uri de terminare TLS corporative.
 
-### 2.7 Mascarea secretelor (`src/mitm/maskSecrets.ts`)
+### 2.7 Mascare secretă (`src/mitm/maskSecrets.ts`)
 
-Scanerul independent, implementat de la zero, este aplicat corpurilor cererilor și antetelor cu date de autentificare
-**înainte** ca acestea să intre în memoria tampon a Inspectorului de trafic sau în orice jurnal. Acesta efectuează o singură parcurgere liniară:
+Scanerul independent de cameră curată este aplicat pentru corpurile de solicitare și anteturile de acreditări** înainte** ei intră în buffer-ul Traffic Inspector sau în orice jurnal. Efectuează o singură trecere liniară:
 
-- Tokenuri cu prefixul `sk-` / `ak-` / `pk-` (în stil OpenAI/Anthropic)
-- Date de autentificare RFC 6750 `Authorization: Bearer <token>`, cu prioritate pentru întregul token
-- Tokenuri opace lungi generice (≥40 de caractere), inclusiv forme cu puncte și umplutură
+- jetoane prefixate `sk-` / `ak-` / `pk-` (OpenAI/Anthropic-style)
+- acreditări RFC 6750 `Authorization: Bearer <token>`, cu prioritate pentru token complet
+- Jetoane opace lungi generice (≥ 40 de caractere), inclusiv forme punctate și căptușite
 
-`sanitizeHeaders()` convertește la minuscule numele păstrate, concatenează în mod determinist valorile de tip tablou, elimină
-lista comună de excludere pentru antetele hop-by-hop/încadrare (inclusiv autentificarea proxy), maschează complet `cookie` și
-`set-cookie` și deleagă scanerului valorile datelor de autentificare.
+`sanitizeHeaders()` a păstrat numele cu minuscule, alătură valorile matricei în mod determinist, renunță la lista de respingere hop-by-hop/framing partajată (inclusiv autentificarea proxy), elimină complet `cookie` și `set-cookie` și delegă valorile de acreditări către scaner.
 
 ---
 
@@ -225,7 +207,7 @@ Sau utilizați butonul „Trust Cert” din tabloul de bord (execută comanda co
 
 #### IDEs bazat pe electroni ignoră magazinul de încredere OS (`NODE_EXTRA_CA_CERTS`)
 
-Unele IDEs — în special**Antigravity IDE** și alte aplicații Electron / VS derivate din cod — își grupează propriul timp de rulare Node.js care** nu consultă magazinul de încredere OS** pentru ieșire `fetch`/HTTPS. A avea încredere în CA la nivelul OS/NSS este suficient pentru nativul lui IDE** backend** (de exemplu, un server de limbă Go care utilizează pachetul OS CA. Cel din Antigravity 2.25.0 pe macOS a fost raportat că respinge un CA de încredere pentru sistemul de operare, vezi Limitări cunoscute în §5), dar**Electron frontend** va eșua în continuare TLS — apare ca aplicația fiind _deconectată_ sau afișând o _"eroare de conectare"_, chiar dacă jurnalul MITM arată apelurile de bootstrap ale backend-ului care returnează `200`. Sunt necesari doi pași și ambii contează:
+Unele IDEs — în special**Antigravity IDE** , și alte aplicații Electron / VS derivate din cod — își grupează propriul timp de rulare Node.js care** nu consultă magazinul de încredere OS** pentru ieșire `fetch` /HTTPS. A avea încredere în CA la nivelul OS/NSS este suficient pentru nativul lui IDE** backend** (de exemplu, un server de limbă Go care utilizează pachetul OS CA. Cel din Antigravity 2.25.0 pe macOS a fost raportat că respinge un CA de încredere pentru sistemul de operare, vezi Limitări cunoscute în §5), dar**Electron frontend** va eșua în continuare TLS — apare ca aplicația fiind _deconectată_ sau afișând o _"eroare de conectare"_, chiar dacă jurnalul MITM arată apelurile de bootstrap ale backend-ului care returnează `200`. Sunt necesari doi pași și ambii contează:
 
 1. Indicați timpul de execuție către CA în mod explicit:
    ```bash
@@ -256,6 +238,10 @@ Utilizați tabelul de mapare model din fiecare card de agent pentru a defini map
 | `*` (wildcard)            | `claude-haiku-4.7`      |
 
 Wildcard `*` mapează orice model nerecunoscut la ținta specificată. A persistat în tabelul `agent_bridge_mappings`.
+
+Proxy-ul aplică mapări numai căilor enumerate în `src/mitm/_internal/standaloneRouting.cjs` (`AGENT_ROUTE_CONFIG`), în comparație cu căi întregi. Antigravity este excepția: orice cale care conține potriviri `:generateContent` sau `:streamGenerateContent`. Orice altă solicitare ajunge la furnizorul propriu al agentului neschimbată. Agenții marcați** Numai captură** în §4 nu au o astfel de cale: solicitările lor apar în Inspectorul de trafic, dar o mapare nu are efect asupra lor.
+
+Pentru Antigravity, o mapare salvată aici are prioritate față de cea pe care pagina de cod CLI sau sincronizarea modelului o stochează pentru același model și un `*` salvat aici față de oricare dintre al lor. Efortul de raționament stabilit pe pagina de cod CLI încă se aplică, până când mapările cardului Antigravity sunt salvate din nou.
 
 > **Sfat — descoperi modelul real al agentului IDs.** Un IDE poate trimite nume de model care diferă de etichetele sale UI și care se schimbă între versiunile majore. De exemplu**Antigravity 2** trimite `gemini-3.1-pro-low`, `gemini-pro-agent` și `gemini-3.1-flash-lite` peste firul — nu `gemini-2.5-pro` afișat în documentele mai vechi. Trimiteți o singură conversație de chat fără o mapare corespunzătoare: MITM înregistrează exact `model:` primit și trece cererea. Cartografiați acea valoare literală, apoi următoarea solicitare este interceptată și direcționată către ținta dvs.
 
@@ -313,7 +299,7 @@ Exportul include exact trei piese (valorile implicite încorporate sunt în mod 
 }
 ```
 
-**Comportamentul de import** (`POST /api/tools/agent-bridge/config`): tipare de ocolire și mapări per agent** înlocuiți cu ridicata** ; sunt adăugate gazde personalizate** idempotent** (`INSERT OR IGNORE`). Răspunsul raportează câte din fiecare au fost aplicate:
+**Comportamentul de import** (`POST /api/tools/agent-bridge/config`): tipare de ocolire și mapări per agent** înlocuiți cu ridicata** ; sunt adăugate gazde personalizate** idempotent** (`INSERT OR IGNORE`). Un fișier care mapează același model de mai multe ori pentru un agent este refuzat cu `400` și nu este stocat nimic. Răspunsul raportează câte din fiecare au fost aplicate:
 
 ```jsonc
 { "ok": true, "bypassPatterns": 1, "customHosts": 1, "agents": 1 }
@@ -323,38 +309,47 @@ Ce este**NOT** în configurație: starea de rulare a serverului, căile de certi
 
 ---
 
-## §4 Referință pentru fiecare agent
+## §4 Referință per agent
 
-| #   | Agent              | Stare             | Gazde interceptate                                                 | Tip de autentificare |
-| --- | ------------------ | ----------------- | ------------------------------------------------------------------ | -------------------- |
-| 1   | **Antigravity**    | ✅ Acceptat       | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | Firebase OAuth       |
-| 2   | **Kiro (AWS)**     | ✅ Acceptat       | `prod.kiro.aws`, `dev.kiro.aws`                                    | AWS SigV4            |
-| 3   | **GitHub Copilot** | ✅ Acceptat       | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | GitHub OAuth         |
-| 4   | **OpenAI Codex**   | ✅ Acceptat       | `api.openai.com` (rute Codex), `chatgpt.com`                       | Cheie OpenAI         |
-| 5   | **Cursor IDE**     | ✅ Acceptat       | `api2.cursor.sh`, `api.cursor.sh`                                  | Cursor OAuth         |
-| 6   | **Zed Industries** | ✅ Acceptat       | `api.zed.dev`, `llm.zed.dev`                                       | Zed OAuth            |
-| 7   | **Claude Code**    | ✅ Acceptat       | `api.anthropic.com` (opțional)                                     | Cheie Anthropic      |
-| 8   | **Open Code**      | ✅ Acceptat       | `openrouter.ai`, `api.openai.com` (rute zen)                       | Cheie API            |
-| 9   | **Trae**           | 🔍 În investigare | TBD — consultați §8                                                | TBD                  |
+| #   | Agent              | Stare             | Gazdele interceptate                                               | Maparea modelului se aplică la                                               | Tip de autentificare |
+| --- | ------------------ | ----------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------- |
+| 1   | **Antigravity**    | ✅ Suportat       | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | `:generateContent`, `:streamGenerateContent`                                 | Firebase OAuth       |
+| 2   | **Kiro (AWS)**     | Limitat (1)       | `api.anthropic.com`                                                | `/v1/messages`                                                               | AWS SigV4            |
+| 3   | **GitHub Copilot** | ✅ Suportat       | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | `/chat/completions`, `/responses`, `/v1/messages`                            | GitHub OAuth         |
+| 4   | **OpenAI Codex**   | ✅ acceptat (2)   | `chatgpt.com`                                                      | `/backend-api/codex/responses`, `/backend-api/codex/chat/completions`        | OpenAI               |
+| 5   | **Cursor IDE**     | Numai captură (3) | `api2.cursor.sh`                                                   | —                                                                            | Cursor OAuth         |
+| 6   | **Zed Industries** | Numai captură (4) | `api.zed.dev`                                                      | —                                                                            | Zed OAuth            |
+| 7   | **Codul Claude**   | ✅ acceptat (1)   | `api.anthropic.com` (înscriere)                                    | `/v1/messages`                                                               | Anthropic            |
+| 8   | **Deschide codul** | ✅ Suportat       | `opencode.ai`                                                      | `/chat/completions`, `/responses`, `/messages` sub `/zen/v1` și `/zen/go/v1` | API                  |
+| 9   | **Trae**           | 🔍 Investigarea   | TBD — vezi §8                                                      | —                                                                            | TBD                  |
+| 10  | **GHE Copilot**    | ✅ acceptat (5)   | gazdele conexiunii dvs. GHE Copilot                                | aceleași căi ca GitHub Copilot                                               | GitHub OAuth         |
 
-### Pașii expertului de configurare (pentru fiecare agent)
+Coloana de mapare a fost verificată prin trimiterea fiecărei căi prin proxy cu servere false, nu cu aplicațiile proprii ale agenților.
 
-Fiecare card de agent are un expert de configurare în 3 pași:
+1. Kiro și Claude Cod share `api.anthropic.com`. O cerere al cărei `User-Agent` începe cu `claude-cli/` sau `claude-code/` aparține Claude Code; orice altă cerere către gazda respectivă aparține Kiro. În timp ce cardul Claude Code nu are mapare cu o țintă, Claude Code utilizează mapările cardului Kiro, așa că oprirea lor pentru Claude Code necesită ștergerea ambelor cărți. [Documentația proprie a paravanului de protecție](https://kiro.dev/docs/privacy-and-security/firewalls/) Kiro nu listează `api.anthropic.com`; listează `runtime.<region>.kiro.dev` și `q.<region>.amazonaws.com`, pe care AgentBridge nu le interceptează.
+2. numai cereri HTTP. Codex încearcă mai întâi un WebSocket ; proxy-ul îl refuză cu `426`, iar Codex folosește apoi HTTP pentru sesiune (a se citi în sursa Codex 0.180.0). Un corp zstd care se extinde dincolo de 16 MiB nu este mapat.
+3. Cursor IDE vorbește cu `api2.cursor.sh` peste Connect/gRPC protobuf, pe care proxy-ul nu îl citește.
+4. Propriul furnizor Zed al lui OmniRoute apelează `cloud.zed.dev`, pe care AgentBridge nu îl interceptează.
+5. **Începeți DNS** nu adaugă aceste gazde la `/etc/hosts`, deoarece agentul nu are o gazdă fixă. Adăugați singuri intrările.
 
-1. **Verificarea cerințelor preliminare** — Serverul rulează? Certificatul este de încredere? IDE-ul este instalat (detectat automat)?
-2. **Activarea DNS** — Adaugă intrări în `/etc/hosts` (necesită sudo). Afișează exact liniile care vor fi adăugate.
-3. **Maparea modelelor** — Tabel opțional de mapare a modelelor. Sunt acceptate metacaractere.
+### Pașii asistentului de configurare (per agent)
+
+Fiecare card de agent are un asistent de configurare în 3 pași:
+
+1. **Verificați cerințele preliminare** Serverul — rulează? Cert de încredere? IDE instalat (detectat automat)?
+2. **Activați DNS** — Adaugă intrări `/etc/hosts` (necesită sudo). Afișează exact ce linii vor fi adăugate.
+3. **Modele de hărți** — Tabel opțional de mapare a modelului. Se acceptă wildcards.
 
 ### Detectarea agentului
 
-Pentru agenții 1–8, AgentBridge încearcă să detecteze automat instalarea IDE-ului:
+Pentru agenții 1–8, AgentBridge încearcă să detecteze automat instalarea IDE :
 
 ```ts
 export async function detectAgent(agentId: AgentId): Promise<DetectionResult>;
-// Returnează: { installed: boolean, version?: string, path?: string }
+// Returns: { installed: boolean, version?: string, path?: string }
 ```
 
-Detectarea utilizează căi specifice sistemului de operare și verificări ale binarelor (de exemplu, `code --list-extensions | grep github.copilot` pentru Copilot, `~/.config/antigravity/` pentru Antigravity).
+Detectarea folosește căi specifice sistemului de operare și verificări binare (de exemplu, `code --list-extensions | grep github.copilot` pentru Copilot, `~/.config/antigravity/` pentru Antigravity).
 
 ---
 
@@ -399,7 +394,8 @@ Când `AGENTBRIDGE_UPSTREAM_CA_CERT` este setat, fișierul este citit la pornire
 - **este necesară repornirea IDE** : După redirecționarea DNS, IDE trebuie repornit pentru ca noua rezoluție gazdă să intre în vigoare.
 - **Jetoane OAuth codificate** : Unii agenți (Kiro, Antigravity) stochează local jetoane de reîmprospătare OAuth. Acestea sunt transparente pentru AgentBridge — vede simbolul Bearer în fiecare cerere, care este mascat înainte de înregistrare.
 - **frontend-urile Electron au nevoie `NODE_EXTRA_CA_CERTS`** : IDEs a cărui interfață rulează pe un runtime Node/Electron grupat ignoră magazinul de încredere OS/NSS și trebuie lansat dintr-un shell cu `NODE_EXTRA_CA_CERTS` setat (vezi §3.2). Simptom când lipsește: backend-ul IDE se autentifică (MITM arată `200` s), dar UI rămâne deconectat.
-- **Antigravity 2.25.0 pe macOS: serverul de limbă nu acceptă bridge-ul CA** : într-un raport despre Antigravity 2.25.0 (#18016), Go `language_server` eșuează cu `x509: certificate signed by unknown authority` în timp ce `security verify-cert` și `curl` acceptă certificatul bridge pe aceeași mașină. Binarul poartă o listă de rădăcină Google încorporată și nu are niciun semnal pentru rădăcini personalizate. Șirurile sale numesc un câmp `ca_cert_path`, dar nu s-a găsit nimic care să-l stabilească. Nu se cunoaște nicio modalitate acceptată de a face acea construcție să accepte podul CA, așa că AgentBridge nu o poate intercepta. Alte versiuni Antigravity și alte platforme nu au fost verificate.
+- **Antigravity 2.25.0 pe macOS: serverul de limbă nu acceptă bridge-ul CA** : într-un raport despre Antigravity 2.25.0 (#18016), Go `language_server` eșuează cu `x509: certificate signed by unknown authority` în timp ce `security verify-cert` și `curl` acceptă certificatul bridge pe aceeași mașină. Binarul poartă o listă de rădăcină Google încorporată și nu are niciun semnal pentru rădăcini personalizate. Șirurile sale numesc un câmp `ca_cert_path`, dar nu a fost găsit nimic care să-l stabilească. Nu se cunoaște nicio modalitate acceptată de a face acea construcție să accepte podul CA, așa că AgentBridge nu o poate intercepta. Alte versiuni Antigravity și alte platforme nu au fost verificate.
+- **O mapare nu poate viza un furnizor la care OmniRoute ajunge la propria gazdă a agentului** : de exemplu Codex mapat la un model `codex/` (`chatgpt.com`), când OmniRoute rulează pe mașina al cărei DNS este redirecționat. Solicitarea proprie a lui OmniRoute revine apoi la proxy. Eșuează pe certificat. Dacă OmniRoute a fost început cu `NODE_EXTRA_CA_CERTS` îndreptat către puntea CA, cererea trece sau se repetă fără sfârșit atunci când modelul pe care OmniRoute îl solicită este mapat și el. Hartă către un furnizor de la o altă gazdă.
 - **Mai multe instalări ale aceluiași IDE sunt independente** : o instalare de sistem (de ex. `/usr/share/antigravity/antigravity`) și o instalare „Completă” locală de utilizator (de ex. `~/AntigravityIDE_Full/antigravity-ide`) sunt procese separate cu propriile lor timpi de execuție — fiecare trebuie relansat cu CA injectat. Identificați care dintre ele rulează după calea sa binară înainte de relansare.
 - **Identitatea este setată de promptul de sistem al agentului, nu de modelul direcționat** : când remapați modelul unui agent la un alt furnizor, răspunsul pretinde în continuare identitatea nativă a agentului (de exemplu Antigravity răspunde „Sunt alimentat de Gemini”) deoarece IDE o injectează în promptul de sistem. Confirmați backend-ul real în `call_logs` / `proxy_logs` (`provider`, `model`, `target_format`), nu întrebând modelul cine este.
 
@@ -472,42 +468,42 @@ Dacă AgentBridge interceptează, dar toate solicitările eșuează:
 
 ---
 
-## §7 Referință API
+## §7 referinta API
 
-Toate rutele sunt `LOCAL_ONLY` (numai pentru loopback, aplicat înainte de autentificare) și `SPAWN_CAPABLE`. Consultați `src/server/authz/routeGuard.ts`.
+Toate rutele sunt `LOCAL_ONLY` (doar loopback, aplicate înainte de auth) și `SPAWN_CAPABLE`. Vezi `src/server/authz/routeGuard.ts`.
 
 Calea de bază: `/api/tools/agent-bridge/`
 
-| Metodă              | Cale                                           | Descriere                                                                                                                                                 |
-| ------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET                 | `/api/tools/agent-bridge/state`                | Starea globală a serverului + detectarea/starea fiecărui agent                                                                                            |
-| GET                 | `/api/tools/agent-bridge/agents`               | Listează agenții înregistrați (id, nume, gazde, viabilitate, stare)                                                                                       |
-| GET                 | `/api/tools/agent-bridge/agents/{id}`          | Starea unui agent (configurația țintei + detectare + starea stocată)                                                                                      |
-| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | Actualizează `setup_completed` pentru agent                                                                                                               |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | Rulează verificarea de detectare pentru agent (`installed`, `version?`, `path?`)                                                                          |
-| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | Activează/dezactivează DNS pentru agent (`{enabled: boolean}`)                                                                                            |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Mapările modelelor pentru agent                                                                                                                           |
-| PUT                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Înlocuiește mapările modelelor                                                                                                                            |
-| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | Restabilește valorile implicite: anulează falsificarea DNS pentru acest agent, șterge mapările și îi resetează starea (consultați §3.6)                   |
-| POST                | `/api/tools/agent-bridge/server`               | Pornește/oprește/repornește serverul (`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                                              |
-| GET                 | `/api/tools/agent-bridge/cert`                 | Starea certificatului (`exists`, `trusted`, `path`)                                                                                                       |
-| POST                | `/api/tools/agent-bridge/cert`                 | Acordă încredere (instalează) CA-ul rădăcină MITM                                                                                                         |
-| DELETE              | `/api/tools/agent-bridge/cert`                 | Revocă încrederea (elimină) CA-ul rădăcină MITM — operație idempotentă (consultați §3.6)                                                                  |
-| POST                | `/api/tools/agent-bridge/cert/regenerate`      | Regenerează certificatul activ fără a modifica modelul certificatului (certificat-frunză vechi sau rotația CA-ului rădăcină — consultați §3.1)            |
-| GET                 | `/api/tools/agent-bridge/cert/download`        | Transmite în flux certificatul PEM activ pentru descărcare (`ca.crt` în modelul cu CA rădăcină, `server.crt` într-o instalare veche cu certificat-frunză) |
-| GET                 | `/api/tools/agent-bridge/bypass`               | Listează modelele de ocolire (`default` + `user`)                                                                                                         |
-| POST                | `/api/tools/agent-bridge/bypass`               | Înlocuiește integral modelele de ocolire definite de utilizator                                                                                           |
-| DELETE              | `/api/tools/agent-bridge/bypass?pattern=...`   | Elimină un singur model de ocolire definit de utilizator                                                                                                  |
-| GET                 | `/api/tools/agent-bridge/diagnose`             | Autotestarea fluxului de captură (consultați §3.6)                                                                                                        |
-| POST                | `/api/tools/agent-bridge/repair`               | Anulează starea MITM orfană din sistem (consultați §3.6)                                                                                                  |
-| GET                 | `/api/tools/agent-bridge/config`               | Exportă configurația JSON portabilă (consultați §3.7)                                                                                                     |
-| POST                | `/api/tools/agent-bridge/config`               | Importă configurația JSON portabilă (consultați §3.7)                                                                                                     |
-| GET                 | `/api/tools/agent-bridge/upstream-ca`          | Obține calea configurată către CA-ul din amonte                                                                                                           |
-| POST                | `/api/tools/agent-bridge/upstream-ca`          | Validează + salvează calea către CA-ul din amonte                                                                                                         |
-| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | Validează fără aplicare (rulare de test) o cale către CA-ul din amonte — nu o salvează                                                                    |
-| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | Modul TPROXY de captură cu decriptare transparentă — consultați `docs/security/MITM-TPROXY-DECRYPT.md` (git; necompilat în `/docs`)                       |
+| Metodă              | Cale                                           | Descriere                                                                                                                  |
+| ------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| GET                 | `/api/tools/agent-bridge/state`                | Stare globală a serverului + per agent detection/status                                                                    |
+| GET                 | `/api/tools/agent-bridge/agents`               | Listați agenți înregistrați (id, nume, gazde, viabilitate, stat)                                                           |
+| GET                 | `/api/tools/agent-bridge/agents/{id}`          | Starea unui agent (configurație țintă detecție + stare stocată + )                                                         |
+| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | Actualizați `setup_completed` pentru agent                                                                                 |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | Rulați sonda de detectare pentru agent (`installed`, `version?`, `path?`)                                                  |
+| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | Enable/disable DNS pentru agent (`{enabled: boolean}`)                                                                     |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Mapări de model pentru agent                                                                                               |
+| PUT                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Înlocuiți mapările modelului                                                                                               |
+| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | Restabiliți valoarea implicită: anulați DNS al acestui agent, ștergeți mapările acestuia, resetați-i starea (vezi §3.6)    |
+| POST                | `/api/tools/agent-bridge/server`               | server Start/stop/restart (`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                          |
+| GET                 | `/api/tools/agent-bridge/cert`                 | Stare certificat (`exists`, `trusted`, `path`)                                                                             |
+| POST                | `/api/tools/agent-bridge/cert`                 | Aveți încredere (instalați) în rădăcina MITM CA                                                                            |
+| DELETE              | `/api/tools/agent-bridge/cert`                 | Nu aveți încredere (eliminați) rădăcina MITM CA — idempotent (vezi §3.6)                                                   |
+| POST                | `/api/tools/agent-bridge/cert/regenerate`      | Regenerați certificatul activ fără a schimba modelul de certificat (leaf moștenit sau rotația rădăcină-CA — vezi §3.1)     |
+| GET                 | `/api/tools/agent-bridge/cert/download`        | Transmiteți certificatul PEM activ pentru descărcare (`ca.crt` sub modelul root-CA, `server.crt` pe o instalare moștenită) |
+| GET                 | `/api/tools/agent-bridge/bypass`               | Listează modele de ocolire (`default` + `user`)                                                                            |
+| PUT / POST          | `/api/tools/agent-bridge/bypass`               | Înlocuiți modelele de bypass definite de utilizator en gros; serverul le citește când pornește                             |
+| DELETE              | `/api/tools/agent-bridge/bypass?pattern=...`   | Eliminați un singur model de ocolire definit de utilizator                                                                 |
+| GET                 | `/api/tools/agent-bridge/diagnose`             | Autotestarea conductei de captare (vezi §3.6)                                                                              |
+| POST                | `/api/tools/agent-bridge/repair`               | Anulați starea sistemului MITM orfan (vezi §3.6)                                                                           |
+| GET                 | `/api/tools/agent-bridge/config`               | Exportați configurația portabilă JSON (vezi §3.7)                                                                          |
+| POST                | `/api/tools/agent-bridge/config`               | Importați configurația portabilă JSON (vezi §3.7)                                                                          |
+| GET                 | `/api/tools/agent-bridge/upstream-ca`          | Configurați calea CA în amonte                                                                                             |
+| POST                | `/api/tools/agent-bridge/upstream-ca`          | Validați + persistă în amonte calea CA                                                                                     |
+| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | Numai pentru validare (funcționare uscată) o cale CA din amonte — nu persistă                                              |
+| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | TPROXY transparent-decrypt capture mode — vezi `docs/security/MITM-TPROXY-DECRYPT.md` (git; necompilat in `/docs`)         |
 
-Scheme OpenAPI complete: `docs/openapi.yaml` → eticheta `AgentBridge`.
+Scheme OpenAPI complete: `docs/openapi.yaml` → tag `AgentBridge`.
 
 ---
 

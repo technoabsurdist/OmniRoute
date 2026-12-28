@@ -204,7 +204,7 @@ src/app/api/services/
 
 ផ្ទាំងគ្រប់គ្រងដែលត្រូវគ្នា UI: `src/app/(dashboard)/dashboard/providers/services/` — two-tab page (CLIProxyAPI + 9Router)។ ប្រូកស៊ីបញ្ច្រាសសម្រាប់ 9Router ដែលបានបង្កប់ UI: `src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
 
-មុជទឹកជ្រៅ: `docs/frameworks/EMBEDDED-SERVICES.md`
+មុជទឹកជ្រៅ : `docs/frameworks/EMBEDDED-SERVICES.md`
 
 #### 3.1.3 `src/app/api/v1/` — សាធារណៈដែល API ជាមួយ OpenAI
 
@@ -285,7 +285,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `skills/`         | ក្របខ័ណ្ឌជំនាញ៖ `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `spend/`          | `batchWriter.ts` (សរសេរ-នៅពីក្រោយសតិបណ្ដោះអាសន្ន)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `sync/`           | `bundle.ts`, `tokens.ts` (សមកាលកម្មពពក)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `system/`         | អ្នកជំនួយកម្រិតប្រព័ន្ធ                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `system/`         | ជំនួយកម្រិតប្រព័ន្ធ                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `translator/`     | កាវអ្នកបកប្រែកម្រិតកំពូល (ប្រតិភូទៅ `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `usage/`          | គណនេយ្យប្រើប្រាស់៖ `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `versionManager/` | ធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិនូវកំណែ + manifest                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -318,9 +318,9 @@ Route → CORS preflight → Zod body validation → optional auth
 
 `migrations/` ផ្ទុកឯកសារ `.sql` កំណែ 281 ( idempotent ប្រតិបត្តិការ) ហើយត្រូវបានប្រតិបត្តិដោយ `migrationRunner.ts` នៅពេលចាប់ផ្ដើម។
 
-តារាងដែលបានបង្កើតនៅទូទាំងការធ្វើចំណាកស្រុក (សរុប 123)៖
+តារាងមួយចំនួនដែលការធ្វើចំណាកស្រុកបង្កើត៖
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots` `request_detail_logs` `reasoning_cache`, `registered_keys`, `semantic_cache`, `session_account_affinity`, `skill_executions` `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history` `key_value` `webhooks` `mcp_tool_audit` FTS5 `version_manager` ការស្វែងរកអង្គចងចាំ) `routing_decisions`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments` `usage_history` `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `session_account_affinity`, `skill_executions`, `skills` `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `version_manager` `semantic_cache` `mcp_tool_audit` `memories` តារាង FTS5 `webhooks` ការស្វែងរកអង្គចងចាំ) `routing_decisions`
 
 ### 3.3 `src/domain/` — ស្រទាប់ដែន
 
@@ -337,7 +337,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `tagRouter.ts`                             | ការកំណត់ផ្លូវដែលមានមូលដ្ឋានលើស្លាក           |
 | `comboResolver.ts`                         | កិច្ចសន្យាជ្រើសរើសបន្សំដែលបានបម្រុងទុក         |
 | `connectionModelRules.ts`                  | តម្រងគំរូតាមការតភ្ជាប់                     |
-| `modelAvailability.ts`                     | ការត្រួតពិនិត្យភាពអាចរកបាននៃម៉ូដែល           |
+| `modelAvailability.ts`                     | ពិនិត្យភាពអាចរកបាននៃម៉ូដែល                 |
 | `degradation.ts`                           | ការផ្លាស់ប្តូររបៀបខូច                      |
 | `providerExpiration.ts`                    | ការរកឃើញ account/key ផុតកំណត់            |
 | `quotaCache.ts`                            | ការសម្រេចចិត្តក្នុងឃ្លាំងសម្ងាត់               |
@@ -532,28 +532,28 @@ Binary ចំនួនពីរត្រូវបានបង្ហាញនៅ�
 
 ## 7. `tests/`
 
-| ថត                                                   | ប្រភេទ                                                                                              |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | ការធ្វើតេស្ត Unit តាមរយៈកម្មវិធីដំណើរការតេស្តដើមរបស់ Node (1821 ឯកសារ រួមទាំងថតរង `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | ការធ្វើតេស្តឆ្លងម៉ូឌុល + ស្ថានភាព DB                                                                      |
-| `tests/e2e/`                                         | ការធ្វើតេស្ត UI ដោយ Playwright                                                                       |
-| `tests/e2e/protocol-clients.test.ts`                 | ការធ្វើតេស្ត e2e សម្រាប់ពិធីការ MCP/A2A                                                                  |
-| `tests/translator/`                                  | ការធ្វើតេស្តជាក់លាក់សម្រាប់កម្មវិធីបកប្រែ                                                                    |
-| `tests/security/`                                    | ការធ្វើតេស្តបញ្ហាថយក្រោយផ្នែកសុវត្ថិភាព                                                                    |
-| `tests/load/`                                        | ការធ្វើតេស្តបន្ទុក / សម្ពាធ                                                                             |
-| `tests/golden-set/`                                  | លទ្ធផលយោងសម្រាប់បញ្ហាថយក្រោយរបស់កម្មវិធីបកប្រែ                                                               |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | ការគាំទ្រ                                                                                            |
+| ថតឯកសារ                                              | ប្រភេទ                                                                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | ការធ្វើតេស្តឯកតាតាមរយៈកម្មវិធីរត់សាកល្បងដើមរបស់ Node (ឯកសារ 1821 បូក `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | ការធ្វើតេស្តឆ្លងកាត់ម៉ូឌុល + DB-state                                                                 |
+| `tests/e2e/`                                         | ការធ្វើតេស្ត Playwright UI                                                                       |
+| `tests/e2e/protocol-clients.test.ts`                 | ពិធីការ MCP/A2A e2e                                                                              |
+| `tests/translator/`                                  | ការធ្វើតេស្តជាក់លាក់របស់អ្នកបកប្រែ                                                                    |
+| `tests/security/`                                    | ការតំរែតំរង់សន្តិសុខ                                                                                 |
+| `tests/load/`                                        | ផ្ទុក / ការធ្វើតេស្តភាពតានតឹង                                                                       |
+| `tests/golden-set/`                                  | លទ្ធផលយោងសម្រាប់ការតំរែតំរង់អ្នកបកប្រែ                                                                 |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | គាំទ្រ                                                                                           |
 
-Command ដែលប្រើជាទូទៅ៖
+ពាក្យបញ្ជាទូទៅ៖
 
-| Command                                                  | អ្វីដែលវាដំណើរការ                                                             |
-| -------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | រាល់ `tests/unit/*.test.ts` តាមរយៈកម្មវិធីដំណើរការតេស្តរបស់ Node (concurrency 10) |
-| `npm run test:vitest`                                    | សំណុំតេស្ត Vitest (MCP, autoCombo, cache)                                      |
-| `npm run test:e2e`                                       | សំណុំតេស្ត UI របស់ Playwright                                                   |
-| `npm run test:protocols:e2e`                             | ការធ្វើតេស្ត e2e សម្រាប់ពិធីការ MCP + A2A                                        |
-| `npm run test:coverage`                                  | កម្រិត Coverage (≥60% នៃ lines/statements/functions/branches)                |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | ដំណើរការឯកសារតែមួយ                                                           |
+| បញ្ជា                                                                                                                                          | អ្វីដែលវាដំណើរការ                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | `tests/unit/*.test.ts` ទាំងអស់តាមរយៈ Node test runner (concurrency 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP, autoCombo, cache)                                 |
+| `npm run test:e2e`                                                                                                                            | Playwright UI                                                        |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A ពិធីការ e2e                                                  |
+| `npm run test:coverage`                                                                                                                       | ច្រកទ្វារគ្របដណ្តប់ (≥ 60% lines/statements/functions/branches)           |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | ដំណើរការឯកសារតែមួយ                                                     |
 
 ---
 

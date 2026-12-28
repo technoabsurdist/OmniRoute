@@ -12,22 +12,22 @@ Teljes körű útmutató a szolgáltatók konfigurálásához, a kombinációk l
 
 ## Tartalomjegyzék
 
-- [Árak röviden](#-pricing-at-a-glance)
-- [Felhasználási esetek](#-use-cases)
-- [Szolgáltatók beállítása](#-provider-setup)
-- [CLI-integráció](#-cli-integration)
+- [Árképzés egy pillantással](#-pricing-at-a-glance)
+- [Használati esetek](#-use-cases)
+- [Szolgáltató beállítása](#-provider-setup)
+- [CLI integráció](#-cli-integration)
 - [Telepítés](#-deployment)
 - [Elérhető modellek](#-available-models)
 - [Speciális funkciók](#-advanced-features)
-- [Automatikus útválasztás (konfiguráció nélkül)](#-auto-routing-zero-config)
-- [MCP- és A2A-integráció](#-mcp--a2a-integration)
-- [Készségrendszer](#-skills-system)
-- [Memóriarendszer](#-memory-system)
-- [Webhookok](#-webhooks)
-- [Felhőalapú ügynökök](#-cloud-agents)
-- [Programozott kezelés](#-programmatic-management)
+- [Automatikus útválasztás (Zero-config)](#-auto-routing-zero-config)
+- [MCP és A2A integráció](#-mcp--a2a-integration)
+- [Skills System](#-skills-system)
+- [Memória rendszer](#-memory-system)
+- [Webhooks](#-webhooks)
+- [Felhőügynökök](#️-cloud-agents)
+- [Programozott menedzsment](#️-programmatic-management)
 - [Belső CLI](#-internal-cli)
-- [Asztali alkalmazás (Electron)](#-desktop-application-electron)
+- [Asztali alkalmazás (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -768,7 +768,7 @@ Ezek a billentyűk egy kapcsolat `providerSpecificData` jába kerülnek (példá
 
 - `toolNameMaxLength` (egész szám, 1–1024) — OpenAI chat-formátummal kompatibilis kapcsolatokhoz, amelyek átjárója elutasítja a hosszú eszközneveket. A hosszabb neveket rövid álnévként küldi el a rendszer, és visszaállítja a válaszban. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go és a Muse Code már több mint 64 karakterből álló álneveket tartalmaz beállítás nélkül. A kapcsolati érték lecseréli az Azure OpenAI / Azure AI Foundry alapértelmezett értékét (szigorúbb átjáró mögötti Azure-kapcsolat), és beállítja az egyéni kompatibilis csomópontok korlátját; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go és a Muse Code megtartja a rendszerleíró adatbázis korlátját, és figyelmen kívül hagyja azt.
 - `quotaEndpoint` — az átjáró quota/credits végpontja, olvassa el az irányítópult kvótasávját és a kvóta-tudatos útválasztást. OpenAI- és Anthropic-kompatibilis kapcsolatokon egyaránt működik; a teljes alakzat `open-sse/services/usage/openaiCompatible.ts` van dokumentálva.
-- `cache.cacheControlPassthrough`: állítsa `"openai-format"` -re, hogy a kliens `cache_control` jelölői megmaradjanak az OpenAI-formátumú kérésekben, az azokat elfogadó upstreameknél, mint például LiteLLM vagy az Anthropic-kompatibilis proxyk. Alapértelmezés szerint ki van kapcsolva. Az OpenAI-kompatibilis kapcsolatoknál a műszerfalon is megtalálható, mint** Gyorsítótár-vezérlési áthaladás** a Kapcsolat hozzáadása és szerkesztése párbeszédablakban. Ez a lehetőség önmagában nem elegendő. Vel** Kliens gyorsítótár vezérlése** automatikus (alapértelmezett) esetén a jelölők csak Claude kód kéréseinél maradnak meg, és csak akkor, ha a kapcsolat `cache.supportsPromptCaching` is `true` értékre állítja, mint az alábbi példában. Ha minden ügyfél számára szeretné megtartani őket, válasszon** Mindig Tartsa meg** helyette. `PUT` lecseréli az egész `cache` objektumot, ezért mindkét kulcsot el kell küldeni.
+- `cache.cacheControlPassthrough`: állítsa `"openai-format"` -re, hogy a kliens `cache_control` jelölői megmaradjanak az OpenAI-formátumú kérésekben, az azokat elfogadó upstreameknél, mint például LiteLLM vagy az Anthropic-kompatibilis proxyk. Alapértelmezés szerint ki van kapcsolva. Az OpenAI-kompatibilis kapcsolatoknál a műszerfalon is megtalálható, mint** A gyorsítótár-vezérlés áthaladása** a Kapcsolat hozzáadása és szerkesztése párbeszédablakban. Ez a lehetőség önmagában nem elegendő. Vel** Kliens gyorsítótár vezérlése** automatikus (alapértelmezett) esetén a jelölők csak Claude kód kéréseinél maradnak meg, és csak akkor, ha a kapcsolat `cache.supportsPromptCaching` is `true` értékre állítja, mint az alábbi példában. Ha azt szeretné, hogy minden ügyfél számára megmaradjanak, hagyja bekapcsolva az áthárítót, és állítsa be** Kliens gyorsítótár vezérlése** hogy** Mindig Tartsa meg** . `PUT` lecseréli az egész `cache` objektumot, ezért mindkét kulcsot el kell küldeni.
 
 ```json
 {
@@ -963,9 +963,9 @@ Chain: production-fallback
 
 Íme példaminták több szolgáltató kombinálására és a köztük lévő útválasztásra OmniRoute ban:
 
-#### 1. Kódolóügynök kombó: Csúcskategóriás érvelés a Cost/Speed tartalékkal
+#### 1. Kódolóügynök kombó: Csúcskategóriás érvelés Cost/Speed tartalékkal
 
-Ideális kódoló szerekhez (OpenCode, Claude Code, Cursor, Cline). Kezdetben a határmenti gondolkodási modellekhez vezet, majd a kvótakimerülés vagy a hibák gyors kódolási modelljéhez nyúlik vissza.
+Ideális kódoló szerekhez (OpenCode, Claude Code, Cursor, Cline). Kezdetben a határ menti gondolkodási modellekhez vezet, majd a kvótakimerülés vagy a hibák gyors kódolási modelljéhez nyúlik vissza.
 
 - **Műszerfal** : Combos → Új Combo → Név: `agent-coding` → Stratégia: `Priority`
 - **Modellek** :
@@ -1010,7 +1010,7 @@ omniroute combo create free-stack \
 
 Speciális látásmodellek párosítása nagy sebességű szöveggenerálással a képmegértést és kódgenerálást magában foglaló munkafolyamatokhoz.
 
-- **Minta** : Egy `Priority` kombó, amely először a látásképes modelleket sorolja fel, a nagy áteresztőképességű text/code modelleket pedig az utolsó helyen.
+- **Minta** : `Priority` kombó, amely elsőként a látásképes modelleket sorolja fel, a nagy áteresztőképességű text/code modelleket pedig az utolsó helyen.
 - **Modellek** :
   1. `gemini/gemini-2.5-pro` (erős image/multimodal megértés)
   2. `openai/gpt-4o` (kiegyensúlyozott látás és szerszámhasználat)
@@ -1099,7 +1099,7 @@ A beállítások oldala a következőbe van rendezve** 7 lap** az egyszerű navi
 | **AI**          | Átgondolt költségvetés (passthrough / auto-strip / egyéni / adaptív — lásd [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), globális rendszerkérdés, gyorsítótár-statisztikák                  |
 | **Biztonság**   | Login/Password beállítások, IP hozzáférés-vezérlés, API hitelesítés `/models` hez, szolgáltató blokkolása, azonnali befecskendezési védelem                                                 |
 | **Útválasztás** | Globális útválasztási stratégia (Fill First / Round Robin / P2C / Random / Least Used / Cost Optimized), helyettesítő karakteres modellálnevek, tartalék láncok, kombinált alapértelmezések |
-| **Rugalmasság** | Várólista kérése, kapcsolat leállása, szolgáltatói megszakító konfigurációja és várakozás a lehűlésre                                                                                       |
+| **Rugalmasság** | Várólista kérése, kapcsolat leállása, szolgáltató megszakító konfigurációja és várakozás a lehűlésre                                                                                        |
 | **Fejlett**     | Globális proxykonfiguráció (HTTP/SOCKS5), szolgáltatónkénti proxy-felülbírálások                                                                                                            |
 
 Az Általános többé nem duplikálja a csak olvasható naplózási és gyorsítótári jegyzeteket. Az adatbázis-megőrzési és -optimalizálási beállítások `/api/settings/database` keresztül megmaradnak; a gyorsítótár kézi törlése `DELETE /api/cache` használja. A kérések és a proxy naplósorok sapkáit `CALL_LOGS_TABLE_MAX_ROWS` és `PROXY_LOGS_TABLE_MAX_ROWS` vezérli.
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` a natív Deepgram útvonal, és ehhez Deepgram API kulcsra van szüksége. Ha csak OpenRouter van beállítva, használja `openrouter/deepgram/nova-3`.
+Az előtag kiválasztja a szolgáltatót. Ha az adott szolgáltatónak nincs kulcsa, a kérés az első csatlakoztatott szolgáltatóhoz érkezik, amelyik felsorolja ugyanazt a modellt, tehát `deepgram/nova-3` átmegy OpenRouter, ha csak OpenRouter van kulcsa.
 
 **Beszédből szöveggé (átírás)** szolgáltatók:
 
@@ -1247,19 +1247,19 @@ Az automatikus útválasztót [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — rés
 
 ---
 
-## 🔌 MCP- és A2A-integráció
+## 🔌 MCP & A2A integráció
 
-Az OmniRoute egyszerre **MCP-kiszolgáló** (Model Context Protocol) és **A2A-kiszolgáló** (Agent-to-Agent JSON-RPC 2.0). Bármely MCP-kompatibilis IDE vagy ügynökkörnyezet közvetlenül meghívhatja az OmniRoute eszközeit — nincs szükség további burkolórétegre.
+OmniRoute is egy**MCP szerver** (Model Context Protocol) és an**A2A szerver** (Agent-to-Agent JSON-RPC 2.0). Bármely MCP-kompatibilis IDE vagy ügynök gazdagép közvetlenül hívhatja OmniRoute eszközöket — nincs szükség extra burkolóra.
 
-### MCP-átvitel
+### MCP szállít
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Adatfolyamképes HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (a stdio használatát előnyben részesítő IDE-bővítményekhez)
+- **Streamálható HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (az stdio-t preferáló IDE beépülő modulokhoz)
 
-### A Claude Desktop csatlakoztatása
+### Csatlakoztassa Claude Desktopot
 
-Szerkessze a `~/Library/Application Support/Claude/claude_desktop_config.json` fájlt (macOS), illetve az ennek megfelelő fájlt Windows/Linux rendszeren:
+Szerkessze `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) vagy annak megfelelőjét Windows/Linux n:
 
 ```json
 {
@@ -1272,13 +1272,13 @@ Szerkessze a `~/Library/Application Support/Claude/claude_desktop_config.json` f
 }
 ```
 
-### A Cursor / Continue / VS Code MCP csatlakoztatása
+### Csatlakoztassa Cursor / Folytatás / VS MCP kódot
 
-Használja a `http://localhost:20128/api/mcp/sse` SSE URL-t és az **Irányítópult → API-kulcsok** menüpontban létrehozott Bearer API-kulcsot.
+Használja a SSE URL `http://localhost:20128/api/mcp/sse` és a Bearer API kulcsot, amelyet generált** Műszerfal → API Keys** .
 
-### Hatókörök
+### Hatókör
 
-Az MCP jelenleg 32 elnevezett hatókört definiál. Minden Bearer-kulcs meghatározott hatókörökre korlátozható — a hiteles hatókör- és eszközleltárért tekintse meg az [MCP-SERVER.md](../frameworks/MCP-SERVER.md), a JSON-RPC-sémáért pedig az [A2A-SERVER.md](../frameworks/A2A-SERVER.md) dokumentumot.
+MCP megnevezett hatóköröket határoz meg. Minden hordozókulcs meghatározott hatókörre korlátozható. — lásd [MCP-SERVER.md](../frameworks/MCP-SERVER.md) a mérvadó hatókört és eszközleltárt, valamint [A2A-SERVER.md](../frameworks/A2A-SERVER.md) a JSON-RPC sémát.
 
 ---
 

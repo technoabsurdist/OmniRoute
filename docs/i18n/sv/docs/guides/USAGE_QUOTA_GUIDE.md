@@ -173,7 +173,7 @@ För alla datumintervall beräknar analyslagret:
 | ------------------------- | --------------------------------------------------------------------- |
 | **Sammanfattningskort**   | Totala förfrågningar, total kostnad, totala tokens, framgångsfrekvens |
 | **Dagligt trenddiagram**  | Kostar + tokens per dag, staplade efter modell                        |
-| **Aktivitetsvärmekarta**  | Hour-of-day × veckodag rutnät, färg = förfrågningsräkning             |
+| **Aktivitetsvärmekarta**  | Hour-of-day × dag-i-vecka rutnät, färg = förfrågningsräkning          |
 | **Modelluppdelning**      | Cirkeldiagram över kostnad per modell                                 |
 | **Leverantörsuppdelning** | Stapeldiagram över förfrågningar per leverantör                       |
 | **Topp API nycklar**      | Tabell över topp 10 nycklar efter kostnad                             |
@@ -382,7 +382,7 @@ Lagring av användningshistorik konfigureras via databasinställningarna i UI el
 
 Som standard behålls användningshistorik för** 90 dagar** .
 
-Ögonblicksbilder av leverantörskvoter sopas separat, med en inbyggd cut-off på 90 dagar. Ett sparat värde ersätter det:** Kvotsögonblicksbilder (dagar)** i Databasinställningar accepterar 1 till 365, och `retention.quotaSnapshots` i API accepterar 1 till 3650. Alla sparar på den instrumentpanelsidan lagrar också värdet som visas i fältet.
+Ögonblicksbilder av leverantörskvoter sopas separat, med en inbyggd cut-off på 90 dagar. Ett sparat värde ersätter det:** Kvotsögonblicksbilder (dagar)** i databasinställningarna accepterar 1 till 365, och `retention.quotaSnapshots` i API accepterar 1 till 3650. Om du sparar databasinställningarna i instrumentpanelen lagras också värdet som visas i det fältet.
 
 ### Rengöring
 

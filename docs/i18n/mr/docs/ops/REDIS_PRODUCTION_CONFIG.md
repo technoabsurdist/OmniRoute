@@ -8,12 +8,12 @@
 
 Redis आहे** वैकल्पिक, मऊ अवलंबित्व** जेव्हा Redis अनुपलब्ध असतो तेव्हा OmniRoute — मध्ये ऍप्लिकेशन सुंदरपणे (इन-मेमरी फॉलबॅक) खराब होते. उत्पादनात, Redis ट्यूनिंग चार वेगळ्या वर्कलोडसाठी विलंब कमी करते:
 
-| कामाचा ताण            | चालक                          | ग्राहक कारखाना                                 | की नमुना                                              |
-| --------------------- | ----------------------------- | ---------------------------------------------- | ----------------------------------------------------- |
-| दर मर्यादित करणे      | `rateLimiter.ts`              | `getRedisClient()` — आळशी `ioredis` सिंगलटन    | `<prefix>rl:*` लुआ-अणु दर मर्यादा विंडो               |
-| प्रमाणीकरण कॅशे       | `apiKeys.ts`                  | `rateLimiter` चा क्लायंट पुन्हा वापरतो         | `<prefix>auth:api_key:<sha256>` सह TTL                |
-| कोटा स्टोअर           | `redisQuotaStore.ts`          | वेगळे `getRedisClient(url)` सिंगलटन            | `<prefix>quota:*` कॉन्फिगर करण्यायोग्य प्रति-इंस्टन्स |
-| वार्मअप सर्किट ब्रेकर | `redisCircuitBreakerStore.ts` | `circuitBreakerFactory.ts` मध्ये वेगळा क्लायंट | `<prefix>warmup:cb:<connectionId>`                    |
+| कामाचा ताण        | चालक                          | ग्राहक कारखाना                              | की नमुना                                        |
+| ----------------- | ----------------------------- | ------------------------------------------ | ---------------------------------------------- |
+| दर मर्यादित करणे    | `rateLimiter.ts`              | `getRedisClient()` — आळशी `ioredis` सिंगलटन | `<prefix>rl:*` लुआ-अणु दर मर्यादा विंडो            |
+| प्रमाणीकरण कॅशे      | `apiKeys.ts`                  | `rateLimiter` चा क्लायंट पुन्हा वापरतो         | `<prefix>auth:api_key:<sha256>` सह TTL         |
+| कोटा स्टोअर        | `redisQuotaStore.ts`          | वेगळे `getRedisClient(url)` सिंगलटन           | `<prefix>quota:*` कॉन्फिगर करण्यायोग्य प्रति-इंस्टन्स |
+| वार्मअप सर्किट ब्रेकर | `redisCircuitBreakerStore.ts` | `circuitBreakerFactory.ts` मध्ये वेगळा क्लायंट  | `<prefix>warmup:cb:<connectionId>`             |
 
 सर्व चार वर्कलोड एक नेमस्पेस उपसर्ग सामायिक करतात जेणेकरून OmniRoute एकाच Redis उदाहरणावर (उदा. `127.0.0.1:6379`) इतर ॲप्ससह सह-अस्तित्वात राहू शकेल. [की नेमस्पेसिंग](#key-namespacing) पहा.
 
@@ -21,18 +21,18 @@ Redis आहे** वैकल्पिक, मऊ अवलंबित्व**
 
 ## वर्तमान कॉन्फिगरेशन (कोड डीफॉल्ट)
 
-| सेटिंग                          | मूल्य                                               | कुठे                                                                                  |
-| ------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `REDIS_URL` env var             | `redis://redis:6379` (रचना), पर्यायी                | `rateLimiter.ts:5`, `.env.example`                                                    |
-| `REDIS_KEY_PREFIX` env var      | `omniroute:` (डिफॉल्ट)                              | `rateLimiter.ts`, `redisQuotaStore.ts`, `redisCircuitBreakerStore.ts`, `.env.example` |
+| सेटिंग                            | मूल्य                                         | कुठे                                                                                    |
+| ------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `REDIS_URL` env var             | `redis://redis:6379` (रचना), पर्यायी         | `rateLimiter.ts:5`, `.env.example`                                                    |
+| `REDIS_KEY_PREFIX` env var      | `omniroute:` (डिफॉल्ट)                       | `rateLimiter.ts`, `redisQuotaStore.ts`, `redisCircuitBreakerStore.ts`, `.env.example` |
 | `QUOTA_STORE_REDIS_URL` env var | वेगळे, `REDIS_URL` पेक्षा वेगळे असू शकते            | `quota/storeFactory.ts`                                                               |
-| `QUOTA_STORE_DRIVER`            | `"sqlite"` (डीफॉल्ट), `"redis"` पर्यायी             | `quota/storeFactory.ts`                                                               |
-| ioredis `maxRetriesPerRequest`  | `3`                                                 | `rateLimiter.ts` क्लायंट निर्मिती                                                     |
-| `enableReadyCheck`              | सेट नाही (ioredis default: `true`)                  | —                                                                                     |
-| `lazyConnect`                   | सेट नाही (ioredis default: `false`)                 | —                                                                                     |
-| `retryStrategy`                 | सेट नाही (आयोरेडिस डीफॉल्ट: 200ms बेस, घातांक)      | —                                                                                     |
-| TLS / पासवर्ड / DB अनुक्रमणिका  | **कॉन्फिगर केलेले नाही**                            | —                                                                                     |
-| सेंटिनेल / क्लस्टर              | **कॉन्फिगर केलेले नाही** — स्टँडअलोन सिंगल-नोड फक्त | —                                                                                     |
+| `QUOTA_STORE_DRIVER`            | `"sqlite"` (डीफॉल्ट), `"redis"` पर्यायी       | `quota/storeFactory.ts`                                                               |
+| ioredis `maxRetriesPerRequest`  | `3`                                         | `rateLimiter.ts` क्लायंट निर्मिती                                                        |
+| `enableReadyCheck`              | सेट नाही (ioredis default: `true`)           | —                                                                                     |
+| `lazyConnect`                   | सेट नाही (ioredis default: `false`)          | —                                                                                     |
+| `retryStrategy`                 | सेट नाही (आयोरेडिस डीफॉल्ट: 200ms बेस, घातांक)   | —                                                                                     |
+| TLS / पासवर्ड / DB अनुक्रमणिका     | **कॉन्फिगर केलेले नाही**                        | —                                                                                     |
+| सेंटिनेल / क्लस्टर                   | **कॉन्फिगर केलेले नाही** — स्टँडअलोन सिंगल-नोड फक्त | —                                                                                     |
 
 ---
 
@@ -110,15 +110,15 @@ hz 10                                # default; 100 for latency‑sensitive
 activedefrag yes                     # auto‑defragment when fragmentation >10%
 ```
 
-**`maxmemory-policy allkeys-lru` साठी व्यापार बंद:** ऑथ कॅशे एंट्री मेमरी प्रेशर अंतर्गत बाहेर काढल्या जाऊ शकतात. हे सुरक्षित आहे — `setCachedApiKey` नेहमी चुकल्यावर पुन्हा भरते आणि SQLite फॉलबॅक अधिकृत आहे. रेट-लिमिटर लुआ स्क्रिप्ट लहान की तयार करते ज्या डिझाइननुसार अल्पायुषी असतात.
+**`maxmemory-policy allkeys-lru` साठी व्यापार बंद:** मेमरी प्रेशर अंतर्गत ऑथ कॅशे एंट्री बाहेर काढल्या जाऊ शकतात. हे सुरक्षित आहे — `setCachedApiKey` नेहमी चुकल्यावर पुन्हा भरते आणि SQLite फॉलबॅक अधिकृत आहे. रेट-लिमिटर लुआ स्क्रिप्ट लहान की तयार करते ज्या डिझाइननुसार अल्पायुषी असतात.
 
 ### 3. Docker रचना सेटिंग्ज
 
-प्रोड कंपोझ (`docker-compose.prod.yml`) `redis:8.8.5-alpine` वापरते. जोडा:
+प्रोड कंपोझ (`docker-compose.prod.yml`) `redis:8.8.6-alpine` वापरते. जोडा:
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -191,13 +191,13 @@ flowchart LR
 
 ## संदर्भ
 
-| फाईल                               | उद्देश                                                           |
-| ---------------------------------- | ---------------------------------------------------------------- |
+| फाईल                               | उद्देश                                                   |
+| ---------------------------------- | ------------------------------------------------------ |
 | `src/shared/utils/rateLimiter.ts`  | प्राथमिक Redis क्लायंट, लुआ रेट-लिमिट स्क्रिप्ट, इन-मेमरी फॉलबॅक |
-| `src/lib/db/apiKeys.ts`            | ऑथ कॅशे — Redis→SQLite फॉलबॅक                                    |
-| `src/lib/quota/redisQuotaStore.ts` | पर्यायी कोटा स्टोअरसाठी स्वतंत्र Redis क्लायंट                   |
-| `src/lib/quota/storeFactory.ts`    | `sqlite` आणि `redis` कोटा ड्रायव्हर्स दरम्यान स्विच करते         |
-| `docker-compose.prod.yml`          | Prod Redis कंटेनर (प्रतिमा `redis:8.8.5-alpine`)                 |
-| `.env.example`                     | Redis env vars दस्तऐवजीकरण                                       |
-| `src/app/api/local/redis/`         | देव कंटेनर ऑर्केस्ट्रेशनसाठीAPI मार्ग                            |
+| `src/lib/db/apiKeys.ts`            | ऑथ कॅशे — Redis→SQLite फॉलबॅक                             |
+| `src/lib/quota/redisQuotaStore.ts` | पर्यायी कोटा स्टोअरसाठी स्वतंत्र Redis क्लायंट                |
+| `src/lib/quota/storeFactory.ts`    | `sqlite` आणि `redis` कोटा ड्रायव्हर्स दरम्यान स्विच करते     |
+| `docker-compose.prod.yml`          | Prod Redis कंटेनर (प्रतिमा `redis:8.8.6-alpine`)          |
+| `.env.example`                     | Redis env vars दस्तऐवजीकरण                              |
+| `src/app/api/local/redis/`         | देव कंटेनर ऑर्केस्ट्रेशनसाठीAPI मार्ग                           |
 | `bin/cli/commands/redis.mjs`       | डेव्ह कंटेनर ऑर्केस्ट्रेशनसाठीCLI आदेश                           |

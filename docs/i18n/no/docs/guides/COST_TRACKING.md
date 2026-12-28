@@ -43,11 +43,12 @@ Fordi tallet er et estimat:
 Kostnadene kommer fra den sammenslåtte pristabellen i [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), i denne rekkefølgen (** høyest først** ):
 
 1. **Bruker overstyrer** — priser satt i dashbordet eller via `PATCH /api/pricing` (navneområdet `pricing` ).
-2. **models.dev synkronisering** — -priser hentet fra `https://models.dev/api.json` (navneområdet `models_dev_pricing` ).
-3. **LiteLLM synkronisering** — priser hentet fra LiteLLM offentlige `model_prices_and_context_window.json` (navneområdet `pricing_synced` ).
-4. **Hardkodede standarder** — priser sendes i [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
+2. **Leverandørkatalog** — prisen en leverandør publiserer for sin egen modell i `/v1/models`, lagret med modelllisten når den importeres eller synkroniseres. Bare for leverandører hvis registeroppføring setter `catalogPricing`, fordi kataloger ikke er enige om enheten. I dag er det FreeTheAi. Når kontoer ser forskjellige priser for en modell, brukes den høyeste prisen av hver type.
+3. **models.dev synkronisering** — -priser hentet fra `https://models.dev/api.json` (navneområdet `models_dev_pricing` ).
+4. **LiteLLM synkronisering** — priser hentet fra LiteLLM offentlige `model_prices_and_context_window.json` (navneområdet `pricing_synced` ).
+5. **Hardkodede standarder** — priser sendes i [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
 
-For samme provider/model overskriver verdier fra høyere prioriterte lag samsvarende felt i lavere lag; felt fraværende fra et øvre lag kan fortsatt komme fra et nedre lag. Rekkefølgen er fast selv når begge uavhengige synkroniseringsjobber kjører samtidig. `GET /api/pricing?includeSources=1` returnerer `pricing` og `sourceMap`, hvis etiketter per modell (`user`, `modelsDev`, `litellm`, `default`) identifiserer det høyest prioriterte laget som inneholder den modellen.
+For samme provider/model overskriver verdier fra høyere prioriterte lag samsvarende felt i lavere lag; felt fraværende fra et øvre lag kan fortsatt komme fra et nedre lag. Rekkefølgen er fast selv når begge uavhengige synkroniseringsjobber kjører samtidig. `GET /api/pricing?includeSources=1` returnerer `pricing` og `sourceMap`, hvis etiketter per modell (`user`, `catalog`, `modelsDev`, `litellm`, `default`) identifiserer det høyest prioriterte laget som inneholder den modellen.
 
 **LiteLLM synkronisering** er opt-in, deaktivert som standard. Dens miljøvariabler (se [`.env.example`](../../.env.example) ) er:
 
@@ -64,7 +65,7 @@ For samme provider/model overskriver verdier fra høyere prioriterte lag samsvar
 | `MODELS_DEV_SYNC_ENABLED`  | _(uaktivert)_ | Unset følger innstillingsbryteren; `1/true/on/yes` tvinger på og `0/false/off/no` tvinger av (selv om Innstillinger aktiverer det). |
 | `MODELS_DEV_SYNC_INTERVAL` | `86400`       | Standard models.dev synkroniseringsintervall i sekunder (daglig).                                                                   |
 
-`PRICING_SYNC_SOURCES` gjør det** ikke** aktivere models.dev; den kontrollerer bare LiteLLM synkroniseringen. Sletting av en brukeroverstyring sletter ikke noen av de synkroniserte navneområdene; neste tilgjengelige prislag trer i kraft. For en upriset modell, sjekk både synkroniseringsinnstillinger og `sourceMap` før du legger til en manuell overstyring.
+`PRICING_SYNC_SOURCES` gjør det** ikke** aktivere models.dev; den kontrollerer bare LiteLLM synkroniseringen. Sletting av en brukeroverstyring sletter ikke noen av de synkroniserte navneområdene. neste tilgjengelige prislag trer i kraft. For en upriset modell, sjekk både synkroniseringsinnstillinger og `sourceMap` før du legger til en manuell overstyring.
 
 ### Kostnadsformelen
 
@@ -83,14 +84,14 @@ Modellnavn normaliseres først (leverandørbaneprefikser som `openai/` eller `ac
 ### Hvordan forbruk registreres
 
 - Kostnaden per forespørsel beregnes ved fullføring av forespørselen. Forbruk av delt kvote er planlagt på neste event-loop-merke via [`src/lib/quota/spendRecorder.ts`](../../src/lib/quota/spendRecorder.ts).
-- API-nøkkelforbruk bufres og tømmes i batcher av [`SpendBatchWriter`](../../src/lib/spend/batchWriter.ts) (standard 60-talls flush-intervall, 1000-entry buffer). Kan justeres via:
+- API-nøkkelforbruk bufres og tømmes i batcher av [`SpendBatchWriter`](../../src/lib/spend/batchWriter.ts) (standard 60-talls skylleintervall, 1000 inngangsbuffer). Kan justeres via:
 
   | Env var                             | Misligholde | Hensikt                             |
   | ----------------------------------- | ----------- | ----------------------------------- |
   | `OMNIROUTE_SPEND_FLUSH_INTERVAL_MS` | `60000`     | Skylleintervall i millisekunder.    |
   | `OMNIROUTE_SPEND_MAX_BUFFER_SIZE`   | `1000`      | Maks bufrede oppføringer før flush. |
 
-Kostnader foretrekker en eksakt leverandørrapportert belastning (`provider_cost_usd`), deretter et øyeblikksbilde av forespørselen med katalogpriset (`calculated_cost_usd`), og deretter token-reprising fra gjeldende katalog. Lagrede kostnader belastes ikke igjen gjennom token-tellingene. Eldre token-rader endres fortsatt når katalogprisen deres endres.
+Kostnader foretrekker en eksakt leverandørrapportert belastning (`provider_cost_usd`), deretter et øyeblikksbilde av forespørselen med katalogpris (`calculated_cost_usd`), og deretter token-reprising fra gjeldende katalog. Lagrede kostnader belastes ikke igjen gjennom token-tellingene. Eldre token-rader endres fortsatt når katalogprisen deres endres.
 
 ### OCR og embeddings
 
@@ -116,49 +117,31 @@ Ingen historisk speech/image ladning er oppfunnet eller gjenfylt. Leverandørfak
 
 ---
 
-## Kontrollpanel: Kostnader-siden
+## Dashboard: siden Kostnader
 
-**Kostnader**-siden ligger på `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Hovedvisningen er fanen **Kostnadsoversikt**
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-som laster inn alt fra `GET /api/usage/analytics`.
+De** Kostnader** siden bor på `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Dens hovedsyn er** Kostnadsoversikt** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), som laster alt fra `GET /api/usage/analytics`.
 
-Dette vises:
+Hva den viser:
 
-- **Kostnadsfliser** — estimert forbruk for _I dag (1d)_, _7d_, _30d_ og den valgte
-  perioden. Periodevelger: `7d`, `30d`, `90d`, `all`.
-- **Hovedmålinger** — forespørsler i perioden, aktive leverandører, aktive modeller og
-  gjennomsnittlig kostnad per forespørsel.
-- **Kostnadsutforsker** — en sorterbar og filtrerbar tabell gruppert etter **leverandør**,
-  **modell**, **API-nøkkel**, **konto** eller **tjenestenivå**, med kostnad, forespørsler,
-  tokener, gjennomsnittlig kostnad per forespørsel og prosentandel av totalen.
-- **Tokenbruk** — totalt antall tokener / inndatatokener / utdatatokener og forholdet
-  mellom inndata og utdata.
-- **Rutingseffektivitet** — antall reserveløsninger, reservefrekvens og dekning for
-  forespurte modeller.
-- **Månedsprognose** — beregner forventet forbruk ved månedsslutt basert på det nylige
-  daglige gjennomsnittet.
-- **Periodesammenligning** — prosentvis endring mellom første og andre halvdel av perioden.
-- **Diagrammer** — daglig kostnadsutvikling, leverandørandel (sektordiagram), viktigste
-  leverandører, viktigste modeller, kostnad per API-nøkkel, kostnad per konto, ukentlig
-  bruksmønster og et aktivitetsvarmekart.
-- **Eksport** — last ned gjeldende periode som **CSV** eller **JSON** (knappene vises
-  når det finnes kostnadsdata som ikke er null).
+- **Bruk fliser** — beregnet forbruk for _Today (1d)_, _7d_, _30d_ og det valgte vinduet. Områdevelger: `7d`, `30d`, `90d`, `all`.
+- **Overskriftsberegninger** — -forespørsler i vinduet, aktive leverandører, aktive modeller, gjennomsnittlig kostnad per forespørsel.
+- **Kostnadsutforsker** — en sortable/filterable -tabell gruppert etter** leverandør** ,** modell** ,**API nøkkel** ,** konto** , eller** tjenestenivå** , med kostnad, forespørsler, tokens, gjennomsnittlig cost/request og andel av total %.
+- **Tokenbruk** — total / input / output tokens og input:output ratio.
+- **Rutingeffektivitet** — fallback count, fallback rate og forespurt modelldekning.
+- **Månedlig prognose** — forbruket denne måneden så langt, pluss det siste daglige gjennomsnittet for hver dag som er igjen i måneden.
+- **Periode sammenligning** — % endring mellom første og andre halvdel av vinduet.
+- **Diagrammer** — daglig kostnadstrend, leverandørandel (pai), toppleverandører, toppmodeller, kostnad etter API nøkkel, kostnad etter konto, ukentlig bruksmønster og et aktivitetsvarmekart.
+- **Eksport** — last ned gjeldende vindu som**CSV** eller**JSON** (knappene vises når det er kostnadsdata som ikke er null).
 
-Når det ikke finnes prissatt trafikk, vises radene med etiketten «Eldre / Gratis» i stedet for `$0`,
-i tråd med modellen for sporing av besparelser.
+Når det ikke er priset trafikk, gjengis rader som en "Legacy / Free"-etikett i stedet for `$0`, noe som gjenspeiler sparesporingsmodellen.
 
-### Relaterte undersider for Kostnader
+### Undersider for relaterte kostnader
 
-Kostnader-området inneholder også (alle under `/dashboard/costs/`):
+Kostnadsområdet er også vert for (alle under `/dashboard/costs/`):
 
-- **Prissetting** (`/dashboard/costs/pricing`) — vis og overstyr priser per modell (viser
-  den delte Prissetting-fanen).
-- **Budsjett** (`/dashboard/costs/budget`) — angi forbruksgrenser per omfang (viser den
-  delte Budsjett-fanen).
-- **Kvotedeling** (`/dashboard/costs/quota-share`) — delte kvotepuljer og visninger av
-  forbruksrate.
+- **Prissetting** (`/dashboard/costs/pricing`) — vise og overstyre priser per modell (gjengir den delte priskategorien).
+- **Budsjett** (`/dashboard/costs/budget`) — angi forbruksgrenser per omfang (gjengir den delte Budsjett-fanen).
+- **Kvoteandel** (`/dashboard/costs/quota-share`) — delte kvotepooler og visninger med brennhastighet.
 
 ---
 
@@ -189,16 +172,16 @@ Alle disse krever administrasjonsgodkjenning (loopback/JWT, via `requireManageme
 
 ### Prissetting
 
-| Metode   | Endepunkt               | Hensikt                                                                                                                                       |
-| -------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Sammenslått firelagsprising (bruker, models.dev, LiteLLM, standardinnstillinger). `?includeSources=1` returnerer `pricing` + `sourceMap`.     |
-| `PATCH`  | `/api/pricing`          | Overstyr priser for `{ provider: { model: { input, output, cached, … } } }`.                                                                  |
-| `DELETE` | `/api/pricing`          | Fjern brukerprisoverstyringer (valgfritt med `?provider=&model=`); synkroniserte priser eller innebygde standardverdier forblir som reserver. |
-| `GET`    | `/api/pricing/defaults` | Vis standard reservefrekvenser per-1M.                                                                                                        |
-| `GET`    | `/api/pricing/models`   | Pris tastet etter modell.                                                                                                                     |
-| `POST`   | `/api/pricing/sync`     | Utløs en manuell synkronisering fra eksterne kilder (LiteLLM).                                                                                |
-| `GET`    | `/api/pricing/sync`     | Gjeldende synkroniseringsstatus.                                                                                                              |
-| `DELETE` | `/api/pricing/sync`     | Slett bare LiteLLM-synkroniserte priser (`pricing_synced`); models.dev-data er separate.                                                      |
+| Metode   | Endepunkt               | Hensikt                                                                                                                                          |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`    | `/api/pricing`          | Sammenslått femlagsprising (bruker, leverandørkatalog, models.dev, LiteLLM, standarder). `?includeSources=1` returnerer `pricing` + `sourceMap`. |
+| `PATCH`  | `/api/pricing`          | Overstyr priser for `{ provider: { model: { input, output, cached, … } } }`.                                                                     |
+| `DELETE` | `/api/pricing`          | Fjern brukerprisoverstyringer (valgfritt med `?provider=&model=`); synkroniserte priser eller innebygde standardverdier forblir som reserver.    |
+| `GET`    | `/api/pricing/defaults` | Vis standard reservefrekvenser per-1M.                                                                                                           |
+| `GET`    | `/api/pricing/models`   | Pris tastet etter modell.                                                                                                                        |
+| `POST`   | `/api/pricing/sync`     | Utløs en manuell synkronisering fra eksterne kilder (LiteLLM).                                                                                   |
+| `GET`    | `/api/pricing/sync`     | Gjeldende synkroniseringsstatus.                                                                                                                 |
+| `DELETE` | `/api/pricing/sync`     | Slett bare LiteLLM-synkroniserte priser (`pricing_synced`); models.dev-data er separate.                                                         |
 
 ### Andre kostnadsrelevante endepunkter
 
@@ -222,7 +205,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Kolonner: gruppe, forespørsler, tokens in/out, kostnad (USD) og % av totalt. En totaltotallinje skrives ut på slutten (undertrykt med `--quiet` eller `--output json`).
@@ -231,18 +214,18 @@ Kolonner: gruppe, forespørsler, tokens in/out, kostnad (USD) og % av totalt. En
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Kjør `omniroute usage agy` på maskinen der du logger på Antigravity CLI. Den videresender [den opprinnelige kvoterapporten](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) fra `agy usage`. Både `--json` og `--output json` returnerer den opprinnelige JSON responsen. Rapporten tilhører kontoen som er logget på den lokale CLI. For kjøpte kredittsaldoer åpner du det opprinnelige [`/credits` panelet](https://antigravity.google/docs/cli/commands/credits/). Kredittbruk er opt-in. Aktiver [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) i Antigravity CLI -innstillingene for en kvalifisert personlig konto for å bruke kreditter etter at plankvoten er tom.
@@ -255,7 +238,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` leser `GET /api/pricing/defaults`. For å redigere individuelle modellpriser i stedet, bruk** Prissetting** dashbordside eller `PATCH /api/pricing`.

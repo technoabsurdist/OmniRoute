@@ -12,18 +12,18 @@ OmniRoute yuqori oqimdagi AI provayderlari trafigini HTTP, HTTPS yoki SOCKS5 pro
 
 ## Mundarija
 
-- [Nega proksilardan foydalanish kerak?](#why-use-proxies)
-- [Arxitektura haqida umumiy maʼlumot](#architecture-overview)
+- [Nima uchun proksi-serverlardan foydalanish kerak?](#why-use-proxies)
+- [Arxitekturaga umumiy nuqtai](#architecture-overview)
 - [4 darajali proksi tizimi](#4-level-proxy-system)
-- [Proksi reyestri (CRUD)](#proxy-registry-crud)
-- [1proxy bepul marketpleysi](#1proxy-free-proxy-marketplace)
-- [Proksi rotatsiyasi](#proxy-rotation)
-- [Aniqlanishdan himoya va yashirinlik](#anti-detection--stealth)
+- [Proksi registr (CRUD)](#proxy-registry-crud)
+- [1 proksi bepul bozor](#1proxy-free-proxy-marketplace)
+- [Proksi-serverni aylantirish](#rotation-strategies)
+- [Anti-aniqlash va yashirin](#anti-detection--stealth)
 - [Yuqori oqim proksi rejimlari](#upstream-proxy-modes)
-- [Boshqaruv paneli interfeysi](#dashboard-ui)
-- [API maʼlumotnomasi](#api-reference)
-- [Muhit oʻzgaruvchilari](#environment-variables)
-- [Muammolarni bartaraf etish](#troubleshooting)
+- [Boshqaruv paneli UI](#dashboard-ui)
+- [API havolasi](#api-reference)
+- [Atrof-muhit o'zgaruvchilari](#environment-variables)
+- [Muammolarni bartaraf qilish; nosozliklarni TUZATISH](#troubleshooting)
 
 ---
 

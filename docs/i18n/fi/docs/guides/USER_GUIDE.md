@@ -14,20 +14,20 @@ Kattava opas palveluntarjoajien määrittämiseen, yhdistelmien luomiseen, CLI-t
 
 - [Hinnoittelu yhdellä silmäyksellä](#-pricing-at-a-glance)
 - [Käyttötapaukset](#-use-cases)
-- [Palveluntarjoajan määritys](#-provider-setup)
-- [CLI-integraatio](#-cli-integration)
+- [Palveluntarjoajan asetukset](#-provider-setup)
+- [CLI integraatio](#-cli-integration)
 - [Käyttöönotto](#-deployment)
 - [Saatavilla olevat mallit](#-available-models)
-- [Edistyneet ominaisuudet](#-advanced-features)
-- [Automaattinen reititys (ei määrityksiä)](#-auto-routing-zero-config)
-- [MCP- ja A2A-integraatio](#-mcp--a2a-integration)
+- [Lisäominaisuudet](#-advanced-features)
+- [Automaattinen reititys (Zero-config)](#-auto-routing-zero-config)
+- [MCP & A2A -integraatio](#-mcp--a2a-integration)
 - [Taitojärjestelmä](#-skills-system)
 - [Muistijärjestelmä](#-memory-system)
-- [Webhookit](#-webhooks)
-- [Pilviagentit](#-cloud-agents)
-- [Ohjelmallinen hallinta](#-programmatic-management)
+- [Webhooks](#-webhooks)
+- [Pilviagentit](#️-cloud-agents)
+- [Ohjelmallinen hallinta](#️-programmatic-management)
 - [Sisäinen CLI](#-internal-cli)
-- [Työpöytäsovellus (Electron)](#-desktop-application-electron)
+- [Työpöytäsovellus (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -736,7 +736,7 @@ Huomautuksia:
 
 ### Sisäänrakennettu Anthropic mukautetulla Messages-päätepisteellä
 
-Voit lähettää sisäänrakennetun**Anthropic** API-avainyhteys yhdyskäytävän kautta, muokkaa yhteyttä, valitse** Lisäasetukset: Ohita perus- URL** , ja kirjoita yhdyskäytävän täydellinen Viestit-päätepiste, esimerkiksi `https://gateway.example/v1/messages?deployment=blue`. OmniRoute käyttää tätä URL pyyntöihin ja yhteyden tarkistamiseen. Se lisää `beta=true` vain, kun kyselyssä ei ole `beta` parametria ja jättää loput kyselystä kirjoitetuksi, joten allekirjoitettu URL jatkaa toimintaansa. URL, joka ei jäsennä tai joka ei ole `http` tai `https`, epäonnistuu pyynnössä sen sijaan, että se palaisi `api.anthropic.com` ään.
+Lähettääksesi sisäänrakennetun**Anthropic** API-avainyhteys yhdyskäytävän kautta, muokkaa yhteyttä, valitse** Lisäasetukset: Ohita perus- URL** , ja kirjoita yhdyskäytävän täydellinen Viestit-päätepiste, esimerkiksi `https://gateway.example/v1/messages?deployment=blue`. OmniRoute käyttää tätä URL pyyntöihin ja yhteyden tarkistamiseen. Se lisää `beta=true` vain, kun kyselyssä ei ole `beta` parametria ja jättää loput kyselystä kirjoitetuksi, joten allekirjoitettu URL jatkaa toimintaansa. URL, joka ei jäsennä tai joka ei ole `http` tai `https`, epäonnistuu pyynnössä sen sijaan, että se palaisi `api.anthropic.com` ään.
 
 Päätepiste koskee vain API -näppäimiä. Tässä yhteydessä oleva Claude OAuth -tunnus (`sk-ant-oat…`) säilyttää Anthropic oman päätepisteen. Asennustunnukset kuuluvat Claude -koodin toimittajaan, katso [Claude koodi `claude setup-token` tunnuksella](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
@@ -769,7 +769,7 @@ Nämä näppäimet menevät yhteyden `providerSpecificData` (esimerkiksi `PUT /a
 
 - `toolNameMaxLength` (kokonaisluku, 1–1024) — OpenAI -keskustelumuotoyhteensopiville yhteyksille, joiden yhdyskäytävä hylkää pitkät työkalujen nimet. Pidemmät nimet lähetetään lyhyinä aliaksina ja palautetaan vastaukseen. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go ja Muse Code sisältävät jo yli 64 merkin aliastenimiä ilman asetuksia. Yhteysarvo korvaa Azure OpenAI / Azure AI Foundry -oletusasetuksen (tiukemman yhdyskäytävän takana oleva Azure-yhteys) ja asettaa rajan mukautetulle yhteensopivalle solmulle. OpenAI, Mistral, NVIDIA, OpenCode Zen/Go ja Muse Code pitävät rekisterirajoituksensa ja jättävät sen huomiotta.
 - `quotaEndpoint` — yhdyskäytävän quota/credits päätepiste, lue kojelaudan kiintiönauha ja kiintiötietoinen reititys. Toimii sekä OpenAI- että Anthropic-yhteensopivissa liitännöissä; koko muoto on dokumentoitu `open-sse/services/usage/openaiCompatible.ts` ssä.
-- `cache.cacheControlPassthrough`: aseta se arvoon `"openai-format"` pitääksesi asiakkaan `cache_control` merkit OpenAI-muotoisissa pyynnöissä niitä hyväksyville ylävirtaan, kuten LiteLLM tai Anthropic-yhteensopiva välityspalvelin. Se on oletuksena pois päältä. OpenAI-yhteensopivissa liitännöissä se on myös kojelaudassa, kuten** Välimuistin hallinnan läpivienti** Lisää ja Muokkaa yhteyttä -valintaikkunoissa. Se vaihtoehto ei yksinään riitä. Kanssa** Asiakkaan välimuistin hallinta** automaattisessa (oletus) merkit säilytetään vain Claude -koodipyynnöille ja vain silloin, kun yhteys myös asettaa `cache.supportsPromptCaching` arvoksi `true`, kuten alla olevassa esimerkissä. Jos haluat säilyttää ne jokaiselle asiakkaalle, valitse** Säilytä aina** sen sijaan. `PUT` korvaa koko `cache` objektin, joten lähetä molemmat avaimet.
+- `cache.cacheControlPassthrough`: aseta se arvoon `"openai-format"` pitääksesi asiakkaan `cache_control` merkit OpenAI-muotoisissa pyynnöissä niitä hyväksyville ylävirtaan, kuten LiteLLM tai Anthropic-yhteensopiva välityspalvelin. Se on oletuksena pois päältä. OpenAI-yhteensopivissa liitännöissä se on myös kojelaudassa, kuten** Välimuistin hallinnan läpivienti** Lisää ja Muokkaa yhteyttä -valintaikkunoissa. Se vaihtoehto ei yksinään riitä. Kanssa** Asiakkaan välimuistin hallinta** automaattisessa (oletus) merkit säilytetään vain Claude -koodipyynnöille ja vain silloin, kun yhteys myös asettaa `cache.supportsPromptCaching` arvoksi `true`, kuten alla olevassa esimerkissä. Jos haluat säilyttää ne jokaiselle asiakkaalle, jätä läpivienti päälle ja aseta se käyttöön** Asiakkaan välimuistin hallinta** to** Säilytä aina** . `PUT` korvaa koko `cache` objektin, joten lähetä molemmat avaimet.
 
 ```json
 {
@@ -964,7 +964,7 @@ Chain: production-fallback
 
 Tässä on esimerkkejä useiden palveluntarjoajien yhdistämisestä ja niiden välisestä reitityksestä OmniRoute ssa:
 
-#### 1. Koodausagentin yhdistelmä: Huippuluokan päättely ja Cost/Speed Fallback
+#### 1. Koodausagenttiyhdistelmä: Huippuluokan päättely Cost/Speed Fallbackin kanssa
 
 Ihanteellinen koodaaville aineille (OpenCode, Claude Code, Cursor, Cline). Reitit alunperin rajapäättelymalleihin, palaten nopeisiin koodausmalleihin kiintiön loppuun kulumisen tai virheiden vuoksi.
 
@@ -1039,7 +1039,7 @@ OmniRoute toteuttaa toimittajatason joustavuutta viidellä komponentilla:
    - **Epäonnistumisen kynnys** — Peräkkäiset palveluntarjoajan viat ennen `OPEN` syöttämistä
    - **Nollaa aikakatkaisu** — Aikaikkuna ennen kuin palveluntarjoaja testataan uudelleen
    - **CLOSED** (Terve) — Pyynnöt kulkevat normaalisti
-   - **DEGRADED** — Pyynnöt jatkuvat edelleen, kun kohonneita vikoja seurataan
+   - **DEGRADED** — Pyynnöt jatkuvat, kun kohonneita vikoja seurataan
    - **OPEN** — Provider on tilapäisesti estetty toistuvien vikojen jälkeen
    - **HALF_OPEN** — Testaa, onko palveluntarjoaja palautunut
 
@@ -1095,7 +1095,7 @@ Asetussivu on järjestetty** 7 välilehteä** navigoinnin helpottamiseksi:
 
 | Tab              | Sisällys                                                                                                                                                                                  |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Kenraali**     | Järjestelmän tallennustyökalut, oletuskäyttäytyminen, päätepistetunnelin näkyvyys                                                                                                         |
+| **Kenraali**     | Järjestelmän tallennustyökalut, oletuskäyttäytyminen, päätepisteen tunnelin näkyvyys                                                                                                      |
 | **Ulkonäkö**     | Teeman säätimet (light/dark/system), sivupalkin näkyvyys, paneelikytkimet Cloudflare/Tailscale/ngrok tunnelikorteille                                                                     |
 | **AI**           | Ajatteleva budjetti (läpivienti / automaattinen poisto / mukautettu / mukautuva —, katso [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), yleinen järjestelmäkehote, välimuistitilastot      |
 | **Turvallisuus** | Login/Password -asetukset, IP Access Control, API -todennus `/models`, palveluntarjoajan esto, pikaruiskutuksen suoja                                                                     |
@@ -1109,7 +1109,7 @@ Yleiset eivät enää kopioi vain luku -lokia ja välimuistin muistiinpanoja. Ti
 
 ### Kustannusten ja budjetin hallinta
 
-Pääsy kautta** Kojelauta → kustannukset** .
+Pääsy kautta** Kojelaudan → kustannukset** .
 
 | Tab             | Tarkoitus                                                                                                        |
 | --------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -1143,10 +1143,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` on alkuperäinen Deepgram-reitti ja vaatii Deepgram API -avaimen. Jos vain OpenRouter on määritetty, käytä `openrouter/deepgram/nova-3`.
+Etuliite valitsee palveluntarjoajan. Kun kyseisellä palveluntarjoajalla ei ole avainta, pyyntö lähetetään ensimmäiselle yhdistetylle tarjoajalle, joka listaa saman mallin, joten `deepgram/nova-3` kulkee OpenRouter kautta, jos vain OpenRouter on avain.
 
 **Puhe tekstiksi (transkriptio)** palveluntarjoajat:
 
@@ -1190,7 +1190,7 @@ Määritä yhdistelmätasapainotus** Dashboard → Combos → Create/Edit → St
 | **Satunnainen**        | Valitsee satunnaisen mallin yhdistelmästä jokaiselle pyynnölle                         |
 | **Painotettu**         | Reitit suhteellisesti mallikohtaisten painojen perusteella                             |
 | **Vähiten käytetty**   | Reitit malliin, jolla on vähiten viimeaikaisia pyyntöjä (käyttää yhdistelmämittareita) |
-| **Kustannusoptimoitu** | Reitit halvimpaan saatavilla olevaan malliin (käyttää hinnoittelutaulukkoa)            |
+| **Kustannusoptimoitu** | Reitit halvimpaan saatavilla olevaan malliin (käyttää hintataulukkoa)                  |
 
 Yleiset yhdistelmäoletukset voidaan asettaa** Dashboard → Settings → Routing → Combo Oletukset** . Yhdistelmäkohteen aikakatkaisut perivät oletuksena nykyisen pyynnön aikakatkaisun. Käyttää** Tavoitteen aikakatkaisu (sekuntia)** yhdistelmä-oletusasetuksissa tai yksittäisessä yhdistelmässä vain silloin, kun lyhyemmän kohdekohtaisen rajan pitäisi käynnistää nopeampi palautus.
 
@@ -1204,14 +1204,14 @@ Poista käytöstä** Päättelytunnistepuskuri** kun alkupään palveluntarjoaja
 
 Pääsy kautta** Kojelauta → Health** . Reaaliaikainen järjestelmän kunnon yleiskatsaus 6 kortilla:
 
-| Kortti                        | Mitä se näyttää                                                          |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| **Järjestelmän tila**         | Käyttöaika, versio, muistin käyttö, tietohakemisto                       |
-| **Palveluntarjoajan terveys** | Globaalin palveluntarjoajan katkaisijan ajonaikainen tila                |
-| **Rate Limits**               | Aktiiviset yhteyden jäädytykset tiliä kohden jäljellä olevan ajan kanssa |
-| **Aktiiviset lukitukset**     | Aktiiviset mallikohtaiset lukitukset ja väliaikaiset poissulkemiset      |
-| **Allekirjoitusvälimuisti**   | Päällekkäisten välimuistin tilastot (aktiiviset avaimet, osumaprosentti) |
-| **Latenssi-telemetria**       | p50/p95/p99 viiveen yhdistäminen palveluntarjoajaa kohti                 |
+| Kortti                        | Mitä se näyttää                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| **Järjestelmän tila**         | Käyttöaika, versio, muistin käyttö, tietohakemisto                                   |
+| **Palveluntarjoajan terveys** | Globaalin palveluntarjoajan katkaisijan ajonaikainen tila                            |
+| **Rate Limits**               | Aktiiviset yhteyden jäädytykset tiliä kohden jäljellä olevan ajan kanssa             |
+| **Aktiiviset lukitukset**     | Aktiiviset mallikohtaiset lukitukset ja väliaikaiset poissulkemiset                  |
+| **Allekirjoitusvälimuisti**   | Päällekkäisyyden poistamisen välimuistitilastot (aktiiviset avaimet, osumaprosentti) |
+| **Latenssi-telemetria**       | p50/p95/p99 viiveen yhdistäminen palveluntarjoajaa kohti                             |
 
 **Provinkki:** Terveyssivu päivittyy automaattisesti 10 sekunnin välein. Käytä katkaisijakorttia tunnistaaksesi, millä palveluntarjoajilla on ongelmia.
 
@@ -1248,19 +1248,19 @@ Automaattinen reititin on kuvattu täydellisesti [AUTO-COMBO.md](../routing/AUTO
 
 ---
 
-## 🔌 MCP- ja A2A-integraatio
+## 🔌 MCP & A2A -integraatio
 
-OmniRoute toimii sekä **MCP-palvelimena** (Model Context Protocol) että **A2A-palvelimena** (agenttien välinen JSON-RPC 2.0). Mikä tahansa MCP-yhteensopiva IDE tai agentti-isäntä voi kutsua OmniRouten työkaluja suoraan — ylimääräistä sovitinta ei tarvita.
+OmniRoute on molemmat an**MCP palvelin** (Model Context Protocol) ja an**A2A palvelin** (Agenttien välinen JSON-RPC 2.0). Mikä tahansa MCP-yhteensopiva IDE tai agenttiisäntä voi kutsua OmniRoute työkaluja suoraan — ilman ylimääräistä käärettä.
 
-### MCP-siirtotavat
+### MCP kuljetukset
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Suoratoistettava HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (stdio-siirtotapaa suosiville IDE-laajennuksille)
+- **Striimattava HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` ( IDE -laajennuksille, jotka suosivat stdioa)
 
-### Claude Desktopin yhdistäminen
+### Yhdistä Claude Desktop
 
-Muokkaa tiedostoa `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) tai vastaavaa tiedostoa Windowsissa/Linuxissa:
+Muokkaa `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) tai vastaavaa Windows/Linux: ssä :
 
 ```json
 {
@@ -1273,13 +1273,13 @@ Muokkaa tiedostoa `~/Library/Application Support/Claude/claude_desktop_config.js
 }
 ```
 
-### Cursorin / Continuen / VS Code MCP:n yhdistäminen
+### Yhdistä Cursor / Jatka / VS Koodi MCP
 
-Käytä SSE-URL-osoitetta `http://localhost:20128/api/mcp/sse` ja Bearer-API-avainta, joka on luotu kohdassa **Koontinäyttö → API-avaimet**.
+Käytä SSE URL `http://localhost:20128/api/mcp/sse` ja Bearer API -avainta, jotka on luotu** Kojelaudan → API avaimet** .
 
-### Käyttöoikeusalueet
+### Soveltamisalat
 
-MCP määrittelee tällä hetkellä 32 nimettyä käyttöoikeusaluetta. Kukin Bearer-avain voidaan rajata tiettyihin käyttöoikeusalueisiin — kattava käyttöoikeusalueiden ja työkalujen luettelo on tiedostossa [MCP-SERVER.md](../frameworks/MCP-SERVER.md), ja JSON-RPC-skeema on tiedostossa [A2A-SERVER.md](../frameworks/A2A-SERVER.md).
+MCP defines named scopes. Each Bearer key can be limited to specific scopes — see [MCP-SERVER.md](../frameworks/MCP-SERVER.md) for the authoritative scope and tool inventory and [A2A-SERVER.md](../frameworks/A2A-SERVER.md) for the JSON-RPC schema.
 
 ---
 

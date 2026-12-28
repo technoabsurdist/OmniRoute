@@ -281,47 +281,36 @@ codex -p chat     # cx/gpt-5.5, ingen indsats angivet (serverstandard)
 
 ---
 
-## Automatisk generering af profiler med `omniroute setup-codex`
+## Genererer profiler automatisk med `omniroute setup-codex`
 
-Hvis du kører OmniRoute på en VPS, kan du automatisk generere profilfiler fra det aktive modelkatalog:
+Hvis du kører OmniRoute på en VPS, kan du automatisk generere profilfiler fra live-modelkataloget:
 
 ```bash
-# Fra en VPS (bruger lokal OmniRoute på port 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Fra enhver maskine — peg på din VPS
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Forhåndsvisning uden at skrive filer
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Generér kun GLM- og Kimi-profiler
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Skriv til en brugerdefineret mappe
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Kommandoen henter `/v1/models`, bruger finjusterede profiler til kendte modeller, falder tilbage til katalogmetadata for andre kompatible tekstmodeller og skriver `~/.codex/<name>.config.toml` for hver af dem. Den er idempotent — det er sikkert at køre den igen.
+Kommandoen henter `/v1/models`, bruger indstillede profiler til kendte modeller, falder tilbage til katalogmetadata for andre kompatible tekstmodeller og skriver `~/.codex/<name>.config.toml` for hver. Idempotent — sikker at køre igen.
 
-Hvis den grundlæggende `config.toml` ikke har en `model_providers.omniroute`-definition, inkluderer en eksplicit kørsel af
-`setup-codex` denne definition i hvert genereret overlay ved hjælp af det valgte
-lokale eller eksterne slutpunkt. Grundfilen forbliver uændret. En eksisterende udbyderdefinition
-nedarves, inklusive dens slutpunkt og godkendelsesindstillinger. Ugyldig
-TOML i grundfilen stopper genereringen, før profilerne skrives.
+Hvis basen `config.toml` ikke har nogen `model_providers.omniroute` definition, inkluderer eksplicit `setup-codex` denne definition i hver genereret overlejring ved hjælp af det valgte lokale eller eksterne slutpunkt. Det efterlader basisfilen uændret. En eksisterende udbyderdefinition nedarves, inklusive dens slutpunkt og godkendelsesindstillinger. Ugyldig base TOML stopper generering før skrivning af profiler.
 
-Når du angiver `--api-key` eller `OMNIROUTE_API_KEY`, henviser en nydefineret udbyder til
-`env_key = "OMNIROUTE_API_KEY"`; selve nøglen gemmes eller vises aldrig i
-forhåndsvisningen. Indstil denne variabel i det miljø, hvor du starter Codex. Uden en
-angivet nøgle har den nye definition intet krav om en nøgle og er beregnet til en OmniRoute-instans,
-der er konfigureret til at acceptere ikke-godkendte anmodninger.
+Når du leverer `--api-key` eller `OMNIROUTE_API_KEY`, henviser en nydefineret udbyder til `env_key = "OMNIROUTE_API_KEY"`; selve nøglen bliver aldrig gemt eller udskrevet i forhåndsvisningen. Indstil den variabel i det miljø, hvor du starter Codex. Uden en medfølgende nøgle har den nye definition intet nøglekrav for en OmniRoute instans, der er konfigureret til at acceptere uautentificerede anmodninger.
 
-Den tilvalgte automatiske katalogsynkronisering, der er beskrevet nedenfor, bevarer udbyderdefinitioner, som allerede findes
-i et overlay, men opretter ikke nye udbyderindstillinger; konfigurer først udbyderen
-med en eksplicit opsætning eller via kontrolpanelet. Eksisterende udbyderindstillinger udelades
-fra forhåndsvisninger med `--dry-run`, fordi de kan indeholde legitimationsoplysninger, som administreres af operatøren.
+Tilvalgskatalogets automatiske synkronisering beskrevet nedenfor bevarer udbyderdefinitioner, der allerede er i et overlay, men starter ikke nye udbyderindstillinger; konfigurer udbyderen først med eksplicit opsætning eller dashboardet. Eksisterende udbyderindstillinger er udeladt fra forhåndsvisninger, fordi de kan indeholde operatøradministrerede legitimationsoplysninger.
 
-OmniRoute kan også **automatisk synkronisere** de samme profilfiler, når en vellykket registrering/import af udbydermodeller ændrer det aktive katalog. Dette er **et tilvalg og er som standard slået fra**: slå det til via **CLI Code-kontrolpanelet** ("CLI profile auto-sync" → Codex), eller indstil `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (det respekterer også `CLI_ALLOW_CONFIG_WRITES`, som er slået til som standard). Når funktionen er aktiveret, skriver den kun separate `~/.codex/*.config.toml`-profilfiler; den ændrer aldrig den aktive/standardmæssige `~/.codex/config.toml`, Codex-lb-indstillinger, godkendelse eller valg af udbyder.
+OmniRoute kan også** automatisk synkronisering** disse samme profilfiler efter en succesfuld udbydermodel discovery/import ændrer livekataloget. Dette er** til- og fravalg som standard** : Skift det fra**CLI kode dashboard** ("CLI profile auto-sync" → Codex), eller sæt `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (det respekterer også `CLI_ALLOW_CONFIG_WRITES`, slået til som standard). Når den er aktiveret, skriver den kun separate `~/.codex/*.config.toml` profilfiler; det ændrer aldrig active/default `~/.codex/config.toml`, Codex-lb indstillinger, auth eller udbydervalg.
 
 ---
 

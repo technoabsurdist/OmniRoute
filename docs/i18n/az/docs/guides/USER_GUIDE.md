@@ -12,22 +12,22 @@ Provayderlərin konfiqurasiyası, kombinasiyaların yaradılması, CLI alətlər
 
 ## Mündəricat
 
-- [Qiymətlərə qısa baxış](#-pricing-at-a-glance)
+- [Bir Baxışda Qiymətləndirmə](#-pricing-at-a-glance)
 - [İstifadə halları](#-use-cases)
-- [Provayderin sazlanması](#-provider-setup)
+- [Provayder Quraşdırma](#-provider-setup)
 - [CLI inteqrasiyası](#-cli-integration)
 - [Yerləşdirmə](#-deployment)
-- [Mövcud modellər](#-available-models)
-- [Qabaqcıl funksiyalar](#-advanced-features)
-- [Avtomatik yönləndirmə (sıfır konfiqurasiya)](#-auto-routing-zero-config)
-- [MCP və A2A inteqrasiyası](#-mcp--a2a-integration)
-- [Bacarıqlar sistemi](#-skills-system)
-- [Yaddaş sistemi](#-memory-system)
-- [Vebhuklar](#-webhooks)
-- [Bulud agentləri](#-cloud-agents)
-- [Proqram vasitəsilə idarəetmə](#-programmatic-management)
+- [Mövcud Modellər](#-available-models)
+- [Qabaqcıl Xüsusiyyətlər](#-advanced-features)
+- [Avtomatik marşrutlaşdırma (sıfır konfiqurasiya)](#-auto-routing-zero-config)
+- [MCP & A2A inteqrasiyası](#-mcp--a2a-integration)
+- [Bacarıqlar Sistemi](#-skills-system)
+- [Yaddaş Sistemi](#-memory-system)
+- [Veb kancalar](#-webhooks)
+- [Bulud agentləri](#️-cloud-agents)
+- [Proqramatik İdarəetmə](#️-programmatic-management)
 - [Daxili CLI](#-internal-cli)
-- [Masaüstü tətbiqi (Electron)](#-desktop-application-electron)
+- [Masaüstü Tətbiq (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -770,7 +770,7 @@ Bu düymələr əlaqənin `providerSpecificData` daxil olur (məsələn, `PUT /a
 
 - `toolNameMaxLength` (tam ədəd, 1–1024) şluz uzun alət adlarını rədd edən OpenAI chat formatına uyğun bağlantılar üçün —. Daha uzun adlar qısa ləqəb kimi göndərilir və cavabda bərpa olunur. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go və Muse Code artıq heç bir parametr olmadan 64 simvoldan artıq ləqəb adlandırır. Bağlantı dəyəri Azure OpenAI / Azure AI Foundry defoltunu (daha sərt şlüz arxasında Azure bağlantısı) əvəz edir və fərdi uyğun node üçün limit təyin edir; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go və Muse Code öz reyestr limitini saxlayır və ona məhəl qoymur.
 - `quotaEndpoint` — şlüzün quota/credits son nöqtəsi, idarə paneli kvota zolağı və kvotadan xəbərdar marşrutlaşdırma üçün oxuyun. Həm OpenAI, həm də Antropik uyğunluqlar üzərində işləyir; tam forma `open-sse/services/usage/openaiCompatible.ts` ilə sənədləşdirilmişdir.
-- `cache.cacheControlPassthrough`: müştəri `cache_control` markerlərini LiteLLM və ya Antropik uyğun proksilər kimi qəbul edən yuxarı axınlar üçün OpenAI formatlı sorğularda saxlamaq üçün onu `"openai-format"` olaraq təyin edin. Defolt olaraq deaktivdir. OpenAI-a uyğun bağlantılar da tablosunda var, məsələn** Keş nəzarət keçidi** əlaqə əlavə et və redaktə et dialoq qutularında. Bu seçim tək başına kifayət deyil. ilə** Müştəri Keşinə Nəzarət** avtomatik rejimdə (defolt) markerlər yalnız Claude Kod sorğuları üçün saxlanılır və yalnız əlaqə aşağıdakı nümunədə olduğu kimi `cache.supportsPromptCaching` `true`-a təyin etdikdə. Onları hər bir müştəri üçün saxlamaq üçün seçin** Həmişə qoruyun** əvəzinə. `PUT` bütün `cache` obyektini əvəz edir, ona görə də hər iki açarı göndərin.
+- `cache.cacheControlPassthrough`: müştəri `cache_control` markerlərini LiteLLM və ya Antropik uyğun proksilər kimi qəbul edən yuxarı axınlar üçün OpenAI formatlı sorğularda saxlamaq üçün onu `"openai-format"` olaraq təyin edin. Defolt olaraq deaktivdir. OpenAI-a uyğun bağlantılar da tablosunda var, məsələn** Keş nəzarət keçidi** əlaqə əlavə et və redaktə et dialoq qutularında. Bu seçim tək başına kifayət deyil. ilə** Müştəri Keşinə Nəzarət** avtomatik rejimdə (defolt) markerlər yalnız Claude Kod sorğuları üçün saxlanılır və yalnız əlaqə aşağıdakı nümunədə olduğu kimi `cache.supportsPromptCaching` `true`-a təyin etdikdə. Onları hər bir müştəri üçün saxlamaq üçün keçidi açıq buraxın və təyin edin** Müştəri Keşinə Nəzarət** üçün** Həmişə qoruyun** . `PUT` bütün `cache` obyektini əvəz edir, ona görə də hər iki açarı göndərin.
 
 ```json
 {
@@ -808,7 +808,7 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 Yalnız açıq şəkildə icazə verilən həmyaşıd URL -ya göndərilən sorğular `X-OmniRoute-Peer-Trace` başlığını alır. Şlüz təkrar ID nümunəsini və ya HTTP `508 Loop Detected` ilə tükənmiş hop büdcəsini rədd edir; adi upstream provayderlər həmyaşıd metadata qəbul etmirlər.
 
-Peer zəncirləmə verilənlər bazası replikasiyası və ya hostun əvəzlənməsi deyil. Hər bir şlüz müstəqil SQLite vəziyyətini, keşləri, tarif sayğaclarını və sessiyaları saxlayır. active/passive və ya active/active mövcudluğu üçün sağlamlığı yoxlanılmış əks proksi və ya müştəri əvəzetməsindən istifadə edin və heç vaxt bir SQLite verilənlər bazasını çoxsaylı işləyən OmniRoute instansiyalarına quraşdırmayın.
+Peer zəncirləmə verilənlər bazası replikasiyası və ya hostun əvəzlənməsi deyil. Hər bir şlüz müstəqil SQLite vəziyyətini, keşləri, tarif sayğaclarını və sessiyaları saxlayır. active/passive və ya active/active əlçatanlığı üçün sağlamlığı yoxlanılmış əks proksi və ya müştəri əvəzetməsindən istifadə edin və heç vaxt bir SQLite verilənlər bazasını çoxsaylı işləyən OmniRoute instansiyalarına quraşdırmayın.
 
 ### Xüsusi Provayder Marşrutları
 
@@ -878,12 +878,12 @@ Provayder tərəfindən növlərə görə qruplaşdırılmış modelləri qaytar
 
 vasitəsilə daxil olmaq** Dashboard → Translator** . Sazlayın və OmniRoute provayderlər arasında API sorğularını necə tərcümə etdiyini görüntüləyin.
 
-| Rejim               | Məqsəd                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| **Oyun meydançası** | source/target formatlarını seçin, sorğu daxil edin və tərcümə edilmiş çıxışa dərhal baxın  |
-| **Chat Tester**     | Proksi vasitəsilə canlı söhbət mesajları göndərin və tam request/response dövrünü yoxlayın |
-| **Test dəzgahı**    | Tərcümənin düzgünlüyünü yoxlamaq üçün bir çox format birləşməsi üzrə toplu testlər keçirin |
-| **Canlı Monitor**   | Sorğular proksi vasitəsilə axarkən real vaxt tərcümələrinə baxın                           |
+| Rejim               | Məqsəd                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| **Oyun meydançası** | source/target formatlarını seçin, sorğu daxil edin və tərcümə edilmiş çıxışa dərhal baxın     |
+| **Chat Tester**     | Proksi vasitəsilə canlı söhbət mesajları göndərin və tam request/response dövrünü yoxlayın    |
+| **Test dəzgahı**    | Tərcümənin düzgünlüyünü yoxlamaq üçün çoxsaylı format birləşmələri üzrə toplu testlər keçirin |
+| **Canlı Monitor**   | Sorğular proksi vasitəsilə axarkən real vaxt tərcümələrinə baxın                              |
 
 **İstifadə halları:**
 
@@ -897,7 +897,7 @@ vasitəsilə daxil olmaq** Dashboard → Translator** . Sazlayın və OmniRoute 
 
 vasitəsilə konfiqurasiya edin** İdarə paneli → Parametrləri → Marşrutlaşdırma** . İdarə paneli ən çox istifadə edilən altı strategiyanı nümayiş etdirir; kombinasiyalar və avtomatik marşrutlaşdırıcı daxili olaraq daha geniş dəsti dəstəkləyir.
 
-**İdarə panelində görünən strategiyalar (hesab səviyyəsində marşrutlaşdırma):**
+**Paneldə görünən strategiyalar (hesab səviyyəli marşrutlaşdırma):**
 
 | Strategiya                    | Təsvir                                                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -1034,7 +1034,7 @@ OmniRoute beş komponentlə provayder səviyyəsində dayanıqlığı həyata ke
 2. **Bağlantının soyudulması** — Yenidən sınaqdan keçirilə bilən uğursuzluqlardan sonra tək bir əlaqə üçün hər autent tipli konfiqurasiya:
    - **Baza soyutma** — Yenidən cəhd edilə bilən yuxarı axın uğursuzluqları üçün defolt soyutma pəncərəsi
    - **Upstream Retry göstərişlərindən istifadə edin** — nüfuzlu `Retry-After` qiymətləndirir və ya təqdim edildikdə göstərişləri sıfırlayır
-   - **Maksimum geri çəkilmə addımları** — Təkrar uğursuzluqlar üçün maksimum eksponensial geriləmə səviyyəsi
+   - **Maksimum geri çəkilmə addımları** — Təkrarlanan uğursuzluqlar üçün maksimum eksponensial geriləmə səviyyəsi
 3. **Təchizatçı Circuit Breaker** — provayder xətalarını izləyir, konfiqurasiya edilmiş xəbərdarlıq həddinə çatmış provayderi qeyd edir və konfiqurasiya edilmiş uğursuzluq həddinə çatdıqda açarı açır:
    - **Deqradasiya həddi** — Ardıcıl provayder `DEGRADED` girməzdən əvvəl uğursuzluqlar
    - **Uğursuzluq həddi** — Ardıcıl provayder `OPEN` girməzdən əvvəl uğursuzluqlar
@@ -1099,7 +1099,7 @@ Parametrlər səhifəsi təşkil olunub** 7 nişan** asan naviqasiya üçün:
 | **General**         | Sistem saxlama vasitələri, defolt davranış, Son nöqtə tunelinin görünməsi                                                                                                                                    |
 | **Görünüş**         | Mövzu nəzarətləri (light/dark/system), yan panel görünməsi, Cloudflare/Tailscale/ngrok tunel kartları üçün panel keçidləri                                                                                   |
 | **AI**              | Düşüncə büdcəsi (keçid / avtomatik zolaq / xüsusi / adaptiv — bax [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), qlobal sistem xəbərdarlığı, operativ keş statistikası                                        |
-| **Təhlükəsizlik**   | Login/Password parametrləri, IP Giriş Nəzarəti, `/models` üçün API auth, Provayderin Bloklanması, tez injection mühafizəsi                                                                                   |
+| **Təhlükəsizlik**   | Login/Password parametrləri, IP Giriş Nəzarəti, `/models` üçün API auth, Provayderin Bloklanması, operativ injection mühafizəsi                                                                              |
 | **Marşrutlaşdırma** | Qlobal marşrutlaşdırma strategiyası (Birinci Doldur / Dəyirmi Robin / P2C / Təsadüfi / Ən Az İstifadə Edilmiş / Xərcləri Optimize Edilmiş), joker model ləqəbləri, ehtiyat zəncirlər, kombinasiya defoltları |
 | **Dözümlülük**      | Sorğu növbəsi, əlaqənin soyudulması, provayder kəsici konfiqurasiyası və soyuma müddətini gözləmə davranışı                                                                                                  |
 | **Qabaqcıl**        | Qlobal proksi konfiqurasiyası (HTTP/SOCKS5), hər provayder üçün proksi ləğv edilir                                                                                                                           |
@@ -1115,7 +1115,7 @@ vasitəsilə daxil olmaq** Dashboard → Xərcləri** .
 | Tab                | Məqsəd                                                                                                |
 | ------------------ | ----------------------------------------------------------------------------------------------------- |
 | **Büdcə**          | daily/weekly/monthly büdcələri və real vaxt izləmə ilə API açarı üçün xərcləmə limitlərini təyin edin |
-| **Qiymətləndirmə** | Provayderə görə 1K input/output token üçün — dəyəri model qiymət girişlərinə baxın və redaktə edin    |
+| **Qiymətləndirmə** | Provayderə görə 1K input/output token üçün — dəyəri model qiymət qeydlərinə baxın və redaktə edin     |
 
 ```bash
 # API: Set a budget
@@ -1144,10 +1144,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` yerli Deepgram marşrutudur və Deepgram API açarına ehtiyac duyur. Yalnız OpenRouter konfiqurasiya edilibsə, `openrouter/deepgram/nova-3` istifadə edin.
+Prefiks provayderi seçir. Həmin provayderdə açar olmadıqda, sorğu eyni modeli sadalayan ilk qoşulmuş provayderə gedir, beləliklə, `deepgram/nova-3` yalnız OpenRouter açar varsa, OpenRouter dən keçir.
 
 **Nitqdən Mətnə (transkripsiya)** provayderlər:
 
@@ -1209,7 +1209,7 @@ vasitəsilə daxil olmaq** Dashboard → Health** . 6 kartla real vaxt sistem sa
 | ------------------------- | ---------------------------------------------------------------- |
 | **Sistem Vəziyyəti**      | İş vaxtı, versiya, yaddaş istifadəsi, məlumat kataloqu           |
 | **Provayder Sağlamlığı**  | Qlobal provayderin dövrə açarının işləmə vaxtı vəziyyəti         |
-| **Məzənnə Limitləri**     | Qalan vaxtla hesab başına aktiv əlaqənin soyudulması             |
+| **Məzənnə Limitləri**     | Qalan vaxtla hesab üzrə aktiv əlaqənin soyudulması               |
 | **Aktiv Lokautlar**       | Aktiv model əhatəli lokavtlar və müvəqqəti istisnalar            |
 | **İmza Keşi**             | Təkmilləşdirmə keş statistikası (aktiv düymələr, vuruş dərəcəsi) |
 | **Gecikmə telemetriyası** | hər provayder üçün p50/p95/p99 gecikmə aqreqasiyası              |
@@ -1249,19 +1249,19 @@ Avtomatik marşrutlaşdırıcı [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — -d
 
 ---
 
-## 🔌 MCP və A2A İnteqrasiyası
+## 🔌 MCP & A2A İnteqrasiyası
 
-OmniRoute həm **MCP serveri** (Model Kontekst Protokolu), həm də **A2A serveridir** (Agentdən Agentə JSON-RPC 2.0). MCP ilə uyğun istənilən IDE və ya agent hostu OmniRoute alətlərini birbaşa çağıra bilər — əlavə örtük tələb olunmur.
+OmniRoute həm an**MCP server** (Model Kontekst Protokolu) və an**A2A server** (Agent-to-Agent JSON-RPC 2.0). İstənilən MCP uyğun IDE və ya agent host OmniRoute alətlərinə birbaşa — zəng edə bilər, heç bir əlavə sarğı tələb olunmur.
 
-### MCP nəqliyyatları
+### MCP nəql edir
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Axınlı HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (stdio-ya üstünlük verən IDE plaginləri üçün)
+- **Axın HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (stdio-ya üstünlük verən IDE plaginləri üçün)
 
-### Claude Desktop-a qoşulma
+### Claude Desktop-a qoşulun
 
-`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) faylını və ya Windows/Linux sistemlərindəki ekvivalentini redaktə edin:
+`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) və ya Windows/Linux dəki ekvivalentini redaktə edin:
 
 ```json
 {
@@ -1274,13 +1274,13 @@ OmniRoute həm **MCP serveri** (Model Kontekst Protokolu), həm də **A2A server
 }
 ```
 
-### Cursor / Continue / VS Code MCP-yə qoşulma
+### Qoşulmaq Cursor / Davam et / VS Kodu MCP
 
-`http://localhost:20128/api/mcp/sse` SSE URL-indən və **İdarəetmə paneli → API Açarları** bölməsində yaradılmış Bearer API açarından istifadə edin.
+SSE URL `http://localhost:20128/api/mcp/sse` və yaradılan Daşıyıcı API açarından istifadə edin** İdarə paneli → API düymələri** .
 
 ### Əhatə dairələri
 
-MCP hazırda 32 adlandırılmış əhatə dairəsi müəyyən edir. Hər bir Bearer açarı konkret əhatə dairələri ilə məhdudlaşdırıla bilər — səlahiyyətli əhatə dairəsi və alətlər siyahısı üçün [MCP-SERVER.md](../frameworks/MCP-SERVER.md), JSON-RPC sxemi üçün isə [A2A-SERVER.md](../frameworks/A2A-SERVER.md) sənədinə baxın.
+MCP adlandırılmış əhatə dairələrini müəyyən edir. Hər bir Daşıyıcı açarı xüsusi əhatə dairələri ilə məhdudlaşdırıla bilər — səlahiyyətli əhatə dairəsi və alət inventarı üçün [MCP-SERVER.md](../frameworks/MCP-SERVER.md) və JSON-RPC sxemi üçün [A2A-SERVER.md](../frameworks/A2A-SERVER.md) baxın.
 
 ---
 
@@ -1369,7 +1369,7 @@ Son nöqtələrin tam kataloqu və sorğu/cavab sxemləri üçün [API_REFERENCE
 
 ## 💻 Daxili CLI
 
-OmniRoute quraşdırma, diaqnostika və icra müddətinə nəzarət üçün daxili CLI (`omniroute …`) göndərir. Budur** tablosunda "CLI Tools" səhifəsindən ayrı** , üçüncü tərəf CLIs (Claude Kodu, Cursor, Codex, Cline, …) konfiqurasiya edir ki, onlar OmniRoute ilə danışa bilsinlər.
+OmniRoute quraşdırma, diaqnostika və icra müddətinə nəzarət üçün daxili CLI (`omniroute …`) göndərir. bu** tablosunda "CLI Tools" səhifəsindən ayrı** , üçüncü tərəf CLIs (Claude Kodu, Cursor, Codex, Cline, …) konfiqurasiya edir ki, onlar OmniRoute ilə danışa bilsinlər.
 
 ```bash
 omniroute setup                    # Interactive wizard (password, providers, combos)

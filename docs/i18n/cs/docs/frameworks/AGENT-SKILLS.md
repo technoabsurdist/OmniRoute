@@ -147,30 +147,30 @@ Podrobnosti o protokolu najdete v souboru [A2A-SERVER.md](./A2A-SERVER.md).
 
 ### dovednosti API (23)
 
-| ID                     | Plocha               | Vstupní bod                             |
-| :--------------------- | :------------------- | :-------------------------------------- |
-| `omni-auth`            | auth                 | Správa relace auth +                    |
-| `omni-providers`       | poskytovatelé        | Správa připojení poskytovatele          |
-| `omni-models`          | modely               | Katalog modelu a schopnosti             |
-| `omni-combos-routing`  | komba-směrování      | Kombinované směrovací strategie         |
-| `omni-api-keys`        | api-keys             | správa klíčů API                        |
-| `omni-usage-logs`      | protokoly použití    | Záznamy o použití a nákladech           |
-| `omni-budget`          | rozpočet             | Strážci rozpočtu                        |
-| `omni-settings`        | nastavení            | Globální nastavení                      |
-| `omni-proxies`         | proxy                | Správa proxy bazénu                     |
-| `omni-cache`           | cache                | Sémantická mezipaměť výzvy +            |
-| `omni-compression`     | komprese             | Kontextové kompresní motory             |
-| `omni-context-rtk`     | kontext-rtk          | RTK komprese                            |
-| `omni-resilience`      | odolnost             | Jističe + cooldowny                     |
-| `omni-cli-tools`       | cli-tools            | nástroje CLI REST proxy                 |
-| `omni-tunnels`         | tunely               | Správa tunelů                           |
-| `omni-sync-cloud`      | synchronizační cloud | Cloudová synchronizace                  |
-| `omni-db-backups`      | db-backups           | Zálohy databáze                         |
-| `omni-webhooks`        | webhooky             | Dispečer událostí webhooku              |
-| `omni-mcp`             | mcp                  | MCP server (110 nástrojů, 3 transporty) |
-| `omni-agents-a2a`      | agents-a2a           | protokol agenta A2A                     |
-| `omni-version-manager` | správce verzí        | Správa verzí a aktualizací              |
-| `omni-inference`       | odvození             | Přímé vyvození / dokončení              |
+| ID                     | Plocha               | Vstupní bod                          |
+| :--------------------- | :------------------- | :----------------------------------- |
+| `omni-auth`            | auth                 | Správa relace auth +                 |
+| `omni-providers`       | poskytovatelé        | Správa připojení poskytovatele       |
+| `omni-models`          | modely               | Katalog modelu a schopnosti          |
+| `omni-combos-routing`  | komba-směrování      | Kombinované směrovací strategie      |
+| `omni-api-keys`        | api-keys             | správa klíčů API                     |
+| `omni-usage-logs`      | protokoly použití    | Záznamy o použití a nákladech        |
+| `omni-budget`          | rozpočet             | Strážci rozpočtu                     |
+| `omni-settings`        | nastavení            | Globální nastavení                   |
+| `omni-proxies`         | proxy                | Správa proxy bazénu                  |
+| `omni-cache`           | cache                | Sémantická mezipaměť výzvy +         |
+| `omni-compression`     | komprese             | Kontextové kompresní motory          |
+| `omni-context-rtk`     | kontext-rtk          | RTK komprese                         |
+| `omni-resilience`      | odolnost             | Jističe + cooldowny                  |
+| `omni-cli-tools`       | cli-tools            | nástroje CLI REST proxy              |
+| `omni-tunnels`         | tunely               | Správa tunelů                        |
+| `omni-sync-cloud`      | synchronizační cloud | Cloudová synchronizace               |
+| `omni-db-backups`      | db-backups           | Zálohy databáze                      |
+| `omni-webhooks`        | webhooky             | Dispečer událostí webhooku           |
+| `omni-mcp`             | mcp                  | MCP server (stdio, SSE, HTTP stream) |
+| `omni-agents-a2a`      | agents-a2a           | protokol agenta A2A                  |
+| `omni-version-manager` | správce verzí        | Správa verzí a aktualizací           |
+| `omni-inference`       | odvození             | Přímé vyvození / dokončení           |
 
 ### dovednosti CLI (21)
 

@@ -29,6 +29,8 @@ Nie jest wymagane tworzenie kombinacji. Użyj `auto` lub wariantu `auto/` bezpo�
 
 Warianty wagowe zachowują lepkość LKGP, więc `fast` i `cheap` wyrażają preferencje, a nie gwarantują najniższe opóźnienia lub cenę na każde żądanie. `auto/chaos` wykonuje wiele wywołań upstream. `auto/thrifty` może korzystać z płatnej przepustowości; powrót do limitu planu zależy od odnowienia uprawnień i czasu odnowienia połączenia, a nie tylko od czasu resetowania. Zobacz [Routing w oparciu o subskrypcję](./SUBSCRIPTION_LADDER.md).
 
+Claude Code ma własną kolejność na zwykłym `auto`: Claude Sonnet podejmuje maksymalnie dwie próby, drugą na innym koncie, jeśli takie istnieje, a następnie żądanie jest kontynuowane w zwykłej kolejności, zaczynając od innego dostawcy, jeśli ten pasuje do żądania. Model Sonnet, który jest za mały na żądanie lub nie potrafi odczytać jego obrazów, nie jest brany pod uwagę jako pierwszy. Rozmowa zachowuje ten sam model Sonnetu podczas odpowiadania. Wybieranie A** Domyślny wariant automatyczny** inny niż „Ostatni znany dobry dostawca” (Ustawienia → Routing) wyłącza tę opcję, ale to ustawienie domyślne dotyczy zwykłego `auto` od każdego klienta. Pozostali klienci i trasy `auto/…` zachowują porządek. Kiedy Vision Bridge przenosi żądanie obrazu do modelu wizyjnego, to nadal jest najważniejsze.
+
 ### Kategoria × Skład poziomów (`auto/<category>:<tier>`)
 
 Sufiksy w stylu OpenRouter są oddzielne** jaka trasa** (kategoria) od** jak to zoptymalizować** (tier), dzięki czemu można je dowolnie komponować (#4235 Phase B, `open-sse/services/autoCombo/suffixComposition.ts`):
@@ -44,9 +46,9 @@ Sufiksy w stylu OpenRouter są oddzielne** jaka trasa** (kategoria) od** jak to 
 | `auto/vision`          | modele zapewniające widoczność i obciążone na pierwszym miejscu          |
 | `auto/multimodal:free` | modele obsługujące multimodalność, tylko poziom bezpłatny                |
 
-Wszelkie ważne `auto/<category>[:<tier>]` są rozwiązywane na żądanie; wybrany podzbiór jest reklamowany w `/v1/models` i panelu kontrolnym (`AUTO_SUFFIX_VARIANTS` w `open-sse/services/autoCombo/builtinCatalog.ts`). Category/tier filtrowanie jest** domyślnie zamknięte w trybie awaryjnym** : jeśli żaden odpowiedni model nie pasuje, wirtualna kombinacja ma pustą pulę, a mechanizm rozpoznawania czatu zwraca HTTP 503 (`src/sse/handlers/chatHelpers.ts`). Filtr to `narrowPoolByCategoryTier` w `open-sse/services/autoCombo/virtualFactory.ts`.
+Wszelkie ważne `auto/<category>[:<tier>]` są rozwiązywane na żądanie; wybrany podzbiór jest reklamowany w `/v1/models` i panelu kontrolnym (`AUTO_SUFFIX_VARIANTS` w `open-sse/services/autoCombo/builtinCatalog.ts`). Category/tier filtrowanie jest** domyślnie zamknięte w trybie awaryjnym** : jeśli żaden kwalifikujący się model nie pasuje, trasa zostanie [odrzucona z HTTP 503](#when-an-auto-route-is-refused-http-503). Filtr to `narrowPoolByCategoryTier` w `open-sse/services/autoCombo/virtualFactory.ts`.
 
-`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` przywraca starszą wersję rezerwową category/tier do pełnej puli, gdy filtr nie pasuje do niczego; może to odrzucić żądany poziom lub ograniczenie możliwości. Filtry rodziny modeli nigdy nie korzystają z tej rezerwy, a routing wyłącznie w ramach subskrypcji nadal wymaga zweryfikowanej pojemności uwzględnionej w planie.
+`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` przywraca starszą wersję rezerwową category/tier do pełnej puli, gdy filtr nie pasuje do niczego; może to odrzucić żądany poziom lub ograniczenie możliwości. Filtry rodziny modeli nigdy nie korzystają z tej opcji awaryjnej, routing obejmujący wyłącznie subskrypcję nadal wymaga zweryfikowanej przepustowości uwzględnionej w planie, a trasa zamknięta przez ustawienie operatora lub przez wykluczenie klucza API z konta pozostaje zamknięta.
 
 > **Inteligencja modelu na żywo:** automatyczne wyznaczanie trasy jest informowane na żywo** Arena ELO** rankingi +** modele.dev** dane poziomu, gdy flaga `ARENA_ELO_SYNC_ENABLED` jest włączona (w przeciwnym razie następuje powrót do statycznej mapy kondycji).
 
@@ -73,6 +75,8 @@ model: "auto/cheap"           # favor lower catalog cost
 5. Buduje** wirtualne połączenie** w pamięci (nie przechowywane w DB)
 6. Trasy wykorzystujące strategię + LKGP profilu wagowego wybranego wariantu
 
+Znane modele OpenRouter z możliwością wywołania narzędzia (ScaleDown Toolcall i Toolcall Fast) są wykluczone z automatycznie wykrywanych kandydatów, w tym z katalogu zastępczego: nie mogą wygenerować ostatecznej odpowiedzi tekstowej. Żądania modeli bezpośrednich i jawnie skonfigurowane elementy docelowe kombinacji pozostają dostępne.
+
 **Kluczowe właściwości:**
 
 - ✅** Zawsze włączone:** Bez przełączania, bez tworzenia kombinacji, bez konieczności konfiguracji
@@ -81,15 +85,46 @@ model: "auto/cheap"           # favor lower catalog cost
 - ✅** Obsługa wielu kont:** Logiczni kandydaci provider/model zachowują kwalifikujące się listy dozwolonych kont
 - ✅** Nie jest wymagana zapisana kombinacja:** Konfiguracja wirtualna pozostaje w pamięci; normalne metryki routingu i stan środowiska wykonawczego mogą nadal się utrzymywać
 
+### Gdy odrzucono trasę `auto` (HTTP 503)
+
+Niektóre trasy `auto` są** Zamknięte** : gdy nikt nie może ich obsłużyć, OmniRoute odpowiada HTTP 503 zamiast wypełniać trasę z reszty aktywnego katalogu. Żądanie nie dociera do żadnego dostawcy, a globalny model awaryjny również na nie nie odpowiada. Pusta trasa zostaje zamknięta, gdy:
+
+- filtruje według rodziny modeli (`auto/glm`), możliwości (`auto/vision`) lub poziomu `free`/`pro` (`auto/coding:free`) lub jest to `auto/subscription`;
+- ustawienie operatora decyduje, kto może służyć: `freeAccessPolicy: "strict"` zawsze to robi, `hidePaidModels`, lista widoczności modelu i `excludeTosAvoid` robią, gdy pomijają model połączonego konta, nawet takiego, które jest wstrzymane lub pominięte przez `auto` ;
+- klucz API wyklucza konto na tym kanale (patrz następna sekcja).
+
+Każda inna pusta trasa nadal rozszerza się na aktywne połączenia.
+
+Gdy tylko odczyt brakującego limitu pozostawia zamkniętą trasę pustą, żądanie najpierw pyta o limit, odnawiając wygasłe logowanie konta, jeśli zajdzie taka potrzeba. Czeka do 2,5 sekundy, po czym ponownie sprawdza trasę, zanim zostanie odrzucona.
+
+Trasa zamknięta tylko ustawieniem lub kluczem, bez własnego filtra, również czeka na powrót zablokowanego modelu (domyślnie do 90 sekund, ale tylko na blokady [, na które czeka kombinacja](../architecture/RESILIENCE_GUIDE.md#combo-cooldown-aware-retry) ). Blokada pozostawiona przez 429 od dostawcy bez ograniczeń dla modelu w OmniRoute (na przykład OpenAI lub Mistral) nie jest jednym z nich. W przypadku takiej blokady i wstrzymanego konta odmowa jest natychmiastowa i niesie ze sobą czas pozostały do jej odblokowania.
+
+W wiadomości podana jest przyczyna bez podawania nazw kont. Powód dotyczy tylko kont, z których może korzystać klucz:
+
+| Powód                                                          | Co pomaga                                                                                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Pozostała kwota nie jest jeszcze znana                         | Spróbuj ponownie wkrótce; jeśli tak się stanie, zaloguj się ponownie na konto                                                  |
+| Pasujące konta są wstrzymane                                   | Spróbuj ponownie po zakończeniu pauzy                                                                                          |
+| Na pasujących kontach nie ma już żadnego limitu                | Spróbuj ponownie po resecie                                                                                                    |
+| Połączone konta należą do dostawców oznaczonych ToS „unikaj”   | Włącz opcję „Uwzględnij dostawców oznaczonych ToS: unikaj automatycznie” na stronie Kombinacje lub bezpośrednio poproś o model |
+| Aktualne ustawienia routingu lub klucz nie pozostawiają nikogo | Zmień je lub podłącz inne konto                                                                                                |
+| Żaden podłączony dostawca nie pasuje                           | Połącz jeden lub użyj innej trasy                                                                                              |
+
+Gdy znane jest oczekiwanie, odpowiedź niesie `Retry-After`. `x-should-retry: false` mówi klientowi, aby nie powtarzał żądania, ponieważ czas oczekiwania jest nieznany lub dłuższy niż 60 sekund. Oczekujące żądanie przesyłania strumieniowego mogło już mieć otwarte połączenie: otrzymuje tę samą przyczynę co zdarzenie błędu, ale bez tych nagłówków.
+
+Modelowy alias trasy `auto` otrzymuje taką samą odmowę, takie samo oczekiwanie na limit i te same wykluczone konta. Można od razu odmówić, jeżeli sama trasa oczekiwałaby na zablokowany model.
+
+Krok przechowywanej kombinacji nie jest odrzucany: gdy jego trasa jest pusta, odpowiada następny krok, a jeśli żaden krok nie może tego zrobić, globalny model awaryjny nadal może. Zwykły krok `auto` najpierw czeka na limit; krok `auto/…` nie. Konta, które klucz wykluczono z trasy, pozostają poza nią również jako krok i jako globalny model awaryjny.
+
 ### Kontrola kandydatów na klucz (#7819, poziom 1 + 2)
 
 `GET /v1/auto-combo/{channel}/candidates` (`{channel}` = przyrostek po `auto/` lub dosłowne `auto` dla kanału podstawowego) to** tylko do odczytu** punkt końcowy, który wyświetla aktualną pulę kandydatów kanału `auto/*` ozdobioną osiągalnością na żywo, ponownie wykorzystując istniejące odczyty odporności (nigdy surowy wyłącznik `state`):
 
 - wyłącznik automatyczny dostawcy — `getCircuitBreaker(provider).getStatus()` / `.canExecute()`
-- odnowienie połączenia — `rateLimitedUntil` / `testStatus` w rozwiązanym wierszu `provider_connections`
+- cooldown połączenia — `rateLimitedUntil` / `testStatus` na rozwiązanym wierszu `provider_connections` (status `unavailable` może przetrwać pauzę o około minutę, podczas gdy trasy korzystają już z konta)
 - blokada modelu — `isModelLocked(provider, connectionId, model)`
 
-Każdy kandydat nosi także flagę `excluded` tego klucza API. Wykluczenia są przechowywane dla poszczególnych kluczy API (tabela `auto_candidate_overrides`, migracja `128`). — OmniRoute jest jednodzierżawcą bez tabeli `users`, zatem `apiKeyId` jest najbliższą rzeczywistą tożsamością dzwoniącego — i jest egzekwowane w wąskim punkcie puli kandydatów w `open-sse/services/autoCombo/virtualFactory.ts` poprzez czyste, testowane jednostkowo `filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`). Filtr jest** otwieranie awaryjne** : nieustawiony apiKeyId/channel lub błąd wyszukiwania DB pozostawiają pulę niefiltrowaną, więc operator bez skonfigurowanych przesłonięć widzi bajt routingu identyczny jak przed tą funkcją.
+Każdy kandydat nosi także flagę `excluded` tego klucza API. Wykluczenia są przechowywane dla poszczególnych kluczy API (tabela `auto_candidate_overrides`, migracja `128`). — OmniRoute jest jednodzierżawcą bez tabeli `users`, zatem `apiKeyId` jest najbliższą rzeczywistą tożsamością dzwoniącego — i jest egzekwowane w wąskim punkcie puli kandydatów w `open-sse/services/autoCombo/virtualFactory.ts` poprzez czyste, testowane jednostkowo `filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`). Filtr jest** otwieranie awaryjne** : nieustawiony apiKeyId/channel lub błąd wyszukiwania DB pozostawiają pulę niefiltrowaną, więc operator bez skonfigurowanych przesłonięć widzi bajt routingu identyczny jak przed tą funkcją. Gdy klucz wykluczy konto na kanale, pusta pula pozostanie tam pusta: żądanie zostanie [odrzucone](#when-an-auto-route-is-refused-http-503), zamiast dotrzeć do wykluczonego konta.
 
 **Odroczone do następnego problemu:** wagi poszczególnych kandydatów + jawne porządkowanie (poziom 3 — zasila istniejące ścieżki strategii weighted/priority ) i przypinanie określonej strategii `combo.ts` na kanał `auto/*` (poziom 4). Zobacz plan #7819, aby uzyskać otwarte pytanie, czy zastąpienia powinny pozostać dla klucza API, czy też stać się globalne, biorąc pod uwagę model z jedną dzierżawą.
 
@@ -297,7 +332,7 @@ Obsługuje silnik combo OmniRoute** 22 strategie routingu** (zadeklarowane w `sr
 
 ⭐ = Nowość w wersji 3.8.0 · 🧬 = Nowość w wersji 3.8.36
 
-Strategia `jev` wykonuje płatne połączenia TypeSafe tylko wtedy, gdy włączone jest `COMBO_JEV_STRATEGY_ENABLED`. Sam przechowywany klucz TypeSafe tego nie umożliwia. Gdy flaga jest wyłączona, kombinacja utrzymuje kolejność operatora bez wykonywania tego wywołania (`open-sse/services/combo/jevAsk.ts`).
+Strategia `jev` wykonuje płatne połączenia TypeSafe tylko wtedy, gdy włączone jest `COMBO_JEV_STRATEGY_ENABLED`. Sam przechowywany klucz TypeSafe tego nie umożliwia. Gdy flaga jest wyłączona, kombinacja utrzymuje kolejność operatora bez wykonywania tego wywołania (`open-sse/services/combo/jevAsk.ts`). Kiedy OmniRoute nie znajdzie żadnego tekstu użytkownika do wysłania, kombinacja również utrzymuje tę kolejność bez wywoływania. Odczytuje tylko `messages`, `input` i `prompt`, więc obejmuje to wyszukiwanie, pobieranie strony, zmianę rankingu, żądanie osadzenia, którego `input` jest listą oraz obraz w rozmowie bez tekstu.
 
 ### Kolejność priorytetowa i zgodność żądań
 
@@ -312,14 +347,15 @@ Opcja zmienia jedynie kolejność. Nigdy nie podnosi `max_tokens` klienta, więc
 - Żądanie w formacie OpenAI trafia do obiektu docelowego w formacie Claude z budżetem na myślenie numeryczne. Tłumacz dodaje ten budżet do `max_tokens` aż do pułapu celu (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` jest ustawione powyżej żądanej wartości. OmniRoute następnie podnosi `max_tokens` na tę podłogę, aż do sufitu celu.
 
-Zmiany ograniczają cztery rzeczy:
+Pięć rzeczy ogranicza zmianę:
 
 - Cel ustawiony na awans tylko w przypadku wyczerpania limitu pozostaje na swoim miejscu i żaden późniejszy cel nie może go wyprzedzić.
 - W kombinacji `weighted` cel, którego krok ma wagę `0` nigdy nie porusza się do przodu. Pozostaje rozwiązaniem awaryjnym.
 - Cel z nieznanym oknem kontekstowym nigdy nie przechodzi obok okna, o którym wiadomo, że pasuje.
+- Żaden cel nie przemieszcza się z jednej grupy kontekstowej do drugiej. Kiedy szacuje się, że żądanie przekracza znany limit kontekstu celu, pasujące cele z przechowywanym zastąpieniem kontekstu tworzą grupę, która wyprzedza obiekty korzystające wyłącznie z katalogu, nawet jeśli nie ma już miejsca na dane wyjściowe. `priority` i `auto` dzielą grupy tylko wtedy, gdy oszacowanie przekracza ręczne nadpisanie kontekstu, ale nie więcej niż pięciokrotność (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` utrzymuje zapisaną kolejność.
 
-Opcja nie ma wpływu na kombinacje `round-robin`, `jev`, `fusion` i `pipeline`. Nie zmienia także kolejności wpisów kombinacji, która uruchamia zagnieżdżoną kombinację z `nestedComboMode: "execute"`; zagnieżdżona kombinacja ma własne ustawienia. W strategiach takich jak `cost-optimized`, `least-used` i `random` powinowactwo pamięci podręcznej podpowiedzi działa później i może ponownie zmienić kolejność celów.
+Opcja nie ma wpływu na kombinacje `round-robin`, `jev`, `fusion` i `pipeline`. Nie zmienia także kolejności wpisów kombinacji, która uruchamia zagnieżdżoną kombinację z `nestedComboMode: "execute"`; zagnieżdżona kombinacja ma własne ustawienia. W strategiach takich jak `cost-optimized`, `least-used` i `random` powinowactwo pamięci podręcznej podpowiedzi działa później i może ponownie zmienić kolejność celów. W `context-relay` dzieje się to tylko wtedy, gdy klient wysyła `prompt_cache_key`, na najwyższym poziomie lub w `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Oddzielnie, jeśli włączona jest funkcja `evalRouting`, odpowiednie wyniki ostatniej oceny mogą zmienić kolejność elementów docelowych przed uruchomieniem filtra zgodności.
 
@@ -356,7 +392,7 @@ Są to serializowane budżety znaków JSON wybrane przez operatora, a nie okna k
 
 W przypadku kontynuacji wyników narzędzia, OmniRoute zatrzymuje również wykonywanie, gdy dwie kolejne ukończone rundy powtarzają to samo wywołanie narzędzia z niezmienionymi wynikami lub gdy każdy wyraźnie zaznaczony wynik w dwóch kolejnych rundach zakończył się niepowodzeniem. Zmienione wyniki umożliwiają powtarzanie połączeń (na przykład odpytywanie). Strażnik resetuje się na nowe żądanie użytkownika, grupuje połączenia równoległe w jedną rundę i obsługuje Anthropic, zakończenia czatu, odpowiedzi i historie Gemini. Planista otrzymuje powód i jest właścicielem ostatecznej odpowiedzi, nawet jeśli poprosi o kolejną rundę narzędzi.
 
-Dodatkowe modele po drugim celu są zamawiane jako kopie zapasowe wykonawców. Nieudana odpowiedź HTTP lub wyjątek transportu przechodzi do następnego modułu wykonującego, niosąc tę samą decyzję planisty i natywne narzędzia, ale własny krok tego modułu wykonującego wyświetla monit i rozwiązuje połączenie. Pierwsza pomyślna odpowiedź jest zwracana bez zmian, łącznie z przesyłaniem strumieniowym SSE ; W tym miejscu nie można ponowić próby niepowodzenia po pomyślnym rozpoczęciu transmisji. Jeśli wszystkie moduły wykonujące zawiodą, zwracany jest ostatni błąd. Klient przerywa, przestaje wysyłać.
+Dodatkowe modele po drugim celu są zamawiane jako kopie zapasowe wykonawców. Nieudana odpowiedź HTTP lub wyjątek transportu przechodzi do następnego modułu wykonującego, niosąc tę samą decyzję planisty i natywne narzędzia, ale własny krok tego modułu wykonującego wyświetla monit i rozwiązuje połączenie. Pierwsza pomyślna odpowiedź jest zwracana bez zmian, łącznie z przesyłaniem strumieniowym SSE ; W tym miejscu nie można ponowić próby niepowodzenia po pomyślnym rozpoczęciu transmisji. Jeśli wszystkie moduły wykonujące zawiodą, zwracany jest ostatni błąd. Klient przerywa, zatrzymuje wysyłkę.
 
 ```json
 {
@@ -386,7 +422,7 @@ Domyślnie kombinacja zatwierdza cel przesyłania strumieniowego w momencie, gdy
 
 - Potrzebuje flagi funkcji `COMBO_REASONING_HOLDBACK_ENABLED` (domyślnie** wyłączony** ) i `retainReasoningBeforeAnswer: true` w kombinacjach** własny** konfiguracja Ustawienia domyślne → Combo nigdy tego nie przyznają.
 - Zakres: przesyłane strumieniowo żądanie zakończenia czatu z jednym wyborem, z historią w postaci zwykłego tekstu (bez narzędzi, wyników narzędzi i multimediów), bez powiązanej sesji lub przypiętego modelu i wysyłania sekwencyjnego (bez zabezpieczenia, bez chronionego celu priorytetowego). Wszystko inne utrzymuje dzisiejsze zachowanie. Działa wewnątrz pierwszej bramki wyjściowej dla każdego celu, więc potrzebuje również limitu czasu dla każdego celu powyżej `0`: przy wyłączonym limitze czasu wstrzymanie nie jest stosowane (strumienie rozumowania jak zwykle), a biegacz rejestruje ostrzeżenie, które podaje nazwę celu.
-- Podczas gdy cel wysyła tylko uzasadnienie, zdarzenia związane z rolą lub komentarze, strumień jest wstrzymywany. Pierwszy token odpowiedzi, wywołanie narzędzia, odmowa, powód zakończenia lub nierozpoznana ramka powodują jego zatwierdzenie, a każdy przechowywany bajt dociera do klienta raz, w odpowiedniej kolejności. Najwyżej** 64 KiB** zostanie utrzymany, a pozostały budżet pierwszego produktu docelowego nadal obowiązuje.
+- Podczas gdy cel wysyła jedynie uzasadnienie, zdarzenia związane z rolą lub komentarze, strumień jest wstrzymywany. Pierwszy token odpowiedzi, wywołanie narzędzia, odmowa, powód zakończenia lub nierozpoznana ramka powodują jego zatwierdzenie, a każdy przechowywany bajt dociera do klienta raz, w odpowiedniej kolejności. Najwyżej** 64 KiB** zostanie utrzymany, a pozostały budżet pierwszego produktu docelowego nadal obowiązuje.
 - Jeśli cel zostanie odcięty, przekroczy limit czasu podczas rozumowania, kombinacja przejdzie do następnego celu. To samo dzieje się, gdy tura zamyka się na limicie wyjściowym (`finish_reason` `length` lub surowy `max_tokens`) tylko po rozumowaniu: nic z tego celu nie dociera do klienta, a gdy żaden późniejszy cel nie odpowie, kombinacja zwraca zagregowany błąd `502`. Tylko przerwa lub przekroczenie limitu czasu pozostawia wersję roboczą; przepełnienie, a limit wyjściowy nigdy nie jest przesyłany dalej. Wersja robocza jest przekazywana tylko do miejsca docelowego, którego dostawca jest wymieniony w `reasoningCheckpointProviders` kombinacji, cytowany jako niezaufane dane JSON w wiodącym komunikacie systemowym ze zredagowanymi ciągami znaków w kształcie poświadczeń. Cel, którego nie ma na liście, lub żądanie, które mogłoby wywołać narzędzia, otrzymuje oryginalną treść. Podpisane, zaszyfrowane lub ukryte uzasadnienie nigdy nie jest częścią wersji roboczej.
 - Wersja robocza jest przechowywana w pamięci wyłącznie na żądanie. Nigdy nie jest rejestrowany, a wysyłka, która go przekazuje, jest obsługiwana jak żądanie braku dziennika: brak dziennika połączeń, przechwytywania potoku lub zatrzymywania ładunku żądania nie powoduje zatrzymania treści, która go przenosi (liczniki użycia i wyniki są nadal rejestrowane).
 
@@ -518,9 +554,11 @@ Konstruktor kandydatów ponownie wykorzystuje zdekodowane, zsynchronizowane i ni
 - **Tryb incydentu**: >50% w stanie OPEN → wyłączenie eksploracji, maksymalizacja stabilności
 - **Odzyskiwanie po okresie wyciszenia**: Po wykluczeniu pierwsze żądanie jest „próbne” i ma skrócony limit czasu
 
-## Eksploracja metodą bandytową
+## Eksploracja Bandytów
 
-5% żądań (wartość konfigurowalna) jest kierowanych do losowych dostawców w celu eksploracji. Funkcja jest wyłączona w trybie incydentu.
+5% żądań (konfigurowalnych) jest kierowanych do losowych dostawców w celu eksploracji. Wyłączone w trybie incydentalnym.
+
+Rozmowa, która ma już użyteczne konto, nie bierze udziału w losowaniach losowych: ani eksploracja, ani rotacja między bliskimi wynikami nie przesuwa jej, ponieważ ruch kosztuje pamięć podręczną monitów wyższego szczebla. Zmienia model, gdy wynik innego kandydata jest co najmniej o 0,1 wyższy lub gdy jego konto jest wstrzymane, przekracza limit lub znajduje się poza listą kluczy API. Nowe rozmowy nadal mają miejsce, podobnie jak każde żądanie, gdy `disableSessionStickiness` jest włączone. Dotyczy to routerów `rules` i `score`.
 
 ## API
 
@@ -552,7 +590,7 @@ curl -X POST http://localhost:20128/api/combos \
 Trwałe kombinacje `strategy: "auto"` mogą ustawić `config.routerStrategy` (lub starsze `config.auto.routerStrategy`) na jedno z:
 
 - `rules` — domyślna punktacja ważona
-- `score` — wybiera najwyższy skonfigurowany wynik ważony. Dokładne powiązania zachowują skonfigurowaną kolejność kandydatów; istniejące próbki `explorationRate` z pełnej puli rankingowej.
+- `score` — wybiera najwyższy skonfigurowany wynik ważony. Dokładne powiązania zachowują skonfigurowaną kolejność kandydatów; istniejące próbki `explorationRate` z pełnej puli rankingowej. Rozmowa w toku pozostaje w swoim modelu, chyba że inna uzyska co najmniej 0,1 wyższy wynik.
 - `cost` / `eco` — najtańszy zdrowy dostawca
 - `latency` / `fast` — najniższe opóźnienie p95 z karą za niezawodność
 - `sla-aware` / `sla` — preferuje kandydatów, którzy spełniają wymagania dotyczące opóźnienia p95, współczynnika błędów i opcjonalnego kosztu SLOs
@@ -652,7 +690,7 @@ Ocenia każdego kandydata pod kątem tego, jak dobrze spełnia skonfigurowaną p
 | Ocena kosztów     | 10%  | `threshold / max(value, ε)` lub odwrotnie znormalizowany |
 | Ocena stabilności | 5%   | odwrotne znormalizowane opóźnienie stddev                |
 
-Kiedy `hardConstraints: true`, kandydaci są sortowani głównie według** wynik naruszenia** (o ile przekraczają dowolny SLO), a następnie punktację złożoną. W przeciwnym razie jest to po prostu wynik złożony.
+Kiedy `hardConstraints: true`, kandydaci są sortowani głównie według** wynik naruszenia** (o ile przekraczają dowolny SLO), a następnie za pomocą wyniku złożonego. W przeciwnym razie jest to po prostu wynik złożony.
 
 ```ts
 class SLAStrategyImpl implements RouterStrategy {
@@ -744,7 +782,7 @@ Każda powyższa strategia klasyfikuje kandydatów na podstawie własnej telemet
 
 Co pozostawia pole: tekst ostatniej wiadomości użytkownika (pierwsze 16 tys. znaków), identyfikatory modeli kandydatów i znacznik kanału `source: "omniroute"`. Brak podpowiedzi systemowych, historii, narzędzi i nagłówków.
 
-Zachowanie w przypadku awarii jest typu „fail-open”: przekroczenie limitu czasu (domyślnie 2000 ms), non-2xx, nieosiągalny host, zniekształcona odpowiedź lub wybór spoza puli zostaje rozstrzygnięty w decyzji `rules`, a przyczyna jest poprzedzona `NadirStrategy: fallback (…)`. Po nieudanym wywołaniu strategia pomija sieć na 30 s, więc awaria kosztuje jeden limit czasu na 30 s, a nie jeden na żądanie; po 401, 402 lub 403 (zły klucz lub puste saldo) czeka 5 minut. Zdarzenia routingu zgłaszają `strategy: "nadir"` tylko wtedy, gdy Nadir faktycznie dokonał wyboru.
+Zachowanie w przypadku awarii jest typu „fail-open”: przekroczenie limitu czasu (domyślnie 2000 ms), non-2xx, nieosiągalny host, zniekształcona odpowiedź lub wybór spoza puli zostaje rozstrzygnięty w decyzji `rules`, a przyczyna jest poprzedzona `NadirStrategy: fallback (…)`. Po nieudanym wywołaniu strategia pomija sieć na 30 s, więc awaria kosztuje jeden limit czasu na 30 s, a nie jeden na żądanie; po 401, 402 lub 403 (zły klucz lub puste saldo) czeka 5 minut. Zdarzenia routingu zgłaszają `strategy: "nadir"` tylko wtedy, gdy Nadir rzeczywiście dokonał wyboru.
 
 **Kiedy używać** : ruch o różnym stopniu trudności w puli obejmującej poziomy modeli (model mały, średni i frontierowy), gdzie koszt, który chcesz obniżyć, to zawsze granica.
 
@@ -758,7 +796,7 @@ Zachowanie w przypadku awarii jest typu „fail-open”: przekroczenie limitu cz
 
 | `decider`     | Kto odpowiada                                                                                                                   | Wymagania                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `systemone`   | TypeSafe System One (`POST https://api.typesafe.ai/v1/systemone`), model domyślny `jev-latest`                                  | połączenie `typesafe` lub klucz env            |
+| `systemone`   | TypeSafe System One (`POST https://api.typesafe.ai/v1/systemone`), domyślny model `jev-latest`                                  | połączenie `typesafe` lub klucz env            |
 | `http`        | Twój własny moduł decyzyjny w `baseUrl`: `wire: "systemone"` (`{baseUrl}/v1/systemone`) lub `"openai-chat"` (zakończenia czatu) | `baseUrl` + `model`; klucz opcjonalny          |
 | `combo-model` | jeden z modeli dostawców, powołany w procesie, jak sędzia ds. fuzji                                                             | `model` jako `provider/model` (bez kombinacji) |
 
@@ -792,7 +830,7 @@ Pola (sprawdzane przez ścisły schemat przy zapisywaniu i ponownie w momencie �
 - `minConfidence` — 0–1; odpowiedź o niższym poziomie pewności wraca do `rules` (decydent, który zgłasza brak pewności, liczy się jako 0).
 - `descriptions` — do 50 wpisów (klucz do 300, tekst do 1000 znaków), kodowanych według identyfikatora modelu lub `provider/model`; nieustawione wpisy otrzymują wygenerowany opis rangi kosztów.
 
-**Flaga.** `COMBO_DECISION_ROUTER_ENABLED` (domyślnie `false`) bramuje każdego decydenta. Gdy jest wyłączone, kombinacja `decision` nie odczytuje żadnych danych uwierzytelniających, nie wykonuje żadnych połączeń i nie trasuje za pomocą `rules`; dziennik mówi `fallback (disabled)`. Sam przechowywany klucz nigdy go nie włącza. Na kombinacje bez bloku decyzyjnego nie ma to żadnego wpływu.
+**Flaga.** `COMBO_DECISION_ROUTER_ENABLED` (domyślnie `false`) bramkuje każdego decydenta. Gdy jest wyłączone, kombinacja `decision` nie odczytuje żadnych danych uwierzytelniających, nie wykonuje żadnych połączeń i nie trasuje za pomocą `rules`; dziennik mówi `fallback (disabled)`. Sam przechowywany klucz nigdy go nie włącza. Na kombinacje bez bloku decyzyjnego nie ma to żadnego wpływu.
 
 **Co opuszcza pudełko.** Tylko tekst ostatniej wiadomości użytkownika (do 8000 znaków; chat/Claude `messages` lub Odpowiedzi `input`) oraz menu identyfikatorów modeli wraz z ich opisami. Nigdy monit systemowy, odpowiedzi `instructions`, narzędzia, historia, nagłówki lub dane konta. Połączenia sieciowe przechodzą przez ochronę wychodzącą dostawcy bez ponownych prób, bez przekierowań i z limitem odpowiedzi wynoszącym 64 KB. Wywołanie `combo-model` nie jest przesyłane strumieniowo, nie wymaga narzędzi, `temperature: 0` i ma budżet 256 tokenów; decyzja rozpoczęta w ramach wezwania do podjęcia decyzji zostaje odrzucona.
 

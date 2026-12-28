@@ -70,58 +70,52 @@ OmniRoute/
 
 ---
 
-## 3. `src/` — Feidhmchlár Next.js
+## 3. `src/` — Next.js Iarratas
 
 ```
 src/
-├── app/                  Leathanaigh App Router + bealaí API
-├── lib/                  Leabharlanna lárnacha (DB, fíordheimhniú, OAuth, scileanna, cuimhne, …)
-├── domain/               Sraith ghlan fearainn (polasaí, cúltaca, costas, glasáil amach, …)
-├── server/               Modúil don fhreastalaí amháin (údarú, cors, fíordheimhniú)
-├── shared/               Cineálacha, tairisigh, bailíochtú, conarthaí, fóntais (sábháilte trasna teorainneacha)
-├── mitm/                 Cúntóirí seachfhreastalaí fear-i-lár don chomhtháthú CLI
-├── models/               Meiteashonraí / ailiasú samhlacha áitiúla
-├── sse/                  Láimhseálaithe SSE leagáide atá fós faoi src/ (ní faoi open-sse/)
-├── store/                Stórais staide ar thaobh an chliaint
-├── middleware/           Fóntais lár-earraí ar leibhéal an bhealaigh (ní lár-earraí domhanda Next.js)
-├── scripts/              Scripteanna sa chrann is féidir le cód an fheidhmchláir a iompórtáil
-├── types/                Cineálacha TS comhthimpeallacha agus comhroinnte
-├── i18n/                 Bearta locale
-├── instrumentation.ts    Hook ionstraimíochta Next.js
+├── app/                  App Router pages + API routes
+├── lib/                  Core libraries (DB, auth, OAuth, skills, memory, …)
+├── domain/               Pure domain layer (policy, fallback, cost, lockout, …)
+├── server/               Server-only modules (authz, cors, auth)
+├── shared/               Types, constants, validation, contracts, utils (cross-boundary safe)
+├── mitm/                 Man-in-the-middle proxy helpers for CLI integration
+├── models/               Local model metadata / aliasing
+├── sse/                  Legacy SSE handlers that still live under src/ (not open-sse/)
+├── store/                Client-side state stores
+├── middleware/           Route-level middleware utilities (not Next.js global middleware)
+├── scripts/              In-tree scripts importable by app code
+├── types/                Ambient and shared TS types
+├── i18n/                 Locale bundles
+├── instrumentation.ts    Next.js instrumentation hook
 ├── instrumentation-node.ts
-└── proxy.ts              Cúntóir tosaithe seachfhreastalaí barrleibhéil
+└── proxy.ts              Top-level proxy bootstrap helper
 ```
 
-### 3.1 `src/app/` — App Router
+### 3.1 `src/app/` — App Ródaire
 
-Nochtann an App Router an comhéadan úsáideora don deais agus an API HTTP poiblí/bhainistíochta araon.  
-Níl **aon lár-earraí domhanda** ann — déantar an tascradh de réir an bhealaigh.
+Nochtann an Ródaire Feidhmchláir an painéal UI agus an public/management HTTP API. Tá** gan lárearraí domhanda** Déantar tascradh — in aghaidh an bhealaigh.
 
-Deighleoga barrleibhéil faoi `src/app/`:
+Míreanna barrleibhéil faoi `src/app/`:
 
-| Path                                                                          | Purpose                                                       |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `api/`                                                                        | Gach bealach API HTTP (féach an miondealú thíos)              |
-| `a2a/`                                                                        | Críochphointe A2A JSON-RPC 2.0 (`POST /a2a`)                  |
-| `.well-known/agent.json/`                                                     | Doiciméad aimsithe Chárta Gníomhaire A2A                      |
-| `(dashboard)/`                                                                | Comhéadan úsáideora an deais (grúpa bealaigh, gan réimír URL) |
-| `auth/`, `login/`, `forgot-password/`, `callback/`                            | Sreafaí fíordheimhnithe                                       |
-| `landing/`                                                                    | Leathanach margaíochta/tuirlingthe                            |
-| `docs/`                                                                       | Amharcóir doiciméadúcháin API leabaithe                       |
-| `status/`, `maintenance/`, `offline/`                                         | Leathanaigh oibríochtúla                                      |
-| `privacy/`, `terms/`                                                          | Leathanaigh dlí                                               |
-| `400/`, `401/`, `403/`, `408/`, `429/`, `500/`, `502/`, `503/`                | Leathanaigh earráide statacha                                 |
-| `error.tsx`, `global-error.tsx`, `not-found.tsx`, `forbidden/`, `loading.tsx` | Teorainneacha earráide/lódála an chreata                      |
-| `layout.tsx`, `page.tsx`, `globals.css`, `manifest.ts`                        | Blaosc fhréimhe                                               |
+| Conair                                                                        | Cuspóir                                       |
+| ----------------------------------------------------------------------------- | --------------------------------------------- |
+| `api/`                                                                        | Gach bealach HTTP API (féach miondealú thíos) |
+| `a2a/`                                                                        | A2A JSON-RPC 2.0 (`POST /a2a`)                |
+| `.well-known/agent.json/`                                                     | A2A doiciméad fionnachtana Cárta Gníomhaire   |
+| `(dashboard)/`                                                                | Deais UI (grúpa bealaigh, gan réimír URL )    |
+| `auth/`, `login/`, `forgot-password/`, `callback/`                            | Sreabhann Údar                                |
+| `landing/`                                                                    | leathanach Marketing/landing                  |
+| `docs/`                                                                       | Amharcóir docs API leabaithe                  |
+| `status/`, `maintenance/`, `offline/`                                         | Leathanaigh oibriúcháin                       |
+| `privacy/`, `terms/`                                                          | Leathanaigh dlí                               |
+| `400/`, `401/`, `403/`, `408/`, `429/`, `500/`, `502/`, `503/`                | Leathanaigh earráide statacha                 |
+| `error.tsx`, `global-error.tsx`, `not-found.tsx`, `forbidden/`, `loading.tsx` | Creat error/loading teorainneacha             |
+| `layout.tsx`, `page.tsx`, `globals.css`, `manifest.ts`                        | Blaosc fréimhe                                |
 
-#### 3.1.1 `src/app/(dashboard)/dashboard/` — Leathanaigh an chomhéadain úsáideora
+#### 3.1.1 leathanaigh `src/app/(dashboard)/dashboard/` — UI
 
-`agents`, `analytics`, `api-manager`, `audit`, `auto-combo`, `batch`, `cache`,
-`changelog`, `cli-tools`, `cloud-agents`, `combos`, `compression`, `context`,
-`costs`, `endpoint`, `health`, `limits`, `logs`, `memory`, `onboarding`,
-`playground`, `providers`, `search-tools`, `settings`, `skills`, `system`,
-`translator`, `usage`, `webhooks`, chomh maith leis an bhfréamh `page.tsx`, `HomePageClient.tsx`,
-`BootstrapBanner.tsx`.
+`agents`, `analytics`, `api-manager`, `audit`, `auto-combo`, `batch`, `cache`, `changelog`, `cli-tools`, `cloud-agents`, `combos`, `compression`, `context`, `costs`, `endpoint`, `health`, `limits`, `logs`, `memory`, `onboarding`, `playground`, `providers`, , `search-tools` `system` `settings` `skills`, `translator`, `usage` `webhooks` móide fréamh `page.tsx`, `HomePageClient.tsx`, `BootstrapBanner.tsx`.
 
 #### 3.1.2 `src/app/api/` — Grúpaí API barrleibhéil
 
@@ -176,144 +170,137 @@ src/app/api/
 ├── token-health/
 ├── translator/
 ├── tunnels/
-├── services/   Bainistíocht seirbhísí leabaithe (9router, cliproxy) — LOCAL_ONLY
+├── services/   Embedded service management (9router, cliproxy) — LOCAL_ONLY
 ├── upstream-proxy/
 ├── usage/
-├── v1/         API poiblí atá comhoiriúnach le OpenAI
-├── v1beta/     Comhoiriúnacht ar stíl Gemini
+├── v1/         OpenAI-compatible public API
+├── v1beta/     Gemini-style compat
 ├── version-manager/
 └── webhooks/
 ```
 
-#### 3.1.2a `src/app/api/services/` — Bainistíocht seirbhísí leabaithe
+#### 3.1.2a `src/app/api/services/` — Bainistíocht Seirbhísí Leabaithe
 
-Bealaí chun 9Router agus CLIProxyAPI a shuiteáil, a thosú, a stopadh agus monatóireacht a dhéanamh orthu.  
-Aicmítear gach cosán mar **LOCAL_ONLY** (loopback amháin, riail dhian #17) toisc gur féidir leo
-`npm install` a ghlaoch agus próisis linbh a sceith.
+Bealaí chun 9Router agus CLIProxyAPI a shuiteáil, a thosú, a stopadh agus monatóireacht a dhéanamh orthu. Tá gach cosán rangaithe**LOCAL_ONLY** (loopback amháin, riail chrua #17) mar is féidir leo próisis `npm install` agus sceith leanaí a agairt.
 
 ```
 src/app/api/services/
 ├── 9router/
-│   ├── _lib.ts             cúntóir getOrInitSupervisor()
-│   ├── install/route.ts    POST — npm install trí execFile
+│   ├── _lib.ts             getOrInitSupervisor() helper
+│   ├── install/route.ts    POST — npm install via execFile
 │   ├── start/route.ts      POST — supervisor.start()
 │   ├── stop/route.ts       POST — supervisor.stop()
 │   ├── restart/route.ts    POST — supervisor.restart()
-│   ├── update/route.ts     POST — leagan níos nuaí a shuiteáil le npm install
-│   ├── rotate-key/route.ts POST — eochair API nua a ghiniúint + atosú
-│   ├── status/route.ts     GET  — stádas beo + DB + meiteashonraí leagain
-│   └── auto-start/route.ts POST — bratach auto_start a scoránú
+│   ├── update/route.ts     POST — npm install newer version
+│   ├── rotate-key/route.ts POST — generate new API key + restart
+│   ├── status/route.ts     GET  — live + DB status + version metadata
+│   └── auto-start/route.ts POST — toggle auto_start flag
 ├── cliproxy/
-│   ├── _lib.ts             cúntóir getOrInitSupervisor()
+│   ├── _lib.ts             getOrInitSupervisor() helper
 │   ├── install/route.ts    POST — npm install
 │   ├── start/route.ts      POST — supervisor.start()
 │   ├── stop/route.ts       POST — supervisor.stop()
 │   ├── restart/route.ts    POST — supervisor.restart()
-│   ├── update/route.ts     POST — leagan níos nuaí a shuiteáil le npm install
-│   ├── status/route.ts     GET  — stádas beo + DB + meiteashonraí leagain
-│   └── auto-start/route.ts POST — bratach auto_start a scoránú
+│   ├── update/route.ts     POST — npm install newer version
+│   ├── status/route.ts     GET  — live + DB status + version metadata
+│   └── auto-start/route.ts POST — toggle auto_start flag
 └── [name]/
-    └── logs/route.ts       GET  — deireadh loga SSE (comhroinnte ag na seirbhísí uile)
+    └── logs/route.ts       GET  — SSE log tail (shared by all services)
 ```
 
-Comhéadan úsáideora comhfhreagrach an deais:
-`src/app/(dashboard)/dashboard/providers/services/` — leathanach dhá chluaisín (CLIProxyAPI + 9Router).
-Seachfhreastalaí droim ar ais do chomhéadan leabaithe 9Router:
-`src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
+Painéal na nIonstraimí comhfhreagrach UI: `src/app/(dashboard)/dashboard/providers/services/` — leathanach dhá chluaisín (CLIProxyAPI + 9Router). Seachfhreastalaí droim ar ais do 9Router leabaithe UI: `src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
 
-Mionscrúdú: `docs/frameworks/EMBEDDED-SERVICES.md`
+Léim dhomhain: `docs/frameworks/EMBEDDED-SERVICES.md`
 
-#### 3.1.3 `src/app/api/v1/` — API poiblí atá comhoiriúnach le OpenAI
+#### 3.1.3 `src/app/api/v1/` — OpenAI-comhoiriúnach API poiblí
 
 ```
 v1/
-├── accounts/[id]/                       cuardach cuntais
-├── agents/tasks/[id]/, agents/tasks/    críochphointí tascanna ar stíl A2A
-├── api/                                 cúntóirí inmheánacha API a nochtar faoi v1/api
+├── accounts/[id]/                       account lookup
+├── agents/tasks/[id]/, agents/tasks/    A2A-flavored task endpoints
+├── api/                                 internal API helpers exposed under v1/api
 ├── audio/{speech, transcriptions}/      TTS + STT
-├── batches/[id]/{cancel}, batches/      API OpenAI Batches
-├── chat/completions/                    Comhlánuithe comhrá (an príomhchríochphointe)
-├── completions/                         Comhlánuithe téacs oidhreachta
-├── embeddings/                          Leabuithe
-├── files/[id]/, files/                  API Comhad
-├── _helpers/                            Cúntóirí comhroinnte ródaithe (gan URL poiblí)
-├── images/{edits, generations}/         Giniúint + eagarthóireacht íomhánna
-├── issues/                              críochphointí cúntóra triáise
-├── management/{proxies}/                ródaithe atá faoi raon bainistíochta laistigh de v1
-├── messages/{count_tokens}/             comhoiriúnacht teachtaireachtaí ar stíl Anthropic
-├── models/                              Liostú samhlacha (`route.ts`, `catalog.ts`)
-├── moderations/                         Modhnóireacht
-├── music/                               Giniúint ceoil
-├── providers/[provider]/                oibríochtaí in aghaidh an tsoláthraí
-├── quotas/{check}                       seiceálacha cuóta
-├── registered-keys/                     riarachán eochracha cláraithe
-├── rerank/                              Athrangú
-├── responses/[...path]/                 API OpenAI Responses (uileghabhálach)
-├── search/                              Cuardach gréasáin
-├── videos/                              Giniúint físeáin
-├── ws/                                  Droichead WebSocket
-└── route.ts                             Láimhseálaí innéacs
+├── batches/[id]/{cancel}, batches/      OpenAI Batches API
+├── chat/completions/                    Chat Completions (the main endpoint)
+├── completions/                         Legacy text completions
+├── embeddings/                          Embeddings
+├── files/[id]/, files/                  Files API
+├── _helpers/                            Shared route helpers (no public URL)
+├── images/{edits, generations}/         Image gen + edit
+├── issues/                              Triage helper endpoints
+├── management/{proxies}/                Management-scoped routes inside v1
+├── messages/{count_tokens}/             Anthropic-style messages compat
+├── models/                              Model listing (`route.ts`, `catalog.ts`)
+├── moderations/                         Moderation
+├── music/                               Music gen
+├── providers/[provider]/                Per-provider operations
+├── quotas/{check}                       Quota probes
+├── registered-keys/                     Registered key admin
+├── rerank/                              Reranking
+├── responses/[...path]/                 OpenAI Responses API (catch-all)
+├── search/                              Web search
+├── videos/                              Video gen
+├── ws/                                  WebSocket bridge
+└── route.ts                             Index handler
 ```
 
-Leanann gach comhad ródaithe an patrún céanna:
+Leanann gach comhad bealaigh an patrún céanna:
 
 ```
-Route → Réamhsheiceáil CORS → Bailíochtú coirp Zod → fíordheimhniú roghnach
-      → Forfheidhmiú beartais eochrach API → tarmligean chuig an láimhseálaí (open-sse)
+Route → CORS preflight → Zod body validation → optional auth
+      → API key policy enforcement → handler delegation (open-sse)
 ```
 
-Is é `v1beta/` an dromchla comhoiriúnachta ar stíl Gemini (timfhilleadh tanaí a aistríonn isteach sa phíblíne chéanna
-`open-sse/handlers/`).
+Is é `v1beta/` an dromchla compat Gemini-stíl (cumhdach tanaí a aistríonn isteach sa phíblíne `open-sse/handlers/` céanna).
 
-### 3.2 `src/lib/` — Leabharlanna lárnacha
+### 3.2 `src/lib/` — Core leabharlann
 
-Iompórtáil sonraí, sioncronú, OAuth, scil, cuimhne agus eile trí na modúil seo i gcónaí. Grúpálann an
-tábla na comhadlanna iarbhír agus na comhaid shuntasacha barrleibhéil.
+Iompórtáil sonraí, sioncronú, OAuth, scil, cuimhne, etc. trí na modúil seo i gcónaí. Déanann an tábla na heolairí iarbhír agus na comhaid ardleibhéil suntasacha a ghrúpáil.
 
-| Modúl             | Cuspóir                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `a2a/`            | Freastalaí prótacail A2A: `taskManager.ts`, `streaming.ts`, `taskExecution.ts`, `routingLogger.ts`, `skills/` (6 scil: anailís costais, tuarascáil sláinte, aimsiú soláthraithe, bainistíocht cuótaí, ródú cliste, liostú cumais)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `acp/`            | Prótacal Rialaithe Gníomhairí: `index.ts`, `manager.ts`, `registry.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `api/`            | Cúntóirí API inmheánacha: `requireManagementAuth.ts`, `requireCliToolsAuth.ts`, `errorResponse.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `auth/`           | `managementPassword.ts` (athshocrú / haisiú pasfhocail)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `batches/`        | Seirbhís API Baisceanna OpenAI (`service.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `catalog/`        | Sioncrónú chatalóg OpenRouter (`openrouterCatalog.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `cloudAgent/`     | Clár na ngníomhairí néil: `api.ts`, `baseAgent.ts`, `db.ts`, `index.ts`, `registry.ts`, `types.ts`, `agents/{codex, devin, jules}.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `combos/`         | Cúntóirí réitigh teaglama                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `compliance/`     | Iniúchadh + iniúchadh soláthraí: `index.ts`, `providerAudit.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `config/`         | Nascáil chumraíocht an ama rite                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `db/`             | Modúil fearainn SQLite (féach §3.2.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `display/`        | Cúntóirí comhéadan úsáideora/taispeána a úsáideann freagraí API                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `embeddings/`     | Clár na seirbhísí leabaithe                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `env/`            | Lódáil agus iniamh an Env                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `evals/`          | Am riteála meastóireachta                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `guardrails/`     | `piiMasker.ts`, `promptInjection.ts`, `visionBridge.ts`, `visionBridgeHelpers.ts`, `registry.ts`, `base.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `jobs/`           | Poist chúlra (`autoUpdate.ts`, …)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `memory/`         | Cuimhne bhuan: `store.ts`, `cache.ts`, `retrieval.ts`, `summarization.ts`, `extraction.ts`, `injection.ts`, `qdrant.ts`, `settings.ts`, `verify.ts`, `schemas.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `monitoring/`     | `observability.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `oauth/`          | Modúil soláthraithe OAuth/allmhairithe (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex`, `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder`, `trae`, `xai-oauth`, `zed-hosted`, `zed`, chomh maith le `services/`, `utils/`, agus `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                                         |
-| `plugins/`        | Lódálaí breiseán (`index.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `promptCache/`    | `prefixAnalyzer.ts`, `index.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `providerModels/` | Saolréim bhainistithe samhlacha: `modelDiscovery.ts`, `managedModelImport.ts`, `managedAvailableModels.ts`, `cursorAgent.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `providers/`      | Uirlisí cúnta soláthraithe: `catalog.ts`, `validation.ts`, `imageValidation.ts`, `claudeExtraUsage.ts`, `codexConnectionDefaults.ts`, `codexFastTier.ts`, `webCookieAuth.ts`, `managedAvailableModels.ts`, `requestDefaults.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `resilience/`     | `settings.ts` — socruithe don bhriseoir ciorcaid, don tréimhse mharana agus don ghlasáil                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `runtime/`        | Brath gnéithe ama rite                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `services/`       | Creat seirbhísí leabaithe: `ServiceSupervisor.ts` (maoirseoir cineálach próiseas linbh le glas oibríochta, maolán fáinne agus seiceálaí sláinte), `bootstrap.ts` (clárú ar leibhéal an phróisis agus uath-thosú), `registry.ts` (mapáil uirlise → maoirseora), `apiKey.ts` (stór eochracha AES-256-GCM), `modelSync.ts` (sioncronú tréimhsiúil samhlacha), `ringBuffer.ts` (maolán logála ciorclach 5 MB), `healthCheck.ts` (tóra sláinte HTTP), `types.ts`, `embedWsProxy.ts` (seachfhreastalaí WebSocket), `installers/{ninerouter,cliproxy}.ts`. Féach `docs/frameworks/EMBEDDED-SERVICES.md`                                                                                                                            |
-| `agentSkills/`    | Catalóg + gineadóir Scileanna Gníomhairí: `catalog.ts` (getCatalog/getSkillById/filterCatalog/computeCoverage), `generator.ts` (generateAgentSkills → scríobhann sé `skills/{id}/SKILL.md`), `openapiParser.ts` (baineann sé críochphointí REST amach as sonraíocht OpenAPI), `cliRegistryParser.ts` (baineann sé fo-orduithe CLI amach as bin/cli-registry), `schemas.ts` (Zod: AgentSkillSchema, SkillCoverageSchema, ListQuerySchema, GenerateBodySchema), `types.ts` (AgentSkill, SkillCoverage, SkillMarkdown, GeneratorReport). Úsáideann bealaí REST (`/api/agent-skills/*`), uirlisí MCP (`omniroute_agent_skills_*`), agus scil A2A `list-capabilities` é. Féach [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md). |
-| `skills/`         | Creat scileanna: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `spend/`          | `batchWriter.ts` (maol iarchurtha)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `sync/`           | `bundle.ts`, `tokens.ts` (Cloud Sync)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `system/`         | Cúntóirí ar leibhéal an chórais                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `translator/`     | Gliú aistritheora barrleibhéil (tarmligeann sé chuig `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `usage/`          | Cuntasaíocht úsáide: `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `versionManager/` | Nuashonrú uathoibríoch + léiriú leaganacha                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `ws/`             | Droichead WebSocket                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `zed-oauth/`      | Sreabhadh OAuth d’eagarthóir Zed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Modúl             | Cuspóir                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `a2a/`            | freastalaí prótacail A2A : `taskManager.ts`, `streaming.ts`, `taskExecution.ts`, `routingLogger.ts`, `skills/` (6 scil: anailís chostais, tuarascáil sláinte, fionnachtain soláthraí, bainistíocht cuóta, ródú cliste, cumas liostaí)                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `acp/`            | Gníomhaire-Rialú-Prótacal: `index.ts`, `manager.ts`, `registry.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `api/`            | Cúntóirí inmheánacha API : `requireManagementAuth.ts`, `requireCliToolsAuth.ts`, `errorResponse.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `auth/`           | `managementPassword.ts` (athshocrú pasfhocal / hashing)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `batches/`        | OpenAI Baisceanna seirbhís API (`service.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `catalog/`        | Sioncrónú catalóg OpenRouter (`openrouterCatalog.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `cloudAgent/`     | Clár gníomhaire scamall: `api.ts`, `baseAgent.ts`, `db.ts`, `index.ts`, `registry.ts`, `types.ts`, `agents/{codex, devin, jules}.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `combos/`         | Cúntóirí réitigh teaglama                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `compliance/`     | Iniúchadh soláthraí + iniúchadh: `index.ts`, `providerAudit.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `config/`         | Gliú cumraíochta runtime                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `db/`             | modúil fearainn SQLite (féach §3.2.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `display/`        | cúntóirí UI/display a úsáideann freagraí API                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `embeddings/`     | Clárlann seirbhíse a neadú                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `env/`            | Env luchtú + introspection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `evals/`          | Am rite eval                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `guardrails/`     | `piiMasker.ts`, `promptInjection.ts`, `visionBridge.ts`, `visionBridgeHelpers.ts`, `registry.ts`, `base.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `jobs/`           | Poist chúlra (`autoUpdate.ts`, …)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `memory/`         | Cuimhne sheasmhach: `store.ts`, `cache.ts`, `retrieval.ts`, `summarization.ts`, `extraction.ts`, `injection.ts`, `qdrant.ts`, `settings.ts`, `verify.ts`, `schemas.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `monitoring/`     | `observability.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `oauth/`          | modúil soláthraí OAuth/import (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex`, `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder`, `trae`, `xai-oauth`, `zed-hosted` `zed`, móide `services/`, `utils/`, agus `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                              |
+| `plugins/`        | lódóir breiseán (`index.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `promptCache/`    | `prefixAnalyzer.ts`, `index.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `providerModels/` | Saolré mhúnla bainistithe: `modelDiscovery.ts`, `managedModelImport.ts`, `managedAvailableModels.ts`, `cursorAgent.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `providers/`      | Cúntóirí soláthraithe: `catalog.ts`, `validation.ts`, `imageValidation.ts`, `claudeExtraUsage.ts`, `codexConnectionDefaults.ts`, `codexFastTier.ts`, `webCookieAuth.ts`, `managedAvailableModels.ts`, `requestDefaults.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `resilience/`     | socruithe `settings.ts` — le haghaidh scoradáin chiorcaid, fuarú, frithdhúnadh                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `runtime/`        | Brath gné runtime                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `services/`       | Creat seirbhísí leabaithe: `ServiceSupervisor.ts` (maoirseoir próisis leanaí cineálach le glas oibríochta, maolán fáinne, seiceálaí sláinte), `bootstrap.ts` (clárú ar leibhéal an phróisis agus tús uathoibríoch), `registry.ts` (léarscáil maoirseora uirlis → ), `apiKey.ts` (stór eochair AES-256-GCM ), `modelSync.ts` (sionc múnla tréimhsiúil), `ringBuffer.ts` (5 MB ciorclach log maolán), `healthCheck.ts` WebSocket HTTP `embedWsProxy.ts` `types.ts` `installers/{ninerouter,cliproxy}.ts` Féach `docs/frameworks/EMBEDDED-SERVICES.md`                                                                                                                                           |
+| `agentSkills/`    | Gineadóir catalóg Scileanna Gníomhaire + : `catalog.ts` (getCatalog/getSkillById/filterCatalog/computeCoverage), `generator.ts` ( scríobhann generateAgentSkills → `skills/{id}/SKILL.md`), `openapiParser.ts` (sleachta REST críochphointí ó OpenAPI spec), `cliRegistryParser.ts` (sleachta CLI fo-orduithe ó bin/cli-registry), `schemas.ts` (Zod: AgentSkillSchema, SkillCoverageSchema, GenerateBodySchema( `types.ts`,AgentSkill, SkillCoverage) ListQuerySchemaSkillMarkdown, GeneratorReport). Arna ithe ag bealaí REST (`/api/agent-skills/*`), uirlisí MCP (`omniroute_agent_skills_*`), agus scil A2A `list-capabilities`. Féach [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md). |
+| `skills/`         | Creat scileanna: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `spend/`          | `batchWriter.ts` (maolán scríobh-laistiar)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `sync/`           | `bundle.ts`, `tokens.ts` (Cloud Sync)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `system/`         | Cúntóirí ar leibhéal an chórais                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `translator/`     | Gliú aistritheoir ardleibhéil ( toscairí isteach i `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `usage/`          | Cuntasaíocht úsáide: `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `versionManager/` | Auto-nuashonrú leagan + manifesto                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `ws/`             | droichead WebSocket                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `zed-oauth/`      | Zed eagarthóir OAuth sreabhadh                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
-Comhaid barrleibhéil in `src/lib/`:
+Comhaid ardleibhéil i `src/lib/`:
 
-- Baineadh an bairille sean-`localDb.ts` — iompórtálann tomhaltóirí modúil shonracha `src/lib/db/*` go díreach.
+- Baineadh an sean-bairille `localDb.ts` a allmhairíonn tomhaltóirí — modúil `src/lib/db/*` ar leith go díreach.
 - `proxyHealth.ts`, `proxyLogger.ts`, `tokenHealthCheck.ts`, `localHealthCheck.ts`
 - `apiBridgeServer.ts`, `cacheLayer.ts`, `semanticCache.ts`, `settingsCache.ts`
 - `cloudSync.ts`, `initCloudSync.ts`
@@ -327,96 +314,60 @@ Comhaid barrleibhéil in `src/lib/`:
 
 #### 3.2.1 `src/lib/db/`
 
-Bunachar sonraí SQLite aonair (`getDbInstance()` in `core.ts`, le dialannú WAL).
-**Ná scríobh SQL amh i mbealaí nó i láimhseálaithe** — téigh trí na modúil seo.
+Bunachar sonraí SQLite Singleton (`getDbInstance()` in `core.ts`, WAL journaling).** Ná scríobh amh SQL ar bhealaí ná ar láimhseálaithe riamh** — dul tríd na modúil seo.
 
-![Forbhreathnú ar scéimre an bhunachair sonraí (croítháblaí roghnaithe)](../diagrams/exported/db-schema-overview.svg)
+![Database schema overview (selected core tables)](../diagrams/exported/db-schema-overview.svg)
 
 > Foinse: [diagrams/db-schema-overview.mmd](../diagrams/db-schema-overview.mmd)
 
-Modúil fearainn (is leis gach ceann acu tábla amháin nó níos mó): `apiKeys.ts`, `backup.ts`,
-`batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`,
-`commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`,
-`compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`,
-`contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`,
-`detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`,
-`healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`,
-`modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`,
-`providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`,
-`readCache.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`,
-`sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`,
-`syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`,
-`webhooks.ts`.
+Modúil fearainn (tá tábla amháin nó níos `domainState.ts` ag gach `compressionCombos.ts` díobh): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts` `readCache.ts` `quotaSnapshots.ts` `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`, `webhooks.ts`.
 
-Tá 281 gcomhad `.sql` le leaganú i `migrations/` (idempotentach, idirbhirt) agus
-déantar iad a fhorghníomhú ag tosú an chórais ag `migrationRunner.ts`.
+Coinníonn `migrations/` 281 comhad `.sql` leagan (díomách, idirbheartaíochta) agus déanann `migrationRunner.ts` é a fhorghníomhú ag tosaithe.
 
-Táblaí a cruthaíodh trasna na n-imirce (123 san iomlán):
+Cuid de na táblaí a chruthaíonn na himscrúduithe:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`,
-`combo_adaptation_state`, `combos`, `command_code_auth_sessions`,
-`compression_analytics`, `compression_cache_stats`,
-`compression_combo_assignments`, `compression_combos`, `context_handoffs`,
-`daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`,
-`domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`,
-`eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`,
-`key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`,
-`provider_connections`, `provider_key_limits`, `provider_nodes`,
-`proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`,
-`reasoning_cache`, `registered_keys`, `request_detail_logs`,
-`routing_decisions`, `semantic_cache`, `session_account_affinity`,
-`skill_executions`, `skills`, `sync_tokens`, `tier_assignments`,
-`tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`,
-`webhooks` (móide táblaí fíorúla FTS5 le haghaidh cuardach cuimhne).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, , `files`, `hourly_usage_summary` `mcp_tool_audit` `key_value`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes` `webhooks` `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs` `routing_decisions` `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`(móide táblaí fíorúil FTS5 le haghaidh cuardaigh cuimhne).
 
-### 3.3 `src/domain/` — Sraith an fhearainn
+### 3.3 `src/domain/` — Ciseal Fearainn
 
-Seirbhísí fearainn agus conarthaí meastóireachta. Glaonn conair na n-iarratas
-beo ar roinnt modúl; fanann cinn eile ina gconarthaí neamhspleácha. Ná glac leis
-go bhfuil an t-eolaire iomlán seo saor ó I/A ná go gcuireann athrú ar gach modúl
-isteach ar ródú táirgthe.
+Seirbhísí fearainn agus conarthaí meastóireachta. Glaonn an chonair iarratais bheo ar roinnt modúil; fanann cuid eile ina gconarthaí neamhspleácha. Ná glac leis go bhfuil an t-eolaire iomlán seo saor ó I/O nó go gcuireann athrú gach modúl isteach ar ródú táirgeachta.
 
-Is iad na dromchlaí beartais bheo ná `src/shared/utils/apiKeyPolicy.ts` agus
-`src/sse/handlers/chat/resolvedModelPolicy.ts`. Úsáideann láimhseáil bheo na
-gcomhcheangal agus réiteach na spriocanna `open-sse/services/combo.ts`. Ní hé an
-conradh tástáilte `policyEngine.ts` ná `comboResolver.ts`, mar aon le
-`src/lib/container.ts`, sreangú na conaire iarratais comhrá a scrúdaíodh. Coinnigh
-iad scartha ó na dromchlaí gníomhacha sin agus athrú ródaithe á phleanáil.
+Is iad `src/shared/utils/apiKeyPolicy.ts` agus `src/sse/handlers/chat/resolvedModelPolicy.ts` dromchlaí an bheartais bheo. Láimhseáil teaglama beo agus úsáid taifeach sprice `open-sse/services/combo.ts`. Níl na conarthaí `policyEngine.ts` agus `comboResolver.ts` a tástáladh, mar aon le `src/lib/container.ts`, mar shreangú ar chonair an iarratais chomhrá iniúchta. Coinnigh iad ar leithligh ó na dromchlaí gníomhacha sin agus athrú ar an mbealach á phleanáil.
 
-| Comhad                                     | Cuspóir                                                         |
-| ------------------------------------------ | --------------------------------------------------------------- |
-| `policyEngine.ts`                          | Conradh forchoimeádta um mheasúnú beartais                      |
-| `fallbackPolicy.ts`                        | Crann cinntí cúltaca                                            |
-| `costRules.ts`                             | Rialacha ríofa costais                                          |
-| `lockoutPolicy.ts`                         | Cinntí faoi ghlasáil samhlacha                                  |
-| `tagRouter.ts`                             | Ródú bunaithe ar chlibeanna                                     |
-| `comboResolver.ts`                         | Conradh forchoimeádta um roghnú comhcheangail                   |
-| `connectionModelRules.ts`                  | Scagairí samhlacha in aghaidh na nasc                           |
-| `modelAvailability.ts`                     | Seiceáil infhaighteachta samhla                                 |
-| `degradation.ts`                           | Aistrithe mód díghrádaithe                                      |
-| `providerExpiration.ts`                    | Cuntais/eochracha atá imithe in éag a bhrath                    |
-| `quotaCache.ts`                            | Cinntí cuóta i dtaisce                                          |
-| `responses.ts`, `omnirouteResponseMeta.ts` | Cúntóirí le haghaidh chruth na bhfreagraí                       |
-| `configAudit.ts`                           | Iniúchadh ar athruithe cumraíochta                              |
-| `assessment/`                              | Measúnú samhlacha (de réir RFC, curtha i bhfeidhm go páirteach) |
-| `types.ts`                                 | Cineálacha comhroinnte fearainn                                 |
+| Comhad                                     | Cuspóir                                              |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `policyEngine.ts`                          | Conradh meastóireachta polasaí forchoimeádta         |
+| `fallbackPolicy.ts`                        | Crann cinneadh titim ar ais                          |
+| `costRules.ts`                             | Rialacha ríomh costas                                |
+| `lockoutPolicy.ts`                         | Samhail cinntí frithdhúnadh                          |
+| `tagRouter.ts`                             | Ródú clib-bhunaithe                                  |
+| `comboResolver.ts`                         | Conradh roghnúcháin teaglama forchoimeádta           |
+| `connectionModelRules.ts`                  | Scagairí samhail in aghaidh an naisc                 |
+| `modelAvailability.ts`                     | Seiceáil infhaighteachta múnla                       |
+| `degradation.ts`                           | Aistrithe modh díghrádaithe                          |
+| `providerExpiration.ts`                    | Brath account/key imithe in éag                      |
+| `quotaCache.ts`                            | Cinntí cuóta i dtaisce                               |
+| `responses.ts`, `omnirouteResponseMeta.ts` | Cúntóirí cruth freagartha                            |
+| `configAudit.ts`                           | Iniúchadh ar athrú cumraíochta                       |
+| `assessment/`                              | Measúnú múnla ( per RFC, curtha i bhfeidhm i bpáirt) |
+| `types.ts`                                 | Cineálacha fearainn roinnte                          |
 
-### 3.4 `src/server/` — Freastalaí amháin
+### 3.4 `src/server/` — Freastalaí-amháin
 
-Ní féidir é a iompórtáil ó chomhpháirteanna cliaint.
+Ní féidir é a iompórtáil ó chomhpháirteanna an chliaint.
 
 ```
 server/
 ├── auth/loginGuard.ts
 ├── authz/
-│   ├── classify.ts        Rangaíonn sé bealaí mar phoiblí nó bainistíochta
-│   ├── assertAuth.ts      Cúntóir dearbhaithe
-│   ├── context.ts         Comhthéacs authz in aghaidh na hiarrata
+│   ├── classify.ts        Classifies routes as public vs management
+│   ├── assertAuth.ts      Assertion helper
+│   ├── context.ts         Per-request authz context
 │   ├── headers.ts
-│   ├── pipeline.ts        Píblíne authz
-│   ├── policies/          Polasaithe nithiúla
+│   ├── pipeline.ts        Authz pipeline
+│   ├── policies/          Concrete policies
 │   └── types.ts
-└── cors/origins.ts        Liosta cheadaithe bunús CORS
+└── cors/origins.ts        CORS origin allowlist
 ```
 
 ### 3.5 `src/shared/` — Sábháilte le roinnt
@@ -627,28 +578,28 @@ Tá dhá dhénártha nochtaithe in `package.json` → `bin`:
 
 ## 7. `tests/`
 
-| Eolaire                                              | Cineál                                                                                                      |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Tástálacha aonaid trí reathaí tástála dúchais Node (1821 comhad, móide fofhóilte `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Tástálacha tras-mhodúil + staid DB                                                                          |
-| `tests/e2e/`                                         | Tástálacha UI Playwright                                                                                    |
-| `tests/e2e/protocol-clients.test.ts`                 | e2e prótacal MCP/A2A                                                                                        |
-| `tests/translator/`                                  | Tástálacha sainiúla aistritheora                                                                            |
-| `tests/security/`                                    | Cúlchéimnithe slándála                                                                                      |
-| `tests/load/`                                        | Tástálacha ualaigh / struis                                                                                 |
-| `tests/golden-set/`                                  | Aschuir thagartha do chúlchéimnithe aistritheora                                                            |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Tacaíocht                                                                                                   |
+| Eolaire                                              | Cineál                                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Tástálacha aonaid trí rádala tástála dúchais Nód (1821 comhad, móide `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | Trasmhodúl + DB-stáit tástálacha                                                                        |
+| `tests/e2e/`                                         | tástálacha Playwright UI                                                                                |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A prótacal e2e                                                                                    |
+| `tests/translator/`                                  | Tástálacha a bhaineann go sonrach le haistritheoirí                                                     |
+| `tests/security/`                                    | Aischéimniú slándála                                                                                    |
+| `tests/load/`                                        | Luchtaigh / tástálacha struis                                                                           |
+| `tests/golden-set/`                                  | Aschuir tagartha le haghaidh aischéimniú aistritheoirí                                                  |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Tacaíocht                                                                                               |
 
 Orduithe coitianta:
 
-| Ordú                                                     | Cad a ritheann sé                                                               |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Gach `tests/unit/*.test.ts` trí reathaí tástála dúchais Node (comhreathanna 10) |
-| `npm run test:vitest`                                    | Sraith Vitest (MCP, autoCombo, cache)                                           |
-| `npm run test:e2e`                                       | Sraith UI Playwright                                                            |
-| `npm run test:protocols:e2e`                             | e2e prótacal MCP + A2A                                                          |
-| `npm run test:coverage`                                  | Geata clúdaigh (≥60% línte/ráitis/feidhmeanna/brainsí)                          |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Rith comhaid aonair                                                             |
+| Ordú                                                                                                                                          | Cad a ritheann sé                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Gach `tests/unit/*.test.ts` trí rádala tástála Nód (comhairgeadra 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP, autoCombo, taisce)                                 |
+| `npm run test:e2e`                                                                                                                            | Playwright UI suite                                                   |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A e2e                                                         |
+| `npm run test:coverage`                                                                                                                       | Geata clúdaigh (≥ 60% lines/statements/functions/branches)            |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Rith comhad amháin                                                    |
 
 ---
 

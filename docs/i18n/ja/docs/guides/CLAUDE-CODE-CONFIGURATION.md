@@ -162,14 +162,11 @@ Claudeツール カード (**ダッシュボード→ CLIコード**) このイ�
 
 ---
 
-## プロファイル (`CLAUDE_CONFIG_DIR`)
+## プロフィール (`CLAUDE_CONFIG_DIR`)
 
-Claude Code には、Codex の `~/.codex/<name>.config.toml` とは異なり、**ネイティブのプロファイルファイルはありません**。
-標準的な仕組みは `CLAUDE_CONFIG_DIR` です。これはプロファイルごとに個別の設定ディレクトリを使用するもので、それぞれが独自の `settings.json`、認証情報、履歴、キャッシュを持ちます。
+Claudeコードには**ネイティブプロファイルファイルがありません**( Codexの`~/.codex/<name>.config.toml`とは異なります)。慣用的なメカニズムは、プロファイルごとに個別の構成ディレクトリ`CLAUDE_CONFIG_DIR` — 、それぞれに独自の`settings.json`、資格情報、履歴、およびキャッシュがあります。
 
-`omniroute setup-claude` は稼働中の `/v1/models` カタログを取得し、
-モデルごとに 1 つのプロファイルを `~/.claude/profiles/<name>/settings.json` に書き込みます。
-このとき、**`setup-codex` と同じ名前**（`glm52`、`kimi-k27`、`deepseek-pro`、…）が再利用されます。
+`omniroute setup-claude` 、ライブ`/v1/models`カタログを取得し、モデルごとに 1 つのプロファイルを`~/.claude/profiles/<name>/settings.json`に書き込み、** `setup-codex`と同じ名前**(`glm52`、 `kimi-k27`、 `deepseek-pro`、 …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -186,36 +183,30 @@ Claude Code には、Codex の `~/.codex/<name>.config.toml` とは異なり、*
 }
 ```
 
-> **認証トークンがプロファイルに書き込まれることはありません。**
-> `omniroute launch --profile <name>` で起動するか（アクティブなコンテキストから `ANTHROPIC_AUTH_TOKEN` が注入されます）、
-> 自分で `ANTHROPIC_AUTH_TOKEN` をエクスポートして
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` を実行してください。
+> **認証トークンがプロファイルに書き込まれることはありません。** `omniroute launch --profile <name>`で起動するか (アクティブなコンテキストから`ANTHROPIC_AUTH_TOKEN`を挿入します)、または自分で`ANTHROPIC_AUTH_TOKEN`エクスポートして`CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`を実行します。
 
-**モデル検出後の自動同期（オプトイン）。** OmniRoute は、プロバイダーのモデル同期によって稼働中のカタログが変更されるたびに、同じ
-`~/.claude/profiles/<name>/settings.json` ファイルを自動的に再生成できます。これにより、新規モデルや名前が変更されたモデルのプロファイルを、コマンドを再実行せずに作成できます。
-この機能は**デフォルトでは無効**です。**CLI Code ダッシュボード**（「CLI profile auto-sync」→ Claude Code）から切り替えるか、`OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` を設定してください（デフォルトで有効な `CLI_ALLOW_CONFIG_WRITES` の設定にも従います）。
-有効にした場合も、書き込まれるのはプロファイルファイルのみです。アクティブまたはデフォルトの Claude 設定、認証情報、`~/.claude/settings.json` が変更されることはありません。
+**モデル検出後の自動同期 (オプトイン)。** OmniRoute 、プロバイダー モデルの同期によってライブ カタログ—が変更されるたびに、これらの同じ`~/.claude/profiles/<name>/settings.json`ファイルを自動的に再生成できるため、 new/renamedモデルはコマンドを再実行することなくプロファイルを取得できます。それは**デフォルトではオフになっています**: から切り替えます。**CLIコードダッシュボード**(「CLI profile auto-sync」 → Claudeコード)、または`OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true`を設定します (デフォルトでオンの`CLI_ALLOW_CONFIG_WRITES`も尊重されます)。有効にすると、プロファイル ファイルのみが書き込まれます。 active/default Claude config、auth、または`~/.claude/settings.json`は決して変更されません。
 
-### プロファイルの生成と使用
+### プロファイルを使用した+生成
 
 ```bash
-# ローカルの OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# リモート VPS（各プロファイルに VPS の URL を埋め込む）
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# 一部のプロバイダーのみ
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# このホストで検出されなかったローカル CLI プロバイダー（zcode、auggie、devin-cli-agentic、
-# codex-app-server）のプロファイルも書き込む（ローカルターゲットではデフォルトでスキップ）
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# 書き込まずにプレビュー
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# プロファイルを起動
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

@@ -4,16 +4,16 @@
 
 ---
 
-> **简而言之**：OmniRoute 使用启用了 **WAL 日志模式的 SQLite** 作为主要存储，并使用 **AES-256-GCM** 对静态存储的敏感字段进行加密。本指南涵盖数据库架构、迁移、备份/恢复以及运维操作手册。
+> **TL;DR** ： OmniRoute使用**SQLite与WAL日志记录**作为其主要商店，**AES-256-GCM**敏感字段的静态加密。本指南涵盖架构、迁移、 backup/recovery和操作 Runbook。
 
-**来源：**
+**资料来源：**
 
-- `src/lib/db/core.ts` — 单例 + SCHEMA_SQL（17 个基础表）
-- `src/lib/db/migrationRunner.ts` — 版本化迁移
-- `src/lib/db/migrations/` — 167 个版本化 SQL 文件
-- `src/lib/db/encryption.ts` — 加密辅助函数
-- `src/lib/db/backup.ts` — 备份导出/导入
-- `src/lib/db/healthCheck.ts` — 健康诊断
+- `src/lib/db/core.ts` —单例+ SCHEMA_SQL （基表）
+- `src/lib/db/migrationRunner.ts` —版本化迁移
+- `src/lib/db/migrations/` —版本化SQL文件
+- `src/lib/db/encryption.ts` —加密助手
+- `src/lib/db/backup.ts` —备份export/import
+- `src/lib/db/healthCheck.ts` —健康诊断
 
 ---
 
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## 领域模块架构
 
-OmniRoute 的数据库在 `src/lib/db/` 中包含 **110 个顶层 TypeScript 模块**。每个领域模块：
+OmniRoute的数据库代码位于`src/lib/db/`顶级TypeScript模块中。各域模块：
 
-- 负责一个或多个特定表
-- 导出类型化的 CRUD 函数
-- 从不操作其他模块的表
-- 使用 `core.ts` 中的 `getDbInstance()` 访问数据库
+- 拥有一张或多张特定的桌子
+- 导出类型化CRUD函数
+- 永远不要碰其他模块的表
+- 使用`core.ts`中的`getDbInstance()`访问DB
 
-### 110 个顶层数据库模块
+### 顶级DB模块
 
-OmniRoute 在 `src/lib/db/` 中有 **110 个顶层 TypeScript 文件**。以下是核心模块示例；完整列表请参阅目录清单：
+以下是核心模块的示例；完整列表请参见`src/lib/db/`目录：
 
-| 模块                    | 表                                                             | 职责                                         |
-| ----------------------- | -------------------------------------------------------------- | -------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | OAuth/API 密钥提供者注册和凭据管理           |
-| `models.ts`             | `key_value`（模型数据）                                        | 模型定义、功能和定价                         |
-| `combos.ts`             | `combos`                                                       | 组合路由配置和排序                           |
-| `apiKeys.ts`            | `api_keys`                                                     | API 密钥生命周期、作用域和配额跟踪           |
-| `settings.ts`           | `key_value`、`api_keys`、`combos`                              | 系统配置和共享 KV 存储                       |
-| `backup.ts`             | —                                                              | 备份导出/导入操作                            |
-| `proxies.ts`            | `proxy_registry`、`proxy_assignments`、`provider_connections`  | 代理配置和路由规则                           |
-| `prompts.ts`            | `prompt_templates`                                             | 可复用的提示词模板和版本控制                 |
-| `webhooks.ts`           | `webhooks`                                                     | 事件驱动的 Webhook 订阅和日志                |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | 每请求审计日志记录（可选，高容量）           |
-| `domainState.ts`        | `domain_*`（5 个表）                                           | 领域预算、熔断器、锁定、回退链和成本历史记录 |
-| `registeredKeys.ts`     | `registered_keys`、`account_key_limits`、`provider_key_limits` | 用于 MCP/A2A 的 API 密钥白名单               |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | 历史配额使用情况                             |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | 将模型映射到默认组合                         |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI 专用持久化状态                           |
-| `encryption.ts`         | —                                                              | 用于加密/解密字段的辅助函数                  |
-| `readCache.ts`          | —                                                              | 用于读取密集型操作的内存缓存                 |
-| `secrets.ts`            | `key_value`（加密条目）                                        | 加密的密钥存储                               |
-| `stateReset.ts`         | —                                                              | 清除/重置数据库状态以进行测试                |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | 用于智能体移交的会话上下文                   |
-| `usage*.ts`             | `usage_history`、`call_logs`、`proxy_logs`                     | 使用情况跟踪                                 |
-| `compression*.ts`       | `compression_settings`、`compression_combos`                   | 压缩配置                                     |
+| 模块                    | 表格                                                           | 责任                                       |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------ |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API密钥提供者注册和凭证              |
+| `models.ts`             | `key_value` （模型数据）                                       | 模型定义、功能、定价                       |
+| `combos.ts`             | `combos`                                                       | 组合路由配置和排序                         |
+| `apiKeys.ts`            | `api_keys`                                                     | API密钥生命周期、范围、配额跟踪            |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | 系统配置和共享KV存储                       |
+| `backup.ts`             | —                                                              | 备份export/import操作                      |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | 代理配置和路由规则                         |
+| `prompts.ts`            | `prompt_templates`                                             | 可重复使用的提示模板、版本控制             |
+| `webhooks.ts`           | `webhooks`                                                     | 事件驱动的 Webhook 订阅和日志              |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | 每个请求的审核日志记录（可选，高容量）     |
+| `domainState.ts`        | `domain_*`                                                     | 域预算、断路器、锁定、后备链、成本历史记录 |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A的白名单API密钥                     |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | 历史配额使用情况                           |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | 将模型映射到组合默认值                     |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI 特定的持久状态                         |
+| `encryption.ts`         | —                                                              | encrypting/decrypting字段的助手            |
+| `readCache.ts`          | —                                                              | 用于读取密集型操作的内存缓存               |
+| `secrets.ts`            | `key_value` （加密条目）                                       | 加密秘密存储                               |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB测试状态                      |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | 座席切换的会话上下文                       |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | 使用情况追踪                               |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | 压缩配置                                   |
 
 ### 模块边界
 
-一项核心架构规则：**模块不能直接访问其他模块的表**。如需操作另一个模块的数据，应从该模块导入相应函数。
+核心架构规则：**模块不直接访问彼此的表**。要使用另一个模块的数据，请从该模块导入该函数。
 
 ```ts
-// ❌ 错误：直接对另一个模块执行 SQL
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ 正确：使用 providers 模块的函数
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-此规则通过代码审查强制执行——虽然没有静态检查，但任何违规都会被标记。
+此规则由代码审查—强制执行，没有静态检查，但会标记违规行为。
 
 ---
 
-## 基础架构（17 个表）
+## 基本模式
 
-`core.ts` 在 `SCHEMA_SQL` 中定义了 17 个基础表。这些表由迁移 `001_initial_schema.sql` 创建，并构成核心架构。
+`core.ts`在`SCHEMA_SQL`中定义基表，并在迁移运行之前打开数据库时创建它们。因此，迁移`001_initial_schema.sql`被记录为已应用。
 
-### 核心表（在初始迁移中创建）
+### 核心表
 
-| 表                         | 用途                 | 关键列                                                                  |
-| -------------------------- | -------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | 提供者凭据（已加密） | `id`、`provider`、`auth_type`、`api_key`、`is_active`                   |
-| `provider_nodes`           | 提供者节点路由信息   | `id`、`type`、`name`、`base_url`、`created_at`                          |
-| `key_value`                | 通用 KV 存储         | `namespace`、`key`、`value`                                             |
-| `combos`                   | 路由组合定义         | `id`、`name`、`data`、`sort_order`                                      |
-| `api_keys`                 | 网关的 API 密钥      | `id`、`name`、`key`、`machine_id`、`allowed_models`                     |
-| `db_meta`                  | 数据库元数据         | `key`、`value`                                                          |
-| `usage_history`            | 请求用量记录         | `id`、`provider`、`model`、`tokens_input`、`tokens_output`、`timestamp` |
-| `call_logs`                | 请求载荷和响应       | `id`、`timestamp`、`status`、`model`、`provider`、`latency_ms`          |
-| `proxy_logs`               | 代理请求日志         | `id`、`timestamp`、`proxy_type`、`status`、`provider`                   |
-| `domain_fallback_chains`   | 模型到提供者的回退链 | `model`、`chain`                                                        |
-| `domain_budgets`           | 每个域的支出预算     | `api_key_id`、`daily_limit_usd`、`warning_threshold`、`reset_interval`  |
-| `domain_budget_reset_logs` | 预算重置历史         | `id`、`api_key_id`、`reset_interval`、`previous_spend`、`reset_at`      |
-| `domain_cost_history`      | 每个域的成本跟踪     | `id`、`api_key_id`、`cost`、`timestamp`                                 |
-| `domain_lockout_state`     | 域限流状态           | `identifier`、`attempts`、`locked_until`                                |
-| `domain_circuit_breakers`  | 每个域的熔断器状态   | `name`、`state`、`failure_count`、`last_failure_time`                   |
-| `semantic_cache`           | LLM 响应缓存         | `id`、`signature`、`model`、`prompt_hash`、`response`                   |
-| `quota_snapshots`          | 历史配额快照         | `id`、`provider`、`connection_id`、`window_key`、`remaining_percentage` |
+| 桌子                       | 目的               | 关键栏目                                                                |
+| -------------------------- | ------------------ | ----------------------------------------------------------------------- |
+| `provider_connections`     | 提供者凭证（加密） | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | 提供者节点路由信息 | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | KV总店             | `namespace`, `key`, `value`                                             |
+| `combos`                   | 路由组合定义       | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | 网关的API密钥      | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | 数据库元数据       | `key`, `value`                                                          |
+| `usage_history`            | 索取使用记录       | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | 请求负载和响应     | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | 代理请求日志       | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | 模型到提供者链     | `model`, `chain`                                                        |
+| `domain_budgets`           | 每个域的支出预算   | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | 预算重置历史记录   | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | 每个域的成本跟踪   | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | 域限速状态         | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | 每个域的断路器状态 | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM响应缓存        | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | 历史配额快照       | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API密钥模板        | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
 ### 附加表（由后续迁移添加）
 
-后续迁移添加了如下表：
+后续迁移添加表，例如：
 
-- `cli_tool_state`（迁移 011）— CLI 工具状态
-- `mcp_*` 表 — MCP 服务器审计
-- `a2a_*` 表 — A2A 任务状态
-- `usage_*` 表 — 用量跟踪
-- `plugin_*` 表 — 插件系统
-- `skill_executions` — 技能执行历史
-- `memory_*` 表 — 记忆系统
-- `compression_*` 表 — 压缩系统
-- `webhook_*` 表 — Webhook 投递日志
-- `acp_*` 表 — Agent Client Protocol
-- `oneproxy_*` 表 — 1proxy 市场
-- `proxy_assignments` — 代理作用域绑定
-- `detailed_call_artifacts` — 调用日志制品元数据
-- `quota_alert_history` — 配额警报审计
-- `command_code_auth_sessions` — Command Code OAuth 会话
+- `cli_tool_state` （迁移011） — CLI工具状态
+- `mcp_*`表— MCP服务器审计
+- `a2a_*`表— A2A任务状态
+- `usage_*`表—使用情况跟踪
+- `plugin_*`表—插件系统
+- `skill_executions` —技能执行历史
+- `memory_*`表—内存系统
+- `compression_*`表—压缩系统
+- `webhook_*`表— webhook 传递日志
+- `acp_*`表—代理客户端协议
+- `oneproxy_*`表— 1proxy 市场
+- `proxy_assignments` —代理范围绑定
+- `detailed_call_artifacts` —呼叫日志工件元数据
+- `quota_alert_history` —配额警报审核
+- `command_code_auth_sessions` —命令代码OAuth会话
 
-约 30 多个表的完整列表位于 `src/lib/db/migrations/`。
+完整的表列表位于`src/lib/db/migrations/`中。
 
 ---
 
@@ -579,16 +580,16 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ## 灾难恢复
 
-### 场景 1：WAL 文件丢失
+### 场景1： WAL文件丢失
 
-`-wal` 文件丢失，但 `-shm` 文件和主数据库完好：
+`-wal`文件丢失，但`-shm`和主DB完好无损：
 
 ```bash
-# 下次打开时自动恢复
+# Recovers automatically on next open
 omniroute
 ```
 
-如果 SQLite 无法自动恢复：
+如果SQLite无法自动恢复：
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### 场景 2：主数据库文件损坏
+### 场景 2：主DB文件损坏
 
 从备份恢复：
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` 仅从正在运行的服务器下载完整的 `.tar.gz` 归档
-（`GET /api/db-backups/exportAll`，需要操作员凭据）；它不会执行任何恢复操作。
+`omniroute sync pull [outPath]`仅从正在运行的服务器下载完整的`.tar.gz`存档（`GET /api/db-backups/exportAll`，需要操作员凭证）；它不会恢复任何东西。
 
 ### 场景 3：加密密钥丢失
 
-没有密钥时**无法恢复**。加密字段将无法读取。请使用新凭据手动重新添加所有提供者。
+**无法恢复**没有钥匙。加密的字段不可读。使用新凭据手动重新添加所有提供者。
 
-> **缓解措施**：请始终单独备份加密密钥，最好将其存储在密码管理器或 KMS 中。
+> **减轻**：始终单独备份加密密钥，最好在密码管理器或KMS中备份。
 
 ### 场景 4：磁盘已满
 
-SQLite 将返回 `SQLITE_FULL` 错误。释放磁盘空间，然后执行：
+SQLite将返回`SQLITE_FULL`错误。释放磁盘空间，然后：
 
 ```bash
-# 对 WAL 执行检查点操作以释放空间
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -720,9 +720,9 @@ PRAGMA mmap_size = 0;
 
 ---
 
-## 另请参阅
+## 参见
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — 使用情况表
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — 健康监控
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — 发布流程
-- 源代码：`src/lib/db/`（80 多个文件，约 25K 行代码）
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) —使用表
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) —健康监测
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) —发布流程
+- 来源： `src/lib/db/`

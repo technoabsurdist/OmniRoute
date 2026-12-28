@@ -724,7 +724,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` ni API-kwanza na kwa hivyo hufanya kazi dhidi ya muktadha amilifu wa ndani au wa mbali. Ingizo la kitambulisho linapaswa kutumia `--credential-stdin` au `--credential-env`; `--dry-run --json` inaripoti tu presence/shape. `providers available` inasoma katalogi ya OmniRoute ; `providers list/test/test-all/validate` huhifadhi tabia zao SQLite za ndani na hazihitaji seva kufanya kazi.
+`providers add/import/auth/edit/remove` ni API-kwanza na kwa hivyo hufanya kazi dhidi ya muktadha amilifu wa ndani au wa mbali. Ingizo la kitambulisho linapaswa kutumia `--credential-stdin` au `--credential-env`; `--dry-run --json` inaripoti tu presence/shape. `providers available` inasoma katalogi ya OmniRoute ; `providers list/test/test-all/validate` soma hifadhidata ya mashine hii na hauhitaji seva kufanya kazi. Kwa seva ya mbali, angalia [Amri ambazo hukaa kwenye mashine yako](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Kwa nodi maalum inayoendana na OpenAI au Anthropic, ambatisha vitambulisho kwenye nodi ID iliyorejeshwa na `omniroute nodes add`, kwa kutumia `omniroute keys add "$NODE_ID" --stdin`. Hii inahitaji seva inayoendesha na uthibitishaji wa usimamizi kwa muktadha amilifu. CLI hutumia `POST /api/providers`, ambayo inathibitisha nodi na kunakili mipangilio yake ya mwisho kwenye muunganisho. Nodi inayokosekana, kutofaulu kwa uidhinishaji, au seva isiyopatikana hurejesha hitilafu bila kuunda kitambulisho mbadala cha ndani.
 

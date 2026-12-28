@@ -249,7 +249,7 @@ Route → CORS preflight → Zod body validation → optional auth
 
 ### 3.2 `src/lib/` — Pagrindinės bibliotekos
 
-Visada importuokite duomenis, sinchronizavimą, OAuth, įgūdžius, atmintį ir kt. naudodami šiuos modulius. Lentelėje grupuojami tikrieji katalogai ir žymūs aukščiausio lygio failai.
+Visada importuokite duomenis, sinchronizavimą, OAuth, įgūdžius, atmintį ir kt. naudodami šiuos modulius. Lentelėje sugrupuojami tikrieji katalogai ir žymūs aukščiausio lygio failai.
 
 | Modulis           | Tikslas                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -316,11 +316,11 @@ Singleton SQLite duomenų bazė (`getDbInstance()` in `core.ts`, WAL journaling)
 
 Domeno moduliai (kiekvienam turi po vieną ar daugiau lentelių): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts` `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts` `readCache.ts` `encryption.ts`, `evals.ts` `healthCheck.ts` `files.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts` `stateReset.ts` `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts` `webhooks.ts`
 
-`migrations/` turi 281 versijų `.sql` failus (idempotentus, transakcinius) ir paleidžiant jį vykdo `migrationRunner.ts`.
+`migrations/` turi 281 versijų `.sql` failą (idempotentinį, transakcinį) ir jį paleidžia `migrationRunner.ts`.
 
-Perkėlimų metu sukurtos lentelės (iš viso 123):
+Kai kurios lentelės, kurias sukuria perkėlimas:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry` `quota_snapshots`, `reasoning_cache` `request_detail_logs` `registered_keys`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `key_value`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history` `webhooks` `version_manager` taip pat FTS5 virtualiosios atminties paieškos lentelės) `sync_tokens`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits` `webhooks` `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots` `reasoning_cache`, `registered_keys`, `request_detail_logs`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `mcp_tool_audit`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`(plius FTS5 virtualios lentelės `routing_decisions` `tier_assignments` atminties paieškai).
 
 ### 3.3 `src/domain/` — domeno sluoksnis
 
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| Katalogas                                            | Tipas                                                                                                                    |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `tests/unit/`                                        | Vienetų testai, vykdomi naudojant integruotą Node testų vykdyklę (1821 failas ir `api/`, `auth/`, `authz/` pakatalogiai) |
-| `tests/integration/`                                 | Kelių modulių ir DB būsenos testai                                                                                       |
-| `tests/e2e/`                                         | Playwright naudotojo sąsajos testai                                                                                      |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protokolų e2e testai                                                                                             |
-| `tests/translator/`                                  | Vertėjui skirti testai                                                                                                   |
-| `tests/security/`                                    | Saugumo regresijos                                                                                                       |
-| `tests/load/`                                        | Apkrovos / streso testai                                                                                                 |
-| `tests/golden-set/`                                  | Etaloninės vertėjo regresijų išvestys                                                                                    |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Pagalbiniai failai                                                                                                       |
+| Katalogas                                            | Tipas                                                                                                         |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Įrenginio testavimas naudojant Node native test runner (1821 failas, plius `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | Kryžminio modulio + DB būsenos testai                                                                         |
+| `tests/e2e/`                                         | Playwright UI testai                                                                                          |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protokolas e2e                                                                                        |
+| `tests/translator/`                                  | Vertėjams skirti testai                                                                                       |
+| `tests/security/`                                    | Saugumo regresijos                                                                                            |
+| `tests/load/`                                        | Apkrovos/streso testai                                                                                        |
+| `tests/golden-set/`                                  | Vertėjo regresijų atskaitos išvestys                                                                          |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Palaikymas                                                                                                    |
 
-Dažniausiai naudojamos komandos:
+Įprastos komandos:
 
-| Komanda                                                  | Ką ji paleidžia                                                         |
-| -------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Visus `tests/unit/*.test.ts` per Node testų vykdyklę (lygiagretumas 10) |
-| `npm run test:vitest`                                    | Vitest testų rinkinį (MCP, autoCombo, podėlis)                          |
-| `npm run test:e2e`                                       | Playwright naudotojo sąsajos testų rinkinį                              |
-| `npm run test:protocols:e2e`                             | MCP ir A2A protokolų e2e testus                                         |
-| `npm run test:coverage`                                  | Aprėpties slenkstį (≥60 % eilučių / sakinių / funkcijų / šakų)          |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Vieno failo paleidimą                                                   |
+| komandą                                                                                                                                       | Ką jis veikia                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Visi `tests/unit/*.test.ts` per mazgo bandomąjį paleidiklį (10 lygiagrečiai) |
+| `npm run test:vitest`                                                                                                                         | Vitest komplektas (MCP, autoCombo, talpykla)                                 |
+| `npm run test:e2e`                                                                                                                            | Playwright UI komplektas                                                     |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A protokolas e2e                                                     |
+| `npm run test:coverage`                                                                                                                       | Aprėpties vartai (≥ 60% lines/statements/functions/branches)                 |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Vieno failo paleidimas                                                       |
 
 ---
 

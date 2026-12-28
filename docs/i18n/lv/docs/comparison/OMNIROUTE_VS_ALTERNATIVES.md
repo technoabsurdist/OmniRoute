@@ -6,7 +6,7 @@
 
 Objektīvs funkciju salīdzinājums ar populāriem atvērtā AI maršrutētājiem.
 
-> **Metodoloģija** : 2026. gada 2. ceturksnī pārbaudīti publiskie atpirkšanas darījumi. Versijas, kā norādīts sarakstā. Iesniedziet labojumus, izmantojot PR — mēs vēlamies, lai tie būtu precīzi.
+> **Metodoloģija** : 2026. gada 2. ceturksnī pārbaudīti publiskie atpirkšanas darījumi. Versijas, kā norādīts sarakstā. Iesniedziet labojumus, izmantojot PR — Mēs vēlamies, lai tie būtu precīzi.
 
 | Funkcija                                                     |                  OmniRoute 3.8                   |  LiteLLM 1.x   | OpenRouter (SaaS) |  Portatslēga   |
 | ------------------------------------------------------------ | :----------------------------------------------: | :------------: | :---------------: | :------------: |
@@ -19,7 +19,7 @@ Objektīvs funkciju salīdzinājums ar populāriem atvērtā AI maršrutētājie
 | **Atkāpšanās līmeņa 1/2/3 (abonements → lēts → bez maksas)** |                     ✅ + UI                      |  rokasgrāmata  |        n/a        |  rokasgrāmata  |
 | **Žetonu saspiešana**                                        | 12 dzinēju komplekts (RTK + Caveman + LLMLingua) |    neviens     |      neviens      |    neviens     |
 | **Multimodālā paaudze (speech/music/video)**                 |                        ✅                        |       ❌       |     caurlaide     |       ❌       |
-| **Iebūvēts MCP serveris**                                    |          ✅ 110 instrumenti, 33 tēmekļi          |       ❌       |        ❌         |       ❌       |
+| **Iebūvēts MCP serveris**                                    |         ✅ ar katras atslēgas tēmekļiem          |       ❌       |        ❌         |       ❌       |
 | **A2A protokols**                                            |                   ✅ 6 prasmes                   |       ❌       |        ❌         |       ❌       |
 | **Atmiņa (FTS5 + vektors)**                                  |                        ✅                        |       ❌       |        ❌         |       ❌       |
 | **Aizsargmargas (PII, injekcija, redze)**                    |                        ✅                        |     daļēja     |        ❌         |  ✅ samaksāja  |

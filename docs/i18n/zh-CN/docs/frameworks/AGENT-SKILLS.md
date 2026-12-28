@@ -167,7 +167,7 @@ A2A 技能 `list-capabilities` 以 markdown 表格构件的形式返回完整的
 | `omni-sync-cloud`      | 同步云     | 云同步                            |
 | `omni-db-backups`      | 数据库备份 | 数据库备份                        |
 | `omni-webhooks`        | 网络钩子   | Webhook 事件调度程序              |
-| `omni-mcp`             | MCP        | MCP服务器（110 个工具，3 个传输） |
+| `omni-mcp`             | MCP        | MCP服务器（stdio、 SSE、 HTTP流） |
 | `omni-agents-a2a`      | agents-a2a | A2A代理协议                       |
 | `omni-version-manager` | 版本管理器 | 版本和更新管理                    |
 | `omni-inference`       | 推理       | 直接推理/完成                     |

@@ -4,13 +4,13 @@
 
 ---
 
-> **TL;DR** — විධාන තුනක්, එක් දේශීය අන්ත ලක්ෂ්‍යයක්, මාසික ගාස්තු ශුන්‍ය වේ. SaaS බිල්පත් නැත, බහු-කුලී නිවැසියන් හුදකලා කිරීමක් නැත, සත්කාරක ක්‍ෂණික සැකසුම් හොප් නැත. ඔබගේ විමසීම් ඔබ තෝරා ගන්නා සැපයුම්කරු වෙත කෙලින්ම යයි.
+> **TL;DR** — විධාන තුනක්, එක් දේශීය අන්ත ලක්ෂ්‍යයක්, මාසික ගාස්තු ශුන්‍ය වේ. SaaS බිල්පත් නැත, බහු කුලී නිවැසියන් හුදකලා කිරීමක් නැත, සත්කාරක කඩිනම් සැකසුම් හොප් නැත. ඔබගේ විමසීම් ඔබ තෝරා ගන්නා සැපයුම්කරු වෙත කෙලින්ම යයි.
 
-> **අනුවාද සටහන:** මෙම ප්රවාහය අදාළ වේ** v3.8.51** මත. එය භාවිතා කරන ගොනු දෙක (`docker-compose.selfhost.yml` සහ `.env.selfhost.example`) v3.8.50 හෝ කිසියම් පෙර ටැගයක නොමැත. v3.8.50 මත, ඒ වෙනුවට [Docker මාර්ගෝපදේශයේ තනි බහාලුම්`docker run` ප්‍රවාහය](../guides/DOCKER_GUIDE.md#quick-run) භාවිතා කරන්න.
+> **අනුවාද සටහන:** මෙම ප්රවාහය අදාළ වේ** v3.8.51** මත. එය භාවිතා කරන ගොනු දෙක (`docker-compose.selfhost.yml` සහ `.env.selfhost.example`) v3.8.50 හෝ කිසියම් පෙර ටැගයක නොමැත. v3.8.50 මත, ඒ වෙනුවට [Docker මාර්ගෝපදේශය තුළ තනි බහාලුම්`docker run` ප්‍රවාහය](../guides/DOCKER_GUIDE.md#quick-run) භාවිතා කරන්න.
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -28,10 +28,10 @@ OmniRoute විසින් පැතිකඩ සහිත නවීන `docke
 
 `docker-compose.selfhost.yml` යනු KISS උඩ තට්ටුවයි:** එක් විධානයක්, ප්‍රකාශිත රූපයක්, loopback-පමණක්, Redis ඇතුළත්, පැතිකඩ තේරීමක් නැත, ගොඩනැගීමේ පියවරක් නැත.** ඔබ එය ඉක්මවා ගිය විට, සම්පූර්ණ [DOCKER_GUIDE](../guides/DOCKER_GUIDE.md) පැතිකඩ වෙත උපාධි ලබා ගන්න.
 
-| ප්‍රේක්ෂකයින්                                           | මෙතනින් පටන් ගන්න | දක්වා උපාධිය                |
-| ------------------------------------------------------- | ----------------- | --------------------------- |
-| ස්වයං සත්කාරක, තනි පරිශීලක                              | මෙම මාර්ගෝපදේශය   | —                           |
-| බල පරිශීලක, CLI මෙවලම් / වෙබ් කුකී සපයන්නන් / සයිඩ්කාර් | —                 | `docker-compose.yml` පැතිකඩ |
+| ප්‍රේක්ෂකයින්                                    | මෙතනින් පටන් ගන්න  | දක්වා උපාධිය                 |
+| -------------------------------------------- | -------------- | -------------------------- |
+| ස්වයං සත්කාරක, තනි පරිශීලක                        | මෙම මාර්ගෝපදේශය | —                          |
+| බල පරිශීලක, CLI මෙවලම් / වෙබ් කුකී සපයන්නන් / සයිඩ්කාර් | —              | `docker-compose.yml` පැතිකඩ |
 
 ---
 
@@ -47,11 +47,11 @@ OmniRoute විසින් පැතිකඩ සහිත නවීන `docke
 
 ## පියවර 1 — වින්‍යාස කරන්න (මිනිත්තු 1)
 
-ස්වයං-ධාරක ගොනු දෙක හිස් නාමාවලියකට බාගෙන, මුදා හැරීමේ ටැගයට අමුණන්න, සහ අච්චුවෙන් ඔබේ `.env` සාදන්න:
+ස්වයං-ධාරක ගොනු දෙක හිස් නාමාවලියකට බාගත කර ඔබේ `.env` සැකිල්ලෙන් සාදන්න. `main` ශාඛාව නවතම නිකුතුව පවත්වයි:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +84,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-`cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB සම්පීඩිත) සහ `redis:8.8.5-alpine` අදින්න, දෙකම ආරම්භ කර, යෙදුම බූට් වීමට පෙර Redis නිරෝගී වන තෙක් බලා සිටී.
+`cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB සම්පීඩිත) සහ `redis:8.8.6-alpine` අදින්න, දෙකම ආරම්භ කර, යෙදුම බූට් වීමට පෙර Redis නිරෝගී වන තෙක් බලා සිටී.
 
 ### පියවර 3 — සත්‍යාපනය (තත් 30)
 
@@ -108,11 +108,11 @@ http://127.0.0.1:20128
 
 ## වරායන්
 
-| වරාය    | කුමක් ද                                               | පෙරනිමි බැඳීම |
-| ------- | ----------------------------------------------------- | ------------- |
-| `20128` | උපකරණ පුවරුව + `/v1` LLM ප්‍රොක්සි (ඒකාබද්ධ ප්‍රවේශය) | `127.0.0.1`   |
-| `20129` | API වරාය (සේවාදායකයෙන් සේවාදායකයට)                    | `127.0.0.1`   |
-| `20132` | සජීවී WebSocket (තත්‍ය කාලීන උපකරණ පුවරු යාවත්කාලීන)  | `127.0.0.1`   |
+| වරාය    | කුමක් ද                                          | පෙරනිමි බැඳීම  |
+| ------- | ---------------------------------------------- | ----------- |
+| `20128` | උපකරණ පුවරුව + `/v1` LLM ප්‍රොක්සි (ඒකාබද්ධ ප්‍රවේශය) | `127.0.0.1` |
+| `20129` | API වරාය (සේවාදායකයෙන් සේවාදායකයට)              | `127.0.0.1` |
+| `20132` | සජීවී WebSocket (තත්‍ය කාලීන උපකරණ පුවරු යාවත්කාලීන)   | `127.0.0.1` |
 
 තුනම බැඳෙනවා** loopback පමණි** පෙරනිමියෙන්. Redis වේ** නැත** සියලුම — හි ධාරකයට ප්‍රකාශනය කරන ලද යෙදුම රචනා ජාලය හරහා එය වෙත ළඟා වේ. මෙය හිතාමතා ය: `0.0.0.0` මත සත්‍යාපනය නොකළ Redis නැව්ගත කිරීම අඩි තුවක්කුවකි.
 
@@ -204,7 +204,7 @@ TLS / a domain සඳහා, Caddy හෝ Traefik ඉදිරියෙන් �
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-ස්වයං-ධාරක ගොනු ඔබගේ වත්මන් නාමාවලියෙහි නොමැත. ඒවා මුලින්ම බාගන්න ( [පියවර 1](#step-1--configure-1-min) බලන්න); ඒවා v3.8.51 සිට නැව්ගත කරයි, එබැවින් ටැග්-පින් කළ URLs v3.8.50 හෝ ඊට පෙර නොපවතී. v3.8.50 මත [`docker run` ප්‍රවාහය](../guides/DOCKER_GUIDE.md#quick-run) භාවිතා කරන්න.
+ස්වයං-ධාරක ගොනු ඔබගේ වත්මන් නාමාවලියෙහි නොමැත. ඒවා මුලින්ම බාගන්න ( [පියවර 1](#step-1--configure-1-min) බලන්න). ඒවා v3.8.51 සහ පසුව සඳහා වේ. v3.8.50 මත [`docker run` ප්‍රවාහය](../guides/DOCKER_GUIDE.md#quick-run) භාවිතා කරන්න.
 </details>
 
 <details>
@@ -230,7 +230,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 
 - Redis වැඩි දැයි පරීක්ෂා කරන්න: `docker inspect --format '{{.State.Health.Status}}' omniroute-redis`
 - යෙදුම් ලොග පරීක්ෂා කරන්න: `docker logs omniroute`
-- සෞඛ්‍ය පරීක්‍ෂණය `/healthz` පරීක්‍ෂා කරන අතර පෙරනිමියෙන් තත්පර 180 ක ආරම්භක කාල සීමාවක් ලබා දෙයි. පළමු ඇරඹුමේ දත්ත සමුදා සංක්‍රමණයට ඔබගේ සත්කාරකයේ තත්පර 180කට වඩා වැඩි කාලයක් ගත වන බව යෙදුම් ලොග පෙන්වයි නම් Compose ගොනුවේ `start_period` වැඩි කරන්න.
+- සෞඛ්‍ය පරීක්‍ෂණය `/healthz` පරීක්‍ෂා කරන අතර පෙරනිමියෙන් තත්පර 180 ක ආරම්භක කාල සීමාවක් ලබා දෙයි. පළමු ඇරඹුමේ දත්ත සමුදා සංක්‍රමණයන් ඔබගේ සත්කාරකයේ තත්පර 180කට වඩා වැඩි කාලයක් ගත වන බව යෙදුම් ලොග පෙන්වයි නම්, Compose ගොනුවේ `start_period` වැඩි කරන්න.
 
 </details>
 
@@ -243,7 +243,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 <details>
 <summary><code>EACCES: permission denied</code> <code>/app/data</code> වෙත ලිවීම</summary>
 
-`docker-compose.selfhost.yml` bind-mounts `./data:/app/data` පෙරනිමියෙන්, එම නිසා බහාලුම් ධාරක නාමාවලියේ හිමිකාරිත්වය උරුම කර ගනී. සමහර කළමනාකරණය-ව්‍යෝජිත වේදිකා Docker daemon root ලෙස ධාවනය කරන අතර බහාලුම් ක්‍රියාවලිය වරප්‍රසාද නොලත් පරිශීලකයෙකු ලෙස ක්‍රියාත්මක වන අතර, එය පළමු ලිවීමේදී `EACCES` ඇති කළ හැක.
+`docker-compose.selfhost.yml` bind-mounts `./data:/app/data` පෙරනිමියෙන්, එබැවින් බහාලුම් ධාරක නාමාවලියේ හිමිකාරිත්වය උරුම කර ගනී. සමහර කළමනාකරණය-ව්‍යෝජිත වේදිකා Docker daemon root ලෙස ධාවනය කරන අතර බහාලුම් ක්‍රියාවලිය වරප්‍රසාද නොලත් පරිශීලකයෙකු ලෙස ක්‍රියාත්මක වන අතර, එය පළමු ලිවීමේදී `EACCES` ඇති කළ හැක.
 
 ලේඛනගත පෙරනිමිය වෙනස් නොකර එය නිවැරදි කිරීමට ක්‍රම දෙකක්:
 
@@ -260,10 +260,10 @@ docker compose -f docker-compose.selfhost.yml up -d
 </details>
 
 <details>
-<summary>වෙබ් කුකී සපයන්නන් (Gemini Web, Claude Turnstile) සමඟ අසමත් වේ
+<summary>වෙබ් කුකී සපයන්නන් (Gemini Web, Claude Turnstile) සමඟ අසාර්ථක වේ
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-`base` රූපය Chromium නොමැතිව නැව්ගත කරයි. ස්වයං-ධාරක රචනාව ප්‍රකාශිත `base` රූපය භාවිත කරයි. වෙබ් කුකී සපයන්නන් සඳහා, `web` පැතිකඩ සමඟ සම්පූර්ණ රචනා වෙත මාරු වන්න (එය Playwright/Chromium මිටි වේ):
+`base` රූපය Chromium නොමැතිව නැව්ගත කරයි. ස්වයං-ධාරක රචනාව ප්‍රකාශිත `base` රූපය භාවිත කරයි. වෙබ් කුකී සපයන්නන් සඳහා, `web` පැතිකඩ ( Playwright/Chromium බණ්ඩල් කරන) සමඟ සම්පූර්ණ රචනා වෙත මාරු වන්න:
 
 ```bash
 docker compose --profile web up -d

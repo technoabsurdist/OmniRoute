@@ -166,8 +166,8 @@ A2A スキル `list-capabilities` は、全 45 スキルのカタログを Markd
 | `omni-tunnels`         | トンネル                   | トンネル管理                               |
 | `omni-sync-cloud`      | 同期クラウド               | クラウド同期                               |
 | `omni-db-backups`      | データベースのバックアップ | データベースのバックアップ                 |
-| `omni-webhooks`        | Webhook                    | Webhook イベント ディスパッチャー          |
-| `omni-mcp`             | mcp                        | MCPサーバー (110 ツール、3 トランスポート) |
+| `omni-webhooks`        | Webhook                    | Webhook イベント ディスパッチャ            |
+| `omni-mcp`             | mcp                        | MCPサーバー (stdio、 SSE、 HTTPストリーム) |
 | `omni-agents-a2a`      | agents-a2a                 | A2Aエージェントプロトコル                  |
 | `omni-version-manager` | バージョンマネージャー     | バージョンとアップデートの管理             |
 | `omni-inference`       | 推論                       | 直接推論/補完                              |
@@ -240,7 +240,7 @@ table = resp.json()["result"]["artifacts"][0]["content"]
 # table is a markdown table with all 45 skill IDs + rawUrl columns
 ```
 
-### 4. GitHub直接フェッチ (サーバーは不要)
+### 4. GitHubの直接フェッチ (サーバーは必要ありません)
 
 ```bash
 BASE="https://raw.githubusercontent.com/cheaper-inference/OmniRoute/refs/heads/main/skills"

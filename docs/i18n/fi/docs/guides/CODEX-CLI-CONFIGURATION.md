@@ -276,47 +276,36 @@ codex -p chat     # cx/gpt-5.5, vaativuustasoa ei asetettu (palvelimen oletus)
 
 ---
 
-## Profiilien automaattinen luominen komennolla `omniroute setup-codex`
+## Profiilien luominen automaattisesti `omniroute setup-codex`:lla
 
-Jos käytät OmniRoutea VPS-palvelimella, voit luoda profiilitiedostot automaattisesti käytössä olevan malliluettelon perusteella:
+Jos käytät OmniRoute VPS ssä, voit luoda automaattisesti profiilitiedostoja live-malliluettelosta:
 
 ```bash
-# VPS-palvelimelta (käyttää paikallista OmniRoutea portissa 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Miltä tahansa koneelta — osoita VPS-palvelimeesi
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Esikatsele kirjoittamatta tiedostoja
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Luo vain GLM- ja Kimi-profiilit
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Kirjoita mukautettuun hakemistoon
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Komento hakee `/v1/models`-resurssin, käyttää tunnetuille malleille optimoituja profiileja, käyttää muiden yhteensopivien tekstimallien osalta varavaihtoehtona luettelon metatietoja ja kirjoittaa kullekin mallille tiedoston `~/.codex/<name>.config.toml`. Komento on idempotentti, joten sen suorittaminen uudelleen on turvallista.
+Komento hakee `/v1/models`, käyttää viritettyjä profiileja tunnetuille malleille, palaa luettelon metatietoihin muille yhteensopiville tekstimalleille ja kirjoittaa `~/.codex/<name>.config.toml` jokaiselle. Idempotent — on turvallista ajaa uudelleen.
 
-Jos `config.toml`-perustiedostossa ei ole `model_providers.omniroute`-määritystä, eksplisiittinen
-`setup-codex` sisällyttää kyseisen määrityksen jokaiseen luotuun päällystiedostoon käyttäen valittua
-paikallista tai etäpäätepistettä. Perustiedosto säilyy muuttumattomana. Olemassa oleva palveluntarjoajan
-määritys periytyy päätepiste- ja todennusasetuksineen. Virheellinen
-perustiedoston TOML estää luonnin ennen profiilien kirjoittamista.
+Jos perus- `config.toml` ei ole `model_providers.omniroute` määritelmää, eksplisiittinen `setup-codex` sisältää tämän määritelmän jokaiseen luotuun peittokuvaan käyttämällä valittua paikallista tai etäpäätepistettä. Se jättää perustiedoston ennalleen. Olemassa oleva toimittajan määritelmä, mukaan lukien sen päätepiste ja todennusasetukset, peritään. Virheellinen perus- TOML lopettaa luomisen ennen profiilien kirjoittamista.
 
-Kun annat `--api-key`-valitsimen tai `OMNIROUTE_API_KEY`-ympäristömuuttujan, uusi palveluntarjoajan määritys viittaa
-asetukseen `env_key = "OMNIROUTE_API_KEY"`; itse avainta ei koskaan tallenneta eikä tulosteta
-esikatselussa. Aseta kyseinen muuttuja ympäristöön, jossa käynnistät Codexin. Jos avainta ei
-anneta, uusi määritys ei edellytä avainta, jolloin se sopii OmniRoute-instanssille,
-joka on määritetty hyväksymään todentamattomat pyynnöt.
+Kun toimitat `--api-key` tai `OMNIROUTE_API_KEY`, äskettäin määritelty toimittaja viittaa `env_key = "OMNIROUTE_API_KEY"`: hen ; itse avainta ei koskaan tallenneta tai tulosteta esikatselussa. Aseta kyseinen muuttuja ympäristössä, jossa käynnistät Codex. Ilman toimitettua avainta uudessa määritelmässä ei ole avainvaatimusta OmniRoute instanssille, joka on määritetty hyväksymään todentamattomat pyynnöt.
 
-Alla kuvattu erikseen käyttöön otettava luettelon automaattinen synkronointi säilyttää päällystiedostossa jo olevat
-palveluntarjoajamääritykset, mutta ei alusta uusia palveluntarjoaja-asetuksia. Määritä palveluntarjoaja
-ensin eksplisiittisellä asetuksella tai hallintapaneelin kautta. Olemassa olevat palveluntarjoaja-asetukset jätetään pois
-kuivien ajojen esikatseluista, koska ne saattavat sisältää ylläpitäjän hallinnoimia tunnistetietoja.
+Alla kuvattu valintaluettelon automaattinen synkronointi säilyttää palveluntarjoajan määritelmät jo peittokuvassa, mutta ei käynnistä uusia palveluntarjoajan asetuksia. määritä palveluntarjoaja ensin eksplisiittisillä asetuksilla tai kojelaudalla. Olemassa olevat palveluntarjoajan asetukset jätetään pois kuiva-ajon esikatseluista, koska ne voivat sisältää operaattorin hallinnoimia tunnistetietoja.
 
-OmniRoute voi myös **synkronoida automaattisesti** nämä samat profiilitiedostot, kun onnistunut palveluntarjoajan mallien etsintä tai tuonti muuttaa käytössä olevaa luetteloa. Tämä on **erikseen käyttöön otettava ominaisuus, joka on oletusarvoisesti poissa käytöstä**: ota se käyttöön **CLI Code -hallintapaneelissa** ("CLI-profiilien automaattinen synkronointi" → Codex) tai aseta `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (se huomioi myös `CLI_ALLOW_CONFIG_WRITES`-asetuksen, joka on oletusarvoisesti käytössä). Kun toiminto on käytössä, se kirjoittaa vain erillisiä `~/.codex/*.config.toml`-profiilitiedostoja. Se ei koskaan muuta aktiivista tai oletusarvoista `~/.codex/config.toml`-tiedostoa, Codex-lb-asetuksia, todennusta tai palveluntarjoajan valintaa.
+OmniRoute voi myös** automaattinen synkronointi** nämä samat profiilitiedostot sen jälkeen, kun onnistunut toimittajamalli discovery/import muuttaa live-luetteloa. Tämä on** ota käyttöön ja pois käytöstä oletuksena** : vaihda se kohdasta**CLI -koodin kojelauta** ("CLI profiilin automaattinen synkronointi" → Codex) tai aseta `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (se kunnioittaa myös `CLI_ALLOW_CONFIG_WRITES`:ta, oletuksena päällä). Kun se on käytössä, se kirjoittaa vain erillisiä `~/.codex/*.config.toml` profiilitiedostoja; se ei koskaan muuta active/default `~/.codex/config.toml`, Codex-lb-asetuksia, todennusta tai palveluntarjoajan valintaa.
 
 ---
 

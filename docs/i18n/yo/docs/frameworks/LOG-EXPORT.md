@@ -24,11 +24,11 @@ server (decrypt + validate config, reconcile cursor)
           → next batch; done IPC → server records success
 ```
 
-- **Iṣeto** — ọkan `JobRegistry` cron job, `log_export`, aiyipada si `0 * * * *` (wakati, UTC). Ti forukọsilẹ ni `src/lib/initCloudSync.ts`; apọju pẹlu `OMNIROUTE_LOG_EXPORT_CRON`. Kọọkan ami sisan gbogbo** ṣiṣẹ** nlo, lesese.
+- **Iṣeto** — ọkan `JobRegistry` cron job, `log_export`, aiyipada si `0 * * * *` (wakati, UTC). Forukọsilẹ ni `src/lib/initCloudSync.ts`; apọju pẹlu `OMNIROUTE_LOG_EXPORT_CRON`. Kọọkan ami sisan gbogbo** ṣiṣẹ** nlo, lesese.
 - **Cursor** — SQLite o fojuhan ti `call_logs.rowid`, duro fun ibi kan ni `log_export_destinations.cursor_row_id`. `timestamp` ko mọọmọ kii ṣe kọsọ: awọn olupe le pese iye tiwọn, nitorinaa ibeere ti o lọra le jẹ kikọ lẹhin iyara ti o bẹrẹ nigbamii, ati kọsọ timestamp kan yoo foju rẹ.
 - **Batching** — `batch_size` awọn ori ila fun ibeere (aiyipada 500), awọn ori ila `max_rows_per_run` fun ṣiṣe (aiyipada 10000) nitorinaa apo ẹhin nla kan n yọ lori ọpọlọpọ awọn ami dipo idilọwọ ọkan.
 - **Ifijiṣẹ** — kọsọ siwaju nikan lẹhin ti `send()` pinnu. Ipele ti o kuna fi kọsọ silẹ nibiti o wa, nitorinaa a tun gbiyanju awọn ori ila kanna ni ṣiṣe atẹle. Atilẹyin jẹ o kere ju-ẹẹkan pẹlu ipari-ẹgbẹ-idajijẹ, kii ṣe otitọ-ẹẹkan: awọn bọtini BigQuery ni ọna kọọkan nipasẹ id-log id, eyiti o bọla fun ipilẹ-igbiyanju ti o dara julọ laarin window dedup tirẹ.
-- **oluso agbekọja** — ami cron ati `POST .../run` le ina papo. Ilọ-ajo ti o ti ṣagbe tẹlẹ ti fo kuku ju ki o gbẹ lẹẹmeji (`skipped: true` ninu abajade ṣiṣe), nitorinaa ṣiṣe nigbakan ko le tun fi ipele ranṣẹ tabi kọ kọsọ sẹhin.
+- **ni lqkan oluso** — ami cron ati `POST .../run` le ina papo. Ilọ-ajo ti o ti ṣagbe tẹlẹ ti fo kuku ju ki o gbẹ lẹẹmeji (`skipped: true` ninu abajade ṣiṣe), nitorinaa ṣiṣe nigbakan ko le tun fi ipele ranṣẹ tabi kọ kọsọ sẹhin.
 - **Pa imularada** — ti `cursor_row_id` ba pari loke `MAX(rowid)` (gbogbo tabili ni a sọ di mimọ ati tun bẹrẹ awọn ori ila), olusare yi pada si 0 dipo ki o lọ afọju patapata.
 
 ### Ya sọtọ Isare ati awọn ifilelẹ
@@ -48,13 +48,13 @@ awọn iye Invalid/non-positive/non-integer lo awọn aiyipada. Eto okiti kii �
 
 Ọmọ naa jogun nikan `DATA_DIR` ti o yanju , `NODE_ENV`, `TZ` ti o fojuhan (ogan faili orukọ agbegbe ipinnu akoko), `ELECTRON_RUN_AS_NODE` nigbati o wa, ati awọn igbewọle ti njade wọnyi: `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` (ati awọn fọọmu kekere wọn), `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS`, `NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, `SSL_CERT_DIR`. Dispatcher Undici agbaye kan pin ipinnu agbegbe mimọ-aṣoju ti olupin ati awọn ofin fori agbalejo agbegbe, pẹlu `NO_PROXY`; ko wole `proxyFetch.ts` tabi asia DB/feature re. Awọn iwe-ẹri aṣoju jẹ atunṣe lati iṣelọpọ ti a firanṣẹ siwaju ati awọn aṣiṣe ti o gbasilẹ. Awọn iwe-ẹri ibi-afẹde rin irin-ajo nikan ni ifiranṣẹ IPC ibere kan, rara argv tabi ayika; output/error firanšẹ siwaju jẹ iṣaju ati mimọ. `ExperimentalWarning` nikan ni o jẹ alaabo ninu awọn ariyanjiyan exec ọmọde lati yago fun atunwi SQLite Node's ikilọ fun ṣiṣe cron kọọkan; miiran Ikilọ orisi wa han.
 
-Awọn modulu opin si gbọdọ jẹ agbewọle laisi awọn igbẹkẹle Next.js/server-only. Imuse BigQuery ti o wa tẹlẹ ti pade adehun yẹn. Awọn kaṣe ami-iwọle ṣiṣe nikan fun ṣiṣe ọmọ, kii ṣe kọja awọn ere. Node jẹ akoko ṣiṣe atilẹyin (awọn ẹrọ `package.json` ). Igbiyanju ti o dara julọ, ọna ibamu Bun ti ko ni atilẹyin wa (`bun:sqlite` ni `src/lib/db/core.ts` / awọn oluyipada, ati `Dockerfile.bun`), nitorinaa awọn ọja okeere ko gbọdọ fọ labẹ rẹ. Labẹ Bun, awọn ọja okeere ṣe idaduro ọna ti o wa ninu ilana iṣaaju ati ki o gbejade ikilọ ọkan-akoko kan: iyasọtọ heap/timeout ọmọde ko si. Lo Node fun iṣẹlẹ-lupu ati ipinya OOM.
+Awọn modulu opin si gbọdọ jẹ agbewọle laisi awọn igbẹkẹle Next.js/server-only. Imuse BigQuery ti o wa tẹlẹ ti pade adehun yẹn. Awọn caches-tokini wiwọle ṣiṣe nikan fun ṣiṣe ọmọde, kii ṣe kọja awọn ere. Node jẹ akoko ṣiṣe atilẹyin (awọn ẹrọ `package.json` ). Igbiyanju ti o dara julọ, ọna ibamu Bun ti ko ni atilẹyin wa (`bun:sqlite` ni `src/lib/db/core.ts` / awọn oluyipada, ati `Dockerfile.bun`), nitorinaa awọn ọja okeere ko gbọdọ fọ labẹ rẹ. Labẹ Bun, awọn ọja okeere ṣe idaduro ọna ti o wa ninu ilana iṣaaju ati ki o gbejade ikilọ ọkan-akoko kan: iyasọtọ heap/timeout ọmọde ko si. Lo Node fun iṣẹlẹ-lupu ati ipinya OOM.
 
-Nigbati `includeBodies` ba ṣiṣẹ, fẹ iwọn ipele iṣẹju kan gẹgẹbi `OMNIROUTE_LOG_EXPORT_CRON="*/5 * * * *"` dipo kikojọpọ iwe-pada fifuye wakati kan. Ipele ati awọn ifilelẹ kana si tun dè kọọkan run. Ibẹrẹ ilana jẹ sisan fun opin irin ajo kan; eyi n ṣowo idiyele ibẹrẹ kekere fun ipinya iṣẹlẹ-lupu olupin, ko dinku lilo CPU lapapọ.
+Nigbati `includeBodies` ba ti ṣiṣẹ, fẹran iwọn-iṣẹju-iṣẹju kan gẹgẹbi `OMNIROUTE_LOG_EXPORT_CRON="*/5 * * * *"` dipo kikojọpọ ẹhin fifuye wakati kan. Ipele ati awọn ifilelẹ kana si tun dè kọọkan run. Ibẹrẹ ilana jẹ sisan fun opin irin ajo kan; eyi n ṣowo idiyele ibẹrẹ kekere fun ipinya iṣẹlẹ-lupu olupin, ko dinku lilo CPU lapapọ.
 
 ### Awọn ẹru isanwo (awọn ibere ati awọn ipari)
 
-Nipa aiyipada, okeere gbejade nikan awọn aaye akojọpọ Awọn Wọle** akojọ** fihan. Titan-an** Gbejade awọn ibeere ati awọn idahun** (`includeBodies`) afikun ohun ti awọn Wọle** apejuwe awọn** PAN fihan fun ipe kọọkan:
+Nipa aiyipada, okeere gbejade nikan awọn aaye akojọpọ Awọn Wọle** akojọ** fihan. Titan-an** Okeere ta ati awọn idahun** (`includeBodies`) afikun ohun ti awọn Wọle** apejuwe awọn** PAN fihan fun ipe kọọkan:
 
 | Aaye                             | Ohun ti o dimu                                            |
 | -------------------------------- | --------------------------------------------------------- |
@@ -68,11 +68,15 @@ Nipa aiyipada, okeere gbejade nikan awọn aaye akojọpọ Awọn Wọle** akoj
 | `pipeline_error`                 | Awọn alaye aṣiṣe ipele opo gigun ti epo fun ipe ti o kuna |
 | `bodies_truncated`               | Otitọ nigbati eyikeyi aaye loke lu `maxBodyBytes`         |
 
-Eyi jẹ akoonu kiakia, nitorina o jẹ** pipa nipa aiyipada** ati koto a fun-ibi wun. Awọn ọkọ oju omi wo ni ohun ti dasibodu fihan, nitori okeere ati `getCallLogById` pin ipinnu alaye: awọn isanwo ti wa tẹlẹ PII-sanitised ati aṣiri-atunṣe nigbati wọn ba kọ wọn, ati pe ipe ti a ṣe pẹlu bọtini `noLog` API kan ko tọju fifuye isanwo rara, nitorinaa ko si nkankan lati okeere.
+Eyi jẹ akoonu kiakia, nitorina o jẹ** pipa nipa aiyipada** ati koto a fun-ibi wun. Awọn ọkọ oju omi wo ni ohun ti dasibodu fihan, nitori okeere ati `getCallLogById` pin ipinnu alaye. Imupadabọ yoo ṣẹlẹ nigbati ipe ba wọle, kii ṣe nigbati o ti gbejade:
+
+- **Awọn iwe-ẹri:** Awọn aaye bii `api_key`, `authorization` ati `password` ti wa ni ipamọ bi `[REDACTED]`. Bọtini ti a fi sinu itọsi jẹ ọrọ, kii ṣe aaye, nitorinaa o wa ni ipamọ bi titẹ.
+- **Data ti ara ẹni:** ti o ti fipamọ bi o ti gba nipasẹ aiyipada. Pẹlu `PII_RESPONSE_SANITIZATION` titan, ni `redact` (ipo aiyipada) tabi ipo `block`, awọn iru ti a yan ninu** Dasibodu → Eto → → PII masking** ti wa ni boju-boju ni awọn ibeere ati awọn idahun. `PII_REDACTION_ENABLED` nikan ko to: o boju-boju ibeere ti a firanṣẹ si olupese, lakoko ti ibeere bi alabara ti firanṣẹ ati awọn idahun ti wa ni ipamọ bi o ti gba. Titan asia ko yi awọn ipe ti o ti wọle tẹlẹ pada.
+- **Awọn bọtini ti kii ṣe akọọlẹ:** ipe ti a ṣe pẹlu awọn ile itaja bọtini `noLog` API ko si fifuye isanwo rara, nitorinaa ko si nkankan lati okeere.
 
 Awọn fifuye isanwo ni a ka ni ọna kan lati inu ohun-ini ọna faili, nitorinaa hydration nikan nṣiṣẹ fun awọn ibi ti o beere fun. Ohun-ọṣọ ti o nsọnu tabi ibajẹ n ṣe okeere akopọ rẹ pẹlu awọn ẹru isanwo asan dipo kiko ipele naa ki o di kọsọ naa.
 
-`maxBodyBytes` (aiyipada 262144) awọn bọtini aaye kọọkan. Gun payloads ni** truncated kuku ju silẹ** — itọka gige kan tun dahun "kini a beere" — ati pe ila naa jẹ aami pẹlu `bodies_truncated`. Awọn deltas chunk-nipasẹ-chunk ṣiṣan ko ṣe okeere; idahun ti o pejọ ti wa tẹlẹ ni `pipeline_provider_response` ati `pipeline_client_response`.
+`maxBodyBytes` (aiyipada 262144) awọn bọtini aaye kọọkan. Gun payloads ni** truncated kuku ju silẹ** — itọka gige kan tun dahun "kini a beere" — ati pe ila naa jẹ aami pẹlu `bodies_truncated`. Sisan chunk-nipasẹ-chunk deltas ko ba wa ni okeere; idahun ti o pejọ ti wa tẹlẹ ni `pipeline_provider_response` ati `pipeline_client_response`.
 
 ---
 

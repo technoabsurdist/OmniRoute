@@ -75,7 +75,7 @@ Visi izsekotie faili repozitorija saknē (`git ls-files | grep -v /`), sagrupēt
 | Fails       | Mērķis                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Viens patiesības avots katram AI palīgam: konvencijas, kvalitatīvi vārti, stingri noteikumi |
-| `CLAUDE.md` | Claude Code specifiskas deltas; imports `AGENTS.md`                                         |
+| `CLAUDE.md` | Claude Kodam raksturīgās deltas; imports `AGENTS.md`                                        |
 | `GEMINI.md` | Dvīņiem raksturīgas deltas; norāda atpakaļ uz `AGENTS.md`                                   |
 
 Blakus kodam, ko tie apraksta, ir arī ligzdoti ceļveži: `open-sse/services/AGENTS.md` un `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Blakus kodam, ko tie apraksta, ir arī ligzdoti ceļveži: `open-sse/services/AG
 | `eslint.complexity.config.mjs`            | Savrupa konfigurācija ar tikai kodolu `complexity` + `max-lines-per-function` (izmantota testos)              |
 | `prettier.config.mjs` / `.prettierignore` | Prettier noteikumi un izņēmumi                                                                                |
 | `.editorconfig`                           | Redaktora noklusējuma iestatījumi (atkāpe ar 2 atstarpēm)                                                     |
-| `.markdownlint.json`                      | Konsultatīvas atzīmes savārstījums (`npm run lint:md`)                                                        |
+| `.markdownlint.json`                      | Konsultatīvas atzīmes savārstījums (`npm run lint:md`), faili, kurus tas izlaiž `.markdownlint-cli2.jsonc`    |
 | `.vale.ini`                               | Konsultatīvās prozas lint (`npm run lint:prose`), vārdnīca `.vale/`                                           |
 
 ### Testi, novērtējums un pārklājums
@@ -265,11 +265,11 @@ Augstākā līmeņa moduļi, par kuriem ir vērts zināt:
 | Ceļš                  | Mērķis                                                                                                                             |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                       |
-| `db/migrations/`      | Numurētas, idempotentas `.sql` migrācijas (281 faili rakstīšanas laikā; `check-migration-numbering.mjs` aizsargu numerācija)       |
+| `db/migrations/`      | Numurētas, idempotentas `.sql` migrācijas (281 fails rakstīšanas laikā; `check-migration-numbering.mjs` aizsargu numerācija)       |
 | `db/migrationRunner/` | Migrācijas skrējējs                                                                                                                |
 | `db/adapters/`        | SQLite draiveru adapteri (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                         |
 | `db/repositories/`    | SQLite repozitorija implementācijas (kombinācijas, rotaļu laukuma sākotnējie iestatījumi, maršrutēšanas konfigurācija)             |
-| `db/<domain>.ts`      | Aptuveni 213 domēna moduļi (pakalpojumu sniedzēji, kombinācijas, apiKeys, iestatījumi, lietojums utt.) — vienmēr importē tos tieši |
+| `db/<domain>.ts`      | Aptuveni 213 domēna moduļi (pakalpojumu sniedzēji, kombinācijas, apiKeys, iestatījumi, lietojums utt.) — vienmēr tos importē tieši |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -277,7 +277,7 @@ Augstākā līmeņa moduļi, par kuriem ir vērts zināt:
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `domain/policyEngine.ts`                                       | Politikas dzinējs                                                                                                                                                   |
 | `domain/fallbackPolicy.ts`, `lockoutPolicy.ts`, `costRules.ts` | Atkāpšanās lēmumi, lokauta politika, izmaksu noteikumi                                                                                                              |
-| `domain/quotaCache*.ts`, `quotaSnapshot*.ts`                   | Kvotas kešatmiņa un momentuzņēmumu noturība                                                                                                                         |
+| `domain/quotaCache*.ts`, `quotaSnapshot*.ts`                   | Kvotas kešatmiņa un momentuzņēmuma noturība                                                                                                                         |
 | `domain/assessment/`                                           | Modeļa novērtējums (vērtētājs, kategorizētājs, pašdziednieks)                                                                                                       |
 | `server/authz/`                                                | Autorizācijas cauruļvads un maršruta aizsargs (`routeGuard.ts`) — skatīt [AUTHZ_GUIDE.md](AUTHZ_GUIDE.md), [ROUTE_GUARD_TIERS.md](../security/ROUTE_GUARD_TIERS.md) |
 | `server/origin/`, `server/cors/`                               | Public/MCP/WS izcelsmes izšķirtspēja un CORS — skatiet [CORS.md](../security/CORS.md)                                                                               |

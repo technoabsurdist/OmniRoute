@@ -43,11 +43,12 @@ Deoarece valoarea este o estimare:
 Costurile provin din tabelul de prețuri combinat în [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), în această ordine de prioritate (** cel mai înalt primul** ):
 
 1. **Utilizatorul anulează** Prețurile — sunt stabilite în tabloul de bord sau prin `PATCH /api/pricing` (spațiul de nume `pricing` ).
-2. **modele.dev sincronizare** prețul — preluat de la `https://models.dev/api.json` (spațiul de nume `models_dev_pricing` ).
-3. **sincronizare LiteLLM** Prețurile — preluate din `model_prices_and_context_window.json` public al lui LiteLLM(spațiul de nume `pricing_synced` ).
-4. **Valori implicite codificate** tarifele — sunt expediate în [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
+2. **Catalogul furnizorilor** — prețul pe care un furnizor îl publică pentru propriul model în `/v1/models`, stocat împreună cu lista de modele atunci când este importat sau sincronizat. Doar pentru furnizorii a căror intrare în registry setează `catalogPricing`, deoarece cataloagele nu sunt de acord cu unitatea. Astăzi asta este FreeTheAi. Când conturile văd prețuri diferite pentru un model, se folosește cea mai mare rată de fiecare tip.
+3. **modele.dev sincronizare** prețul — preluat de la `https://models.dev/api.json` (spațiul de nume `models_dev_pricing` ).
+4. **sincronizare LiteLLM** Prețurile — preluate din `model_prices_and_context_window.json` public al lui LiteLLM(spațiul de nume `pricing_synced` ).
+5. **Valori implicite codificate** tarifele — sunt expediate în [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
 
-Pentru același provider/model, valorile din straturile cu prioritate mai mare suprascriu câmpurile care se potrivesc în straturile inferioare; câmpurile absente dintr-un strat superior pot proveni în continuare dintr-un strat inferior. Ordinea este fixată chiar și atunci când ambele joburi de sincronizare independente rulează în același timp. `GET /api/pricing?includeSources=1` returnează `pricing` și `sourceMap`, ale căror etichete per model (`user`, `modelsDev`, `litellm`, `default`) identifică stratul cu cea mai mare prioritate care conține modelul respectiv.
+Pentru același provider/model, valorile din straturile cu prioritate mai mare suprascriu câmpurile care se potrivesc în straturile inferioare; câmpurile absente dintr-un strat superior pot proveni în continuare dintr-un strat inferior. Ordinea este fixată chiar și atunci când ambele joburi de sincronizare independente rulează în același timp. `GET /api/pricing?includeSources=1` returnează `pricing` și `sourceMap`, ale căror etichete per model (`user`, `catalog`, `modelsDev`, `litellm`, `default`) identifică stratul cu cea mai mare prioritate care conține modelul respectiv.
 
 **sincronizare LiteLLM** este opt-in, dezactivat implicit. Variabilele sale de mediu (vezi [`.env.example`](../../.env.example) ) sunt:
 
@@ -96,10 +97,10 @@ Costurile preferă o taxă exactă raportată de furnizor (`provider_cost_usd`),
 
 - Solicitările `/v1/ocr` reușite folosesc `usage_info.pages_processed` în amonte, nu intervalul de pagini solicitat sau numărul de obiecte de pagină returnate. Estimarea este de pagini × `ocr_cost_per_page` ( USD/page absolut,** nu** USD/million).
 - Solicitările cu adnotări pentru documente sau casete de delimitare necesită un tarif `ocr_cost_per_annotated_page` separat. Fără el, costul rămâne necunoscut; tariful OCR obișnuit nu este înlocuit în tăcere.
-- LiteLLM sync mapează câmpul `annotation_cost_per_page` din amonte în `ocr_cost_per_annotated_page`, păstrând valoarea USD/page absolută și intrările numai pentru adnotări, inclusiv zero explicit. Un câmp canonic furnizat are prioritate; valorile de alias nevalide sunt ignorate. Modificarea prețurilor de utilizator își păstrează prioritatea normală. Consultați [cheile de prețuri OCR ale LiteLLM](https://docs.litellm.ai/docs/providers/mistral_batches#batch-ocr-cost-tracking).
+- LiteLLM sync mapează câmpul `annotation_cost_per_page` din amonte în `ocr_cost_per_annotated_page`, păstrând valoarea USD/page absolută și intrările numai pentru adnotări, inclusiv zero explicit. Un câmp canonic furnizat are prioritate; valorile de alias nevalide sunt ignorate. Modificarea prețurilor de utilizator își păstrează prioritatea normală. Consultați [cheile de preț LiteLLM ale OCR](https://docs.litellm.ai/docs/providers/mistral_batches#batch-ocr-cost-tracking).
 - Utilizarea OCR stochează numărul de pagini, prețul unitar, costul USD calculat, cheia API și conexiunea selectată. Paginile nu sunt niciodată reprezentate ca simboluri. Jurnalele de apeluri conțin metadate de facturare, nu documentul URLs, PDF bytes sau text extras.
 - Solicitările `/v1/embeddings` reușite înregistrează un rând de utilizare per lot fizic, inclusiv loturi separate finalizate în aceeași milisecundă. Taxele raportate de furnizor au prioritate față de estimările indicative; ambalajele combinate nu adaugă o taxă.
-- Istoricul utilizării, analiza costurilor, ferestrele provider/account, limitele de cheltuieli pentru cheia API, registrul costuri-solicitare și cumulațiile zilnice de utilizare includ aceste taxe. Cheile fără jurnal păstrează contabilitatea numerică fără a păstra textul sursă.
+- Istoricul utilizării, analiza costurilor, ferestrele provider/account, limitele de cheltuieli pentru cheia API, registrul costuri-solicitare și cumulările zilnice de utilizare includ aceste taxe. Cheile fără jurnal păstrează contabilitatea numerică fără a păstra textul sursă.
 - Lipsesc utilizarea sau tarifele sunt** necunoscut** , nu este gratuit: antetul costului de răspuns este omis, iar politica de utilizare fără preț existentă se aplică cheilor API limitate. Tarifele zero configurate explicit rămân valabile pentru utilizare fără costuri.
 
 Aceasta este o contabilitate forward. Vechile apeluri OCR/embedding care nu au scris niciodată istoricul utilizării nu pot fi reconstruite din această migrare. Estimările de catalog sunt estimări USD, nu o factură și nu includ conversia valutară, taxele sau reducerile.
@@ -112,54 +113,35 @@ Aceasta este o contabilitate forward. Vechile apeluri OCR/embedding care nu au s
 - În timpul acelei căutări, răspunsul audio are `X-OmniRoute-Cost-Status: pending` și niciun antet pentru costul răspunsului. Taxa sa finală apare în istoricul utilizării, analize și registrul cheie după reconciliere. Dacă metadatele nu sunt disponibile, se utilizează un instantaneu de tarif configurat; altfel costul rămâne necunoscut.
 - Numărările de secunde, caractere și imagini au câmpuri separate pentru unități de facturare, niciodată numărătoare de simboluri false. Contabilitatea păstrează doar utilizarea numerică, nu textul vorbirii, transcrierile sau octeții de imagine. Scutirile existente pentru imagini fără preț sunt neschimbate: un tarif de imagine care lipsește cu adevărat nu blochează nou o cheie limitată, iar răspunsul omite antetul de cost în loc să declare apelul gratuit. Un eșec al magazinului de prețuri păstrează în continuare dovezile de utilizare pentru aplicarea în mod neînchis.
 
-Nicio taxă speech/image istorică nu este inventată sau completată. Facturarea furnizorului rămâne referința pentru facturi și pentru apelurile a căror taxă nu a fost raportată.
+Nicio taxă istorică speech/image nu este inventată sau completată. Facturarea furnizorului rămâne referința pentru facturi și pentru apelurile a căror taxă nu a fost raportată.
 
 ---
 
-## Tablou de bord: pagina Costuri
+## Tabloul de bord: pagina Costuri
 
-Pagina **Costuri** se află la `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Vizualizarea sa principală este fila **Prezentare generală a costurilor**
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-care încarcă toate datele de la `GET /api/usage/analytics`.
+The** Costuri** pagina locuiește la `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Vederea sa principală este** Prezentare generală a costurilor** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), care încarcă totul de la `GET /api/usage/analytics`.
 
-Ce afișează:
+Ce arată:
 
-- **Casete de cheltuieli** — cheltuielile estimate pentru _Astăzi (1d)_, _7d_, _30d_ și
-  intervalul selectat. Selector de interval: `7d`, `30d`, `90d`, `all`.
-- **Indicatori principali** — solicitările din interval, furnizorii activi, modelele active,
-  costul mediu per solicitare.
-- **Explorator de costuri** — un tabel care poate fi sortat și filtrat, grupat după
-  **furnizor**, **model**, **cheie API**, **cont** sau **nivel de serviciu**, cu costul,
-  solicitările, tokenurile, costul mediu per solicitare și ponderea procentuală din total.
-- **Utilizarea tokenurilor** — totalul tokenurilor / tokenurile de intrare / tokenurile de
-  ieșire și raportul intrare:ieșire.
-- **Eficiența rutării** — numărul de reveniri la alternative, rata de revenire la alternative
-  și acoperirea modelelor solicitate.
-- **Prognoză lunară** — estimează cheltuielile de la sfârșitul lunii pe baza mediei zilnice
-  recente.
-- **Comparație între perioade** — modificarea procentuală dintre prima și a doua jumătate a
-  intervalului.
-- **Grafice** — tendința zilnică a costurilor, ponderea furnizorilor (diagramă circulară),
-  principalii furnizori, principalele modele, costul per cheie API, costul per cont, tiparul
-  săptămânal de utilizare și o hartă termică a activității.
-- **Export** — descărcarea intervalului curent în format **CSV** sau **JSON** (butoanele apar
-  după ce există date cu un cost diferit de zero).
+- **Cheltuiți plăci** — cheltuieli estimate pentru _Azi (1d)_, _7d_, _30d_ și fereastra selectată. Selector de interval: `7d`, `30d`, `90d`, `all`.
+- **Valori pentru titlu** Solicitări — în fereastră, furnizori activi, modele active, cost mediu pe cerere.
+- **Cost Explorer** — un tabel sortable/filterable grupat după** furnizor** ,** model** ,**API** ,** cont** , sau** nivelul de servicii** , cu cost, solicitări, jetoane, cost/request mediu și procentaj din total.
+- **Utilizarea jetoanelor** — tokens total/intrare/ieșire și raportul de intrare:ieșire.
+- **Eficiență de rutare** numărul de rezervă —, rata de rezervă și acoperirea modelului solicitat.
+- **Prognoza lunara** — cheltuielile din această lună până acum, plus media zilnică recentă pentru fiecare zi rămasă din lună.
+- **Comparația perioadei** — % modificare între prima și a doua jumătate a ferestrei.
+- **Diagrame** Tendința zilnică a costurilor —, cota furnizorului (plăcintă), furnizorii de top, modelele de top, costul după cheia API, costul după cont, modelul de utilizare săptămânal și o hartă termică a activității.
+- **Export** — descărca fereastra curentă ca**CSV** sau**JSON** (butoanele apar odată ce există date de cost non-zero).
 
-Atunci când nu există trafic tarifat, rândurile afișează eticheta „Moștenit / Gratuit” în
-loc de `$0`, reflectând modelul instrumentului de monitorizare a economiilor.
+Când nu există trafic cu preț, rândurile sunt afișate ca etichetă „Moștenire / Gratuită” în loc de `$0`, reflectând modelul de urmărire a economiilor.
 
-### Subpagini asociate secțiunii Costuri
+### Sub-pagini Costuri aferente
 
-Zona Costuri găzduiește, de asemenea (toate sub `/dashboard/costs/`):
+Zona Costuri găzduiește și (toate sub `/dashboard/costs/`):
 
-- **Tarifare** (`/dashboard/costs/pricing`) — vizualizarea și înlocuirea prețurilor per model
-  (afișează fila comună Tarifare).
-- **Buget** (`/dashboard/costs/budget`) — stabilirea limitelor de cheltuieli per domeniu
-  (afișează fila comună Buget).
-- **Partajarea cotei** (`/dashboard/costs/quota-share`) — grupuri cu cote partajate și
-  vizualizări ale ratei de consum.
+- **Prețuri** (`/dashboard/costs/pricing`) — vedeți și înlocuiți prețurile pe model (afișează fila Prețuri comună).
+- **Buget** (`/dashboard/costs/budget`) — setează limitele de cheltuieli pe sfera de aplicare (afișează fila Buget comun).
+- **Cota de cotă** (`/dashboard/costs/quota-share`) — piscine cu cotă partajată și vizualizări ale ratei de ardere.
 
 ---
 
@@ -192,7 +174,7 @@ Toate acestea necesită autentificare de gestionare (loopback/JWT, prin `require
 
 | Metodă   | Punct final             | Scop                                                                                                                                                                      |
 | -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Prețuri îmbinate pe patru straturi (utilizator, models.dev, LiteLLM, valori prestabilite). `?includeSources=1` returnează `pricing` + `sourceMap`.                        |
+| `GET`    | `/api/pricing`          | Prețuri îmbinate pe cinci straturi (utilizator, catalog furnizor, models.dev, LiteLLM, valori prestabilite). `?includeSources=1` returnează `pricing` + `sourceMap`.      |
 | `PATCH`  | `/api/pricing`          | Înlocuiți prețul pentru `{ provider: { model: { input, output, cached, … } } }`.                                                                                          |
 | `DELETE` | `/api/pricing`          | Eliminați suprascrierile de preț de utilizator (opțional, acoperite de `?provider=&model=`); ratele sincronizate sau valorile implicite încorporate rămân ca alternative. |
 | `GET`    | `/api/pricing/defaults` | Afișați ratele implicite de rezervă per-1M.                                                                                                                               |
@@ -223,7 +205,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Coloane: grup, solicitări, simboluri in/out, cost (USD) și % din total. O linie total mare este tipărită la sfârșit (suprimată cu `--quiet` sau `--output json`).
@@ -232,21 +214,21 @@ Coloane: grup, solicitări, simboluri in/out, cost (USD) și % din total. O lini
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
-Rulați `omniroute usage agy` pe computerul pe care vă conectați la Antigravity CLI. Redirecționează [raportul de cotă nativ](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) de la `agy usage`. Atât `--json` cât și `--output json` returnează răspunsul JSON nativ. Raportul aparține contului conectat la acel CLI local. Pentru soldurile creditare achiziționate, deschideți [panoul nativ `/credits`](https://antigravity.google/docs/cli/commands/credits/). Utilizarea creditului este opt-in. Activați [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) în setările Antigravity CLI pentru un cont personal eligibil pentru a cheltui credite după expirarea cotei planului.
+Rulați `omniroute usage agy` pe computerul pe care vă conectați la Antigravity CLI. Transmite [raportul de cotă nativ](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) de la `agy usage`. Atât `--json` cât și `--output json` returnează răspunsul JSON nativ. Raportul aparține contului conectat la acel CLI local. Pentru soldurile creditare achiziționate, deschideți [panoul nativ `/credits`](https://antigravity.google/docs/cli/commands/credits/). Utilizarea creditului este opt-in. Activați [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) în setările Antigravity CLI pentru un cont personal eligibil pentru a cheltui credite după expirarea cotei planului.
 
 ### `omniroute pricing`
 
@@ -256,7 +238,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` citește `GET /api/pricing/defaults`. Pentru a edita prețurile individuale ale modelului, utilizați** Prețuri** pagina tabloului de bord sau `PATCH /api/pricing`.

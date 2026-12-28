@@ -45,11 +45,12 @@ Bu rəqəm təxmini olduğuna görə:
 Xərclər [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts) -da birləşdirilmiş qiymət cədvəlindən gəlir, bu prioritet qaydada (** ən yüksək birinci** ):
 
 1. **İstifadəçi ləğv edir** — qiymətləri tablosunda və ya `PATCH /api/pricing` ( `pricing` ad sahəsi) vasitəsilə təyin olunur.
-2. **models.dev sinxronizasiyası** — qiymətləri `https://models.dev/api.json` dən ( `models_dev_pricing` ad sahəsi) götürülüb.
-3. **LiteLLM sinxronizasiyası** — qiymətləri LiteLLM-nin ictimai `model_prices_and_context_window.json` dən ( `pricing_synced` ad sahəsi) götürülüb.
-4. **Hardcoded default** — tarifləri [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) ilə göndərilir.
+2. **Provayder kataloqu** — provayderin öz modeli üçün `/v1/models` də dərc etdiyi qiymət, idxal edildikdə və ya sinxronlaşdırıldıqda model siyahısı ilə birlikdə saxlanılır. Kataloqlar vahidlə razılaşmadığı üçün yalnız reyestr girişi `catalogPricing` olan provayderlər üçün. Bu gün FreeTheAi. Hesablar bir model üçün fərqli qiymətləri gördükdə, hər növdən ən yüksək dərəcə istifadə olunur.
+3. **models.dev sinxronizasiyası** — qiymətləri `https://models.dev/api.json` dən ( `models_dev_pricing` ad sahəsi) götürülüb.
+4. **LiteLLM sinxronizasiyası** — qiymətləri LiteLLM-nin ictimai `model_prices_and_context_window.json` dən ( `pricing_synced` ad sahəsi) götürülüb.
+5. **Hardcoded default** — dərəcələri [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) ilə göndərilir.
 
-Eyni provider/model üçün daha yüksək prioritet təbəqələrdən olan dəyərlər aşağı təbəqələrdə uyğun sahələrin üzərinə yazır; yuxarı təbəqədə olmayan sahələr hələ də aşağı təbəqədən gələ bilər. Sifariş hətta hər iki müstəqil sinxronizasiya işi eyni vaxtda işləyərkən də müəyyən edilir. `GET /api/pricing?includeSources=1` hər model etiketləri (`user`, `modelsDev`, `litellm`, `default`) həmin modeli ehtiva edən ən yüksək prioritet təbəqəni müəyyən edən `pricing` və `sourceMap` qaytarır.
+Eyni provider/model üçün daha yüksək prioritet təbəqələrdən olan dəyərlər aşağı təbəqələrdə uyğun sahələrin üzərinə yazır; yuxarı təbəqədə olmayan sahələr hələ də aşağı təbəqədən gələ bilər. Sifariş hətta hər iki müstəqil sinxronizasiya işi eyni vaxtda işləyərkən də müəyyən edilir. `GET /api/pricing?includeSources=1` hər model etiketləri (`user`, `catalog`, `modelsDev`, `litellm`, `default`) həmin modeli ehtiva edən ən yüksək prioritet təbəqəni müəyyən edən `pricing` və `sourceMap` qaytarır.
 
 **LiteLLM sinxronizasiyası** qoşulur, defolt olaraq qeyri-aktivdir. Onun mühit dəyişənləri (bax [`.env.example`](../../.env.example) ) bunlardır:
 
@@ -89,7 +90,7 @@ Model adları əvvəlcə normallaşdırılır ( `openai/` və ya `accounts/firew
 
   | Env var                             | Defolt  | Məqsəd                                             |
   | ----------------------------------- | ------- | -------------------------------------------------- |
-  | `OMNIROUTE_SPEND_FLUSH_INTERVAL_MS` | `60000` | Yuma intervalı millisaniyələrlə.                   |
+  | `OMNIROUTE_SPEND_FLUSH_INTERVAL_MS` | `60000` | Yuma intervalı millisaniyələrdə.                   |
   | `OMNIROUTE_SPEND_MAX_BUFFER_SIZE`   | `1000`  | Təmizləmədən əvvəl maksimum tamponlanmış girişlər. |
 
 Xərclər provayder tərəfindən bildirilən dəqiq ödənişə (`provider_cost_usd`), sonra kataloq qiymətli sorğu snapşotuna (`calculated_cost_usd`), sonra cari kataloqdan tokenin yenidən qiymətləndirilməsinə üstünlük verir. Saxlanılan xərclər onların token sayları vasitəsilə yenidən tutulmur. Kataloq qiyməti dəyişdikcə köhnə mö'cüzəli sıralar hələ də dəyişir.
@@ -100,8 +101,8 @@ Xərclər provayder tərəfindən bildirilən dəqiq ödənişə (`provider_cost
 - Sənəd və ya həddi xana annotasiyaları olan sorğular ayrıca `ocr_cost_per_annotated_page` tarifi tələb edir. Onsuz, dəyəri naməlum olaraq qalır; adi OCR tarifi səssizcə əvəz olunmur.
 - LiteLLM sync, mütləq USD/page dəyərini və açıq sıfır daxil olmaqla, yalnız annotasiya daxiletmələrini saxlayaraq, yuxarı axın `annotation_cost_per_page` sahəsini `ocr_cost_per_annotated_page` ilə əlaqələndirir. Təchiz edilmiş kanonik sahə üstünlük təşkil edir; etibarsız ləqəb dəyərləri nəzərə alınmır. İstifadəçi qiymətlərini ləğv etmələri normal prioritetlərini saxlayır. [LiteLLM-nin OCR qiymət açarlarına](https://docs.litellm.ai/docs/providers/mistral_batches#batch-ocr-cost-tracking) baxın.
 - OCR istifadəsi səhifə sayını, vahid qiymətini, hesablanmış USD dəyərini, API açarını və seçilmiş əlaqəni saxlayır. Səhifələr heç vaxt token kimi göstərilmir. Zəng qeydlərində faktura metadatası var, URLs sənədi, PDF bayt və ya çıxarılan mətn deyil.
-- Uğurlu `/v1/embeddings` sorğuları eyni millisaniyədə tamamlanan ayrı-ayrı partiyalar da daxil olmaqla, hər fiziki partiyaya bir istifadə sırasını qeyd edir. Provayder tərəfindən bildirilən ödənişlər token təxminlərindən üstündür; Combo wrappers pulsuz əlavə etmir.
-- İstifadə tarixçəsi, Xərclər analitikası, provider/account pəncərələri, API açarı xərcləmə limitləri, sorğu-xərclər kitabı və gündəlik istifadə yığımları bu ödənişləri əhatə edir. Qeydsiz düymələr mənbə mətni saxlamadan ədədi uçotu saxlayır.
+- Uğurlu `/v1/embeddings` sorğuları eyni millisaniyədə tamamlanan ayrı-ayrı partiyalar da daxil olmaqla, hər fiziki partiyaya bir istifadə sırasını qeyd edir. Provayder tərəfindən bildirilən ödənişlər token təxminlərindən üstündür; Combo sarmalayıcılar bir ödəniş əlavə etmir.
+- İstifadə tarixçəsi, Xərclər analitikası, provider/account pəncərələri, API açarı xərcləmə limitləri, sorğu-xərclər kitabı və gündəlik istifadə yığımları bu ödənişləri əhatə edir. Girişsiz düymələr mənbə mətni saxlamadan ədədi uçotu saxlayır.
 - Eksik istifadə və ya tariflər var** naməlum** , pulsuz deyil: cavab dəyəri başlığı buraxılıb və mövcud qiymətsiz istifadə siyasəti məhdud API açarlarına tətbiq edilir. Aydın şəkildə konfiqurasiya edilmiş sıfır tariflər etibarlı sıfır xərcli istifadə olaraq qalır.
 
 Bu yalnız irəli mühasibatdır. Heç vaxt istifadə tarixçəsi yazmamış köhnə OCR/embedding zəngləri bu köçdən bərpa edilə bilməz. Kataloq təxminləri faktura deyil, USD təxminləridir və valyuta konvertasiyası, vergi və ya endirimləri daxil etmir.
@@ -109,10 +110,10 @@ Bu yalnız irəli mühasibatdır. Heç vaxt istifadə tarixçəsi yazmamış kö
 ### Nitq və şəkillər
 
 - Uğurlu `/v1/audio/transcriptions`, `/v1/audio/speech` və şəkil yaratma cəhdləri ədədi uçotu paylaşır. Birbaşa və kombo zənglər zəng edənin API düyməsini və seçilmiş əlaqəni daşıyır; kombo sarğı heç vaxt ikinci debet əlavə etmir.
-- Provayderin bildirdiyi USD, açıq-aydın sıfır ödəniş daxil olmaqla, kataloq təxmini üzərində qalib gəlir. OpenRouter nin JSON `usage.cost` `cost_usd` normallaşdırılır . Əks halda, ölçülmüş tokenlər token qiymətlərindən, transkripsiya saniyələri saniyəlik qiymətlərdən, nitq daxiletmələri Unicode simvol saylarından istifadə edir və düz qiymətli şəkillər tələb olunan `n` deyil, faktiki qaytarılan nömrədən istifadə edir.
-- Binar OpenRouter TTS JSON istifadə orqanı yoxdur. Səs tamamlandıqdan və ya zəng edən şəxs ləğv edildikdən sonra OmniRoute onun nəsil ID ni telefonda sorğulayır.** eyni** konfiqurasiya edilmiş OpenRouter mənşəyi. Bir EU sorğusu heç vaxt qlobal mənşəyə qayıtmır. Bu, məhdud, yalnız oxuna bilən axtarışdır; sintez mühasibat uçotu üçün təkrar sınaqdan keçirilmir. Faturalandırma qeydləri audio bitdikdən sonra görünə bilər: axtarış təkrar cəhdləri şəbəkənin son tarixləri daxil olmaqla təxminən 52 saniyəyə qədər arxa planda işləyir.
+- Provayderin bildirdiyi USD, açıq-aydın sıfır ödəniş daxil olmaqla, kataloq təxmini üzərində qalib gəlir. OpenRouter nin JSON `usage.cost` `cost_usd` normallaşdırılır . Əks halda, ölçülmüş tokenlər token qiymətlərindən, transkripsiya saniyələri saniyəlik qiymətlərdən, nitq daxiletməsi Unicode simvol saylarından istifadə edir və düz qiymətli şəkillər tələb olunan `n` deyil, faktiki olaraq qaytarılan nömrədən istifadə edir.
+- Binar OpenRouter TTS JSON istifadə orqanı yoxdur. Səs tamamlandıqdan və ya zəng edən şəxs ləğv edildikdən sonra OmniRoute onun nəsil ID ni telefonda sorğulayır.** eyni** konfiqurasiya edilmiş OpenRouter mənşəyi. Bir EU sorğusu heç vaxt qlobal mənşəyə qayıtmır. Bu məhdud, yalnız oxumaq üçün axtarışdır; sintez mühasibat uçotu üçün təkrar sınaqdan keçirilmir. Faturalandırma qeydləri audio bitdikdən sonra görünə bilər: axtarış təkrar cəhdləri şəbəkənin son tarixləri daxil olmaqla təxminən 52 saniyəyə qədər arxa planda işləyir.
 - Bu axtarış zamanı audio cavabda `X-OmniRoute-Cost-Status: pending` var və cavab dəyəri başlığı yoxdur. Onun son ödənişi istifadə tarixçəsində, analitikada və uzlaşmadan sonra əsas kitabda görünür. Əgər metadata mövcud deyilsə, konfiqurasiya edilmiş tarif şəkli istifadə olunur; əks halda xərc naməlum qalır.
-- Saniyələr, simvollar və şəkil saylarında ayrı-ayrı faktura vahidi sahələri var, heç vaxt saxta nişan sayıları yoxdur. Mühasibat uçotunda nitq mətni, transkript və ya şəkil baytları deyil, yalnız ədədi istifadə saxlanılır. Mövcud qiymətsiz təsvir istisnaları dəyişməzdir: həqiqətən çatışmayan təsvir tarifi məhdud açarı yenicə kilidləmir və cavab zəngi pulsuz elan etmək əvəzinə qiymət başlığını buraxır. Bir qiymət mağazasının uğursuzluğu hələ də uğursuz bağlı icra üçün istifadə sübutunu saxlayır.
+- Saniyələr, simvollar və şəkil saylarında ayrı-ayrı faktura vahidi sahələri var, heç vaxt saxta token sayıları yoxdur. Mühasibat uçotunda nitq mətni, transkript və ya şəkil baytları deyil, yalnız ədədi istifadə saxlanılır. Mövcud qiymətsiz təsvir istisnaları dəyişməzdir: həqiqətən çatışmayan təsvir tarifi məhdud açarı yenicə kilidləmir və cavab zəngi pulsuz elan etmək əvəzinə qiymət başlığını buraxır. Bir qiymət mağazasının uğursuzluğu hələ də uğursuz bağlı icra üçün istifadə sübutunu saxlayır.
 
 Heç bir tarixi speech/image ödənişi icad edilmir və ya doldurulmur. Provayder fakturaları hesab-fakturalar və ödənişi bildirilməyən zənglər üçün istinad olaraq qalır.
 
@@ -120,43 +121,29 @@ Heç bir tarixi speech/image ödənişi icad edilmir və ya doldurulmur. Provayd
 
 ## İdarə paneli: Xərclər səhifəsi
 
-**Xərclər** səhifəsi `/dashboard/costs` ünvanında yerləşir
-(`src/app/(dashboard)/dashboard/costs/`).
-Onun əsas görünüşü **Xərclərə ümumi baxış** tabıdır
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`);
-bu tab bütün məlumatları `GET /api/usage/analytics` vasitəsilə yükləyir.
+The** Xərclər** səhifə `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`) ünvanında yaşayır. Onun əsas görünüşü** Xərclərə baxış** `GET /api/usage/analytics` dən hər şeyi yükləyən tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`).
 
-Göstərilənlər:
+Nə göstərir:
 
-- **Xərc göstəriciləri** — _Bu gün (1d)_, _7d_, _30d_ və seçilmiş
-  dövr üçün təxmini xərclər. Aralıq seçicisi: `7d`, `30d`, `90d`, `all`.
-- **Əsas metrikalar** — dövr ərzindəki sorğular, aktiv provayderlər, aktiv modellər,
-  hər sorğu üzrə orta xərc.
-- **Xərc araşdırıcısı** — **provayder**, **model**,
-  **API açarı**, **hesab** və ya **xidmət səviyyəsi** üzrə qruplaşdırılan, çeşidlənə və filtrlənə bilən cədvəl; xərc, sorğu sayı, token sayı,
-  hər sorğu üzrə orta xərc və ümumi xərcdəki payı (%) göstərir.
-- **Token istifadəsi** — ümumi / giriş / çıxış tokenləri və giriş:çıxış nisbəti.
-- **Marşrutlaşdırma səmərəliliyi** — ehtiyat variantdan istifadə sayı, ehtiyat varianta keçid faizi və tələb olunan modelin əhatə səviyyəsi.
-- **Aylıq proqnoz** — son gündəlik orta göstəriciyə əsasən ay sonundakı xərci proqnozlaşdırır.
-- **Dövrlərin müqayisəsi** — dövrün birinci və ikinci yarısı arasındakı % dəyişiklik.
-- **Diaqramlar** — gündəlik xərc tendensiyası, provayderlərin payı (dairəvi), ən çox istifadə olunan provayderlər, ən çox istifadə olunan modellər, API açarı
-  üzrə xərc, hesab üzrə xərc, həftəlik istifadə sxemi və aktivlik istilik xəritəsi.
-- **İxrac** — cari dövrün məlumatlarını **CSV** və ya **JSON** kimi endirin (düymələr
-  xərc məlumatları sıfırdan böyük olduqda görünür).
+- **Plitələr xərcləyin** — _Bugün (1g)_, _7d_, _30d_ və seçilmiş pəncərə üçün təxmini xərcləmə. Diapazon seçicisi: `7d`, `30d`, `90d`, `all`.
+- **Başlıq ölçüləri** pəncərədə — sorğuları, aktiv provayderlər, aktiv modellər, hər sorğu üçün orta qiymət.
+- **Xərc tədqiqatçısı** — a sortable/filterable cədvəlinə görə qruplaşdırılır** provayder** ,** model** ,**API açarı** ,** hesab** , və ya** xidmət səviyyəsi** , qiymət, sorğular, tokenlər, orta cost/request və ümumi % payı ilə.
+- **Token istifadəsi** — cəmi / giriş / çıxış işarələri və giriş: çıxış nisbəti.
+- **Marşrutlaşdırma səmərəliliyi** — geri qaytarma sayı, geri qaytarılma dərəcəsi və tələb olunan model əhatə dairəsi.
+- **Aylıq proqnoz** — bu ayın indiyə qədər xərcləməsi, üstəgəl ayda qalan hər gün üçün son gündəlik ortalama.
+- **Dövr müqayisəsi** — % pəncərənin birinci və ikinci yarısı arasında dəyişiklik.
+- **Qrafiklər** — gündəlik xərc trendi, provayder payı (pasta), ən yaxşı provayderlər, top modellər, API açarı ilə qiymət, hesaba görə qiymət, həftəlik istifadə nümunəsi və fəaliyyət istilik xəritəsi.
+- **İxrac** — olaraq cari pəncərəni yükləyin**CSV** və ya**JSON** (düymələr sıfır olmayan xərc məlumatları olduqda görünür).
 
-Tarif tətbiq edilmiş trafik olmadıqda, qənaət izləyicisi modelini əks etdirmək üçün sətirlərdə `$0`
-əvəzinə "Köhnə / Pulsuz" etiketi göstərilir.
+Qiymətli trafik olmadıqda, sətirlər qənaət izləyicisi modelini əks etdirən `$0` əvəzinə "Legacy / Free" etiketi kimi göstərilir.
 
-### Xərclərlə əlaqəli alt səhifələr
+### Əlaqədar xərclər alt səhifələri
 
-Xərclər bölməsinə həmçinin aşağıdakılar daxildir (hamısı `/dashboard/costs/` altında yerləşir):
+Xərclər sahəsində də (hamısı `/dashboard/costs/` altında):
 
-- **Qiymətqoyma** (`/dashboard/costs/pricing`) — modellər üzrə qiymətlərə baxın və onları əvəzləyin (ortaq
-  Qiymətqoyma tabını göstərir).
-- **Büdcə** (`/dashboard/costs/budget`) — əhatə dairəsi üzrə xərc limitləri təyin edin (ortaq
-  Büdcə tabını göstərir).
-- **Kvota paylaşımı** (`/dashboard/costs/quota-share`) — ortaq kvota hovuzları və istifadə sürəti
-  görünüşləri.
+- **Qiymətləndirmə** (`/dashboard/costs/pricing`) — model üzrə qiymətlərə baxın və ləğv edin (paylaşılan Qiymətlər tabını göstərir).
+- **Büdcə** (`/dashboard/costs/budget`) — hər sahə üzrə xərcləmə limitlərini təyin edir (paylaşılan Büdcə tabını göstərir).
+- **Kvota Paylaşımı** (`/dashboard/costs/quota-share`) — paylaşılan kvota hovuzları və yanma dərəcəsi baxışları.
 
 ---
 
@@ -189,7 +176,7 @@ Bütün bunlar qeyd edilmədiyi təqdirdə idarəetmə auth (loopback/JWT, via `
 
 | Metod    | Son nöqtə               | Məqsəd                                                                                                                                                                            |
 | -------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Birləşdirilmiş dörd qatlı qiymətlər (istifadəçi, models.dev, LiteLLM, defolt). `?includeSources=1` `pricing` + `sourceMap`.                                                       |
+| `GET`    | `/api/pricing`          | Birləşdirilmiş beş qatlı qiymətlər (istifadəçi, provayder kataloqu, models.dev, LiteLLM, defolt). `?includeSources=1` `pricing` + `sourceMap`.                                    |
 | `PATCH`  | `/api/pricing`          | `{ provider: { model: { input, output, cached, … } } }` üçün qiymətləri ləğv edin.                                                                                                |
 | `DELETE` | `/api/pricing`          | İstifadəçi qiymətlərinin ləğv edilməsini silin (istəyə görə `?provider=&model=` tərəfindən əhatə olunur); sinxronlaşdırılmış dərəcələr və ya daxili defoltlar ehtiyat kimi qalır. |
 | `GET`    | `/api/pricing/defaults` | Defolt per-1M ehtiyat dərəcələrini göstərin.                                                                                                                                      |
@@ -209,7 +196,7 @@ Bütün bunlar qeyd edilmədiyi təqdirdə idarəetmə auth (loopback/JWT, via `
 
 ## CLI
 
-OmniRoute-nın CLI dəyəri, istifadəsi və qiymət əmrlərini ifşa edir ( [`bin/cli/commands/registry.mjs`](../../bin/cli/commands/registry.mjs) -də qeydiyyatdan keçmişdir).
+OmniRoute-nın CLI dəyəri, istifadə və qiymət əmrlərini ifşa edir ( [`bin/cli/commands/registry.mjs`](../../bin/cli/commands/registry.mjs) -də qeydiyyatdan keçmişdir).
 
 ### `omniroute cost`
 
@@ -220,7 +207,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Sütunlar: qrup, sorğular, tokenlər in/out, xərc (USD) və cəminin faizi. Sonda ümumi sətir çap olunur ( `--quiet` və ya `--output json` ilə sıxışdırılır).
@@ -229,18 +216,18 @@ Sütunlar: qrup, sorğular, tokenlər in/out, xərc (USD) və cəminin faizi. So
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Antigravity CLI ə daxil olduğunuz maşında `omniroute usage agy` işə salın. O `agy usage` dən [yerli kvota hesabatını](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) yönləndirir. Həm `--json`, həm də `--output json` yerli JSON cavabını qaytarır. Hesabat həmin yerli CLI a daxil edilmiş hesaba aiddir. Alınmış kredit qalıqları üçün yerli [`/credits` panelini](https://antigravity.google/docs/cli/commands/credits/) açın. Kreditdən istifadə seçimdir. Plan kvotanız bitdikdən sonra kredit xərcləmək üçün uyğun şəxsi hesab üçün Antigravity CLI ayarlarında [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) aktiv edin.
@@ -253,7 +240,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` `GET /api/pricing/defaults` oxuyur. Bunun əvəzinə fərdi model qiymətlərini redaktə etmək üçün istifadə edin** Qiymətləndirmə** tablosuna səhifə və ya `PATCH /api/pricing`.

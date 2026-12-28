@@ -35,7 +35,7 @@ De to profiler her er **muligheder for skalering af installationer, der rammer S
 
 | Service  | Billede                 | Havne       | Noter                                                   |
 | -------- | ----------------------- | ----------- | ------------------------------------------------------- |
-| `qdrant` | `qdrant/qdrant:v1.17.1` | `6333` HTTP | HNSW indeks; vedvarende volumen `omniroute_qdrant_data` |
+| `qdrant` | `qdrant/qdrant:v1.20.4` | `6333` HTTP | HNSW indeks; vedvarende volumen `omniroute-qdrant-data` |
 
 **Aktivering:** vend `qdrantEnabled = true` i Indstillinger UI** eller** sæt `QDRANT_HOST=qdrant` env. Se [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) for forrangsreglerne (indstillingstabel → env var → standard).
 
@@ -55,7 +55,7 @@ De to profiler her er **muligheder for skalering af installationer, der rammer S
 | --------- | --------------------------------- | ------ | -------------------------------------------------------------------------- |
 | `bifrost` | `ghcr.io/maximhq/bifrost:v1.6.11` | `8080` | Go-baseret Tier-1 router; vedvarende logs volumen `omniroute_bifrost_logs` |
 
-**Aktivering:** sæt `BIFROST_BASE_URL=http://bifrost:8080` i `.env.example`. Den eksisterende sidevogns proxy-rute ved [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) (tilføjet i PR #4381) vil opfange dette automatisk.
+**Aktivering:** sæt `BIFROST_BASE_URL=http://bifrost:8080` i `.env.example`. Den eksisterende sidevogn proxy-rute ved [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) (tilføjet i PR #4381) vil opfange dette automatisk.
 
 **Env vars:** `BIFROST_BASE_URL`, `BIFROST_API_KEY`, `BIFROST_STREAMING_ENABLED`, `BIFROST_TIMEOUT_MS` (se `.env.example` linjer 1685-1695).
 

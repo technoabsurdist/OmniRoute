@@ -79,9 +79,9 @@ Indeksai: `expires_at`, `provider`, `model`, `created_at`. `expires_at` saugomas
 
 ## Tiekėjo / modelio aptikimas
 
-Atkūrimas įjungtas, kai `requiresReasoningReplay(provider, model)` grąžina `true`. Funkcija patikrina du `open-sse/services/reasoningCache.ts` sąrašus.
+Pakartojimas įjungtas, kai `requiresReasoningReplay(provider, model)` grąžina `true`. Funkcija patikrina du `open-sse/services/reasoningCache.ts` sąrašus.
 
-**Teikėjas IDs (tiksli atitiktis, neskiriamos didžiosios ir mažosios raidės):**
+**Teikėjas IDs (tiksli atitiktis, didžiosios ir mažosios raidės):**
 
 - `deepseek`
 - `opencode-go`
@@ -95,7 +95,7 @@ Atkūrimas įjungtas, kai `requiresReasoningReplay(provider, model)` grąžina `
 - `kimi-coding-apikey`
 - `xiaomi-mimo`
 
-**Modelio reguliariojo reiškinio šablonai (neskiriami didžiosios ir mažosios raidės):**
+**Modeliuoti reguliariojo reiškinio šablonus (neskiriami didžiosios ir mažosios raidės):**
 
 - `/deepseek-r1/i`
 - `/deepseek-reasoner/i`
@@ -104,7 +104,8 @@ Atkūrimas įjungtas, kai `requiresReasoningReplay(provider, model)` grąžina `
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 konservuoti_mąstymas; `-nothink` variantai neįtraukiami)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -162,6 +163,7 @@ Talpykloje rodomi du galutiniai taškai pagal `src/app/api/cache/reasoning/route
 - **Jokių samprotavimų, jokios talpyklos:** `cacheReasoningFromAssistantMessage` grąžina `0` kai asistento pranešime nėra `reasoning_content` / `reasoning` lauko, todėl nemąstantys atsakymai nieko nekainuoja.
 - **Rašyti taip pat uždaryta:** abi skambučių svetainės `chatCore.ts` (ne srautinio perdavimo ir srautinio perdavimo) skambina `cacheReasoningFromAssistantMessage()` tik tada, kai `requiresReasoningReplay(provider, model)` yra `true` — tas pats predikatas, skaitymo pusės patikrinimai. Įdiegimai, kurie niekada nepaliečia atkūrimo teikėjo, nustoja mokėti už įrašymą, rodyklės atnaujinimą ir try/catch kiekviename argumentuotame atsake.
 - **Negriežti teikėjai:** Kai `requiresReasoningReplay` yra `false`, o tikslinis formatas yra OpenAI, vertėjas** juostelės** bet koks `reasoning_content` laukas iš siunčiamų pranešimų — OpenAI Pokalbių užbaigimai jo nepriima.
+- **Qwen4 oportunistinis išsaugojimas:** Numatytasis Qwen4 `preserve_thinking` yra įjungtas, o NVIDIA/Inferway accept `reasoning_content` aidėjo vėlesnio įrankio posūkiuose. Šie modeliai išlaiko tikrąjį client/translated arba užfiksuotą samprotavimą OpenAI formato įrankio istorijoje ir atkuria talpykloje saugomą mąstymą apie Claude-target įrankio istoriją, o `-nothink` variantai lieka neįtraukti, o ne griežti prieglobos negauna sintetinės vietos rezervavimo talpyklos praleidimo bet kuriame tiksliniame formate.
 
 ## Muse Nepermatoma-protaujanti nuosavybė
 

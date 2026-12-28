@@ -382,14 +382,14 @@ Iż-żamma tal-istorja tal-użu hija kkonfigurata permezz tas-Settings tad-Datab
 
 B'mod awtomatiku, l-istorja tal-użu tinżamm għal** 90 jum** .
 
-Snapshots tal-kwota tal-fornitur huma miknusa separatament, b'limitu inkorporat ta' 90 jum. Valur issejvjat jissostitwih:** Snapshots tal-Kwoti (jiem)** fis-Settings tad-Database jaċċetta 1 sa 365, u `retention.quotaSnapshots` fiż- API jaċċetta 1 sa 3650. Kwalunkwe ħlief fuq dik il-paġna tad-dashboard jaħżen ukoll il-valur muri fil-field.
+Snapshots tal-kwota tal-fornitur huma miknusa separatament, b'limitu inkorporat ta' 90 jum. Valur issejvjat jissostitwih:** Snapshots tal-Kwoti (jiem)** fis-Settings tad-Database jaċċetta 1 sa 365, u `retention.quotaSnapshots` fiż- API jaċċetta 1 sa 3650. Is-salvataġġ tas-Settings tad-Database fid-dashboard jaħżen ukoll il-valur muri f'dak il-qasam.
 
 ### Tindif
 
 Rekords qodma jitnaddfu minn `src/lib/db/cleanup.ts`:
 
 - Triggered mill-proċess cron fl-isfond
-- Iħassar ir-rekords minn `usage_history` eqdem mill-issettjar konfigurat taż-żamma `usageHistory`
+- Tħassar ir-rekords minn `usage_history` eqdem mis-setting ta' żamma `usageHistory` konfigurat
 - Iżomm ir-ringieli limitu USD ta' kull ġimgħa li jaħdem għal kull ċavetta jew limitu ta' token input/output għadu jgħodd, anke meta l-issettjar ta' żamma huwa iqsar mit-tieqa ta' dak il-limitu
 
 ### Stima tal-Ħażna
@@ -486,7 +486,7 @@ GET /api/usage/analytics?groupBy=apiKey
 
 ---
 
-## Ara wkoll
+## Ara Wkoll
 
 - [DATABASE_GUIDE.md](../ops/DATABASE_GUIDE.md) — Skema għat-tabelli tal-użu
 - [ENVIRONMENT.md](../reference/ENVIRONMENT.md#18-pricing-sync) — pricing sync env vars

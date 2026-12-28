@@ -104,7 +104,8 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 يحافظ على التفكير؛ تظل متغيرات `-nothink` مستبعدة)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -116,7 +117,7 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 
 | طريقة  | نقطة النهاية                                              | وصف                                                |
 | ------ | --------------------------------------------------------- | -------------------------------------------------- |
-| GET    | `/api/cache/reasoning`                                    | احصائيات + مداخل مرقّمة                            |
+| GET    | `/api/cache/reasoning`                                    | احصائيات + مداخل مرقّمة                             |
 | GET    | `/api/cache/reasoning?provider=deepseek&model=...&limit=` | القائمة المصفاة (`limit` مثبتة على `[1, 200]`)     |
 | DELETE | `/api/cache/reasoning`                                    | امسح كل شيء (الذاكرة + DB) وأعد ضبط أعداد hit/miss |
 | DELETE | `/api/cache/reasoning?provider=deepseek`                  | مسح الإدخالات لموفر واحد فقط                       |
@@ -162,6 +163,7 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - **لا يوجد تفكير ولا ذاكرة تخزين مؤقت:** تقوم `cacheReasoningFromAssistantMessage` بإرجاع `0` عندما لا تحتوي الرسالة المساعدة على حقل `reasoning_content` / `reasoning` ، لذا فإن الاستجابات غير المفكرة لا تكلف شيئًا.
 - **الكتابة مسورة أيضًا:** كلا موقعي الاتصال في `chatCore.ts` (غير المتدفق والمتدفق) يتصلان فقط بـ `cacheReasoningFromAssistantMessage()` عندما يكون `requiresReasoningReplay(provider, model)` هو `true` — وهو نفس المسند لعمليات التحقق من جانب القراءة. تتوقف عمليات التثبيت التي لا تمس موفر إعادة التشغيل مطلقًا عن الدفع مقابل الكتابة وتحديث الفهرس و try/catch في كل استجابة تحمل المنطق.
 - **مقدمو الخدمات غير الصارمين:** عندما يكون `requiresReasoningReplay` هو `false` والتنسيق المستهدف هو OpenAI، فإن المترجم** شرائط** أي حقل `reasoning_content` من الرسائل الصادرة — OpenAI لا يقبله إكمال الدردشة.
+- **Qwen4 المحافظة الانتهازية:** يتم تشغيل الإعداد الافتراضي `preserve_thinking` الخاص بـ Qwen4، ويقبل NVIDIA/Inferway تكرار `reasoning_content` مرة أخرى عند تشغيل أداة المتابعة. تحتفظ هذه النماذج client/translated الحقيقي أو الاستدلال الملتقط في سجل أداة تنسيق OpenAI وتعيد تشغيل التفكير المخزن مؤقتًا في سجل أداة Claude-target، بينما تظل متغيرات `-nothink` مستبعدة ولا يتلقى المضيفون غير الصارمين أي عنصر نائب اصطناعي عند فقدان ذاكرة التخزين المؤقت لأي من التنسيقين المستهدفين.
 
 ## ملكية التفكير المبهم
 

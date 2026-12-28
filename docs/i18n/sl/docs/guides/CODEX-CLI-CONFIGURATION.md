@@ -274,45 +274,34 @@ codex -p chat     # cx/gpt-5.5, intenzivnost ni nastavljena (privzeta nastavitev
 
 ## Samodejno ustvarjanje profilov z `omniroute setup-codex`
 
-Če OmniRoute izvajate na VPS-u, lahko datoteke profilov samodejno ustvarite iz trenutnega kataloga modelov:
+Če zaženete OmniRoute na VPS, lahko samodejno ustvarite datoteke profila iz kataloga modelov v živo:
 
 ```bash
-# Z VPS-a (uporablja lokalni OmniRoute na vratih 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Iz katerega koli računalnika — usmerite na svoj VPS
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Predogled brez zapisovanja datotek
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Ustvari samo profila GLM in Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Zapiši v imenik po meri
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Ukaz pridobi `/v1/models`, uporabi optimizirane profile za znane modele, za druge združljive besedilne modele pa uporabi metapodatke kataloga ter za vsakega zapiše `~/.codex/<name>.config.toml`. Ukaz je idempotenten, zato ga lahko varno znova zaženete.
+Ukaz pridobi `/v1/models`, uporabi prilagojene profile za znane modele, se vrne k metapodatkom kataloga za druge združljive besedilne modele in za vsakega zapiše `~/.codex/<name>.config.toml`. Idempotentni — varen za ponoven zagon.
 
-Če osnovni `config.toml` nima definicije `model_providers.omniroute`, izrecni ukaz
-`setup-codex` to definicijo vključi v vsako ustvarjeno prekrivno konfiguracijo, pri čemer uporabi izbrano
-lokalno ali oddaljeno končno točko. Osnovna datoteka ostane nespremenjena. Obstoječa definicija ponudnika
-se podeduje, vključno z njeno končno točko in nastavitvami preverjanja pristnosti. Neveljaven
-osnovni TOML ustavi ustvarjanje, preden se profili zapišejo.
+Če osnovni `config.toml` nima definicije `model_providers.omniroute`, eksplicitni `setup-codex` to definicijo vključi v vsako ustvarjeno prekrivanje z uporabo izbrane lokalne ali oddaljene končne točke. Osnovno datoteko pusti nespremenjeno. Obstoječa definicija ponudnika je podedovana, vključno z njegovo končno točko in nastavitvami preverjanja pristnosti. Neveljaven osnovni TOML ustavi generiranje pred pisanjem profilov.
 
-Ko navedete `--api-key` ali `OMNIROUTE_API_KEY`, se novo definirani ponudnik sklicuje na
-`env_key = "OMNIROUTE_API_KEY"`; sam ključ se nikoli ne shrani ali izpiše v
-predogledu. To spremenljivko nastavite v okolju, iz katerega zaženete Codex. Če
-ključa ne navedete, nova definicija ne zahteva ključa, kar je primerno za primerek OmniRoute,
-konfiguriran za sprejemanje zahtev brez preverjanja pristnosti.
+Ko ponudite `--api-key` ali `OMNIROUTE_API_KEY`, se na novo definiran ponudnik nanaša na `env_key = "OMNIROUTE_API_KEY"`; sam ključ ni nikoli shranjen ali natisnjen v predogledu. Nastavite to spremenljivko v okolju, kjer zaženete Codex. Brez priloženega ključa nova definicija nima nobene zahteve po ključu za primerek OmniRoute, ki je konfiguriran za sprejemanje nepreverjenih zahtev.
 
-Spodaj opisano samodejno usklajevanje kataloga, ki ga je treba izrecno omogočiti, ohrani definicije ponudnikov, ki so že
-v prekrivni konfiguraciji, vendar ne vzpostavi novih nastavitev ponudnika; ponudnika
-najprej konfigurirajte z izrecno nastavitvijo ali na nadzorni plošči. Obstoječe nastavitve ponudnika so izpuščene
-iz predogledov poskusnega zagona, ker lahko vsebujejo poverilnice, ki jih upravlja operater.
+Spodaj opisana samodejna sinhronizacija kataloga za izbiro ohrani definicije ponudnika, ki so že v prekrivki, vendar ne zažene novih nastavitev ponudnika; najprej konfigurirajte ponudnika z eksplicitno nastavitvijo ali nadzorno ploščo. Nastavitve obstoječega ponudnika so izpuščene iz predogledov, ker lahko vsebujejo poverilnice, ki jih upravlja operater.
 
-OmniRoute lahko te iste datoteke profilov tudi **samodejno uskladi**, ko uspešno odkrivanje/uvažanje modelov ponudnika spremeni trenutni katalog. To je treba **izrecno omogočiti in je privzeto izklopljeno**: vklopite ga na **nadzorni plošči CLI Code** ("Samodejno usklajevanje profilov CLI" → Codex) ali nastavite `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (upošteva tudi `CLI_ALLOW_CONFIG_WRITES`, ki je privzeto omogočen). Ko je omogočeno, zapisuje samo ločene datoteke profilov `~/.codex/*.config.toml`; nikoli ne spreminja aktivnega/privzetega `~/.codex/config.toml`, nastavitev Codex-lb, preverjanja pristnosti ali izbire ponudnika.
+lahko tudi OmniRoute** samodejna sinhronizacija** te iste datoteke profila po tem, ko uspešen model ponudnika discovery/import spremeni živi katalog. To je** privzeto vključite in izključite** : preklopite iz** nadzorna plošča kode CLI** ("CLI profile auto-sync" → Codex) ali nastavite `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (upošteva tudi `CLI_ALLOW_CONFIG_WRITES`, privzeto vklopljen). Ko je omogočeno, piše samo ločene datoteke profila `~/.codex/*.config.toml` ; nikoli ne spremeni active/default `~/.codex/config.toml`, nastavitev Codex-lb, avtorizacije ali izbire ponudnika.
 
 ---
 

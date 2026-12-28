@@ -167,7 +167,7 @@ Consultați [A2A-SERVER.md](./A2A-SERVER.md) pentru detalii despre protocol.
 | `omni-sync-cloud`      | sync-cloud             | Sincronizare cloud                        |
 | `omni-db-backups`      | db-backup-uri          | Backup-uri baze de date                   |
 | `omni-webhooks`        | webhook-uri            | Dispecer de evenimente Webhook            |
-| `omni-mcp`             | mcp                    | server MCP (110 unelte, 3 transporturi)   |
+| `omni-mcp`             | mcp                    | server MCP (stdio, SSE, flux HTTP )       |
 | `omni-agents-a2a`      | agents-a2a             | protocolul agentului A2A                  |
 | `omni-version-manager` | manager de versiuni    | Gestionarea versiunilor și actualizărilor |
 | `omni-inference`       | deducere               | Inferență directă / completări            |

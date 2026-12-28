@@ -735,7 +735,7 @@ Conarthaí soláthraithe réamhtheachtacha: [maisíochtaí fuaime](https://eleve
 | GET  | `/api/v1/vscode/{token}/`                 | ailias catalóg OpenAI               |
 | GET  | `/api/v1/vscode/{token}/models`           | ailias samhlacha OpenAI             |
 | POST | `/api/v1/vscode/{token}/chat/completions` | OpenAI ailias tokenized             |
-| POST | `/api/v1/vscode/{token}/responses`        | OpenAI Ailias tokenized Freagraí    |
+| POST | `/api/v1/vscode/{token}/responses`        | OpenAI Freagraí ailias tokenized    |
 | POST | `/api/v1/vscode/{token}/api/chat`         | Ollama ailias tokenized             |
 | GET  | `/api/v1/vscode/{token}/api/tags`         | Ollama clibeanna ailias tokenized   |
 
@@ -784,43 +784,19 @@ POST /v1/videos/generations { "model": "runway/gen-3", "prompt": "..." }
 POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 ```
 
-> **Athrangaigh nóid an tsoláthraí:** `POST /v1/rerank` bealaí freisin chuig nóid soláthraithe atá comhoiriúnach le OpenAI
-> (oMLX, vLLM, Infinity, TEI taobh thiar de gheata, ...) dírithe mar `<node-prefix>/<model>`. Lúb siar
-> tá nóid (`localhost`, `127.0.0.1`, `172.16.0.0/12`) incháilithe i gcónaí, agus mar sin tá óstainmneacha an
-> liostaí oibreora i `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (m.sh. ainm seirbhíse Docker/Compose mar sin
-> `http://reranker:8080/v1`; tugtar iad seo go díreach, ní trí `HTTP(S)_PROXY` nó a
-> seachfhreastalaí pinn an cheangail). Nóid ar aon cheann eile
-> níl óstach — a LAN box nó Tailscale peer — incháilithe ach amháin nuair a chuireann an t-oibreoir ar chumas an
-> bratach gné `RERANK_REMOTE_PROVIDER_NODES`** agus** Gabhann bonn an nód URL an soláthraí
-> polasaí URL amach (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`).
-> Glaonn céim athrangú an innill chuimhne an bealach seo
-> loopback, mar sin rialaíonn an riail chéanna `rerankProviderModel` sna socruithe Cuimhne.
+> **Athrangaigh nóid an tsoláthraí:** `POST /v1/rerank` freisin bealaí chuig nóid soláthraithe OpenAI-comhoiriúnach (oMLX, vLLM, Infinity, TEI taobh thiar de gheata, ...) a ndírítear mar `<node-prefix>/<model>`. Bíonn nóid lúb droma (`localhost`, `127.0.0.1`, `172.16.0.0/12`) incháilithe i gcónaí, agus mar sin tá óstainmneacha na liostaí oibreora i `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (m.sh. ainm seirbhíse Docker/Compose mar `http://reranker:8080/v1`; tugtar iad seo go díreach, ní trí `HTTP(S)_PROXY` nó seachvótálaí pinned naisc). Níl nóid ar aon óstach eile — a LAN box nó Tailscale peer — incháilithe ach amháin nuair a chumasaíonn an t-oibreoir bratach na gné `RERANK_REMOTE_PROVIDER_NODES`** agus** Gabhann bonn an nód URL polasaí URL amach an tsoláthraí (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Glaonn céim athrangú an innill chuimhne an bealach seo thar loopback, mar sin rialaíonn an riail chéanna `rerankProviderModel` sna socruithe Cuimhne.
 >
-> **Cruthanna freastalaí áitiúil:** tugtar an nód ag `<base>/v1/rerank` agus, ar 404, ag `<base>/rerank`
-> (Infinity, TEI). Iompraíonn an corp in aghaidh srutha an dá litriú Cohere/OpenAI (`documents`,
-> `return_documents`) agus an litriú TEI (`texts`, `return_text`), agus is é an freagra in aghaidh srutha
-> normalaithe chuig an gclúdach Cohere : TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}`
-> ó gheataí tanaí, agus Voyage-style `{data: [...]}` go léir teacht ar ais chuig an gcliant mar
-> `{results: [{index, relevance_score, document?}]}`, curtha in eagar de réir scór agus teorainn ag `top_n`.
+> **Cruthanna freastalaí áitiúil:** tugtar an nód ag `<base>/v1/rerank` agus, ar 404, ag `<base>/rerank` (Infinity, TEI). Tugtar `/v1/rerank` — a bhfuil cosán faoi dhó (`…/v1/reranks/v1/rerank`) arb ionann é agus 404s ar bhonn URL a chríochnaíonn cheana féin i `/rerank` nó `/reranks`. Iompraíonn an corp in aghaidh an tsrutha an litriú Cohere/OpenAI (`documents`, `return_documents`) agus an litriú TEI (`texts`, `return_text`), agus gnáthaítear an freagra in aghaidh an tsrutha chuig an gclúdach Cohere : TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` ó gheataí tanaí, agus Voyage-style `{data: [...]}` go léir a thagann ar ais chuig an gcliant mar `{results: [{index, relevance_score, document?}]}`, curtha in eagar ag zq , curtha in eagar ag `top_n`, curtha in eagar.
 
-> **Fionnachtain soláthraí-nód:** tá samhlacha ar nód soláthraithe atá comhoiriúnach le OpenAI le feiceáil in `GET /v1/models`
-> faoin réimír nód. Sraitheanna nach bhfuil meiteashonraí críochphointe ar bith acu (tipiciúil do liostaí áitiúla `/v1/models` )
-> faigh `apiType` an nód le hoidhreacht, mar sin is iad samhlacha nód `embeddings` `type: "embedding"` agus a
-> Is éard atá i múnlaí nód `rerank` ná `type: "rerank"` seachas comhrá a dhéanamh; sainráite
-> Tá tosaíocht fós ag `supportedEndpoints` ar shraith sioncronaithe nó a chuirtear leis de láimh.
+> **Fionnachtain soláthraí-nód:** tá samhlacha ar nód soláthraithe atá comhoiriúnach le OpenAI le feiceáil in `GET /v1/models` faoin réimír nód. Téann sraitheanna nach n-iompraíonn meiteashonraí críochphointe ar bith (tipiciúil do liostaí `/v1/models` áitiúla) le `apiType` an nód , mar sin is `type: "embedding"` iad múnlaí nód `embeddings` agus is `type: "rerank"` iad samhlacha nód `rerank` in ionad comhrá a dhéanamh; tá tosaíocht fós ag `supportedEndpoints` sainráite ar shraith shioncronaithe nó curtha leis de láimh.
 
 ### Cinntí Clóscríofa
 
-Freagraíonn samhlacha cinntí ceisteanna clóscríofa le dóchúlachtaí calabraithe in áit téacs a ghiniúint.
-Ní samhlacha comhrá iad riamh, agus ní aistrítear an dá fhormáid sreinge ina chéile riamh:
+Freagraíonn múnlaí cinntí ceisteanna clóscríofa le dóchúlachtaí calabraithe in ionad téacs a ghiniúint. Ní samhlacha comhrá riamh iad, agus ní aistrítear an dá fhormáid sreinge ar a chéile riamh:
 
 - `POST /v1/systemone` — System One `{ model, state, questions: { <id>: … } }` (TypeSafe Jev, cinntí OpenRouter, Cloudflare Oibrithe AI, Ollama áitiúil , Nace , Leacht AI, LunaRoute). Freastalaíonn Nace `nace/drex-max-v1.2` agus `nace/drex-max-finance`. Úsáideann samhlacha cinntí leachtacha AI an réimír `liquid/` (mar shampla `liquid/d1.2`), agus feidhmíonn LunaRoute `lunaroute/clef-flash` agus `lunaroute/djev` ( oibríonn `lr/` freisin). Úsáideann gach ceann acu an eochair API dá nasc féin.
-- `POST /v1/decisions` — Decisions dúchasacha OpenAI `{ model, input, questions: [...] }`, á soláthar ag
-  nasc `openai`. Is é an tsamhail `openai/gpt-6-luna` (oibríonn an `gpt-6-luna` lom freisin).
-  Tagann na freagraí ar ais in ord na gceisteanna, gan athrú.
-- `GET /v1/systemone/models` — catalóg amháin den dá chineál; ainmníonn gach sraith a `api_format`
-  (`systemone` nó `decisions`). Déanann `limit` / `after` leathanach den liosta deiridh. Léann ceanntásc
-  `X-OmniRoute-Catalog-Status` `complete`, `partial` nó `unavailable` (503).
+- `POST /v1/decisions` — dúchais OpenAI Cinntí `{ model, input, questions: [...] }`, ag freastal ar nasc `openai`. Is é an tsamhail `openai/gpt-6-luna` (oibríonn an `gpt-6-luna` lom freisin). Tagann na freagraí ar ais in ord ceisteanna, gan teagmháil.
+- `GET /v1/systemone/models` — catalóg amháin den dá chineál; ainmníonn gach sraith a `api_format` (`systemone` nó `decisions`). `limit` / `after` leathanach an liosta deiridh. Léann an ceanntásc `X-OmniRoute-Catalog-Status` `complete`, `partial` nó `unavailable` (503).
 
 ```bash
 POST /v1/decisions {
@@ -834,15 +810,7 @@ POST /v1/decisions {
 }
 ```
 
-Ar `/v1/decisions`, seiceáiltear liosta ceadaithe samhlacha eochair API, catagóir chríochphointe `decisions`, buiséad agus
-scóip an naisc sula léitear aon dintiúr. Is é an dintiúr an nasc stóráilte
-`openai` laistigh de scóip na heochrach (ní eochair timpeallachta riamh); ní thugtar aird ar bhunURL naisc ach nuair is URL
-`http(s)` é gan dintiúir, ceist ná blúire, agus nach ndíríonn sé ar an OmniRoute seo. Téann an glao amach tríd an iompar cosanta
-céanna leis an uathródóir `decision`
-([AUTO-COMBO](../routing/AUTO-COMBO.md)): garda imeachta an tsoláthraí, gan atriail, gan atreoruithe,
-teorainn ama 5 s agus teorainn freagra 64 KB (is 502 é freagra níos mó). Tá coirp iarratais teoranta do 4 MiB.
-Seolann gach glao `Idempotency-Key` nua. Ní iompraíonn earráidí ach stádas aníos, agus ní iompraíonn siad a chorp, an URL,
-an eochair ná an leid riamh.
+Ar liosta ceadaithe samhail na heochrach API `/v1/decisions` déantar catagóir críochphointe an `decisions`, an buiséad agus raon feidhme an naisc a sheiceáil sula léitear aon eolas. Is é an dintiúir an nasc `openai` stóráilte taobh istigh de raon feidhme na heochrach (ní eochair timpeallachta riamh); ní thugtar onóir do bhonn ceangail URL ach amháin nuair is `http(s)` URL é gan dintiúir, ceist nó blúire nach ndíríonn ar an OmniRoute seo. Fágann an glao tríd an iompar cosanta céanna leis an ródaire uathoibríoch `decision` ( [Uath-COMBO](../routing/AUTO-COMBO.md) ): garda amach an tsoláthraí, gan aon atriail, gan atreorú, teorainn ama 5 s agus caipín freagra 64 KB (freagra níos mó ná 502). Tá comhlachtaí iarratais teoranta do 4 MiB. Seoltar `Idempotency-Key` úr le gach glao. Earráidí a iompar an stádas in aghaidh an tsrutha amháin, ní a chorp, an URL, an eochair nó an leid.
 
 ### Cúlra agus Freagraí Marthanacha
 
@@ -861,13 +829,13 @@ Le haghaidh nasc OpenAI, casann OmniRoute `persistent_mode: true` isteach i `rea
 
 Chun freagra óna id a leanúint, cruthaigh le `background: true` agus gan sruthú é. Ar an Codex app-server éilíonn sé seo freisin mód Seasmhach. Ní rianaítear freagraí sruthaithe, mar sin tugann na bealaí seo 404 ar ais dóibh. Ar OpenAI, bain úsáid as nasc leis an mbonn réamhshocraithe URL agus múnla catalóige a thacaíonn leis na Freagraí API: iarratas a chaithfidh OmniRoute a sheoladh trí Chomhlánú Comhrá cailleann `background` agus críochnaíonn sé sa ghlao bunaidh.
 
-- Tugann `GET /v1/responses/{id}` a stádas reatha ar ais. Níl an t-aschur de sheal Codex app-freastalaí ar fáil ach amháin cé go bhfuil an próiseas OmniRoute a thosaigh sé fós ar an seal, ar feadh suas le 24 uair an chloig tar éis dó críochnú; tar éis atosú tagann an stádas ar ais le haschur folamh. Má tá logáil iarratais múchta don eochair API, bíonn `output` i gcónaí folamh.
+- Tugann `GET /v1/responses/{id}` a stádas reatha ar ais. Níl an t-aschur de sheal Codex app-freastalaí ar fáil ach amháin cé go bhfuil an próiseas OmniRoute a thosaigh sé fós ar an seal, ar feadh suas le 24 uair tar éis dó críochnú; tar éis atosú tagann an stádas ar ais le haschur folamh. Má tá logáil iarratais múchta don eochair API, bíonn `output` i gcónaí folamh.
 - chealaíonn `POST /v1/responses/{id}/cancel` é.
 - seolann `POST /v1/responses/{id}/steer` le `{ "input": "..." }` treoracha nua chuig cas Codex app-server. Filleann naisc OpenAI 400 (`persistent_steering_unsupported`).
 
 Ní féidir le heochair API ach na freagraí a chruthaigh sé a léamh, a chealú nó a stiúradh; cuireann aon id eile ar ais 404. Téann glaonna chuig an nasc a chruthaigh an freagra agus ní thagann siad chuig cuntas eile riamh. Stórálann OmniRoute meiteashonraí ródaithe do na freagraí seo, ní an leid, an t-aschur nó na dintiúir.
 
-### Bealaí Tiomnaithe Soláthraithe
+### Bealaí Soláthraí Tiomnaithe
 
 ```bash
 POST /v1/providers/{provider}/chat/completions
@@ -875,7 +843,7 @@ POST /v1/providers/{provider}/embeddings
 POST /v1/providers/{provider}/images/generations
 ```
 
-Cuirtear réimír an tsoláthraí leis go huathoibríoch má tá sé ar iarraidh. Tugann samhlacha nach bhfuil comhoiriúnach `400` ar ais.
+Cuirtear an réimír soláthraí leis go huathoibríoch má tá sé in easnamh. Tugann samhlacha mímheaitseála ar ais `400`.
 
 ---
 
@@ -1773,7 +1741,7 @@ Tá cur síos ar mhúnla na gcainéal (`latest` = v3 go dtí an GA 4.0, `next` =
 
 ---
 
-## Tras-scríobh Fuaime
+## Trascríobh Fuaime
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1781,29 +1749,13 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Tras-scríobh comhaid fuaime ag úsáid aon soláthraí STT cumraithe. Roghnaíonn an chéad mhír
-den chosán an soláthraí dúchais (`openai/…`, `deepgram/…`). Úsáideann geataí a
-athonnmhairíonn samhail ó dhíoltóir eile aitheantas cáilithe
-(`openrouter/deepgram/nova-3`).
+Trascríobh comhaid fuaime le haon soláthraí STT cumraithe. Roghnaíonn an chéad mhír chosáin an soláthraí dúchais (`openai/…`, `deepgram/…`). Úsáideann geataí a ath-onnmhairítear samhail díoltóra eile aitheantas cáilithe (`openrouter/deepgram/nova-3`).
 
-Roghnaigh **Codex Transcribe (OAuth)** sa chluaisín **Urlabhra go Téacs**, nó seol
-`model=cx/transcribe` (oibríonn `codex/transcribe` freisin). Athúsáideann OmniRoute
-nasc OAuth Codex atá ann cheana agus seolann sé an taifeadadh chuig críochphointe
-inmheánach tras-scríofa ChatGPT.
+Roghnaigh**Codex (OAuth)** sna** Óráid go Téacs** tab, nó seol `model=cx/transcribe` ( oibríonn `codex/transcribe` freisin). Déanann OmniRoute nasc Codex OAuth atá ann cheana a athúsáid agus seolann sé an taifeadadh chuig críochphointe trascríobh inmheánach ChatGPT.
 
-> **Críochphointe neamhoifigiúil.** Ní API OpenAI doiciméadaithe é seo. Seoltar an fhuaim chuig
-> OpenAI faoi chuntas OAuth Codex (tríd an seachfhreastalaí cumraithe don nasc), agus
-> is féidir leis an gcríochphointe athrú nó stopadh ag obair gan fógra. Is rogha é a
-> chaithfear a chumasú de réir na samhla amháin:
-> `cx/transcribe` ní roghnaítear go huathoibríoch riamh é. Ná húsáid é ach le haghaidh
-> fuaime a bhfuil údarú agat í a sheoladh chuig OpenAI.
+> **Críochphointe neamhoifigiúil.** Ní OpenAI API doiciméadaithe é seo . Seoltar an fhuaim chuig OpenAI faoin gcuntas Codex OAuth (trí sheachfhreastalaí cumraithe an cheangail), agus is féidir leis an gcríochphointe athrú nó stop a chur ag obair gan fógra. Is rogha an diúltaithe de réir samhla amháin é: ní roghnaítear go huathoibríoch `cx/transcribe` riamh. Bain úsáid as é ach amháin le haghaidh fuaime a bhfuil tú údaraithe a sheoladh chuig OpenAI.
 
-Glacann an tsamhail seo le `file` ilpháirteach suas le 25 MiB agus 120 soicind. Is é
-`json` an `response_format` roghnach (réamhshocrú, le réimse `text`) nó `text`.
-Ní thacaítear le teanga, le leideanna, le stampaí ama ná le formáidí fotheideal.
-Tiontaíonn FFmpeg an fhuaim go háitiúil ina WAV PCM16 monai 16 kHz. Caithfidh FFmpeg
-a bheith ar `PATH`: ní chuimsíonn íomhá réamhshocraithe Docker é, mar sin tóg leis
-`--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Gan FFmpeg, teipeann ar an iarratas le 503.
+Glacann an tsamhail seo `file` multipart suas le 25 MiB agus 120 soicind. Is é an `response_format` roghnach `json` (réamhshocraithe, le réimse `text` ) nó `text`. Ní thacaítear le teanga, leideanna, stampaí ama ná formáidí fotheideal. Tiontaíonn FFmpeg an fhuaim go háitiúil go mona 16 kHz PCM16 WAV. Caithfidh FFmpeg a bheith ar `PATH`: ní chuimsíonn an íomhá Docker réamhshocraithe é, mar sin tóg le `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Gan FFmpeg theipeann ar an iarratas le 503.
 
 **Iarratas:**
 
@@ -1811,7 +1763,7 @@ a bheith ar `PATH`: ní chuimsíonn íomhá réamhshocraithe Docker é, mar sin 
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
 **Freagra:**
@@ -1819,28 +1771,17 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Samplaí d’aitheantais samhlacha:** `openai/whisper-1` (éilíonn eochair OpenAI),
-`openrouter/deepgram/nova-3` (éilíonn eochair OpenRouter),
-`deepgram/nova-3` (éilíonn eochair dhúchasach Deepgram). Ní úsáideann iarratas
-lom ar `deepgram/nova-3` OpenRouter.
+**Aitheantas samhail samplach:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Roghnaíonn an réimír an soláthraí. Nuair nach bhfuil eochair ag an soláthraí sin, téann an t-iarratas chuig an gcéad soláthraí nasctha a liostaíonn an tsamhail chéanna agus nach gcuireann d'eochair API bac ar, mar sin téann `deepgram/nova-3` trí OpenRouter mura bhfuil ach eochair ag OpenRouter. Fanann an fhuaim do sholáthraí saincheaptha leis an soláthraí sin.
 
 **Formáidí tacaithe:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** tras-scríobh i mód comhaid thar
-WebSocket Gemini Live (éilíonn eochair API Gemini). Tiontaítear an uaslódáil go PCM
-monai 16 kHz le `ffmpeg` (caithfidh sé a bheith ar `PATH`, mura bhfuil an comhad ina
-WAV PCM monai 16 kHz cheana féin), sruthaítear chuig an seisiún é agus seoltar an téacs
-críochnaithe ar ais mar `{ "text": "..." }`. Cuirtear na réimsí foirme roghnacha
-`language` agus `prompt` ar aghaidh. Teorainneacha: freagraíonn uaslódálacha os cionn
-25 MiB nó fuaim dhíchódaithe níos faide ná 10 nóiméad le `413`; maraítear tiontú a
-ritheann níos faide ná 60 s agus freagraíonn sé le `504`. Seoltar an eochair API sa
-cheanntásc `x-goog-api-key` amháin, agus ní sheoltar riamh í in URL an WebSocket.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** úsáid an fhormáid `json` le `gpt-transcribe`. Glacann sé réimsí foirm `languages[]` agus `keywords[]` arís agus arís eile; cuirtear `language` amháin ar aghaidh mar `languages[]`. Le haghaidh stampaí ama, `verbose_json`, `srt` nó `vtt`, úsáid `whisper-1`, a stopann OpenAI síos ar 2027-02-26 mar aon le `/v1/audio/translations`.
+
+**Gemini Beo (`gemini/gemini-3.5-transcribe-live`):** trascríobh modh comhaid thar an Gemini Live WebSocket (tá eochair Gemini API ag teastáil). Tiontaítear an t-uaslódáil go 16 kHz mona PCM le `ffmpeg` (ní mór é a bheith ar `PATH`, ach amháin má tá an comhad ina 16 kHz mono PCM WAV), sruthaithe chuig an seisiún agus cuirtear an téacs críochnaithe ar ais mar `{ "text": "..." }`. Cuirtear réimsí foirmeacha `language` agus `prompt` roghnach ar aghaidh. Teorainneacha: uaslódála os cionn 25 MiB nó fuaime díchódaithe níos faide ná 10 nóiméad freagair `413`; maraítear tiontú a ritheann níos faide ná 60 s agus freagraíonn sé `504`. Seoltar an eochair API sa cheanntásc `x-goog-api-key` amháin, ní sa WebSocket URL.
 
 ---
 

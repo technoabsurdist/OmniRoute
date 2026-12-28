@@ -230,9 +230,9 @@ Yawancin "alamu na kyauta a kowane wata" a cikin wannan sarari jimillar alamomin
 
 ## ToS hankali tebur
 
-> **tuta ToS shawara ce, ba ƙofar tuƙi ba.** Masu ba da alamar `tos` har yanzu ana haɗa su a cikin kewayawa da combo/fallback ta tsohuwa; Tutar tana kan `/dashboard/free-tiers` da `/api/free-tier/summary` kawai. Ma'aunin tambaya `excludeTosAvoid` yana rinjayar ra'ayi taƙaice kawai, ba hanyar zirga-zirgar duniya ba. Hukuncin yana rayuwa a cikin `open-sse/config/freeTierCatalog.ts` (bayanai, ba injunan tuƙi ba karantawa).
+> **`avoid` kuma tana kiyaye mai badawa daga hanyoyin `auto`.** Ta hanyar tsohuwa (`excludeTosAvoid`) , kai tsaye ta atomatik ta tsallake masu samar da alamar `avoid`, har ma da haɗin asusu; neman samfurin kai tsaye har yanzu yana aiki. Don haɗa su, kunna "Haɗa masu samarwa masu alamar ToS: kaucewa cikin atomatik" akan shafin Combos. Sauran hukunce-hukuncen nasiha ne kuma kawai saman `/dashboard/free-tiers` da `/api/free-tier/summary`. Ma'aunin tambaya `excludeTosAvoid` na wannan ƙarshen ƙarshen yana tace taƙaitawar kawai, ba ta hanya ba. Hukuncin yana zaune a cikin `open-sse/config/freeTierCatalog.ts`.
 
-> Saurin karantawa akan sharuɗɗan masu bada sabis don mai gudanar da kai, wakili na sirri mai amfani ɗaya. `caution` = na sirri-amfani ko wani sashe na wakili wanda ya cancanci dubawa; `ambiguous` = a sani ba; `ok` = an halatta a bayyane. Bayani, ba shawara na doka — ka yanke shawara.
+> Saurin karantawa akan sharuɗɗan mai badawa don mai gudanar da kai, mai amfani guda ɗaya. `caution` = na sirri-amfani ko wani sashe na wakili wanda ya cancanci dubawa; `ambiguous` = a sani ba; `ok` = an halatta a bayyane. Bayani, ba shawara na doka — ka yanke shawara.
 
 ### ⚠️ Tsanaki — amfani na sirri / maƙasudin wakilci (16)
 
@@ -240,9 +240,9 @@ Yawancin "alamu na kyauta a kowane wata" a cikin wannan sarari jimillar alamomin
 
 | Mai bayarwa      | Lura                                                                                                                                                                                |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agy`            | Google Antigravity ToS yana hana amfani da software, kayan aiki, ko ayyuka na ɓangare na uku (ciki har da proxies) don samun damar sabis ta hanyar OAuth; yin…                      |
-| `ai21`           | ToS §4.2/§8.2 ya hana yin lasisi ko rarraba damar API ga wasu kamfanoni; §3.3 yana iyakance samfuran trial/evaluation zuwa "kimanin ciki akan…                                      |
-| `amazon-q`       | An dakatar da samfur don sababbin rajista; Masu amfani da ke akwai suna ƙarƙashin AWS Yarjejeniyar Abokin Ciniki wanda ke tafiyar da amfani da ayyukan gudanarwa — pro…             |
+| `agy`            | Google Antigravity ToS a sarari ya haramta amfani da software, kayan aiki, ko ayyuka na ɓangare na uku (ciki har da proxies) don samun damar sabis ta hanyar OAuth; yin…            |
+| `ai21`           | ToS §4.2/§8.2 ya hana yin lasisi ko rarraba damar API ga wasu kamfanoni; §3.3 yana ƙuntata samfuran trial/evaluation zuwa "kimanin ciki akan…                                       |
+| `amazon-q`       | An dakatar da samfur don sabbin rajista; Masu amfani da ke akwai suna ƙarƙashin AWS Yarjejeniyar Abokin Ciniki wanda ke tafiyar da amfani da ayyukan gudanarwa — pro…               |
 | `blackbox`       | ToS a sarari ya hana yin lasisi, sake siyarwa, samar da sabis ga wasu kamfanoni, da gina ayyukan da aka samo asali — mai sarrafa kansa kowane…                                      |
 | `coze`           | Coze ToS a sarari yana taƙaita amfani zuwa "amfani na sirri da wanda ba na kasuwanci ba" kuma ya hana hayar, rarrabawa, ba da izini, ko sake siyar da sabis ɗin; a…                 |
 | `duckduckgo-web` | Duck.ai ToS (duckduckgo.com/duckai/privacy-terms) a sarari ya haramta "tambaya ta atomatik da haɓakawa ko ba da sabis AI " da kewayawa ...                                          |
@@ -306,7 +306,7 @@ Yawancin "alamu na kyauta a kowane wata" a cikin wannan sarari jimillar alamomin
 | `predibase`      | taka tsantsan      | An sanya Predibase azaman dandalin fine-tuning/serving na kasuwanci; gwajin kyauta a bayyane yake don bincike da…                                                                           |
 | `publicai`       | taka tsantsan      | ToS (publicai.co/tc) yana ayyana ayyuka a matsayin "na farko don bincike da amfani da ilimi"; babu takamaiman wakili ko sake siyarwa p…                                                     |
 | `qoder`          | taka tsantsan      | shafin ToS ya dawo babu abun ciki mai karantawa; Qoder abokin ciniki ne na coding IDE (ba API na jama'a ba), da kuma naƙasa wakili na ɓangare na uku…                                       |
-| `reka`           | taka tsantsan      | Sharuɗɗan Kasuwanci sun hana yin lasisi ko rarraba dama ga wasu kamfanoni; mai yiwuwa wakili na mai amfani guda ɗaya zai iya…                                                               |
+| `reka`           | taka tsantsan      | Sharuɗɗan Kasuwanci sun hana yin lasisi ko rarraba dama ga wasu kamfanoni; mai yiyuwa wakili mai amfani guda ɗaya zai iya…                                                                  |
 | `sambanova`      | taka tsantsan      | ToS Sashe na 1.5(c) yana hana sake siyarwa, ba da izini, ko samar da sabis ga ɓangare na uku; a sa…                                                                                         |
 | `sensenova`      | taka tsantsan      | Babu takamaiman wakili ko sake siyarwa da aka samu a cikin ToS da aka sake dubawa, amma matakin kyauta beta ne na talla ba tare da SLA ba, Sen…                                             |
 | `serper-search`  | taka tsantsan      | ToS a sarari ya hana "kayan madubi akan kowane uwar garken kamar yadda babu-daraja-daraja" — sauƙi mai sauƙi ta hanyar pr…                                                                  |
@@ -324,7 +324,7 @@ Yawancin "alamu na kyauta a kowane wata" a cikin wannan sarari jimillar alamomin
 | `chutes`         | wanda ba a sani ba | ToS shafi yana wanzu a chutes.ai/terms amma abun ciki ba a samun damar ta hanyar debo; ba a sami ƙarin bayani proxy/resale a cikin…                                                         |
 | `freemodel-dev`  | wanda ba a sani ba | Shafin Sharuɗɗan Sabis (freemodel.dev/terms) ya mayar da kan kai kawai ba tare da abun ciki da za a iya karantawa ta hanyar WebFetch; babu magana…                                          |
 | `gitlawb`        | wanda ba a sani ba | Babu ToS ko tsarin amfani mai karɓuwa; ƙuntatawa proxy/resale ba a sani ba — yi taka tsantsan don amfani da wakili mai sarrafa kansa.                                                       |
-| `liquid`         | wanda ba a sani ba | Babu API mai masaukin baki da ya wanzu zuwa wakili; Samfurin buɗe tushen amfanin kasuwanci kyauta ne ga orgs ƙarƙashin $10M kudaden shiga na shekara-shekara. Babu kai-hos…                 |
+| `liquid`         | wanda ba a sani ba | Babu API da aka shirya don zama wakili; Samfurin buɗe tushen amfanin kasuwanci kyauta ne ga orgs ƙarƙashin $10M kudaden shiga na shekara-shekara. Babu kai-hos…                             |
 | `yi`             | wanda ba a sani ba | ToS ba za a iya isa ga jama'a ba tare da shiga ba; ba za a iya sake duba wasu sassan proxy/resale ba. Mai amfani da wakili mai sarrafa kansa mai amfani st…                                 |
 | `comfyui`        | ko                 | GPL-3.0 lasisin buɗaɗɗen tushe yana ba da izinin amfani da wakili mai sarrafa kansa; Comfy Org ToS ya tabbatar da amfani da kasuwanci na…                                                   |
 | `scaleway`       | ko                 | Babban Sharuɗɗan Sabis na Scaleway daidaitattun yarjejeniyar girgije ce ta kasuwanci ba tare da wani takamaiman hani akan kai ba…                                                           |

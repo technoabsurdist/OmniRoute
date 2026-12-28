@@ -75,6 +75,8 @@ export function register(program, ctx) {
 }
 ```
 
+`--base-url`, `--context` și `--api-key` sunt opțiuni ale `omniroute`. Nu le declara din nou în comanda ta: citește-le din `cmd.optsWithGlobals()`, ca mai sus.
+
 ## API-ul contextului pluginului
 
 Obiectul `ctx` transmis către `register(program, ctx)`:

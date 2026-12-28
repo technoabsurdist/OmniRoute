@@ -84,7 +84,7 @@ OmniRoute មានយន្តការបីផ្សេងគ្នាប៉�
 
 - មូលដ្ឋាន OAuth : 5s
 - មូលដ្ឋានគន្លឹះ API៖ 3s
-- API-key 429៖ ចូលចិត្ត `Retry-After`/reset headers/parseable កំណត់អត្ថបទឡើងវិញ
+- API-key 429៖ ចូលចិត្តអត្ថបទខាងលើ `Retry-After` /reset headers/parseable កំណត់ឡើងវិញ
 - ថយក្រោយ៖ `baseCooldownMs * 2 ** failureIndex`
 
 **ការពន្យាពេលព្យាយាមម្តងទៀតរបស់អ្នកផ្តល់សេវា។** ទំព័រលម្អិតអ្នកផ្តល់សេវាមាន ក** ព្យាយាមពន្យាពេលម្តងទៀត** ជ្រើសរើស (ស្វ័យប្រវត្តិ ១៥ វិនាទីរហូតដល់ ១ ម៉ោង) ។ វារក្សាទុក `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1-21600 តាមរយៈ `PATCH /api/resilience`) ។ នៅពេលដែលកំហុសកម្រិតអត្រាមិនមានព័ត៌មានជំនួយការព្យាយាមឡើងវិញ តម្លៃនោះជំនួសការថយក្រោយដែលបានកំណត់សម្រាប់អ្នកផ្តល់សេវា ហើយកំណត់ `backoffLevel` ឡើងវិញទៅ 0 (`open-sse/services/rotationConfig.ts::overrideFor`)។ អាទិភាពសម្រាប់កំហុសដែលមានកម្រិតអត្រា ខ្ពស់បំផុតដំបូងបង្អស់៖ ការណែនាំអំពីការព្យាយាមឡើងវិញនៅលើចរន្ត បន្ទាប់មក `providerSpecificData.rotationOverrides.rateLimitResetSeconds` ក្នុងមួយការតភ្ជាប់ បន្ទាប់មកការពន្យាពេលនៃការព្យាយាមម្តងទៀតរបស់អ្នកផ្តល់សេវា បន្ទាប់មក env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS` បន្ទាប់មកការបិទការធ្វើមាត្រដ្ឋាន។ ដកវាលដោយស្វ័យប្រវត្តិ។ វាប៉ះពាល់តែលើហេតុផលកំណត់អត្រាប៉ុណ្ណោះ មិនដែលស្ថានភាពស្ថានីយទេ។
@@ -107,7 +107,7 @@ OmniRoute មានយន្តការបីផ្សេងគ្នាប៉�
 
 **ស៊ុមហេតុផលចាប់ផ្តើមថវិកាផ្អាកមាតិកាឡើងវិញ។** គំរូហេតុផលអាចគិតបានប៉ុន្មាននាទី មុនពេលនិមិត្តសញ្ញាដែលអាចមើលឃើញដំបូងរបស់វា៖ Claude ស្ទ្រីមស៊ុម `thinking_delta` ដែលអត្ថបទនៃការគិតអាចទទេ ហើយការឆ្លើយតប API ស្ទ្រីមធាតុហេតុផលមួយបន្ទាប់ពីមួយផ្សេងទៀត។ `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) ទទួលស្គាល់ស៊ុមទាំងនេះ ហើយអ្នកឃ្លាំមើលចាប់ផ្ដើមថវិការបស់ខ្លួនម្ដងទៀតជាជាងបោះបង់វេន។ ពួកគេនៅតែមិនមែនជាគំរូលទ្ធផល ដូច្នេះវេនដែលបញ្ចប់ដោយការវែកញែកនៅតែត្រូវបានរាយការណ៍ថាទទេ ហើយវេនដែលបញ្ឈប់ការវែកញែក ហើយគ្រាន់តែបញ្ជូនចង្វាក់បេះដូងនៅតែដើរតាមអ្នកឃ្លាំមើល។
 
-ស៊ុម `reasoningContentEvent` គោលពីររបស់Kiro ដែលមានហត្ថលេខាមិនទទេរក្សាសកម្មភាពហេតុផលនេះតាមរយៈប្រតិបត្តិករជាដីសណ្ត `reasoning_content` ទទេ។ ហត្ថលេខាមិនត្រូវបានបញ្ជូនបន្តទេ។ ទិន្នន័យមេតា ស៊ុមមិនពេញលេញ និងហត្ថលេខាទទេ មិនចាប់ផ្តើមថវិកាមាតិកាឡើងវិញទេ។ ការអស់ពេលស្ទ្រីមឯករាជ្យ និងការលុបចោលអតិថិជននៅតែអនុវត្ត (`open-sse/executors/kiro/reasoning.ts`) ។
+ស៊ុម `reasoningContentEvent` គោលពីររបស់Kiro ដែលមានហត្ថលេខាមិនទទេរក្សាសកម្មភាពហេតុផលនេះតាមរយៈប្រតិបត្តិករជាតំបន់ដីសណ្ត `reasoning_content` ទទេ។ ហត្ថលេខាមិនត្រូវបានបញ្ជូនបន្តទេ។ ទិន្នន័យមេតា ស៊ុមមិនពេញលេញ និងហត្ថលេខាទទេ មិនចាប់ផ្តើមថវិកាមាតិកាឡើងវិញទេ។ ការអស់ពេលស្ទ្រីមឯករាជ្យ និងការលុបចោលអតិថិជននៅតែអនុវត្ត (`open-sse/executors/kiro/reasoning.ts`) ។
 
 **ស្ថានភាពស្ថានីយ (NOT cooldowns )៖**
 
@@ -124,21 +124,21 @@ OmniRoute មានយន្តការបីផ្សេងគ្នាប៉�
 `providerSpecificData.disableCooling === true` រក្សាការតភ្ជាប់ដែលអាចដំណើរការបានតាមរយៈរាល់ការបរាជ័យបណ្តោះអាសន្ន។ កំហុសនៅតែត្រូវបានកត់ត្រា (`lastError`, `errorCode`) ប៉ុន្តែ៖
 
 - ភាពត្រជាក់ជាប់រហូតមិនដែលជាប់៖ `buildMergedConnectionUpdate()` ក្នុង `src/lib/db/providers.ts` ទម្លាក់ `rateLimitedUntil` អនាគតមួយ `testStatus` ណ្តោះអាសន្ន (`unavailable` / `rate_limited`) និង `backoffLevel` តាមរយៈ `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`) អ្នកនិពន្ធណាមួយផលិតពួកវា។ `setConnectionRateLimitUntil()` គឺជា no-op;
-- ការបើកទង់ជាតិជម្រះនូវអ្វីដែលបានបន្ត ហើយ `clearCoolingForOptedOutConnections()` បោសសំអាតជួរបែបនេះនៅពេលចាប់ផ្តើម។
+- ការធ្វើឱ្យទង់ជាតិជម្រះនូវអ្វីដែលបានបន្ត ហើយ `clearCoolingForOptedOutConnections()` បោសសំអាតជួរបែបនេះនៅពេលចាប់ផ្តើម។
 - ការចាក់សោរគំរូ (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), Codex child (codex/spark) cooldowns, ការតភ្ជាប់-scoped circuit breaker, combo per-connection cooldown tracker, account semaphore block and the rate-limit manager's upstream stops all read `isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`), 2s
 
-ស្ថានភាពស្ថានីយ (`banned`, `expired`, `credits_exhausted`, `deactivated`) នៅតែដកការតភ្ជាប់ចេញ ហើយ Claude "ទប់ស្កាត់ការប្រើប្រាស់បន្ថែម" ចំណាយយាម (`lastErrorSource: "extra_usage"`) ដែលជាគោលការណ៍ប្រតិបត្តិជាជាងការធ្វើឱ្យត្រជាក់។ យន្តការទូលំទូលាយរបស់អ្នកផ្តល់សេវា (ឧបករណ៍បំលែងសៀគ្វីអ្នកផ្តល់សេវា បង្អួចត្រជាក់អ្នកផ្តល់សេវា) មិនរងផលប៉ះពាល់ទេ។
+ស្ថានភាពស្ថានីយ (`banned`, `expired`, `credits_exhausted`, `deactivated`) នៅតែដកការតភ្ជាប់ចេញ ហើយ Claude "ទប់ស្កាត់ការប្រើប្រាស់បន្ថែម" ចំណាយយាម (`lastErrorSource: "extra_usage"`) ដែលជាគោលការណ៍ប្រតិបត្តិជាជាងការធ្វើឱ្យត្រជាក់។ យន្តការទូលំទូលាយរបស់អ្នកផ្តល់សេវា (ឧបករណ៍បំលែងសៀគ្វីអ្នកផ្តល់សេវា បង្អួចត្រជាក់អ្នកផ្តល់សេវា) មិនមានផលប៉ះពាល់ទេ។
 
-### Claude OAuth ជញ្ជាំងការប្រើប្រាស់៖ ផ្លូវអាទិភាពទាប + session-limit កំណត់ឡើងវិញ
+### Claude OAuth ជញ្ជាំងប្រើប្រាស់៖ ផ្លូវអាទិភាពទាប កំណត់ការកំណត់សម័យ + ឡើងវិញ
 
 **វិសាលភាព៖** ការតភ្ជាប់ Claude មួយ (OAuth) ។ លក្ខណៈពិសេសទាំងពីរគឺ** ជ្រើសរើសចូលតាមការតភ្ជាប់** (កែសម្រួលការតភ្ជាប់ → Claude ផ្នែក → `lowPriorityMode` / `autoLimitReset` ក្នុង `providerSpecificData` ទាំងបិទលំនាំដើម) និងពាក្យបញ្ជា `/low-priority` និង `/limit-reset` របស់កញ្ចក់ Claude Code (កិច្ចសន្យាខ្សែដែលចាប់យកពី Claude Code 2.1.263)។
 
 **ការអនុវត្ត៖**
 
 - ការចាត់ថ្នាក់ការឆ្លើយតប + ម៉ាស៊ីនរបស់រដ្ឋ៖ `open-sse/services/claudeLowPriority.ts`
-- កំណត់អតិថិជន status/claim ឡើងវិញ៖ `open-sse/services/claudeLimitReset.ts`
+- កំណត់ម៉ាស៊ីនភ្ញៀវ status/claim ឡើងវិញ៖ `open-sse/services/claudeLimitReset.ts`
 - ទំពក់ប្រតិបត្តិ (ការបញ្ចូលបឋមកថា + ការព្យាយាមគណនីដូចគ្នា): `open-sse/executors/base.ts::execute()`
-- ជ្រើសរើសក្នុងការតស៊ូ៖ `src/lib/providers/requestDefaults.ts::normalizeProviderSpecificData()`
+- ជ្រើសរើសការជាប់លាប់៖ `src/lib/providers/requestDefaults.ts::normalizeProviderSpecificData()`
 
 **កេះ៖** ជញ្ជាំងប្រើប្រាស់រយៈពេល 5 ម៉ោង — a `429` ដែលបឋមកថាមាន `anthropic-ratelimit-unified-status: rejected` ហើយនៅពេលដែលគណនីមានសិទ្ធិ `anthropic-ratelimit-unified-slow-offer: treatment`។ គ្មានអ្វីត្រូវបានផ្ញើនៅមុខជញ្ជាំងដំបូងនោះ 429; ការផ្ទុះ 429 ដោយគ្មានបឋមកថាបង្រួបបង្រួមឆ្លងកាត់ផ្លូវត្រជាក់ធម្មតា។
 
@@ -180,17 +180,17 @@ OmniRoute មានយន្តការបីផ្សេងគ្នាប៉�
 **សេចក្តីសម្រេចលំដាប់** (ច្បាប់បរាជ័យទីមួយគឺជាហេតុផលដែលបានកត់ត្រា)៖
 
 1. លក្ខណៈពិសេសបិទ ប្រភេទនៃឥណទានបិទ ឬគណនីក្រៅវិសាលភាព (`accountScope` `all` / `selected` បូកនឹងផែនទី `connections` ក្នុងមួយគណនី)។
-2. នៅខាងក្រៅកាលវិភាគ UTC ស្រេចចិត្ត (`startHourUtc` > `endHourUtc` ឆ្លងកាត់ពាក់កណ្តាលអធ្រាត្រ) ។
+2. នៅខាងក្រៅកាលវិភាគ UTC ជាជម្រើស (`startHourUtc` > `endHourUtc` ឆ្លងកាត់ពាក់កណ្តាលអធ្រាត្រ) ។
 3. កំណត់ក្នុងរយៈពេល 24 ម៉ោងចុងក្រោយ៖ `maxPerAccountPerDay` (1), `maxPerDay` (3) និង `minSpacingMinutes` (30) រវាងការប្រោសលោះពីរណាមួយ។
 4. គន្លឹះ៖ បង្អួច `session` ឬ `weekly` ដែលមានជញ្ជាំង (អានពី `getQuotaWindowStatus().reachedThreshold` មិនមែន `isAccountQuotaExhausted()` ដែលរាយការណ៍តែគណនីជាមួយរាល់បង្អួចដែលបានចំណាយ) ឬឥណទានផុតកំណត់ក្នុង `expiringCreditHours` (24) នៅលើគណនីដែលបានប្រើយ៉ាងហោចណាស់ `expiringCreditMinUsedPercent` (50) ។
 5. ការការពារកំណត់ឡើងវិញតាមធម្មជាតិ៖ រំលងនៅពេលដែលបង្អួចដែលមានជញ្ជាំងរយៈពេល 5 ម៉ោងកំណត់ឡើងវិញនៅក្នុង `sessionResetGuardMinutes` (90) ឬបង្អួចប្រចាំសប្តាហ៍ដែលមានជញ្ជាំងនៅក្នុង `weeklyResetGuardHours` (12) ។
-6. ជាន់ប្រចាំសប្តាហ៍៖ រំលងការកំណត់ឡើងវិញរយៈពេល 5 ម៉ោង នៅពេលដែលនៅសល់ប្រចាំសប្តាហ៍គឺទាបជាង `weeklyFloorPercent` (10)។
+6. ជាន់ប្រចាំសប្តាហ៍៖ រំលងការកំណត់ឡើងវិញ 5 ម៉ោង នៅពេលដែលនៅសល់ប្រចាំសប្តាហ៍គឺទាបជាង `weeklyFloorPercent` (10)។
 7. របៀប `last-resort` ៖ រំលងខណៈពេលដែលគណនីក្នុងវិសាលភាពមួយផ្សេងទៀតរបស់អ្នកផ្តល់សេវាដូចគ្នាមានយ៉ាងហោចណាស់ `poolHeadroomPercent` (10) ដែលនៅសល់ក្នុងបង្អួចទាំងពីរ។ ការកេះឥណទានផុតកំណត់រំលងវា។
 8. `dry-run` កត់ត្រាជួរដេកមួយហើយមិនយកអ្វីមកវិញ; `last-resort` និង `eager` ប្រោសលោះ។
 
 ការបាត់ទិន្នន័យកូតាមិនដែលដោះសោការប្រោសលោះទេ៖ ពេលវេលាកំណត់ឡើងវិញដែលមិនស្គាល់ ឬរំលងការប្រើប្រាស់ប្រចាំសប្តាហ៍។
 
-**កំណត់សម័យ Claude ឡើងវិញ៖** ជាមួយនឹងមុខងារបិទ ឬបិទ `claudeSessionReset` បិទ/បើក `autoLimitReset` ក្នុងមួយគណនីសម្រេចចិត្តយ៉ាងពិតប្រាកដដូចពីមុន។ ជាមួយនឹងការបើកទាំងពីរ មុខងារជំនួសការបិទ/បើកក្នុងមួយគណនី៖ គណនីក្នុងវិសាលភាពអាចទាមទារបានលុះត្រាតែគោលការណ៍អនុញ្ញាត ហើយនៅក្នុងរបៀប `dry-run` គ្មានការទាមទារណាមួយត្រូវបានធ្វើឡើងទេ។
+**កំណត់វគ្គ Claude ឡើងវិញ៖** ជាមួយនឹងមុខងារបិទ ឬបិទ `claudeSessionReset` បិទ/បើក `autoLimitReset` ក្នុងមួយគណនីសម្រេចចិត្តយ៉ាងពិតប្រាកដដូចពីមុន។ ជាមួយនឹងការបើកទាំងពីរ មុខងារជំនួសការបិទ/បើកក្នុងមួយគណនី៖ គណនីក្នុងវិសាលភាពអាចទាមទារបានលុះត្រាតែគោលការណ៍អនុញ្ញាត ហើយនៅក្នុងរបៀប `dry-run` គ្មានការទាមទារណាមួយត្រូវបានធ្វើឡើងទេ។
 
 **សុវត្ថិភាព៖** ការងារនឹងប្តូរយកឥណទានច្រើនបំផុតក្នុងមួយធីក សម្រេចចិត្តមុនពេលចុះបញ្ជីឥណទាន (គណនីដែលរំលងមិនត្រូវបានរាយក្នុងបញ្ជី) ប្រើ idempotency keys `auto-reset:<connectionId>:<yyyy-mm-dd>:<n>` ហើយបិទគណនីមួយក្នុងរយៈពេល 1 ម៉ោងបន្ទាប់ពីការចុះបញ្ជីបរាជ័យ ឬការលោះ។ រាល់ការប្រោសលោះ ការបរាជ័យ និងការសម្រេចចិត្តស្ងួតត្រូវបានសរសេរទៅកាន់ `audit_log` (`action: "bankedReset.redeem"`, no tokens or credit ids ); មួកត្រូវបានរាប់ពីជួរទាំងនោះ ដូច្នេះពួកវាអាចរួចផុតពីការចាប់ផ្តើមឡើងវិញ។ ការប្រោសលោះដោយជោគជ័យក៏បាញ់ `provider.reset_redeemed` webhook ផងដែរ។
 
@@ -206,7 +206,7 @@ OmniRoute មានយន្តការបីផ្សេងគ្នាប៉�
 
 - ដំណោះស្រាយ TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - ខ្ទាស់ selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- ម្ជុលថ្មី៖ `fill-first`, `priority` និង `cost-optimized` ខ្ទាស់វគ្គថ្មីទៅកាន់គណនីដែលមានសិទ្ធិដំបូងក្នុងលំដាប់អាទិភាព (រំលងគណនីនៅតម្លៃស្របគ្នារបស់ពួកគេ) ដូច្នេះអាទិភាពទាបជាងនៅតែបរាជ័យ។ យុទ្ធសាស្ត្រគណនីផ្សេងទៀតដាក់វាទៅគណនីដែលប្រើតិចបំផុត (`startsNewSessionsOnLru()`) ។
+- ម្ជុលថ្មី៖ `fill-first`, `priority` និង `cost-optimized` ខ្ទាស់វគ្គថ្មីទៅកាន់គណនីដែលមានសិទ្ធិដំបូងក្នុងលំដាប់អាទិភាព (រំលងគណនីនៅតម្លៃស្របគ្នារបស់ពួកគេ) ដូច្នេះអាទិភាពទាបជាងនៅតែបរាជ័យ។ `expiry-first` ជាមួយ `expiryFirstOrder: "deadline"` ខ្ទាស់វាទៅគណនីដែលកូតាកំណត់ឡើងវិញមុន។ យុទ្ធសាស្រ្តគណនីផ្សេងទៀត និង `expiry-first` នៅក្នុងលំដាប់ `rate` លំនាំដើមរបស់វា ខ្ទាស់វាទៅគណនីដែលប្រើតិចបំផុត (`startsNewSessionsOnLru()`) ។
 - ការទាញយកបឋមកថា (ទូទៅ, អ្នកផ្តល់សេវាណាមួយ): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - តារាងលេខសម្គាល់ដែលនៅជាប់៖ `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - ការកំណត់៖ `sessionAffinityTtlMs` ( TTL សកលក្នុង ms, `0` បិទ) — `src/lib/db/settings.ts`។ បានប្តូរឈ្មោះពី Codex-only `codexSessionAffinityTtlMs` ដោយការ migration `124_generic_session_affinity_ttl.sql` ដែលអនុវត្តលើ Codex TTL ដែលបានកំណត់ពីមុនណាមួយជាលំនាំដើមថ្មី។
@@ -215,7 +215,7 @@ OmniRoute មានយន្តការបីផ្សេងគ្នាប៉�
 
 បឋមកថាទំនាក់ទំនងវគ្គទាំងបីមិនត្រូវបានបញ្ជូនបន្តទេ អ្នកប្រតិបត្តិ — ខាងលើបង្កើតបឋមកថាផ្ទាល់របស់ពួកគេពីដំបូងជាជាងការឆ្លងកាត់បឋមកថារបស់អតិថិជន ដូច្នេះនេះនៅតែជាលេខសម្គាល់ទំនាក់ទំនងខាងក្នុងប៉ុណ្ណោះ។
 
-### បរាជ័យបន្ទាប់ពីដកចេញលិខិតសម្គាល់ខ្លួន (`revokedCredentialFailover`)
+### បរាជ័យបន្ទាប់ពីដកចេញលិខិតបញ្ជាក់អត្តសញ្ញាណ (`revokedCredentialFailover`)
 
 **វិសាលភាព៖** សំណើអតិថិជនមួយ (រាល់គោលដៅនៃសំណើបន្សំចែករំលែកវា)។ ជ្រើសរើសចូល; អវត្តមាន ឬ `any-account` រក្សាការបរាជ័យលំនាំដើម។
 
@@ -227,7 +227,7 @@ OmniRoute មានយន្តការបីផ្សេងគ្នាប៉�
 
 ការការពារតំរែតំរង់៖ `tests/unit/revoked-credential-failover.test.ts`។
 
-### ការជួលការតភ្ជាប់វគ្គដែលបានគ្រប់គ្រងផ្តាច់មុខ
+### ការជួលការតភ្ជាប់សម័យដែលបានគ្រប់គ្រងផ្តាច់មុខ
 
 **វិសាលភាព៖** HTTP client/session ដែលគ្រប់គ្រងសកម្មមួយ ជាម្ចាស់ការតភ្ជាប់ OmniRoute ដែលមានសិទ្ធិមួយ។
 

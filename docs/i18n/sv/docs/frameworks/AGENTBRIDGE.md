@@ -4,11 +4,9 @@
 
 ---
 
-AgentBridge är OmniRoutes MITM-proxy (Man-in-the-Middle) som avlyssnar HTTPS-trafik från AI-agenter i IDE:er och omdirigerar den genom OmniRoutes enhetliga routningsmotor. Den stöder **10 IDE-agenter** — Antigravity, Kiro, GitHub Copilot, GHE Copilot, OpenAI Codex, Cursor, Zed, Claude Code, Open Code och Trae (under utredning) — vilket gör OmniRoute till den MITM-proxy för AI-kodningsassistenter som har bredast täckning på marknaden.
+AgentBridge är OmniRouteMITM (Man-in-the-Middle) proxy. Den fångar upp HTTPS trafik från IDE AI agenter, registrerar den i Traffic Inspector och skickar förfrågningarna som har en modellmappning genom OmniRoute routingmotor. Modellmappning fungerar för Antigravity, GitHub Copilot, GHE Copilot, OpenAI Codex, Claude Code och Open Code. För Kiro avlyssnar AgentBridge endast `api.anthropic.com`, inte värdarna som Kiro publicerar. Cursor och Zed är bara fångad, och Trae är fortfarande under utredning. §4 har detaljerna för varje agent.
 
-**Plats i instrumentpanelen:** `/dashboard/tools/agent-bridge`
-**Grupp i sidofältet:** Verktyg (efter Molnagenter)
-**Se även:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — övervaka all avlyssnad trafik i realtid; `docs/security/MITM-TPROXY-DECRYPT.md` (git; kompileras inte till `/docs`) — Linux-baserat TPROXY-läge för transparent dekrypteringsinsamling som styrs via routen `/api/tools/agent-bridge/tproxy`.
+**Instrumentpanelens plats:** `/dashboard/tools/agent-bridge`** Sidofältsgrupp:** Verktyg (efter Cloud Agents)** Se även:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — övervaka all avlyssnad trafik i realtid; `docs/security/MITM-TPROXY-DECRYPT.md` (git; inte kompilerad till `/docs`) — Linux TPROXY transparent-dekryptera fångstläget som drivs av `/api/tools/agent-bridge/tproxy` -rutten.
 
 ---
 
@@ -16,14 +14,14 @@ AgentBridge är OmniRoutes MITM-proxy (Man-in-the-Middle) som avlyssnar HTTPS-tr
 
 ### Vad är AgentBridge?
 
-När en IDE agent (t.ex. GitHub Copilot, Cursor, Claude Code) ringer ett API samtal ansluter den direkt till uppströms AI leverantören (OpenAI, Anthropic, etc.). AgentBridge fångar upp den anslutningen transparent på TLS nivån — utan att kräva någon agentkonfigurationsändring — och skriver om begäran genom OmniRoute.
+När en IDE agent (t.ex. GitHub Copilot, Cursor, Claude Code) ringer ett API samtal ansluter den direkt till uppströms AI leverantören (OpenAI, Anthropic, etc.). AgentBridge fångar upp den anslutningen transparent på TLS nivån — utan att kräva någon agentkonfigurationsändring. En begäran vars modell har en sparad mappning går till OmniRoute; varje annan begäran fortsätter till den ursprungliga leverantören oförändrad.
 
 Det betyder att du kan:
 
-- **Omdirigera vilken agent som helst till vilken leverantör som helst** : Copilot pratar med OpenAI? Omdirigera den till Anthropic Claude, Gemini, eller någon av OmniRoute 541 leverantörer.
-- **Tillämpa modellmappningar** : `gemini-3-flash` → `claude-sonnet-4.7` transparent på hanterarnivå.
+- **Omdirigera en agent till en annan leverantör** (för de agenter som stöder kartläggning, se §4): Copilot frågar efter en OpenAI -modell? Skicka den till Anthropic Claude, Gemini, eller någon av OmniRoute 541 leverantörer.
+- **Tillämpa modellmappningar** : `gemini-3-flash` → `claude-sonnet-4.7`, utan att byta agent.
 - **Observera all agenttrafik** : varje avlyssnad begäran publiceras till [Trafikinspektören](./TRAFFIC_INSPECTOR.md).
-- **Applicera OmniRoute resilience** : kombinerad routing, strömbrytare, fallbacks och kostnadsspårningsarbete för IDE agenttrafik också.
+- **Använd OmniRoute resilience** : combo routing, strömbrytare, fallbacks och kostnadsspårning fungerar också för de mappade förfrågningarna.
 
 ### Positionering kontra marknaden
 
@@ -31,14 +29,14 @@ Det betyder att du kan:
 | ------------------ | :------: | :------: | :-------------: | :-----------------------: |
 | Antigravity        |    ✓     |    ✓     |        —        |             ✓             |
 | GitHub Copilot     |    ✓     |    ✓     |        —        |             ✓             |
-| Kiro (AWS)         |    ✓     |    ✓     |        —        |             ✓             |
+| Kiro (AWS)         |    ✓     |    ✓     |        —        |     Begränsad (se §4)     |
 | OpenAI Codex       |    —     |    ✓     |        —        |             ✓             |
-| Cursor IDE         |    ✓     |    ✓     |        —        |             ✓             |
-| Zed industrier     |    —     |    ✓     |        —        |             ✓             |
+| Cursor IDE         |    ✓     |    ✓     |        —        |       Endast fånga        |
+| Zed industrier     |    —     |    ✓     |        —        |       Endast fånga        |
 | Claude kod         |    —     |    —     |        ✓        |             ✓             |
 | Öppna kod          |    —     |    —     |        ✓        |             ✓             |
 | Trae               |    —     |    —     |        —        |       🔍 Undersöker       |
-| Instrumentbräda UI |    ✓     |    ✗     |        ✗        |             ✓             |
+| Instrumentpanel UI |    ✓     |    ✗     |        ✗        |             ✓             |
 | Trafikinspektör    |    ✗     |    ✗     |        ✓        |             ✓             |
 | OmniRoute routing  |    ✗     |    ✗     |        ✗        |             ✓             |
 | Modellmappning UI  |    ✗     |    ✗     |        ✗        |             ✓             |
@@ -52,53 +50,40 @@ Det betyder att du kan:
 ### 2.1 Komponentöversikt
 
 ```
-IDE-agent (VS Code / Cursor / osv.)
+IDE Agent (VS Code / Cursor / etc.)
     │  HTTPS (port 443)
     ▼
-/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← DNS-omdirigering
+/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← DNS redirect
     │
     ▼
-src/mitm/server.cjs  (port 443, CJS-underprocess)
-    │  matchar målet utifrån SNI i Host-headern
-    │  genererar TLS-certifikat per SNI, signerat av AgentBridge CA
-    ├── Matchning i undantagslistan? → TCP-vidarekoppling (ingen dekryptering)
-    ├── Målmatchning? → fetch → OmniRoute-router (port 20128)
+src/mitm/server.cjs  (port 443, CJS child process)
+    │  resolves target by Host header SNI
+    │  generates per-SNI TLS cert signed by AgentBridge CA
+    ├── Bypass list match? → TCP passthrough (no decrypt)
+    ├── Target match, no saved mapping? → original provider, unchanged
+    ├── Target match and saved mapping? → fetch → OmniRoute router (port 20128)
     │       └── handler.intercept() — TypeScript
-    │               ├── maskSecrets() på begärans body/headers
-    │               ├── TrafficBuffer.push() — publicerar till Traffic Inspector
+    │               ├── maskSecrets() on request body/headers
+    │               ├── TrafficBuffer.push() — publishes to Traffic Inspector
     │               └── fetchRouter() → /v1/chat/completions
-    └── Ingen matchning? → TCP-vidarekoppling (ingen dekryptering)
+    └── No match? → TCP passthrough (no decrypt)
 ```
 
-### 2.2 MITM-server (`src/mitm/server.cjs`)
+### 2.2 MITM server (`src/mitm/server.cjs`)
 
-MITM-kärnservern körs som en Node.js CJS-underprocess (för att undvika att skriva om den befintliga CJS-kodbasen). Den:
+MITM kärnservern körs som en Node.js CJS -underprocess (för att undvika att skriva om den befintliga CJS kodbasen). Det:
 
 - Lyssnar på port 443 (kräver behörighet eller `authbind`/`setcap`)
-- Tar emot CONNECT-tunnlar från operativsystemet (via DNS-omdirigering i `/etc/hosts`)
-- Genererar TLS-certifikat per SNI, signerade av AgentBridge CA (`DATA_DIR/mitm/ca.crt`)
-- Matchar målagenten utifrån Host-headern via registret `targets/index.ts`
-- Vidarebefordrar till TypeScript-hanterarlagret via HTTP till `http://127.0.0.1:20128`
+- Tar emot CONNECT tunnlar från OS (via `/etc/hosts` DNS omdirigering)
+- Genererar per-SNI TLS -certifikat signerade av AgentBridge CA (`DATA_DIR/mitm/ca.crt`)
+- Löser målagenten med Host header via `targets/index.ts` -registret
+- Skickar till TypeScript -hanterarlagret via HTTP till `http://127.0.0.1:20128`
 
-`TARGET_HOSTS` läses in från `DATA_DIR/mitm/targets.json` (som skrivs av `targets/index.ts` vid start), vilket möjliggör dynamiska uppdateringar utan att CJS-servern behöver startas om.
+`TARGET_HOSTS` laddas från `DATA_DIR/mitm/targets.json` (skrivet av `targets/index.ts` vid uppstart), vilket tillåter dynamiska uppdateringar utan att starta om CJS -servern.
 
-> **Rot-CA-modell (#6684).** Beskrivningen ovan med certifikat per SNI, signerat av en CA,
-> är den beständiga rot-CA-modell som lades till i #6684 (`src/mitm/cert/rootCa.ts` +
-> `src/mitm/_internal/rootCaShim.cjs`, som återanvänder CA-/slutcertifikatskryptografin som redan
-> verifierats för TPROXY i `src/mitm/tproxy/dynamicCert.ts`) — den ersätter det
-> äldre, enskilda statiska självsignerade slutcertifikatet (`src/mitm/cert/generate.ts`, fortfarande
-> begränsat till endast antigravity-värdarna) som indikeras av ett ensamt `server.crt`/`server.key`-par
-> på disk. **Migreringsbeteende**: en ny installation (utan tidigare
-> `server.crt`) får rot-CA-modellen automatiskt; en installation som redan
-> litade på det gamla statiska slutcertifikatet fortsätter att använda det tills operatören anger
-> `MITM_ROOT_CA_ENABLED=true` och startar om bryggan (`src/mitm/cert/migration.ts`
-> är den rena beslutsfunktionen — en betrodd MITM-CA som kan signera ett slutcertifikat för
-> **vilken** värd som helst är väsentligt kraftfullare än det gamla slutcertifikatet med fast SAN, så
-> bytet sker aldrig i det tysta för en installation som redan är betrodd). CA-certifikatet installeras
-> i samma `omniroute-mitm.crt`-plats i betroddhetsarkivet som det gamla slutcertifikatet använde
-> (`cert/install.ts::installCaCert`) — ingen rensning av dubbla betrodda certifikat behövs.
+> **Root-CA-modell (#6684).** Beskrivningen per-SNI-cert-signed-by-a-CA ovan är den beständiga root-CA-modellen som lagts till i #6684 (`src/mitm/cert/rootCa.ts` + `src/mitm/_internal/rootCaShim.cjs`, återanvändning av CA/leaf krypten som redan är bevisad för TPROXY i `src/mitm/tproxy/dynamicCert.ts`) — den ersätter det äldre enstaka statiska självsignerade bladet (`src/mitm/cert/generate.ts`, fortfarande en diskett som bara är värd `server.crt` på `server.key` ) indikerar.** Migrationsbeteende** : en ny installation (ingen tidigare `server.crt`) hämtar root-CA-modellen automatiskt; en installation som redan litade på det gamla statiska bladet fortsätter att använda det tills operatören ställer in `MITM_ROOT_CA_ENABLED=true` och startar om bryggan (`src/mitm/cert/migration.ts` är den rena beslutsfunktionen — en betrodd MITM CA som kan signera ett blad för** några** host är väsentligt kraftfullare än det gamla fasta SAN-bladet, så switchen är aldrig tyst för en redan tillförlitlig installation). CA certifikatet installerar i samma `omniroute-mitm.crt` trust-store-plats som det gamla bladet använde (`cert/install.ts::installCaCert`) — ingen dubbel-trust-rensning behövs.
 
-### 2.3 Bashanterare (`src/mitm/handlers/base.ts`)
+### 2.3 Hanterare bas (`src/mitm/handlers/base.ts`)
 
 Alla agenthanterare utökar `MitmHandlerBase`:
 
@@ -113,11 +98,11 @@ export abstract class MitmHandlerBase {
     mappedModel: string
   ): Promise<void>;
 
-  // Skyddade hjälpmetoder: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
+  // Protected helpers: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
 }
 ```
 
-Varje hanterare anropar `hookBufferStart()` före proxyförmedlingen och `hookBufferUpdate()` när den är klar. Dessa skickar `InterceptedRequest`-poster till `globalTrafficBuffer` (se [Traffic Inspector](./TRAFFIC_INSPECTOR.md) §4).
+Varje hanterare anropar `hookBufferStart()` före proxy och `hookBufferUpdate()` när den är klar. Dessa skjuter in `InterceptedRequest` poster till `globalTrafficBuffer` (se [Trafikinspektören](./TRAFFIC_INSPECTOR.md) §4).
 
 ### 2.4 Målregister (`src/mitm/targets/`)
 
@@ -137,28 +122,28 @@ export const COPILOT_TARGET: MitmTarget = {
 };
 ```
 
-Registret (`targets/index.ts`) exporterar `ALL_TARGETS` och genererar `DATA_DIR/mitm/targets.json` vid start.
+Registret (`targets/index.ts`) exporterar `ALL_TARGETS` och sänder ut `DATA_DIR/mitm/targets.json` vid uppstart.
 
-### 2.5 Vidarekoppling och undantagslista (`src/mitm/passthrough.ts`)
+### 2.5 Genomgångs- och förbikopplingslista (`src/mitm/passthrough.ts`)
 
-**Undantagslista** (kontrolleras först och har företräde framför målmatchning):
+**Bypass lista** (markerad först, med företräde framför målmatchning):
 
-- Standardmönster: bankvärdar, `.gov.`, OAuth-/SSO-leverantörer (Okta, Auth0) osv.
-- Användarmönster: lagras i databastabellen `agent_bridge_bypass`
-- Undantagna värdar får en transparent TCP-tunnel — TLS dekrypteras **aldrig**
+- Standardmönster: bankvärdar, `.gov.`, OAuth/SSO leverantörer (Okta, Auth0), etc.
+- Användarmönster: lagras i DB tabellen `agent_bridge_bypass`
+- Förbikopplade värdar får en genomskinlig TCP tunnel — TLS är** aldrig dekrypterad**
 
-**Standardvidarekoppling** (ingen målmatchning och inte med i undantagslistan):
+**Passthrough standard** (ingen målmatchning och inte i bypass):
 
-- Får också en TCP-tunnel — anslutningar bryts aldrig
-- Förhindrar att AgentBridge stör allmän HTTPS-trafik i systemet
+- Tar också emot en TCP tunnel — anslutningar bryts aldrig
+- Förhindrar AgentBridge från att störa allmän system HTTPS -trafik
 
-Prioritetsordning för routning:
+Routing prioritet:
 
 ```
-undantagslista → målmatchning → vidarekoppling
+bypass list → target match → passthrough
 ```
 
-### 2.6 Uppströms CA-certifikat (`src/mitm/upstreamTrust.ts`)
+### 2.6 Upstream CA cert (`src/mitm/upstreamTrust.ts`)
 
 För företagsnätverksmiljöer med en anpassad CA:
 
@@ -166,20 +151,17 @@ För företagsnätverksmiljöer med en anpassad CA:
 AGENTBRIDGE_UPSTREAM_CA_CERT=/path/to/corporate-ca.pem
 ```
 
-När den är angiven konfigureras `undici`:s globala dispatcher med det extra CA-certifikatet, vilket gör att AgentBridge kan nå uppströmsleverantörer genom företagsproxyservrar för TLS-terminering.
+När den är inställd, konfigurerar `undici` globala avsändare med det extra CA certifikatet, vilket gör att AgentBridge kan nå uppströmsleverantörer genom företags TLS avslutningsproxyer.
 
-### 2.7 Maskering av hemligheter (`src/mitm/maskSecrets.ts`)
+### 2.7 Hemlig maskering (`src/mitm/maskSecrets.ts`)
 
-Den oberoende clean-room-skannern tillämpas på begärandekroppar och autentiseringsheaders
-**innan** de hamnar i Traffic Inspectors buffert eller någon logg. Den utför en enda linjär genomgång:
+Den oberoende renrumsskannern används på begärande kroppar och referensrubriker** före** de går in i Trafikinspektörens buffert eller någon logg. Den utför ett enda linjärt pass:
 
-- Token med prefixen `sk-` / `ak-` / `pk-` (OpenAI-/Anthropic-stil)
-- RFC 6750-autentiseringsuppgifter av typen `Authorization: Bearer <token>`, där hela token har företräde
-- Generiska, långa, ogenomskinliga token (≥40 tecken), inklusive punktseparerade och utfyllda former
+- `sk-` / `ak-` / `pk-` prefixade tokens (OpenAI/Anthropic-style)
+- RFC 6750 `Authorization: Bearer <token>` autentiseringsuppgifter, med prioritet för hela token
+- Generiska långa ogenomskinliga tokens (≥ 40 tecken), inklusive prickade och vadderade former
 
-`sanitizeHeaders()` konverterar bibehållna namn till gemener, sammanfogar arrayvärden deterministiskt, tar bort den
-delade blockeringslistan för hopp-för-hopp-/ramindelningsheaders (inklusive proxyautentisering), maskerar `cookie` och
-`set-cookie` fullständigt och delegerar autentiseringsvärden till skannern.
+`sanitizeHeaders()` sänker behållna namn, sammanfogar matrisvärden deterministiskt, tar bort den delade hop-by-hop/framing avvisningslistan (inklusive proxyautentisering), redigerar `cookie` och `set-cookie` fullständigt och delegerar autentiseringsvärden till skannern.
 
 ---
 
@@ -225,7 +207,7 @@ Eller använd knappen "Trust Cert" i instrumentpanelen (kör lämpligt kommando 
 
 #### Elektronbaserad IDEs ignorerar OS trust store (`NODE_EXTRA_CA_CERTS`)
 
-Vissa IDEs — särskilt**Antigravity IDE** , och andra Electron / VS kodhärledda appar — paketerar sin egen Node.js runtime som** konsulterar inte OS trust store** för utgående `fetch`/HTTPS. Att lita på CA på OS/NSS -nivå är tillräckligt för IDE:s infödda** backend** (t.ex. en Go-språkserver som använder OS CA paketet. Den i Antigravity 2.25.0 på macOS rapporterades avvisa en OS-betrodd CA, se Kända begränsningar i §5), men**Electron frontend** kommer fortfarande att misslyckas TLS — det dyker upp när appen _loggas ut_ eller visar ett _"anslutningsfel"_ även om MITM -loggen visar backendens bootstrap-anrop som returnerar `200`. Två steg krävs, och båda är viktiga:
+Vissa IDEs — särskilt**Antigravity IDE** , och andra Electron / VS kodhärledda appar — paketerar sin egen Node.js runtime som** konsulterar inte OS trust store** för utgående `fetch` /HTTPS. Att lita på CA på OS/NSS -nivå är tillräckligt för IDE:s infödda** backend** (t.ex. en Go-språkserver som använder OS CA paketet. Den i Antigravity 2.25.0 på macOS rapporterades avvisa en OS-betrodd CA, se Kända begränsningar i §5), men**Electron frontend** kommer fortfarande att misslyckas TLS — det dyker upp när appen _loggas ut_ eller visar ett _"anslutningsfel"_ även om MITM -loggen visar backendens bootstrap-anrop som returnerar `200`. Två steg krävs, och båda är viktiga:
 
 1. Rikta körtiden mot CA uttryckligen:
    ```bash
@@ -248,7 +230,7 @@ Exempel `/etc/hosts` -poster för GitHub Copilot:
 
 ### 3.4 Modellkartläggning
 
-Använd modellmappningstabellen i varje agentkort för att definiera käll → -målmappningar:
+Använd modellmappningstabellen i varje agentkort för att definiera källmappningar för → -mål:
 
 | Källmodell (native agent) | Målmodell (OmniRoute) |
 | ------------------------- | --------------------- |
@@ -256,6 +238,10 @@ Använd modellmappningstabellen i varje agentkort för att definiera käll → -
 | `*` (jokertecken)         | `claude-haiku-4.7`    |
 
 Wildcard `*` mappar alla okänd modell till det angivna målet. Fortsatte i `agent_bridge_mappings` tabellen.
+
+Proxyn tillämpar mappningar endast på de sökvägar som anges i `src/mitm/_internal/standaloneRouting.cjs` (`AGENT_ROUTE_CONFIG`), jämfört med hela sökvägar. Antigravity är undantaget: alla sökvägar som innehåller `:generateContent` eller `:streamGenerateContent` matchningar. Alla andra förfrågningar går till agentens egen leverantör oförändrad. Agenter märkta** Endast fånga** i §4 har ingen sådan väg: deras önskemål visas i Trafikinspektören, men en kartläggning har ingen effekt på dem.
+
+För Antigravity har en mappning som sparas här företräde framför den som CLI -kodsidan eller modellsynkroniseringen lagrar för samma modell, och en `*` som sparas här över någon av deras. Resonemangsansträngningen som ställts in på CLI kodsidan gäller fortfarande tills mappningarna av Antigravity kortet sparas igen.
 
 > **Tips — upptäck agentens riktiga modell IDs.** En IDE kan skicka modellnamn som skiljer sig från dess UI -etiketter och som ändras mellan huvudversioner. Till exempel**Antigravity 2** skickar `gemini-3.1-pro-low`, `gemini-pro-agent` och `gemini-3.1-flash-lite` över tråden — inte `gemini-2.5-pro` som visas i äldre dokument. Skicka en chatt utan matchande mappning på plats: MITM loggar den exakta inkommande `model:` och skickar förfrågan igenom. Kartlägg det bokstavliga värdet, sedan fångas nästa begäran upp och dirigeras till ditt mål.
 
@@ -277,7 +263,7 @@ Instrumentpanelen avslöjar en** Underhåll & Diagnostik** kort (`AgentBridgeMai
 
 Varje agentkort har också sitt eget** Återställ standard** knapp (`POST /api/tools/agent-bridge/agents/{id}/reset`) — ett klick, per agent ångra som tar bort förfalskning endast av agentens värdar, rensar dess sparade modellmappningar och återställer dess `dns_enabled`/`setup_completed` -tillstånd, så att IDE pratar med den verkliga uppströms igen när den har startat om helt. Det gör det** inte** tryck på den delade MITM servern eller root CA (andra agenter kan fortfarande vara beroende av dem) — de förblir tillgängliga via serverkortet och** Ta bort CA** åtgärd ovan. På Windows kör den också best-effort `ipconfig /flushdns`, eftersom Windows DNS Client cachar värdfilposter och inte släpper en nyss borttagen förfalskning annars.
 
-**Diagnostiska kontroller** (`summarizeDiagnostics()` i `src/mitm/inspector/diagnostics.ts`). Rutten kör den effektiva sonden för var och en och matar booleanerna till den rena summeraren; ett enda `healthy` utslag plus ett tips per misslyckande returneras:
+**Diagnostiska kontroller** (`summarizeDiagnostics()` i `src/mitm/inspector/diagnostics.ts`). Rutten kör den effektiva sonden för var och en och matar booleanerna till den rena summeraren; en enda `healthy` dom plus en ledtråd per misslyckande returneras:
 
 | Kontrollera namnet | Vad den verifierar                                          | Tips om misslyckande                                                                                                                    |
 | ------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -313,7 +299,7 @@ Exporten innehåller exakt tre delar (inbyggda standardinställningar är avsikt
 }
 ```
 
-**Importbeteende** (`POST /api/tools/agent-bridge/config`): kringgå mönster och mappningar per agent** ersätta grossist** ; anpassade värdar läggs till** idempotent** (`INSERT OR IGNORE`). Svaret rapporterar hur många av varje som har använts:
+**Importbeteende** (`POST /api/tools/agent-bridge/config`): kringgå mönster och mappningar per agent** ersätta grossist** ; anpassade värdar läggs till** idempotent** (`INSERT OR IGNORE`). En fil som mappar samma modell mer än en gång för en agent nekas med `400`, och ingenting lagras. Svaret rapporterar hur många av varje som tillämpades:
 
 ```jsonc
 { "ok": true, "bypassPatterns": 1, "customHosts": 1, "agents": 1 }
@@ -325,36 +311,45 @@ Vad är**NOT** i konfigurationen: server körtillstånd, cert-sökvägar, per-ag
 
 ## §4 Referens per agent
 
-| #   | Agent              | Status       | Avlyssnade värdar                                                  | Autentiseringstyp |
-| --- | ------------------ | ------------ | ------------------------------------------------------------------ | ----------------- |
-| 1   | **Antigravity**    | ✅ Stöds     | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | Firebase OAuth    |
-| 2   | **Kiro (AWS)**     | ✅ Stöds     | `prod.kiro.aws`, `dev.kiro.aws`                                    | AWS SigV4         |
-| 3   | **GitHub Copilot** | ✅ Stöds     | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | GitHub OAuth      |
-| 4   | **OpenAI Codex**   | ✅ Stöds     | `api.openai.com` (Codex-sökvägar), `chatgpt.com`                   | OpenAI-nyckel     |
-| 5   | **Cursor IDE**     | ✅ Stöds     | `api2.cursor.sh`, `api.cursor.sh`                                  | Cursor OAuth      |
-| 6   | **Zed Industries** | ✅ Stöds     | `api.zed.dev`, `llm.zed.dev`                                       | Zed OAuth         |
-| 7   | **Claude Code**    | ✅ Stöds     | `api.anthropic.com` (valfritt)                                     | Anthropic-nyckel  |
-| 8   | **Open Code**      | ✅ Stöds     | `openrouter.ai`, `api.openai.com` (zen-sökvägar)                   | API-nyckel        |
-| 9   | **Trae**           | 🔍 Undersöks | Fastställs senare — se §8                                          | Fastställs senare |
+| #   | Ombud              | Status           | Värdar avlyssnade                                                  | Modellkartläggning gäller för                                                   | Auth-typ         |
+| --- | ------------------ | ---------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ---------------- |
+| 1   | **Antigravity**    | ✅ stöds         | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | `:generateContent`, `:streamGenerateContent`                                    | Firebase OAuth   |
+| 2   | **Kiro (AWS)**     | Begränsad (1)    | `api.anthropic.com`                                                | `/v1/messages`                                                                  | AWS SigV4        |
+| 3   | **GitHub Copilot** | ✅ stöds         | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | `/chat/completions`, `/responses`, `/v1/messages`                               | GitHub OAuth     |
+| 4   | **OpenAI Codex**   | ✅ stöds (2)     | `chatgpt.com`                                                      | `/backend-api/codex/responses`, `/backend-api/codex/chat/completions`           | OpenAI nyckel    |
+| 5   | **Cursor IDE**     | Fånga endast (3) | `api2.cursor.sh`                                                   | —                                                                               | Cursor OAuth     |
+| 6   | **Zed industrier** | Fånga endast (4) | `api.zed.dev`                                                      | —                                                                               | Zed OAuth        |
+| 7   | **Claude kod**     | ✅ stöds (1)     | `api.anthropic.com` (opt-in)                                       | `/v1/messages`                                                                  | Anthropic nyckel |
+| 8   | **Öppna kod**      | ✅ stöds         | `opencode.ai`                                                      | `/chat/completions`, `/responses`, `/messages` under `/zen/v1` och `/zen/go/v1` | API nyckel       |
+| 9   | **Trae**           | 🔍 Undersöker    | TBD — se §8                                                        | —                                                                               | TBD              |
+| 10  | **GHE Copilot**    | ✅ stöds (5)     | värdarna för din GHE Copilot anslutning                            | samma vägar som GitHub Copilot                                                  | GitHub OAuth     |
+
+Mappningskolumnen kontrollerades genom att skicka varje sökväg genom proxyn med falska servrar, inte med agenternas egna applikationer.
+
+1. Kiro och Claude Code share `api.anthropic.com`. En begäran vars `User-Agent` börjar med `claude-cli/` eller `claude-code/` tillhör Claude Code; alla andra förfrågningar till den värden tillhör Kiro. Medan Claude Code-kortet inte har någon mappning med ett mål, använder Claude Code mappningarna av Kiro -kortet, så att stoppa dem för Claude Code kräver att båda korten raderas. Kiro egen [brandväggsdokumentation](https://kiro.dev/docs/privacy-and-security/firewalls/) listar inte `api.anthropic.com`; den listar `runtime.<region>.kiro.dev` och `q.<region>.amazonaws.com`, som AgentBridge inte fångar upp.
+2. endast HTTP -förfrågningar. Codex försöker en WebSocket först; proxyn vägrar det med `426`, och Codex använder sedan HTTP för sessionen (läs i källan för Codex 0.180.0). En zstd-kropp som expanderar över 16 MiB mappas inte.
+3. Cursor IDE pratar med `api2.cursor.sh` över Connect/gRPC protobuf, som proxyn inte läser.
+4. OmniRoute egen Zed leverantör anropar `cloud.zed.dev`, vilket AgentBridge inte avlyssnar.
+5. **Starta DNS** lägger inte till dessa värdar till `/etc/hosts`, eftersom agenten inte har någon fast värd. Lägg till inläggen själv.
 
 ### Steg i installationsguiden (per agent)
 
-Varje agentkort har en installationsguide i tre steg:
+Varje agentkort har en 3-stegs installationsguide:
 
-1. **Verifiera förutsättningarna** — Körs servern? Är certifikatet betrott? Är IDE:n installerad (identifieras automatiskt)?
-2. **Aktivera DNS** — Lägger till poster i `/etc/hosts` (kräver sudo). Visar exakt vilka rader som kommer att läggas till.
-3. **Mappa modeller** — Valfri tabell för modellmappning. Jokertecken accepteras.
+1. **Verifiera förutsättningar** — Server igång? Cert pålitligt? IDE installerad (automatiskt upptäckt)?
+2. **Aktivera DNS** — Lägger till `/etc/hosts` -poster (kräver sudo). Visar exakt vilka rader som kommer att läggas till.
+3. **Kartmodeller** — Valfri modellmappningstabell. Jokertecken accepteras.
 
-### Agentidentifiering
+### Agent upptäckt
 
-För agenterna 1–8 försöker AgentBridge automatiskt identifiera IDE-installationen:
+För agenter 1–8 försöker AgentBridge att automatiskt upptäcka IDE installation:
 
 ```ts
 export async function detectAgent(agentId: AgentId): Promise<DetectionResult>;
-// Returnerar: { installed: boolean, version?: string, path?: string }
+// Returns: { installed: boolean, version?: string, path?: string }
 ```
 
-Identifieringen använder operativsystemspecifika sökvägar och kontroller av binärfiler (t.ex. `code --list-extensions | grep github.copilot` för Copilot, `~/.config/antigravity/` för Antigravity).
+Detektion använder OS-specifika sökvägar och binära kontroller (t.ex. `code --list-extensions | grep github.copilot` för Copilot, `~/.config/antigravity/` för Antigravity).
 
 ---
 
@@ -370,7 +365,7 @@ Identifieringen använder operativsystemspecifika sökvägar och kontroller av b
 
 ### Bypass lista för känsliga värdar
 
-Bypass-listan säkerställer att finansiella institutioner, OAuth/SSO -leverantörer och andra känsliga värdar är det** aldrig dekrypterad** . Deras TLS trafik passerar genom som en genomskinlig TCP tunnel — OmniRoute ser aldrig klartexten.
+Bypass-listan säkerställer att finansiella institutioner, OAuth/SSO -leverantörer och andra känsliga värdar är det** aldrig dekrypterad** . Deras TLS trafik passerar som en transparent TCP tunnel — OmniRoute ser aldrig klartexten.
 
 Standardförbikopplingsmönster inkluderar:
 
@@ -400,6 +395,7 @@ När `AGENTBRIDGE_UPSTREAM_CA_CERT` är inställt läses filen vid start. Om sö
 - **Hårdkodade OAuth -tokens** : Vissa agenter (Kiro, Antigravity) lagrar OAuth refresh-tokens lokalt. Dessa är genomskinliga för AgentBridge — den ser bärarens token i varje begäran, som maskeras innan loggning.
 - **Electron -gränssnitt behöver `NODE_EXTRA_CA_CERTS`** : IDEs vars frontend körs på en buntad Node/Electron runtime ignorerar OS/NSS trust store och måste startas från ett skal med `NODE_EXTRA_CA_CERTS` set (se §3.2). Symptom när den saknas: IDE backend-enheten autentiserar (MITM visar `200` s) men UI förblir utloggad.
 - **Antigravity 2.25.0 på macOS: språkservern accepterar inte bryggan CA** : i en rapport om Antigravity 2.25.0 (#18016), misslyckas Go `language_server` med `x509: certificate signed by unknown authority` medan `security verify-cert` och `curl` accepterar bryggcertifikatet på samma maskin. Binären har en inbäddad Google rotlista och har ingen flagga för anpassade rötter. Dess strängar namnger ett `ca_cert_path` fält, men ingenting hittades som anger det. Inget stöds sätt att få den byggnaden att acceptera bron CA är känt, så AgentBridge kan inte fånga upp den. Andra Antigravity versioner och andra plattformar kontrollerades inte.
+- **En mappning kan inte rikta in sig på en leverantör som OmniRoute når till agentens egen värd** : till exempel Codex mappad till en `codex/` modell (`chatgpt.com`), när OmniRoute körs på maskinen vars DNS omdirigeras. OmniRoute egen begäran kommer sedan tillbaka till proxyn. Det misslyckas på certifikatet. Om OmniRoute startades med `NODE_EXTRA_CA_CERTS` som pekar på bryggan CA, går begäran igenom, eller upprepas utan slut när modellen som OmniRoute frågar efter mappas också. Karta till en leverantör hos en annan värd.
 - **Flera installationer av samma IDE är oberoende** : en systeminstallation (t.ex. `/usr/share/antigravity/antigravity`) och en användarlokal "Fullständig" installation (t.ex. `~/AntigravityIDE_Full/antigravity-ide`) är separata processer med sina egna körtider. — måste var och en startas om med CA injicerad. Identifiera vilken som körs med sin binära sökväg innan du startar om.
 - **Identiteten ställs in av agentens systemprompt, inte den dirigerade modellen** : när du mappar om en agents modell till en annan leverantör gör svaret fortfarande anspråk på agentens ursprungliga identitet (t.ex. Antigravity svarar "Jag drivs av Gemini") eftersom IDE injicerar det i systemprompten. Bekräfta den verkliga backend i `call_logs` / `proxy_logs` (`provider`, `model`, `target_format`), inte genom att fråga modellen vem det är.
 
@@ -472,42 +468,42 @@ Om AgentBridge fångar upp men alla förfrågningar misslyckas:
 
 ---
 
-## §7 API-referens
+## §7 API referens
 
-Alla rutter är `LOCAL_ONLY` (endast loopback, framtvingas före autentisering) och `SPAWN_CAPABLE`. Se `src/server/authz/routeGuard.ts`.
+Alla rutter är `LOCAL_ONLY` (enbart loopback, upprätthålls före auth) och `SPAWN_CAPABLE`. Se `src/server/authz/routeGuard.ts`.
 
-Bassökväg: `/api/tools/agent-bridge/`
+Basväg: `/api/tools/agent-bridge/`
 
-| Metod               | Sökväg                                         | Beskrivning                                                                                                                                          |
-| ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET                 | `/api/tools/agent-bridge/state`                | Globalt servertillstånd + identifiering/status per agent                                                                                             |
-| GET                 | `/api/tools/agent-bridge/agents`               | Lista registrerade agenter (id, namn, värdar, användbarhet, tillstånd)                                                                               |
-| GET                 | `/api/tools/agent-bridge/agents/{id}`          | Tillstånd för en agent (målkonfiguration + identifiering + lagrat tillstånd)                                                                         |
-| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | Uppdatera `setup_completed` för agenten                                                                                                              |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | Kör identifieringskontroll för agenten (`installed`, `version?`, `path?`)                                                                            |
-| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | Aktivera/inaktivera DNS för agenten (`{enabled: boolean}`)                                                                                           |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Modellmappningar för agenten                                                                                                                         |
-| PUT                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Ersätt modellmappningar                                                                                                                              |
-| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | Återställ standardinställningarna: häv DNS-maskeringen för den här agenten, rensa dess mappningar och återställ dess tillstånd (se §3.6)             |
-| POST                | `/api/tools/agent-bridge/server`               | Starta/stoppa/starta om servern (`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                                              |
-| GET                 | `/api/tools/agent-bridge/cert`                 | Certifikatstatus (`exists`, `trusted`, `path`)                                                                                                       |
-| POST                | `/api/tools/agent-bridge/cert`                 | Betro (installera) MITM-rotcertifikatutfärdaren                                                                                                      |
-| DELETE              | `/api/tools/agent-bridge/cert`                 | Ta bort förtroendet för (avinstallera) MITM-rotcertifikatutfärdaren — idempotent (se §3.6)                                                           |
-| POST                | `/api/tools/agent-bridge/cert/regenerate`      | Generera om det aktiva certifikatet utan att ändra certifikatmodellen (äldre lövcertifikat eller rotation av rotcertifikatutfärdare — se §3.1)       |
-| GET                 | `/api/tools/agent-bridge/cert/download`        | Strömma det aktiva PEM-certifikatet för nedladdning (`ca.crt` med rotcertifikatutfärdarmodellen, `server.crt` i en äldre lövcertifikatsinstallation) |
-| GET                 | `/api/tools/agent-bridge/bypass`               | Lista undantagsmönster (`default` + `user`)                                                                                                          |
-| POST                | `/api/tools/agent-bridge/bypass`               | Ersätt samtliga användardefinierade undantagsmönster                                                                                                 |
-| DELETE              | `/api/tools/agent-bridge/bypass?pattern=...`   | Ta bort ett enskilt användardefinierat undantagsmönster                                                                                              |
-| GET                 | `/api/tools/agent-bridge/diagnose`             | Självtest av insamlingspipelinen (se §3.6)                                                                                                           |
-| POST                | `/api/tools/agent-bridge/repair`               | Återställ kvarlämnat MITM-systemtillstånd (se §3.6)                                                                                                  |
-| GET                 | `/api/tools/agent-bridge/config`               | Exportera portabel konfiguration som JSON (se §3.7)                                                                                                  |
-| POST                | `/api/tools/agent-bridge/config`               | Importera portabel konfiguration som JSON (se §3.7)                                                                                                  |
-| GET                 | `/api/tools/agent-bridge/upstream-ca`          | Hämta den konfigurerade sökvägen till uppströms certifikatutfärdare                                                                                  |
-| POST                | `/api/tools/agent-bridge/upstream-ca`          | Validera + spara sökvägen till uppströms certifikatutfärdare                                                                                         |
-| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | Endast validering (provkörning) av en sökväg till uppströms certifikatutfärdare — sparas inte                                                        |
-| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | TPROXY-insamlingsläge för transparent dekryptering — se `docs/security/MITM-TPROXY-DECRYPT.md` (git; kompileras inte till `/docs`)                   |
+| Metod               | Väg                                            | Beskrivning                                                                                                                         |
+| ------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| GET                 | `/api/tools/agent-bridge/state`                | Global serverstatus + per agent detection/status                                                                                    |
+| GET                 | `/api/tools/agent-bridge/agents`               | Lista registrerade agenter (id, namn, värdar, lönsamhet, stat)                                                                      |
+| GET                 | `/api/tools/agent-bridge/agents/{id}`          | Tillstånd för en agent (målkonfiguration + detektion + lagrat tillstånd)                                                            |
+| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | Uppdatera `setup_completed` för agent                                                                                               |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | Kör detektionssond för agent (`installed`, `version?`, `path?`)                                                                     |
+| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | Enable/disable DNS för agent (`{enabled: boolean}`)                                                                                 |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Modellmappningar för agent                                                                                                          |
+| PUT                 | `/api/tools/agent-bridge/agents/{id}/mappings` | Byt ut modellmappningar                                                                                                             |
+| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | Återställ standard: ta bort den här agentens DNS, rensa dess mappningar, återställ dess tillstånd (se §3.6)                         |
+| POST                | `/api/tools/agent-bridge/server`               | Start/stop/restart server (`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                                   |
+| GET                 | `/api/tools/agent-bridge/cert`                 | Certifieringsstatus (`exists`, `trusted`, `path`)                                                                                   |
+| POST                | `/api/tools/agent-bridge/cert`                 | Lita på (installera) MITM -roten CA                                                                                                 |
+| DELETE              | `/api/tools/agent-bridge/cert`                 | Ta bort (ta bort) MITM -roten CA — idempotent (se §3.6)                                                                             |
+| POST                | `/api/tools/agent-bridge/cert/regenerate`      | Återskapa det aktiva certifikatet utan att ändra certifikatmodellen (legacy leaf, eller rot-CA rotation — se §3.1)                  |
+| GET                 | `/api/tools/agent-bridge/cert/download`        | Strömma det aktiva PEM -certifikatet för nedladdning (`ca.crt` under root-CA-modellen, `server.crt` på en legacy-leaf-installation) |
+| GET                 | `/api/tools/agent-bridge/bypass`               | Lista förbikopplingsmönster (`default` + `user`)                                                                                    |
+| PUT / POST          | `/api/tools/agent-bridge/bypass`               | Ersätt användardefinierade bypass-mönster i grossistledet; servern läser dem när den startar                                        |
+| DELETE              | `/api/tools/agent-bridge/bypass?pattern=...`   | Ta bort ett enda användardefinierat bypass-mönster                                                                                  |
+| GET                 | `/api/tools/agent-bridge/diagnose`             | Capture-pipeline självtest (se §3.6)                                                                                                |
+| POST                | `/api/tools/agent-bridge/repair`               | Ångra föräldralöst MITM -systemtillstånd (se §3.6)                                                                                  |
+| GET                 | `/api/tools/agent-bridge/config`               | Exportera bärbar konfiguration JSON (se §3.7)                                                                                       |
+| POST                | `/api/tools/agent-bridge/config`               | Importera bärbar konfiguration JSON (se §3.7)                                                                                       |
+| GET                 | `/api/tools/agent-bridge/upstream-ca`          | Få konfigurerad uppströms CA väg                                                                                                    |
+| POST                | `/api/tools/agent-bridge/upstream-ca`          | Validera + kvarstående uppströms CA sökväg                                                                                          |
+| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | Validera endast (torrkörning) en uppströms CA bana — kvarstår inte                                                                  |
+| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | TPROXY transparent-decrypt capture mode — se `docs/security/MITM-TPROXY-DECRYPT.md` (git; inte kompilerad till `/docs`)             |
 
-Fullständiga OpenAPI-scheman: `docs/openapi.yaml` → taggen `AgentBridge`.
+Fullständiga OpenAPI -scheman: `docs/openapi.yaml` → tagg `AgentBridge`.
 
 ---
 

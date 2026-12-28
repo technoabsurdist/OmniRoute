@@ -12,22 +12,22 @@ Kumpletong gabay para sa pag-configure ng mga provider, paggawa ng mga combo, pa
 
 ## Talaan ng mga Nilalaman
 
-- [Buod ng Pagpepresyo](#-pricing-at-a-glance)
-- [Mga Gamit](#-use-cases)
-- [Pag-setup ng Provider](#-provider-setup)
-- [Integrasyon ng CLI](#-cli-integration)
-- [Pag-deploy](#-deployment)
-- [Mga Available na Model](#-available-models)
-- [Mga Advanced na Feature](#-advanced-features)
-- [Awtomatikong Pag-route (Walang configuration)](#-auto-routing-zero-config)
-- [Integrasyon ng MCP at A2A](#-mcp--a2a-integration)
-- [Sistema ng mga Skill](#-skills-system)
+- [Pagpepresyo sa isang Sulyap](#-pricing-at-a-glance)
+- [Use Cases](#-use-cases)
+- [Setup ng Provider](#-provider-setup)
+- [CLI Pagsasama](#-cli-integration)
+- [Deployment](#-deployment)
+- [Mga Magagamit na Modelo](#-available-models)
+- [Mga Advanced na Tampok](#-advanced-features)
+- [Auto-Routing (Zero-config)](#-auto-routing-zero-config)
+- [Pagsasama MCP at A2A](#-mcp--a2a-integration)
+- [Sistema ng Kasanayan](#-skills-system)
 - [Sistema ng Memorya](#-memory-system)
 - [Mga Webhook](#-webhooks)
-- [Mga Cloud Agent](#-cloud-agents)
-- [Pamamahala sa Pamamagitan ng Programa](#-programmatic-management)
-- [Internal na CLI](#-internal-cli)
-- [Desktop Application (Electron)](#-desktop-application-electron)
+- [Mga Ahente ng Cloud](#️-cloud-agents)
+- [Pamamahala ng Programa](#️-programmatic-management)
+- [Panloob na CLI](#-internal-cli)
+- [Desktop Application (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -738,7 +738,7 @@ Mga Tala:
 
 ### Built-in na Anthropic na may custom na Messages endpoint
 
-Upang magpadala ng built-in**Anthropic** API-key na koneksyon sa pamamagitan ng gateway, i-edit ang koneksyon, pumili** Advanced: i-override ang base URL** , at ilagay ang kumpletong Messages endpoint ng gateway, halimbawa `https://gateway.example/v1/messages?deployment=blue`. Ginagamit OmniRoute ang URL na iyon para sa mga kahilingan at para sa pagsusuri ng koneksyon. Nagdaragdag lamang ito ng `beta=true` kapag ang query ay walang `beta` parameter at iniiwan ang natitirang query bilang nakasulat, kaya ang isang nilagdaang URL ay patuloy na gumagana. Ang isang URL na hindi nag-parse, o na hindi `http` o `https`, ay nabigo sa kahilingan sa halip na bumalik sa `api.anthropic.com`.
+Upang magpadala ng built-in**Anthropic** API-key na koneksyon sa pamamagitan ng gateway, i-edit ang koneksyon, pumili** Advanced: i-override ang base URL** , at ilagay ang kumpletong Messages endpoint ng gateway, halimbawa `https://gateway.example/v1/messages?deployment=blue`. Ginagamit OmniRoute ang URL na iyon para sa mga kahilingan at para sa pagsusuri ng koneksyon. Nagdaragdag lamang ito ng `beta=true` kapag walang `beta` parameter ang query at iniiwan ang natitirang query bilang nakasulat, kaya patuloy na gumagana ang isang nilagdaang URL. Ang isang URL na hindi nag-parse, o na hindi `http` o `https`, ay nabigo sa kahilingan sa halip na bumalik sa `api.anthropic.com`.
 
 Nalalapat lang ang endpoint sa mga API key. Ang isang Claude OAuth token (`sk-ant-oat…`) sa koneksyon na ito ay nagpapanatili ng sariling endpoint ni Anthropic. Ang mga token ng setup ay nabibilang sa provider ng Claude Code, tingnan [ang Claude Code na may `claude setup-token` token](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
@@ -757,7 +757,7 @@ Ang node ay nakakakuha ng panloob na id ng form na `openai-compatible-<apiType>-
 
 #### Mga nakalaan na prefix
 
-Ang prefix ay hindi maaaring ang id o alias ng isang built-in na provider (halimbawa `openai`, `cf`), o ang id ng isang retiradong provider. Sinusuri ng model resolver ang mga built-in na id at alias bago ang mga custom na node, kaya ang isang node na gumagamit ng isa sa mga prefix na iyon ay hindi makakatanggap ng trapiko: sa halip ay mapupunta `<prefix>/model` sa built-in na provider, o mabibigong sarado kung ang provider na iyon ay itinigil. Ang paggawa o pag-edit ng node na may tulad na prefix ay tinatanggihan ng:
+Ang prefix ay hindi maaaring ang id o alias ng isang built-in na provider (halimbawa `openai`, `cf`), o ang id ng isang retiradong provider. Sinusuri ng model resolver ang mga built-in na id at alias bago ang mga custom na node, kaya ang isang node na gumagamit ng isa sa mga prefix na iyon ay hindi makakatanggap ng trapiko: sa halip ay mapupunta `<prefix>/model` sa built-in na provider, o mabibigong sarado kung ang provider na iyon ay itinigil. Ang paggawa o pag-edit ng node na may tulad na prefix ay tinanggihan ng:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -771,7 +771,7 @@ Ang mga key na ito ay napupunta sa `providerSpecificData` ng isang koneksyon (ha
 
 - `toolNameMaxLength` (integer, 1–1024) — para sa OpenAI chat-format compatible na koneksyon na ang gateway ay tinatanggihan ang mahabang pangalan ng tool. Ang mas mahahabang pangalan ay ipinapadala bilang maiikling alyas at ibinabalik sa tugon. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go at Muse Code ay may mga pangalan nang alias na higit sa 64 na character na walang setting. Pinapalitan ng value ng koneksyon ang default ng Azure OpenAI / Azure AI Foundry (isang Azure na koneksyon sa likod ng mas mahigpit na gateway) at nagtatakda ng limitasyon para sa custom na katugmang node; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go at Muse Code ay pinapanatili ang kanilang limitasyon sa pagpapatala at huwag pansinin ito.
 - `quotaEndpoint` — ang quota/credits endpoint ng gateway, basahin para sa dashboard quota strip at quota-aware na pagruruta. Gumagana sa parehong OpenAI- at Anthropic-compatible na koneksyon; ang buong hugis ay nakadokumento sa `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: itakda ito sa `"openai-format"` upang mapanatili ang mga marker `cache_control` ng kliyente sa mga kahilingan sa OpenAI-format, para sa mga upstream na tumatanggap sa kanila tulad ng mga proxy na tugma LiteLLM o Anthropic. Naka-off ito bilang default. Ang mga koneksyon na katugma sa OpenAI ay mayroon din nito sa dashboard, bilang** Passthrough ng kontrol sa cache** sa mga dialog na Magdagdag at Mag-edit ng koneksyon. Ang pagpipiliang iyon ay hindi sapat sa sarili nitong. Sa** Client Cache Control** sa awtomatiko (ang default), ang mga marker ay pinananatili lamang para sa mga kahilingan ng Claude Code, at kapag ang koneksyon ay nagtakda rin `cache.supportsPromptCaching` sa `true`, tulad ng sa halimbawa sa ibaba. Upang panatilihin ang mga ito para sa bawat kliyente, pumili** Palaging Ingatan** sa halip. Pinapalitan `PUT` ang buong `cache` object, kaya ipadala ang parehong mga key.
+- `cache.cacheControlPassthrough`: itakda ito sa `"openai-format"` upang mapanatili ang mga marker `cache_control` ng kliyente sa mga kahilingan sa OpenAI-format, para sa mga upstream na tumatanggap sa kanila tulad ng mga proxy na tugma LiteLLM o Anthropic. Naka-off ito bilang default. Ang mga koneksyon na katugma sa OpenAI ay mayroon din nito sa dashboard, bilang** Passthrough ng kontrol sa cache** sa mga dialog na Magdagdag at Mag-edit ng koneksyon. Ang pagpipiliang iyon ay hindi sapat sa sarili nitong. Sa** Client Cache Control** sa awtomatiko (ang default), ang mga marker ay pinananatili lamang para sa mga kahilingan ng Claude Code, at kapag ang koneksyon ay nagtakda rin `cache.supportsPromptCaching` sa `true`, tulad ng sa halimbawa sa ibaba. Upang panatilihin ang mga ito para sa bawat kliyente, iwanan ang passthrough na naka-on at itakda** Client Cache Control** sa** Palaging Ingatan** . Pinapalitan `PUT` ang buong `cache` object, kaya ipadala ang parehong mga key.
 
 ```json
 {
@@ -789,7 +789,7 @@ Ang mga key na ito ay napupunta sa `providerSpecificData` ng isang koneksyon (ha
 
 ### Pagkakadena OmniRoute Mga Kapantay
 
-Ang isa pang OmniRoute gateway ay maaaring idagdag bilang a** Custom na OpenAI-compatible** provider. Gamitin ang `/v1` base na URL ng peer at isang dedikadong API key na may pinakamababang pribilehiyo na ibinigay ng peer na iyon.
+Ang isa pang OmniRoute gateway ay maaaring idagdag bilang a** Custom na OpenAI-compatible** provider. Gamitin ang `/v1` base na URL ng peer at isang nakalaang, pinakakaunting pribilehiyong API key na ibinigay ng peer na iyon.
 
 Para sa reciprocal o multi-hop chain, paganahin ang opt-in loop guard sa bawat gateway:
 
@@ -807,9 +807,9 @@ OMNIROUTE_PEER_URLS=http://gateway-a:20128/v1
 OMNIROUTE_PEER_MAX_HOPS=4
 ```
 
-Ang mga kahilingan lang na ipinadala sa isang tahasang pinahihintulutang peer URL ang makakatanggap ng `X-OmniRoute-Peer-Trace` header. Tinatanggihan ng gateway ang paulit-ulit na pagkakataon ID o naubos na hop na badyet na may HTTP `508 Loop Detected`; Ang mga ordinaryong upstream provider ay hindi tumatanggap ng peer metadata.
+Ang mga kahilingan lang na ipinadala sa isang tahasang pinahihintulutang peer URL ang makakatanggap ng `X-OmniRoute-Peer-Trace` header. Tinatanggihan ng gateway ang paulit-ulit na instance ID o naubos na hop budget na may HTTP `508 Loop Detected`; Ang mga ordinaryong upstream provider ay hindi tumatanggap ng peer metadata.
 
-Ang peer chaining ay hindi pagtitiklop ng database o host failover. Ang bawat gateway ay nagpapanatili ng independiyenteng estado SQLite, mga cache, mga counter ng rate, at mga session. Gumamit ng reverse proxy na sinusuri sa kalusugan o failover ng kliyente para sa availability active/passive o active/active, at huwag na huwag mag-mount ng isang database SQLite sa maraming mga tumatakbong OmniRoute instance.
+Ang peer chaining ay hindi pagtitiklop ng database o host failover. Ang bawat gateway ay nagpapanatili ng independiyenteng estado SQLite, mga cache, mga counter ng rate, at mga session. Gumamit ng reverse proxy na sinusuri sa kalusugan o failover ng kliyente para sa availability active/passive o active/active, at huwag na huwag mag-mount ng isang SQLite database sa maraming mga tumatakbong OmniRoute na pagkakataon.
 
 ### Nakalaang Mga Ruta ng Provider
 
@@ -858,13 +858,13 @@ Ibinabalik ang mga modelong nakapangkat ayon sa provider na may mga uri (`chat`,
 ### Cloudflare Mabilis na Tunnel
 
 - Available sa** Dashboard → Endpoints** para sa Docker at iba pang self-hosted deployment
-- Lumilikha ng pansamantalang `https://*.trycloudflare.com` URL na nagpapasa sa iyong kasalukuyang OpenAI-compatible `/v1` endpoint
+- Gumagawa ng pansamantalang `https://*.trycloudflare.com` URL na nagpapasa sa iyong kasalukuyang OpenAI-compatible `/v1` endpoint
 - Unang paganahin ang pag-install ng `cloudflared` lamang kapag kinakailangan; sa paglaon ay magsisimula muli ang paggamit ng parehong pinamamahalaang binary
 - Ang Mga Mabilisang Tunnel ay hindi awtomatikong nire-restore pagkatapos mag-restart ang isang OmniRoute o container; muling paganahin ang mga ito mula sa dashboard kung kinakailangan
 - Ang tunnel URLs ay ephemeral at nagbabago sa tuwing stop/start mo ang tunnel
 - Default ang Managed Quick Tunnels sa HTTP/2 transport para maiwasan ang maingay na QUIC UDP buffer na babala sa mga pinipigilang container
 - Itakda ang `CLOUDFLARED_PROTOCOL=quic` o `auto` kung gusto mong i-override ang pinamamahalaang pagpipilian sa transportasyon
-- Itakda ang `CLOUDFLARED_BIN` kung mas gusto mong gumamit ng naka-preinstall na `cloudflared` binary sa halip na ang pinamamahalaang pag-download
+- Itakda ang `CLOUDFLARED_BIN` kung mas gusto mong gumamit ng paunang naka-install `cloudflared` binary sa halip na ang pinamamahalaang pag-download
 - Cloudflare Quick Tunnel, Tailscale Funnel, at ngrok Tunnel panel ay maaaring ipakita o itago sa** Mga Setting → Hitsura** . Ang pagtatago ng isang panel ay hindi humihinto sa isang tumatakbong lagusan.
 
 ### LLM Gateway Intelligence (Phase 9)
@@ -1145,10 +1145,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` ay ang katutubong ruta ng Deepgram at nangangailangan ng Deepgram API key. Kung OpenRouter lang ang naka-configure, gamitin `openrouter/deepgram/nova-3`.
+Pinipili ng prefix ang provider. Kapag walang susi ang provider na iyon, mapupunta ang kahilingan sa unang konektadong provider na naglilista ng parehong modelo, kaya dumaan `deepgram/nova-3` sa OpenRouter kung may key lang OpenRouter.
 
 **Speech-to-Text (transkripsyon)** provider:
 
@@ -1250,19 +1250,19 @@ Ang auto-router ay ganap na inilalarawan sa [AUTO-COMBO.md](../routing/AUTO-COMB
 
 ---
 
-## 🔌 Integrasyon ng MCP at A2A
+## 🔌 MCP at A2A Pagsasama
 
-Ang OmniRoute ay parehong **MCP server** (Model Context Protocol) at **A2A server** (Agent-to-Agent JSON-RPC 2.0). Maaaring direktang tawagin ng anumang MCP-compatible na IDE o agent host ang mga tool ng OmniRoute — walang kinakailangang karagdagang wrapper.
+OmniRoute ay parehong isang**MCP server** (Modelo Context Protocol) at isang**A2A server** (Agent-to-Agent JSON-RPC 2.0). Anumang MCP-compatible IDE o host ng ahente ay maaaring direktang tumawag sa mga OmniRoute tool — nang hindi nangangailangan ng karagdagang wrapper.
 
-### Mga transport ng MCP
+### MCP transports
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Streamable HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (para sa mga IDE plugin na mas gustong gumamit ng stdio)
+- **Streamable HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (para sa mga IDE plugin na mas gusto ang stdio)
 
 ### Ikonekta ang Claude Desktop
 
-I-edit ang `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o ang katumbas nito sa Windows/Linux:
+I-edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o ang katumbas sa Windows/Linux:
 
 ```json
 {
@@ -1275,13 +1275,13 @@ I-edit ang `~/Library/Application Support/Claude/claude_desktop_config.json` (ma
 }
 ```
 
-### Ikonekta ang Cursor / Continue / VS Code MCP
+### Ikonekta ang Cursor / Magpatuloy / VS Code MCP
 
-Gamitin ang SSE URL na `http://localhost:20128/api/mcp/sse` at isang Bearer API key na binuo sa **Dashboard → API Keys**.
+Gamitin ang SSE URL `http://localhost:20128/api/mcp/sse` at isang Bearer API key na nabuo sa** Dashboard → API Keys** .
 
-### Mga scope
+### Saklaw
 
-Kasalukuyang tumutukoy ang MCP ng 32 pinangalanang scope. Maaaring limitahan ang bawat Bearer key sa mga partikular na scope — tingnan ang [MCP-SERVER.md](../frameworks/MCP-SERVER.md) para sa opisyal na imbentaryo ng mga scope at tool, at ang [A2A-SERVER.md](../frameworks/A2A-SERVER.md) para sa JSON-RPC schema.
+Tinutukoy MCP ang mga pinangalanang saklaw. Ang bawat Bearer key ay maaaring limitado sa mga partikular na saklaw — tingnan [MCP-SERVER.md](../frameworks/MCP-SERVER.md) para sa awtoritatibong saklaw at imbentaryo ng tool at [A2A-SERVER.md](../frameworks/A2A-SERVER.md) para sa JSON-RPC schema.
 
 ---
 

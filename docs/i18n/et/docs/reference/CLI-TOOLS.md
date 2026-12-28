@@ -722,7 +722,7 @@ omniroute providers edit <id|name> --default-model <model>
 omniroute providers remove <id|name> --yes
 ```
 
-`providers add/import/auth/edit/remove` on API-eesmärk ja töötab seetõttu aktiivse kohaliku või kaugkonteksti vastu. Mandaadi sisend peaks kasutama `--credential-stdin` või `--credential-env`; `--dry-run --json` teatab ainult redigeeritud presence/shape. `providers available` loeb OmniRoute kataloogi; `providers list/test/test-all/validate` säilitab oma kohaliku SQLite käitumise ega nõua serveri töötamist.
+`providers add/import/auth/edit/remove` on API-eesmärk ja töötab seetõttu aktiivse kohaliku või kaugkonteksti vastu. Mandaadi sisend peaks kasutama `--credential-stdin` või `--credential-env`; `--dry-run --json` teatab ainult redigeeritud presence/shape. `providers available` loeb OmniRoute kataloogi; `providers list/test/test-all/validate` loeb selle masina andmebaasi ega nõua, et server töötaks. Kaugserveri kohta vaadake [jaotist Käsud, mis jäävad teie arvutisse](../guides/REMOTE-MODE.md#commands-that-stay-on-your-machine).
 
 Kohandatud OpenAI-ga või Anthropic-ühilduva sõlme jaoks lisage `omniroute nodes add` tagastatud sõlmele ID mandaadid, kasutades `omniroute keys add "$NODE_ID" --stdin`. See nõuab aktiivse konteksti jaoks töötavat serverit ja halduse autentimist. CLI kasutab `POST /api/providers`, mis kinnitab sõlme ja kopeerib selle lõpp-punkti sätted ühendust. Puuduv sõlm, autoriseerimise tõrge või kättesaamatu server tagastab tõrketeate ilma kohalikku varumandaadi loomata.
 
@@ -746,11 +746,11 @@ omniroute auth export --force --format env               # Emit OMNIROUTE_<PROVI
 omniroute auth export --force --out creds.json           # Write to a file (created with 0600 permissions)
 ```
 
-`auth export` on** ainult kohalik** (otsene SQLite lugemine, HTTP marsruut puudub) ja tahtlikult prints/writes** lihttekst** `apiKey`/`accessToken`/`refreshToken`/`idToken` väärtustab — mis on funktsioon, mitte viga. Andmebaasist ei loeta midagi ja midagi ei dekrüptita ilma `--force`. Stderri hoiatusbänner prinditakse alati enne lihtteksti väljastamist. Nõuab `STORAGE_ENCRYPTION_KEY` määramist. Välja, mida ei õnnestu dekrüpteerida (aegunud võti, rikutud šifritekst), teatatakse kui `<field>DecryptFailed: true` selle asemel et katkestada kogu eksport või lekkida aluseks olev viga.
+`auth export` on** ainult kohalik** (otsene SQLite lugemine, HTTP marsruut puudub) ja tahtlikult prints/writes** lihttekst** `apiKey`/`accessToken`/`refreshToken`/`idToken` väärtustab — mis on funktsioon, mitte viga. Andmebaasist ei loeta midagi ja midagi ei dekrüptita ilma `--force`. Stderri hoiatusbänner prinditakse alati enne lihtteksti väljastamist. Nõuab `STORAGE_ENCRYPTION_KEY` määramist. Välja, mida ei õnnestu dekrüpteerida (vananenud võti, rikutud šifritekst), teatatakse `<field>DecryptFailed: true` selle asemel et katkestada kogu eksport või lekkida aluseks olev viga.
 
 ### Muud alamkäsud
 
-Need eeldavad töötavat OmniRoute serverit, kui pole märgitud teisiti:
+Need eeldavad töötavat OmniRoute -serverit, kui pole märgitud teisiti:
 
 ```bash
 omniroute status                       # Comprehensive runtime status

@@ -104,7 +104,8 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking؛ `-nothink` متغیرات کو خارج کر دیا گیا ہے)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -159,9 +160,10 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - **صفائی:** `cleanupReasoningCache()` میعاد ختم ہونے والی میموری اندراجات کو صاف کرتا ہے اور `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')` چلاتا ہے۔ ہیلتھ چیک ورکرز اسے وقتاً فوقتاً کال کرتے ہیں۔
 - **کریش ریکوری:** دوبارہ شروع کرنے کے بعد، میموری خالی ہے لیکن DB اب بھی غیر ختم شدہ اندراجات ہیں۔ دیے گئے `tool_call_id` کی پہلی تلاش ایک DB ہٹ ہے۔ اس کے بعد کی تلاش میموری ہٹ ہیں۔
 - **اپ گریڈ نوٹ:** provider/model نام کی جگہ کی تبدیلی سے پہلے کے اندراجات برقرار رہیں پچھلا ڈائجسٹ استعمال کریں اور اب مماثل نہیں رہیں۔ وہ SQLite میں اس وقت تک رہتے ہیں جب تک کہ ان کی 2 h TTL ختم نہ ہو جائے اور پھر انہیں صاف کر دیا جائے۔
-- **کوئی استدلال، کوئی ذخیرہ:** `cacheReasoningFromAssistantMessage` `0` لوٹاتا ہے جب اسسٹنٹ میسج میں `reasoning_content` / `reasoning` فیلڈ نہیں ہے، لہذا غیر سوچنے والے جوابات کی کوئی قیمت نہیں ہے۔
-- **لکھنا بھی بند ہے:** `chatCore.ts` (نان سٹریمنگ اور سٹریمنگ) میں دونوں کال سائٹیں صرف `cacheReasoningFromAssistantMessage()` کال کرتی ہیں جب `requiresReasoningReplay(provider, model)` `true` — ہو اسی طرح ریڈ سائیڈ چیکس کی پیش گوئی کرتے ہیں۔ وہ انسٹال جو کبھی بھی ری پلے فراہم کنندہ کو ہاتھ نہیں لگاتے ہیں ہر استدلال پر مبنی جواب پر لکھنے، انڈیکس اپ ڈیٹ اور try/catch کی ادائیگی بند کردیتے ہیں۔
+- **کوئی استدلال، کوئی ذخیرہ:** `cacheReasoningFromAssistantMessage` `0` واپس کرتا ہے جب اسسٹنٹ میسج میں `reasoning_content` / `reasoning` فیلڈ نہیں ہے، لہذا غیر سوچنے والے جوابات کی کوئی قیمت نہیں ہے۔
+- **لکھنا بھی بند ہے:** `chatCore.ts` (نان سٹریمنگ اور سٹریمنگ) میں دونوں کال سائٹیں صرف `cacheReasoningFromAssistantMessage()` کال کرتی ہیں جب `requiresReasoningReplay(provider, model)` `true` — ہو اسی طرح ریڈ سائیڈ چیکس کی پیش گوئی کرتے ہیں۔ وہ انسٹال جو ری پلے فراہم کنندہ کو کبھی نہیں چھوتے ہیں ہر استدلال پر مبنی جواب پر تحریر، انڈیکس اپ ڈیٹ اور try/catch کی ادائیگی بند کردیتے ہیں۔
 - **غیر سخت فراہم کنندگان:** جب `requiresReasoningReplay` `false` ہے اور ہدف کی شکل OpenAI ہے، مترجم** سٹرپس** باہر جانے والے پیغامات سے کوئی بھی `reasoning_content` فیلڈ — OpenAI چیٹ تکمیل اسے قبول نہیں کرتا ہے۔
+- **Qwen4 موقع پرست تحفظ:** Qwen4 کا `preserve_thinking` ڈیفالٹ آن ہے، اور NVIDIA/Inferway accept `reasoning_content` فالو اپ ٹول ٹرن پر دوبارہ گونجتا ہے۔ یہ ماڈل اوپن اے آئی فارمیٹ ٹول ہسٹری پر اصلی client/translated یا کیپچر شدہ استدلال رکھتے ہیں اور Claude-target ٹول ہسٹری پر کیشڈ سوچ کو ری پلے کرتے ہیں، جبکہ `-nothink` ویریئنٹس کو خارج کر دیا جاتا ہے اور غیر سخت میزبانوں کو کسی بھی ٹارگٹ فارمیٹ کے لیے کیش مس پر کوئی مصنوعی پلیس ہولڈر نہیں ملتا ہے۔
 
 ## میوزک اوپیک ریزننگ اونرشپ
 

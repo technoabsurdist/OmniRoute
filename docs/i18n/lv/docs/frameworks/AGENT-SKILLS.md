@@ -167,14 +167,14 @@ Protokola informāciju skatiet [A2A-SERVER.md](./A2A-SERVER.md).
 | `omni-sync-cloud`      | sinhronizācijas mākonis   | Mākoņu sinhronizācija                        |
 | `omni-db-backups`      | db-dublējumi              | Datu bāzes dublējumkopijas                   |
 | `omni-webhooks`        | tīmekļa aizķeres          | Webhook notikumu dispečers                   |
-| `omni-mcp`             | mcp                       | MCP serveris (110 rīki, 3 transporti)        |
+| `omni-mcp`             | mcp                       | MCP serveris (stdio, SSE, HTTP straume)      |
 | `omni-agents-a2a`      | agents-a2a                | A2A aģenta protokols                         |
 | `omni-version-manager` | versiju pārvaldnieks      | Versiju un atjauninājumu pārvaldība          |
 | `omni-inference`       | secinājums                | Tiešie secinājumi/pabeigumi                  |
 
 ### CLI prasmes (21)
 
-| ID                    | Apgabals                | CLI komandas sakne      |
+| ID                    | Apgabals                | CLI komandu sakne       |
 | :-------------------- | :---------------------- | :---------------------- |
 | `cli-serve`           | cli-serve               | `omniroute serve`       |
 | `cli-health`          | kli-veselība            | `omniroute health`      |
@@ -192,7 +192,7 @@ Protokola informāciju skatiet [A2A-SERVER.md](./A2A-SERVER.md).
 | `cli-tunnel`          | kli-tunelis             | `omniroute tunnel`      |
 | `cli-backup-sync`     | cli-backup-Sync         | `omniroute backup`      |
 | `cli-policy-audit`    | cli-policy-audit        | `omniroute policy`      |
-| `cli-batches`         | klippartijas            | `omniroute batches`     |
+| `cli-batches`         | cli-partijas            | `omniroute batches`     |
 | `cli-eval`            | cli-eval                | `omniroute eval`        |
 | `cli-plugins-skills`  | cli-plugins-skills      | `omniroute plugin`      |
 | `cli-setup`           | klikšķa iestatīšana     | `omniroute setup`       |

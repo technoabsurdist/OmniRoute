@@ -10,7 +10,7 @@
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +47,11 @@ Nevyžaduje sa žiadny reťazec nástrojov na zostavovanie, žiadny uzol ani klo
 
 ## Krok 1 — Konfigurácia (1 min)
 
-Stiahnite si dva súbory vlastného hostiteľa do prázdneho adresára pripnutého k značke vydania a vytvorte si `.env` zo šablóny:
+Stiahnite si dva súbory vlastného hostiteľa do prázdneho adresára a vytvorte si `.env` zo šablóny. Pobočka `main` obsahuje najnovšie vydanie:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +84,7 @@ Ostatné premenné (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEM
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Stiahne `cheaperinference/omniroute:latest` (multi-oblúkové AMD64 + ARM64, ~ 530 MB komprimované) a `redis:8.8.5-alpine`, spustí obe a pred spustením aplikácie čaká, kým bude Redis v poriadku.
+Stiahne `cheaperinference/omniroute:latest` (multi-oblúkové AMD64 + ARM64, ~ 530 MB komprimované) a `redis:8.8.6-alpine`, spustí obe a pred spustením aplikácie čaká, kým bude Redis v poriadku.
 
 ### Krok 3 — Overenie (30 s)
 
@@ -204,7 +204,7 @@ Pre TLS / doménu spustite Caddyho alebo Traefika vpredu a `APP_BIND_HOST` necha
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Súbory vlastného hostiteľa sa nenachádzajú vo vašom aktuálnom adresári. Najprv si ich stiahnite (pozri [krok 1](#step-1--configure-1-min) ); dodávajú sa od verzie 3.8.51, takže pripnuté značky URLs pre verziu 3.8.50 alebo staršiu neexistujú. Vo verzii 3.8.50 použite [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Súbory vlastného hostiteľa sa nenachádzajú vo vašom aktuálnom adresári. Najprv si ich stiahnite (pozri [krok 1](#step-1--configure-1-min) ). Sú pre verziu 3.8.51 a novšiu. Vo verzii 3.8.50 použite [tok `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -275,7 +275,7 @@ Pozrite si [dostupné profily DOCKER_GUIDE —](../guides/DOCKER_GUIDE.md#availa
 <details>
 <summary>Port 20128 sa už používa</summary>
 
-Nastavte `DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT` v `.env` na uvoľnenie portov a znova spustite `up -d`.
+Nastavte `DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT` v `.env` na voľné porty a znova spustite `up -d`.
 </details>
 
 ---

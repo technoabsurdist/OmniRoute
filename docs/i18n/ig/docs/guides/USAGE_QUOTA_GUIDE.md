@@ -161,9 +161,9 @@ Modul `usageAnalytics.ts` na-agbakọ wijetị dashboard site na data ojiji raw.
 | `7d`     | Ụbọchị 7 gara aga              | Nyocha kwa izu                 |
 | `30d`    | Ụbọchị 30 gara aga             | Ịgba ụgwọ kwa ọnwa             |
 | `90d`    | Ụbọchị 90 gara aga             | Nyocha nke nkeji anọ           |
-| `ytd`    | Kemgbe Jan 1 nke afọ ugbu a    | Nyocha mmefu ego kwa afọ       |
+| `ytd`    | Kemgbe Jan 1 nke afọ ugbu a    | Nleba mmefu ego kwa afọ        |
 | `all`    | Oge niile                      | Ndụ stats                      |
-| `custom` | Akọwapụtara onye ọrụ start/end | Nyocha, ajụjụ ad-hoc           |
+| `custom` | start/end akọwapụtara onye ọrụ | Nyocha, ajụjụ ad-hoc           |
 
 ### Agbakọrọ wijetị dashboard
 
@@ -255,7 +255,7 @@ A na-ekpughe nguzozi nke atụmatụ SenseNova Token naanị site na njikwa Sens
 
 **Kedu njikọ:** onye na-eweta `sensenova` wuru, yana OpenAI- ma ọ bụ njikọ omenala dakọtara nke `providerSpecificData.baseUrl` onye ọbịa bụ `token.sensenova.cn` (`open-sse/services/usage/sensenovaTokenPlan.ts`).
 
-**Na-echekwa akara:** enweghị oghere dashboard maka ya. Dee ya site na njikọ onye na-eweta API, nke chọrọ njikwa auth ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) wee jikọta `providerSpecificData` na igodo echekwaralarị:
+**Na-echekwa akara:** ọ nweghị ubi dashboard maka ya. Dee ya site na njikọ onye na-eweta API, nke chọrọ njikwa auth ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) wee jikọta `providerSpecificData` na igodo echekwaralarị:
 
 ```bash
 curl -X PUT http://localhost:20128/api/providers/<connection-id> \
@@ -270,7 +270,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 - Onye na-agụ oke na-agbanwe akara ngosi ume ọhụrụ na `https://signin.sensecore.cn/oauth2/token` maka akara ohere njikwa (ihe dị ka awa 3, ma ọ bụ `expires_in` console na-alọghachi) wee dee `sensenovaRefreshToken`, `sensenovaAccessToken` na `sensenovaAccessTokenExpiresAt` tụgharịa na njikọ ahụ.
 - Ihe njikwa ahụ na-atụgharị akara ngosi ume ọhụrụ na mgbanwe ọ bụla wee mebie nke gara aga, yabụ echekwala otu akara ahụ na njikọ abụọ ma ọ bụ ugboro abụọ OmniRoute.
-- Ntuzi si na `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; A na-akọ ọdọ mmiri ndabara akaụntụ ahụ dị ka windo abụọ, `5h` na `7d`.
+- Ntuzi sitere na `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; A na-akọ ọdọ mmiri ndabara akaụntụ ahụ dị ka windo abụọ, `5h` na `7d`.
 
 ---
 
@@ -282,7 +282,7 @@ njikọ OpenAdapter na-egosi oke atụmatụ ha na** Oke ndị na-eweta → ojij
 
 ## REST API
 
-### Ndekọ ojiji ndepụta
+### Ndepụta ojiji ndekọ
 
 ```bash
 GET /api/usage?range=7d&limit=100
@@ -347,7 +347,7 @@ Azịza ya:
 A na-enweta data ojiji site na dashboard ma ọ bụ ngwaọrụ MCP, ọ bụghị njedebe mbupụ REST kpọmkwem. Ntụle dị:
 
 - **`/api/usage/analytics`** metrik ojiji chịkọtara — (otu site n'ụdị, onye na-eweta, igodo)
-- **`/api/usage/quota`** — ọkwa ugbu a kwa igodo API
+- **`/api/usage/quota`** ọkwa oke — dị ugbu a kwa igodo API
 - **`/api/usage/history`** — arịrịọ ndekọ akụkọ ihe mere eme
 
 ---
@@ -382,7 +382,7 @@ A na-ahazi njide akụkọ ihe mere eme site na Ntọala nchekwa data dị na UI
 
 Site na ndabara, a na-edobe akụkọ ihe mere eme maka ya** Ụbọchị 90** .
 
-A na-ekpochapụ snapshot ndị na-enye ndị na-eweta ya iche, yana mbelata arụnyere n'ime ụbọchị 90. Ọnụ ahịa echekwara dochie ya:** Kpọtụrụ Snapshots (ụbọchị)** na Ntọala nchekwa data na-anabata 1 ruo 365, `retention.quotaSnapshots` na API na-anabata 1 ruo 3650. Nkwakọ ọ bụla na ibe dashboard ahụ na-echekwa uru egosiri n'ọhịa.
+A na-ekpochapụ snapshot ndị na-enye ndị na-eweta ya iche, yana nbibi arụnyere n'ime ya nke ụbọchị 90. Ọnụ ahịa echekwara dochie ya:** Kpọtụrụ Snapshots (ụbọchị)** na Database Settings na-anabata 1 ruo 365, na `retention.quotaSnapshots` na API na-anabata 1 ruo 3650. Ịchekwa Ntọala Database na dashboard na-echekwa uru egosiri na mpaghara ahụ.
 
 ### Hichapụ
 

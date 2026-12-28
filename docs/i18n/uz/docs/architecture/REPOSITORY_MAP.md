@@ -75,7 +75,7 @@ Funktsiya bo'yicha guruhlangan ombor ildizidagi barcha kuzatilgan fayllar (`git 
 | Fayl        | Maqsad                                                                                                |
 | ----------- | ----------------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Har bir AI yordamchisi uchun yagona haqiqat manbai: konventsiyalar, sifatli eshiklar, qattiq qoidalar |
-| `CLAUDE.md` | Klod kodiga xos deltalar; `AGENTS.md` import qiladi                                                   |
+| `CLAUDE.md` | Claude kodiga xos deltalar; import `AGENTS.md`                                                        |
 | `GEMINI.md` | Egizaklarga xos deltalar; `AGENTS.md` qaytadi                                                         |
 
 O'rnatilgan qo'llanmalar ular tavsiflagan kod yonida ham mavjud: `open-sse/services/AGENTS.md` va `src/lib/db/AGENTS.md`.
@@ -109,15 +109,15 @@ O'rnatilgan qo'llanmalar ular tavsiflagan kod yonida ham mavjud: `open-sse/servi
 
 ### Lint va formatlash
 
-| Fayl                                      | Maqsad                                                                                                                |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `eslint.config.mjs`                       | Asosiy ESLint tekis konfiguratsiyasi (`npm run lint`, `config/quality/eslint-suppressions.json` bilan)                |
-| `eslint.complexity-ratchets.config.mjs`   | Bitta ESLint passida murakkablik va kognitiv-murakkablik ratchets tomonidan ishlatiladigan mustaqil konfiguratsiya    |
-| `eslint.complexity.config.mjs`            | Faqat asosiy `complexity` + `max-lines-per-function` bilan mustaqil konfiguratsiya (sinovlar tomonidan foydalaniladi) |
-| `prettier.config.mjs` / `.prettierignore` | Prettier qoidalari va istisnolar                                                                                      |
-| `.editorconfig`                           | Tahrirlovchining birlamchi parametrlari (2 boʻshliqli chekinish)                                                      |
-| `.markdownlint.json`                      | Maslahat belgisi (`npm run lint:md`)                                                                                  |
-| `.vale.ini`                               | Maslahat nasriy lint (`npm run lint:prose`), `.vale/` lug‘at                                                          |
+| Fayl                                      | Maqsad                                                                                                            |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `eslint.config.mjs`                       | Asosiy ESLint tekis konfiguratsiyasi (`npm run lint`, `config/quality/eslint-suppressions.json` bilan)            |
+| `eslint.complexity-ratchets.config.mjs`   | Bitta ESLint passda murakkablik va kognitiv-murakkablik ratchets tomonidan ishlatiladigan mustaqil konfiguratsiya |
+| `eslint.complexity.config.mjs`            | Faqat asosiy `complexity` + `max-lines-per-function` bilan mustaqil konfiguratsiya (sinovlarda ishlatiladi)       |
+| `prettier.config.mjs` / `.prettierignore` | Prettier qoidalari va istisnolar                                                                                  |
+| `.editorconfig`                           | Tahrirlovchining birlamchi parametrlari (2 boʻshliqli chekinish)                                                  |
+| `.markdownlint.json`                      | Maslahat markdown lint (`npm run lint:md`), u `.markdownlint-cli2.jsonc` ichida o'tkazib yuboradigan fayllar      |
+| `.vale.ini`                               | Maslahat nasriy lint (`npm run lint:prose`), `.vale/` lug‘at                                                      |
 
 ### Sinovlar, baholash va qamrab olish
 
@@ -236,7 +236,7 @@ Taxminan 90 ta pastki papka va 90 ga yaqin yuqori darajadagi modullar. Asosiy gu
 | Ma'lumotlar bazasi             | `db/` — domen modullari, `migrations/`, `adapters/`, `repositories/`, `migrationRunner/`                            | [`src/lib/db/AGENTS.md`](../../src/lib/db/AGENTS.md), [DATABASE_GUIDE.md](../ops/DATABASE_GUIDE.md)                                            |
 | Foydalanish, kvota va sarflash | `usage/`, `quota/`, `spend/`                                                                                        | [QUOTA_SHARE.md](../routing/QUOTA_SHARE.md), [COST_TRACKING.md](../guides/COST_TRACKING.md)                                                    |
 | Provayderlar va modellar       | `providers/`, `providerModels/`, `modelValidation/`, `catalog/`, `radar/`, `freeProxyProviders/`                    | [RADAR.md](../frameworks/RADAR.md), [MODEL-VALIDATION.md](../guides/MODEL-VALIDATION.md)                                                       |
-| OAuth va hisob ma'lumotlari    | `oauth/` (provayderlar/, xizmatlar/, utils/), `zed-oauth/`, `copilot/`, `cursor/`, `credentialHealth/`              | `resolvePublicCred()` (operator doc, ommaga taqdim etilmaydi)                                                                                  |
+| OAuth va hisob ma'lumotlari    | `oauth/` (provayderlar/, xizmatlar/, utils/), `zed-oauth/`, `copilot/`, `cursor/`, `credentialHealth/`              | `resolvePublicCred()` (operator hujjati, ommaga taqdim etilmaydi)                                                                              |
 | Xavfsizlik va boshqaruv        | `guardrails/`, `compliance/`, `pii/`, `security/`                                                                   | [GUARDRAILS.md](../security/GUARDRAILS.md), [COMPLIANCE.md](../security/COMPLIANCE.md)                                                         |
 | Agent xususiyatlari            | `a2a/`, `acp/`, `cloudAgent/`, `memory/`, `skills/`, `agentSkills/`                                                 | [AGENT_PROTOCOLS_GUIDE.md](../frameworks/AGENT_PROTOCOLS_GUIDE.md), [MEMORY.md](../frameworks/MEMORY.md), [SKILLS.md](../frameworks/SKILLS.md) |
 | Plaginlar va xizmatlar         | `plugins/`, `services/` (oʻrnatilgan xizmatni oʻrnatuvchilar va nazoratchi)                                         | [PLUGINS.md](../frameworks/PLUGINS.md), [EMBEDDED-SERVICES.md](../frameworks/EMBEDDED-SERVICES.md)                                             |
@@ -253,23 +253,23 @@ Bilishga arziydigan yuqori darajadagi modullar:
 | Fayl                                                           | Maqsad                                                                         |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `cacheLayer.ts`, `idempotencyLayer.ts`, `semanticCache.ts`     | Javob keshlash va idempotentlik                                                |
-| `webhookDispatcher.ts`                                         | HMAC imzosi bilan veb-huk yetkazib berish                                      |
+| `webhookDispatcher.ts`                                         | HMAC imzolangan veb-huk yetkazib berish                                        |
 | `cloudflaredTunnel.ts`, `ngrokTunnel.ts`, `tailscaleTunnel.ts` | Tunnel menejerlari                                                             |
 | `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | Hisob maʼlumotlari holatini tekshirish va yangilash sxemasi                    |
 | `streamingPiiTransform.ts`, `streamingCredentialTransform.ts`  | Oqimli javob dezinfektsiyalash vositalari                                      |
 | `gracefulShutdown.ts`, `serverLifecycle.ts`                    | Jarayonning hayot aylanishi                                                    |
-| `*.stub.ts`                                                    | Qurilish profili stublari `next.config.mjs` da taxalluslar bilan almashtirildi |
+| `*.stub.ts`                                                    | Qurilish profili stublari `next.config.mjs`-da taxalluslar bilan almashtirildi |
 
 ### `src/lib/db/` — ma'lumotlar bazasi
 
-| Yo'l                  | Maqsad                                                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL jurnali)                                                                                            |
-| `db/migrations/`      | Raqamlangan, idempotent `.sql` migratsiyalari (yozish vaqtida 281 ta fayl; `check-migration-numbering.mjs` himoyachilari raqamlash)  |
-| `db/migrationRunner/` | Migratsiya yuguruvchisi                                                                                                              |
-| `db/adapters/`        | SQLite drayverlari adapterlari (better-sqlite3, tugun:sqlite, bun:sqlite, sql.js)                                                    |
-| `db/repositories/`    | SQLite repository ilovalari (kombolar, o'yin maydonchalari sozlamalari, marshrutlash konfiguratsiyasi)                               |
-| `db/<domain>.ts`      | Taxminan 213 domen moduli (provayderlar, kombinatlar, apiKeys, sozlamalar, foydalanish, …) — har doim ularni bevosita import qiladi. |
+| Yo'l                  | Maqsad                                                                                                                                               |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL jurnali)                                                                                                            |
+| `db/migrations/`      | Raqamlangan, idempotent `.sql` migratsiyalari (yozish vaqtida 281 ta fayl; `check-migration-numbering.mjs` himoyachilari raqamlash)                  |
+| `db/migrationRunner/` | Migratsiya yuguruvchisi                                                                                                                              |
+| `db/adapters/`        | SQLite drayverlari adapterlari (better-sqlite3, tugun:sqlite, bun:sqlite, sql.js)                                                                    |
+| `db/repositories/`    | SQLite repository ilovalari (kombolar, o'yin maydonchalari sozlamalari, marshrutlash konfiguratsiyasi)                                               |
+| `db/<domain>.ts`      | Taxminan 213 domen moduli (provayderlar, kombinatsiyalar, apiKeys, sozlamalar, foydalanish, ...) — har doim ularni to'g'ridan-to'g'ri import qiladi. |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 

@@ -43,11 +43,12 @@ Dahil pagtatantiya ang numero:
 Ang mga gastos ay nagmumula sa pinagsanib na talahanayan ng pagpepresyo sa [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), sa ganitong pagkakasunud-sunod ng pangunguna (** pinakamataas muna** ):
 
 1. **Nag-override ang user** Ang mga presyo — ay nakatakda sa dashboard o sa pamamagitan `PATCH /api/pricing` (ang `pricing` namespace).
-2. **pag-sync ng models.dev** — pricing na kinuha mula sa `https://models.dev/api.json` (ang `models_dev_pricing` namespace).
-3. **LiteLLM sync** Mga presyo — na kinuha mula sa pampublikong `model_prices_and_context_window.json` ng LiteLLM(ang namespace `pricing_synced` ).
-4. **Mga naka-hardcode na default** — rate na ipinadala sa [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
+2. **Catalog ng provider** — ang presyong ini-publish ng provider para sa sarili nitong modelo sa `/v1/models`, na nakaimbak kasama ng listahan ng modelo kapag na-import o naka-sync ito. Para lamang sa mga provider na ang registry entry ay nagtatakda ng `catalogPricing`, dahil hindi sumasang-ayon ang mga katalogo sa unit. Ngayon ay FreeTheAi. Kapag nakakita ang mga account ng iba't ibang presyo para sa isang modelo, ginagamit ang pinakamataas na rate ng bawat uri.
+3. **pag-sync ng models.dev** — pricing na kinuha mula sa `https://models.dev/api.json` (ang `models_dev_pricing` namespace).
+4. **LiteLLM sync** Mga presyo — na kinuha mula sa pampublikong `model_prices_and_context_window.json` ng LiteLLM(ang namespace `pricing_synced` ).
+5. **Mga naka-hardcode na default** — rate na ipinadala sa [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/).
 
-Para sa parehong provider/model, ino-overwrite ng mga value mula sa mga layer na may mas mataas na priyoridad ang mga tumutugmang field sa mas mababang mga layer; ang mga field na wala sa itaas na layer ay maaari pa ring magmula sa mas mababang layer. Ang pagkakasunud-sunod ay naayos kahit na ang parehong mga independiyenteng trabaho sa pag-sync ay tumatakbo nang sabay. `GET /api/pricing?includeSources=1` ay nagbabalik ng `pricing` at `sourceMap`, na ang mga label ng bawat modelo (`user`, `modelsDev`, `litellm`, `default`) ay tumutukoy sa pinakamataas na priyoridad na layer na naglalaman ng modelong iyon.
+Para sa parehong provider/model, ino-overwrite ng mga value mula sa mga layer na may mas mataas na priyoridad ang mga tumutugmang field sa mas mababang mga layer; ang mga field na wala sa itaas na layer ay maaari pa ring magmula sa mas mababang layer. Ang pagkakasunud-sunod ay naayos kahit na ang parehong mga independiyenteng trabaho sa pag-sync ay tumatakbo nang sabay. `GET /api/pricing?includeSources=1` ay nagbabalik ng `pricing` at `sourceMap`, na ang mga label ng bawat modelo (`user`, `catalog`, `modelsDev`, `litellm`, `default`) ay tumutukoy sa pinakamataas na priyoridad na layer na naglalaman ng modelong iyon.
 
 **LiteLLM sync** ay opt-in, hindi pinagana bilang default. Ang mga variable ng kapaligiran nito (tingnan [`.env.example`](../../.env.example) ) ay:
 
@@ -70,7 +71,7 @@ ginagawa `PRICING_SYNC_SOURCES`** hindi** paganahin ang models.dev; kinokontrol 
 
 Kinakalkula ang gastos sa bawat kahilingan mula sa mga bilang ng token at mga rate ng per-million-token sa [`src/lib/usage/costCalculator.ts`](../../src/lib/usage/costCalculator.ts) (`computeCostFromPricing` / `calculateCost`):
 
-- **Mga token ng input** (bawas ang mga nabasang cache at mga token ng paglikha ng cache) × `input` rate.
+- **Mga token ng input** (minus cache reads at cache-creation token) × `input` rate.
 - **Mga token na binasa ng cache** × `cached` rate (bumabalik sa input rate).
 - **Mga token sa paggawa ng cache** × `cache_creation` rate (bumabalik sa input rate).
 - **Mga token ng output** × `output` rate.
@@ -83,7 +84,7 @@ Na-normalize muna ang mga pangalan ng modelo (tinatanggal ang mga prefix ng prov
 ### Paano naitala ang paggastos
 
 - Ang gastos sa bawat kahilingan ay kinukuwenta sa pagkumpleto ng kahilingan. Naka-iskedyul ang pagkonsumo ng shared-quota sa susunod na event-loop tick sa pamamagitan ng [`src/lib/quota/spendRecorder.ts`](../../src/lib/quota/spendRecorder.ts).
-- Ang paggastos sa API-key ay bina-buffer at pinapa-flush ng [`SpendBatchWriter`](../../src/lib/spend/batchWriter.ts) sa mga batch (default na 60s flush interval, 1,000-entry buffer). Natutugtog sa pamamagitan ng:
+- Ang paggastos sa API-key ay na-buffer at na-flush sa mga batch ng [`SpendBatchWriter`](../../src/lib/spend/batchWriter.ts) (default na 60s flush interval, 1,000-entry buffer). Natutugtog sa pamamagitan ng:
 
   | Env var                             | Default | Layunin                                      |
   | ----------------------------------- | ------- | -------------------------------------------- |
@@ -118,42 +119,29 @@ Walang makasaysayang singil speech/image na naimbento o na-backfill. Ang pagsing
 
 ## Dashboard: ang pahina ng Mga Gastos
 
-Makikita ang pahina ng **Mga Gastos** sa `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Ang pangunahing view nito ay ang tab na **Pangkalahatang-ideya ng Gastos**
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-na naglo-load ng lahat mula sa `GET /api/usage/analytics`.
+Ang** Mga gastos** nakatira ang page sa `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Ang pangunahing view nito ay ang** Pangkalahatang-ideya ng Gastos** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), na naglo-load ng lahat mula sa `GET /api/usage/analytics`.
 
-Ang ipinapakita nito:
+Ano ang ipinapakita nito:
 
-- **Mga tile ng paggastos** — tinatayang gastos para sa _Ngayong araw (1d)_, _7d_, _30d_, at sa napiling
-  saklaw. Tagapili ng saklaw: `7d`, `30d`, `90d`, `all`.
-- **Mga pangunahing sukatan** — mga request sa loob ng saklaw, mga aktibong provider, mga aktibong model, average na
-  gastos bawat request.
-- **Cost Explorer** — isang sortable/filterable na talahanayang nakapangkat ayon sa **provider**, **model**,
-  **API key**, **account**, o **service tier**, kasama ang gastos, mga request, mga token, average na
-  gastos/request, at porsiyentong bahagi ng kabuuan.
-- **Paggamit ng token** — kabuuang / input / output na mga token at ratio ng input:output.
-- **Kahusayan sa pag-route** — bilang ng fallback, rate ng fallback, at coverage ng hiniling na model.
-- **Buwanang forecast** — tinatantiya ang gastos sa katapusan ng buwan mula sa kamakailang pang-araw-araw na average.
-- **Paghahambing ng panahon** — % ng pagbabago sa pagitan ng una at ikalawang kalahati ng saklaw.
-- **Mga chart** — trend ng pang-araw-araw na gastos, bahagi ng provider (pie), mga nangungunang provider, mga nangungunang model, gastos
-  ayon sa API key, gastos ayon sa account, lingguhang pattern ng paggamit, at isang activity heatmap.
-- **Pag-export** — i-download ang kasalukuyang saklaw bilang **CSV** o **JSON** (lalabas ang mga button
-  kapag mayroon nang datos ng gastos na hindi zero).
+- **Gumastos ng mga tile** — tinantyang gastos para sa _Ngayon (1d)_, _7d_, _30d_, at sa napiling window. Tagapili ng saklaw: `7d`, `30d`, `90d`, `all`.
+- **Mga sukatan ng headline** — kahilingan sa window, aktibong provider, aktibong modelo, average na gastos sa bawat kahilingan.
+- **Gastos Explorer** — isang sortable/filterable table na nakapangkat ayon sa** provider** ,** modelo** ,**API key** ,** account** , o** antas ng serbisyo** , na may halaga, mga kahilingan, mga token, avg cost/request, at bahagi ng kabuuang %.
+- **Paggamit ng token** — kabuuang / input / output token at input:output ratio.
+- **Episyente sa pagruruta** — fallback na bilang, fallback rate, at hiniling na saklaw ng modelo.
+- **Buwanang pagtataya** — ang gastos ng buwang ito sa ngayon, kasama ang kamakailang pang-araw-araw na average para sa bawat araw na natitira sa buwan.
+- **Paghahambing ng panahon** — % pagbabago sa pagitan ng una at ikalawang kalahati ng window.
+- **Mga tsart** trend ng pang-araw-araw na gastos —, bahagi ng provider (pie), nangungunang provider, nangungunang modelo, gastos ayon sa API key, gastos ayon sa account, lingguhang pattern ng paggamit, at heatmap ng aktibidad.
+- **I-export** — i-download ang kasalukuyang window bilang**CSV** o**JSON** (lumalabas ang mga button kapag mayroong non-zero cost data).
 
-Kapag walang trapikong may presyo, nire-render ang mga row na may label na "Legacy / Libre" sa halip na `$0`,
-na sumasalamin sa modelo ng savings tracker.
+Kapag walang trapikong may presyo, ang mga hilera ay nagre-render bilang isang label na "Legacy / Libre" sa halip na `$0`, na sumasalamin sa modelo ng savings-tracker.
 
-### Mga kaugnay na subpage ng Mga Gastos
+### Mga sub-page ng Mga Kaugnay na Gastos
 
-Makikita rin sa bahagi ng Mga Gastos ang mga sumusunod (lahat ay nasa ilalim ng `/dashboard/costs/`):
+Nagho-host din ang Costs area (lahat sa ilalim `/dashboard/costs/`):
 
-- **Pagpepresyo** (`/dashboard/costs/pricing`) — tingnan at i-override ang mga presyo ng bawat model (nire-render
-  ang shared na tab ng Pagpepresyo).
-- **Badyet** (`/dashboard/costs/budget`) — magtakda ng mga limitasyon sa paggastos para sa bawat saklaw (nire-render ang shared
-  na tab ng Badyet).
-- **Pagbabahagi ng Quota** (`/dashboard/costs/quota-share`) — mga pool ng shared na quota at mga view ng burn rate.
+- **Pagpepresyo** (`/dashboard/costs/pricing`) — tingnan at i-override ang mga presyo ng bawat modelo (nagre-render ng nakabahaging tab na Pagpepresyo).
+- **Badyet** (`/dashboard/costs/budget`) itinakda ng — ang mga limitasyon sa paggastos sa bawat saklaw (ni-render ang tab na nakabahaging Badyet).
+- **Pagbabahagi ng Quota** (`/dashboard/costs/quota-share`) — shared-quota pool at burn-rate view.
 
 ---
 
@@ -167,7 +155,7 @@ Ang lahat ng ito ay nangangailangan ng pamamahala ng auth (loopback/JWT, sa pama
 | ---------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `GET`      | `/api/usage/analytics`   | Buong cost/usage analytics: buod, pang-araw-araw na trend, ni provider/model/API key/account/tier. Query: `range`, `startDate`, `endDate`, `apiKeyIds`, `presets`. |
 | `GET`      | `/api/usage/utilization` | Paggamit ng quota ng bawat provider sa paglipas ng panahon. Query: `range` (`1h`/`24h`/`7d`/`30d`), `provider`.                                                    |
-| `GET`      | `/api/usage/history`     | Mga hilera ng raw na history ng paggamit.                                                                                                                          |
+| `GET`      | `/api/usage/history`     | Mga hilera ng hilaw na kasaysayan ng paggamit.                                                                                                                     |
 | `GET`      | `/api/usage/call-logs`   | Mga log ng tawag sa bawat kahilingan (modelo, mga token, gastos, latency, status).                                                                                 |
 | `GET`      | `/api/usage/quota`       | Katayuan ng quota ng provider.                                                                                                                                     |
 | `GET`      | `/api/usage/proxy-logs`  | Mga log ng kahilingan sa proxy.                                                                                                                                    |
@@ -186,7 +174,7 @@ Ang lahat ng ito ay nangangailangan ng pamamahala ng auth (loopback/JWT, sa pama
 
 | Pamamaraan | Endpoint                | Layunin                                                                                                                                                                  |
 | ---------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET`      | `/api/pricing`          | Pinagsamang apat na layer na pagpepresyo (user, models.dev, LiteLLM, mga default). ibinabalik ng `?includeSources=1` ang `pricing` + `sourceMap`.                        |
+| `GET`      | `/api/pricing`          | Pinagsamang limang-layer na pagpepresyo (user, catalog ng provider, models.dev, LiteLLM, mga default). ibinabalik ng `?includeSources=1` ang `pricing` + `sourceMap`.    |
 | `PATCH`    | `/api/pricing`          | I-override ang pagpepresyo para sa `{ provider: { model: { input, output, cached, … } } }`.                                                                              |
 | `DELETE`   | `/api/pricing`          | Alisin ang mga override sa presyo ng user (opsyonal na saklaw ng `?provider=&model=`); Ang mga naka-sync na rate o mga built-in na default ay nananatiling mga fallback. |
 | `GET`      | `/api/pricing/defaults` | Ipakita ang mga default na rate ng fallback per-1M.                                                                                                                      |
@@ -217,7 +205,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Mga Column: pangkat, mga kahilingan, mga token in/out, gastos (USD), at % ng kabuuan. Isang malaking kabuuang linya ang naka-print sa dulo (pinigilan ng `--quiet` o `--output json`).
@@ -226,18 +214,18 @@ Mga Column: pangkat, mga kahilingan, mga token in/out, gastos (USD), at % ng kab
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Patakbuhin ang `omniroute usage agy` sa makina kung saan ka nagsa-sign in sa Antigravity CLI. Ipinapasa nito [ang ulat ng katutubong quota](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) mula sa `agy usage`. Parehong ibinabalik ng `--json` at `--output json` ang katutubong tugon JSON. Ang ulat ay kabilang sa account na naka-sign in sa lokal na CLI na iyon. Para sa mga biniling balanse sa credit, buksan ang native [`/credits` panel](https://antigravity.google/docs/cli/commands/credits/). Ang paggamit ng credit ay opt-in. I-enable [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) sa mga setting Antigravity CLI para sa isang karapat-dapat na personal na account na gumastos ng mga credit pagkatapos maubos ang quota ng iyong plano.
@@ -250,7 +238,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` nagbabasa ng `GET /api/pricing/defaults`. Upang i-edit ang mga presyo ng indibidwal na modelo sa halip, gamitin ang** Pagpepresyo** pahina ng dashboard o `PATCH /api/pricing`.

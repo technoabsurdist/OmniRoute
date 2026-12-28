@@ -12,22 +12,22 @@ Gwida kompluta għall-konfigurazzjoni tal-fornituri, il-ħolqien ta’ kombinazz
 
 ## Werrej
 
-- [Prezzijiet f'Ħarsa Ġenerali](#-pricing-at-a-glance)
+- [Ipprezzar f'daqqa t'għajn](#-pricing-at-a-glance)
 - [Każijiet ta' Użu](#-use-cases)
-- [Setup tal-Provider](#-provider-setup)
-- [Integrazzjoni tal-CLI](#-cli-integration)
-- [Tqegħid (Deployment)](#-deployment)
+- [Setup tal-Fornitur](#-provider-setup)
+- [CLI Integrazzjoni](#-cli-integration)
+- [Skjerament](#-deployment)
 - [Mudelli Disponibbli](#-available-models)
 - [Karatteristiċi Avvanzati](#-advanced-features)
-- [Routing Awtomatiku (Zero-config)](#-auto-routing-zero-config)
-- [Integrazzjoni MCP & A2A](#-mcp--a2a-integration)
-- [Sistema ta' Ħiliet (Skills)](#-skills-system)
-- [Sistema ta' Memorja](#-memory-system)
+- [Awto-Routing (Zero-config)](#-auto-routing-zero-config)
+- [MCP & A2A Integrazzjoni](#-mcp--a2a-integration)
+- [Sistema ta' Ħiliet](#-skills-system)
+- [Sistema tal-Memorja](#-memory-system)
 - [Webhooks](#-webhooks)
-- [Aġenti Cloud](#-cloud-agents)
-- [Ġestjoni Programmattika](#-programmatic-management)
-- [CLI Intern](#-internal-cli)
-- [Applikazzjoni Desktop (Electron)](#-desktop-application-electron)
+- [Aġenti tas-Cloud](#️-cloud-agents)
+- [Ġestjoni Programmatika](#️-programmatic-management)
+- [CLI interna](#-internal-cli)
+- [Applikazzjoni tad-Desktop (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -752,7 +752,7 @@ Dawn iċ-ċwievet imorru `providerSpecificData` ta' konnessjoni (per eżempju pe
 
 - `toolNameMaxLength` (numru sħiħ, 1–1024) — għal konnessjonijiet kompatibbli mal-format taċ-chat OpenAI li l-gateway tagħhom jirrifjuta ismijiet twal ta' għodda. Ismijiet itwal jintbagħtu bħala psewdonimi qosra u restawrati fit-tweġiba. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go u Muse Code diġà psewdonimu ismijiet ta 'aktar minn 64 karattru mingħajr ebda setting. Valur ta' konnessjoni jissostitwixxi l-inadempjenza ta' Azure OpenAI / Azure AI Foundry (konnessjoni Azure wara gateway aktar strett) u jistabbilixxi l-limitu għal node kompatibbli apposta; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go u Muse Code iżommu l-limitu tar-reġistru tagħhom u jinjorawh.
 - `quotaEndpoint` — l-endpoint quota/credits tal-gateway, aqra għall-istrixxa tal-kwota tad-dashboard u rotta konxja mill-kwota. Jaħdem kemm fuq konnessjonijiet kompatibbli mal-OpenAI kif ukoll mal-Antropiku; il-forma sħiħa hija dokumentata `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: issettjaha għal `"openai-format"` biex iżżomm il-markers `cache_control` tal-klijenti f'talbiet tal-format OpenAI, għal upstreams li jaċċettawhom bħal LiteLLM jew proxys kompatibbli mal-Antropiku. Huwa mitfi awtomatikament. Konnessjonijiet kompatibbli mal-OpenAI għandhom ukoll fid-dashboard, kif** Passthrough tal-kontroll tal-cache** fid-djalogi tal-konnessjoni Żid u Editja. Dik l-għażla mhix biżżejjed waħedha. Bil** Kontroll tal-Cache tal-Klijent** fuq awtomatiku (l-default), il-markaturi jinżammu biss għal talbiet Claude Code, u biss meta l-konnessjoni tistabbilixxi wkoll `cache.supportsPromptCaching` għal `true`, bħal fl-eżempju hawn taħt. Biex iżżommhom għal kull klijent, agħżel** Dejjem Ippreserva** minflok. `PUT` jissostitwixxi l-oġġett `cache` kollu, għalhekk ibgħat iż-żewġ ċwievet.
+- `cache.cacheControlPassthrough`: issettjaha għal `"openai-format"` biex iżżomm il-markers `cache_control` tal-klijenti f'talbiet tal-format OpenAI, għal upstreams li jaċċettawhom bħal LiteLLM jew proxys kompatibbli mal-Antropiku. Huwa mitfi awtomatikament. Konnessjonijiet kompatibbli ma 'OpenAI għandhom ukoll fid-dashboard, kif** Passthrough tal-kontroll tal-cache** fid-djalogi tal-konnessjoni Żid u Editja. Dik l-għażla mhix biżżejjed waħedha. Bil** Kontroll tal-Cache tal-Klijent** fuq awtomatiku (l-default), il-markaturi jinżammu biss għal talbiet Claude Code, u biss meta l-konnessjoni tistabbilixxi wkoll `cache.supportsPromptCaching` għal `true`, bħal fl-eżempju hawn taħt. Biex iżżommhom għal kull klijent, ħalli l-passthrough fuq u ssettja** Kontroll tal-Cache tal-Klijent** biex** Dejjem Ippreserva** . `PUT` jissostitwixxi l-oġġett `cache` kollu, għalhekk ibgħat iż-żewġ ċwievet.
 
 ```json
 {
@@ -951,7 +951,7 @@ Hawn huma mudelli ta' eżempju għall-kombinazzjoni ta' fornituri multipli u r-r
 
 Ideali għall-aġenti tal-kodifikazzjoni (OpenCode, Claude Code, Cursor, Cline). Rotot inizjalment għal mudelli ta 'raġunament tal-fruntiera, li jaqgħu lura għal mudelli ta' kodifikazzjoni veloċi dwar l-eżawriment tal-kwota jew żbalji.
 
-- **Daxxbord** : Combos → New Combo → Isem: `agent-coding` → Strateġija: `Priority`
+- **Dashboard** : Combos → New Combo → Isem: `agent-coding` → Strateġija: `Priority`
 - **Mudelli** :
   1. `claude/claude-sonnet-4-6` (Aġent ta' kodifikazzjoni primarju)
   2. `openai/gpt-4o` (Backback sekondarju ta' kapaċità għolja)
@@ -1083,7 +1083,7 @@ Il-paġna tas-settings hija organizzata fi** 7 tabs** għal navigazzjoni faċli:
 | **AI**         | Baġit tal-ħsieb (passthrough / auto-strip / custom / — adattivi ara [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), sistema globali fil-pront, stats tal-cache fil-pront                       |
 | **Sigurtà**    | Login/Password settings, IP Access Control, API auth for `/models`, Provider Blocking, pront-injection guard                                                                                 |
 | **Rotot**      | Strateġija ta’ rotta globali (Imla l-Ewwel / Round Robin / P2C / Random / L-Inqas Użat / Ottimizzata tal-Ispejjeż), psewdonimi tal-mudelli tal-wildcard, ktajjen ta’ riżerva, defaults combo |
-| **Reżiljenza** | Kju talba, cooldown tal-konnessjoni, konfigurazzjoni tal-interruttur tal-fornitur, u mġiba ta 'stennija għat-tkessiħ                                                                         |
+| **Reżiljenza** | Kju talba, cooldown tal-konnessjoni, konfigurazzjoni tal-interruttur tal-fornitur, u mġiba ta’ stennija għat-tkessiħ                                                                         |
 | **Avvanzat**   | Konfigurazzjoni tal-prokura globali (HTTP/SOCKS5), overrides tal-prokura għal kull fornitur                                                                                                  |
 
 Ġenerali m'għadux jidduplika noti tal-qtugħ u l-cache tal-qari biss. Is-settings taż-żamma u l-ottimizzazzjoni tad-database huma persistenti permezz ta `/api/settings/database`; l-ikklerjar manwali tal-cache juża `DELETE /api/cache`. Il-limiti tar-ringieli tar-rikjesti u tal-prokura huma kkontrollati minn `CALL_LOGS_TABLE_MAX_ROWS` u `PROXY_LOGS_TABLE_MAX_ROWS`.
@@ -1126,10 +1126,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` hija r-rotta indiġena ta' Deepgram u teħtieġ ċavetta Deepgram API. Jekk OpenRouter biss huwa kkonfigurat, uża `openrouter/deepgram/nova-3`.
+Il-prefiss jagħżel il-fornitur. Meta dak il-fornitur ma jkollux ċavetta, it-talba tmur għand l-ewwel fornitur konness li jelenka l-istess mudell, għalhekk `deepgram/nova-3` jgħaddi minn OpenRouter jekk OpenRouter biss ikollu ċavetta.
 
 **Diskors għal Test (traskrizzjoni)** fornituri:
 
@@ -1179,7 +1179,7 @@ Defaults globali tal-combo jistgħu jiġu stabbiliti** Dashboard → Settings �
 
 L-ottimizzazzjonijiet tal-combo ta' latenza żero huma opt-in. Ħalli** Ottimizzazzjonijiet ta' latenza żero** diżattivati biex jipprevjenu dawn il-karatteristiċi ta 'latency milli jġegħlu l-miri fallback, jaqbżu miri bbażati fuq l-istorja TTFT, jew jikkompressaw talbiet fallback; li tippermetti li tippermetti hedging konfigurat, skips TTFT previttivi, u kompressjoni ta 'riżerva proattiva biex jinnegozjaw fedeltà routing/request għal latency ta' denb aktar baxx.
 
-Itfi** Raġunar token buffer** meta l-fornituri upstream jeħtieġu limiti stretti `max_tokens` / `maxOutputTokens`. Meta jkun attivat, ir-routing kombinat iżid biss headroom ta' mudell ta' raġunament għal mudelli b'limitu tal-output magħruf u jħalli l-limitu tat-token tal-klijent mhux mibdul meta l-valur buffered sikur jaqbeż dak il-limitu. Jekk il-limitu tal-klijent ikun diġà 'l fuq minn limitu magħruf, OmniRoute jorbotha għal dak il-limitu qabel ma tibgħat it-talba upstream.
+Itfi** Raġunar token buffer** meta l-fornituri upstream jeħtieġu limiti stretti `max_tokens` / `maxOutputTokens`. Meta jkun attivat, ir-routing kombinat iżid biss headroom ta' mudell ta' raġunament għal mudelli b'limitu tal-output magħruf u jħalli l-limitu tat-token tal-klijent mhux mibdul meta l-valur buffered sikur jaqbeż dak il-limitu. Jekk il-limitu tal-klijent huwa diġà 'l fuq minn limitu magħruf, OmniRoute jorbotha għal dak il-limitu qabel ma tibgħat it-talba upstream.
 
 ---
 
@@ -1192,7 +1192,7 @@ Aċċess permezz** Dashboard → Health** . Ħarsa ġenerali tas-saħħa tas-sis
 | **Status tas-Sistema**      | Uptime, verżjoni, użu tal-memorja, direttorju tad-dejta                |
 | **Saħħa tal-Fornitur**      | Stat ta 'runtime ta' circuit breaker tal-fornitur globali              |
 | **Limiti tar-Rata**         | Cooldowns tal-konnessjoni attiva għal kull kont bil-ħin li jifdal      |
-| **Lockouts Attivi**         | Lockouts attivi u esklużjonijiet temporanji skond il-mudell            |
+| **Lockouts Attivi**         | Lockouts attivi skont il-mudell u esklużjonijiet temporanji            |
 | **Cache tal-Firem**         | Statstiċi tal-cache tad-deduplikazzjoni (ċwievet attivi, rata tal-hit) |
 | **Telemetrija tal-Latenza** | p50/p95/p99 latency aggregation għal kull fornitur                     |
 
@@ -1231,19 +1231,19 @@ L-awto-router huwa deskritt bis-sħiħ [AUTO-COMBO.md](../routing/AUTO-COMBO.md)
 
 ---
 
-## 🔌 Integrazzjoni MCP & A2A
+## 🔌 MCP & A2A Integrazzjoni
 
-L-Omniroute huwa kemm **server MCP** (Protokoll tal-Kuntest tal-Mudell) kif ukoll **server A2A** (Agent-to-Agent JSON-RPC 2.0). Kwalunkwe IDE jew provditur tal-aġenti kompatibbli mal-MCP jista’ sejjaħ għall-għodod tal-Omniroute direttament — l-ebda wrapper addizzjonali meħtieġ.
+OmniRoute hija t-tnejn an** server MCP** (Protokoll tal-Kuntest Mudell) u an** server A2A** (JSON-RPC 2.0 minn aġent għal aġent). Kwalunkwe IDE jew aġent ospitanti kompatibbli mal-MCP jistgħu jsejħu OmniRoute tools direttament — l-ebda tgeżwir żejjed meħtieġ.
 
-### Trasporti MCP
+### MCP trasport
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Streamable HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (għal plugins tal-IDE li jippreferixxu l-stdio)
+- **Streamable HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (għal plugins IDE li jippreferu stdio)
 
-### Konnetti Claude Desktop
+### Qabbad Claude Desktop
 
-Editja `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) jew l-ekwivalenti fuq Windows/Linux:
+Editja `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) jew l - ekwivalenti fuq Windows/Linux:
 
 ```json
 {
@@ -1256,13 +1256,13 @@ Editja `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
 }
 ```
 
-### Konnetti Cursor / Continue / VS Code MCP
+### Qabbad Cursor / Kompli / VS Kodiċi MCP
 
-Ipprovdilhom l-URL SSE `http://localhost:20128/api/mcp/sse` u API key ġenerata f’**Dashboard → API Keys**.
+Uża l- SSE URL `http://localhost:20128/api/mcp/sse` u ċavetta Bearer API ġenerata fi** Dashboard → API Keys** .
 
 ### Ambiti
 
-L-MCP bħalissa jiddefinixxi 32 ambitu magħruf. Kull Bearer key jista’ jiġi limitat għal ambitti speċifiċi — ara [MCP-SERVER.md](../frameworks/MCP-SERVER.md) għall-inventarju awtorevoli tal-ambiti u l-għodod, u [A2A-SERVER.md](../frameworks/A2A-SERVER.md) għas-skema JSON-RPC.
+MCP jiddefinixxi ambiti msemmija. Kull ċavetta Bearer tista' tkun limitata għal ambiti speċifiċi — ara [MCP-SERVER.md](../frameworks/MCP-SERVER.md) għall-ambitu awtorevoli u l-inventarju tal-għodda u [A2A-SERVER.md](../frameworks/A2A-SERVER.md) għall-iskema JSON-RPC.
 
 ---
 

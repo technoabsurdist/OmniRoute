@@ -4,16 +4,16 @@
 
 ---
 
-> **Tóm tắt**: OmniRoute sử dụng **SQLite với cơ chế ghi nhật ký WAL** làm kho lưu trữ chính, cùng mã hóa **AES-256-GCM** cho dữ liệu nhạy cảm khi lưu trữ. Hướng dẫn này đề cập đến lược đồ, quá trình di chuyển, sao lưu/khôi phục và các quy trình vận hành.
+> **TL;DR** : OmniRoute sử dụng**SQLite với ghi nhật ký WAL** là cửa hàng chính của nó, với**AES-256-GCM** mã hóa ở phần còn lại cho các trường nhạy cảm. Hướng dẫn này bao gồm lược đồ, di chuyển, backup/recovery và sổ tay hoạt động.
 
 **Nguồn:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 bảng cơ sở)
-- `src/lib/db/migrationRunner.ts` — các bản di chuyển được quản lý theo phiên bản
-- `src/lib/db/migrations/` — 167 tệp SQL được quản lý theo phiên bản
-- `src/lib/db/encryption.ts` — các hàm hỗ trợ mã hóa
-- `src/lib/db/backup.ts` — xuất/nhập bản sao lưu
-- `src/lib/db/healthCheck.ts` — chẩn đoán tình trạng hoạt động
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (bảng cơ sở)
+- di chuyển theo phiên bản `src/lib/db/migrationRunner.ts` —
+- tập tin SQL được phiên bản `src/lib/db/migrations/` —
+- người trợ giúp mã hóa `src/lib/db/encryption.ts` —
+- `src/lib/db/backup.ts` — sao lưu export/import
+- chẩn đoán sức khỏe `src/lib/db/healthCheck.ts` —
 
 ---
 
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## Kiến trúc mô-đun miền
 
-Cơ sở dữ liệu của OmniRoute có **110 mô-đun TypeScript cấp cao nhất** trong `src/lib/db/`. Mỗi mô-đun miền:
+Mã cơ sở dữ liệu của OmniRoute nằm trong các mô-đun TypeScript cấp cao nhất trong `src/lib/db/`. Mỗi mô-đun miền:
 
 - Sở hữu một hoặc nhiều bảng cụ thể
-- Xuất các hàm CRUD có kiểu dữ liệu
-- Không bao giờ truy cập các bảng của mô-đun khác
+- Xuất các hàm CRUD đã gõ
+- Không bao giờ chạm vào bảng của mô-đun khác
 - Sử dụng `getDbInstance()` từ `core.ts` để truy cập DB
 
-### 110 mô-đun DB cấp cao nhất
+### Mô-đun DB cấp cao nhất
 
-OmniRoute có **110 tệp TypeScript cấp cao nhất** trong `src/lib/db/`. Dưới đây là một số mô-đun cốt lõi tiêu biểu; hãy xem danh sách thư mục để biết danh sách đầy đủ:
+Dưới đây là mẫu của các mô-đun cốt lõi; xem thư mục `src/lib/db/` để biết danh sách đầy đủ:
 
-| Mô-đun                  | Bảng                                                           | Trách nhiệm                                                                  |
-| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Đăng ký nhà cung cấp bằng OAuth/khóa API và quản lý thông tin xác thực       |
-| `models.ts`             | `key_value` (dữ liệu mô hình)                                  | Định nghĩa mô hình, khả năng, giá cả                                         |
-| `combos.ts`             | `combos`                                                       | Cấu hình định tuyến combo và thứ tự                                          |
-| `apiKeys.ts`            | `api_keys`                                                     | Vòng đời khóa API, phạm vi quyền, theo dõi hạn ngạch                         |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Cấu hình hệ thống và kho KV dùng chung                                       |
-| `backup.ts`             | —                                                              | Các thao tác xuất/nhập bản sao lưu                                           |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Cấu hình proxy và quy tắc định tuyến                                         |
-| `prompts.ts`            | `prompt_templates`                                             | Mẫu prompt có thể tái sử dụng, quản lý phiên bản                             |
-| `webhooks.ts`           | `webhooks`                                                     | Đăng ký webhook hướng sự kiện và nhật ký                                     |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Ghi nhật ký kiểm tra theo từng yêu cầu (tùy chọn, khối lượng lớn)            |
-| `domainState.ts`        | `domain_*` (5 bảng)                                            | Ngân sách miền, bộ ngắt mạch, khóa truy cập, chuỗi dự phòng, lịch sử chi phí |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Các khóa API trong danh sách cho phép dành cho MCP/A2A                       |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Lịch sử sử dụng hạn ngạch                                                    |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Ánh xạ mô hình tới combo mặc định                                            |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Trạng thái bền vững dành riêng cho CLI                                       |
-| `encryption.ts`         | —                                                              | Các hàm hỗ trợ mã hóa/giải mã trường                                         |
-| `readCache.ts`          | —                                                              | Bộ nhớ đệm trong bộ nhớ dành cho các thao tác đọc nhiều                      |
-| `secrets.ts`            | `key_value` (các mục được mã hóa)                              | Lưu trữ bí mật được mã hóa                                                   |
-| `stateReset.ts`         | —                                                              | Xóa/đặt lại trạng thái DB để kiểm thử                                        |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Ngữ cảnh phiên để chuyển giao tác nhân                                       |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Theo dõi mức sử dụng                                                         |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Cấu hình nén                                                                 |
+| mô-đun                  | Bàn                                                            | Trách nhiệm                                                      |
+| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | đăng ký và thông tin xác thực của nhà cung cấp khóa OAuth/API    |
+| `models.ts`             | `key_value` (dữ liệu mô hình)                                  | Định nghĩa mô hình, khả năng, giá cả                             |
+| `combos.ts`             | `combos`                                                       | Combo cấu hình định tuyến và đặt hàng                            |
+| `apiKeys.ts`            | `api_keys`                                                     | vòng đời khóa API, phạm vi, theo dõi hạn ngạch                   |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Cấu hình hệ thống và cửa hàng KV chia sẻ                         |
+| `backup.ts`             | —                                                              | Sao lưu hoạt động export/import                                  |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Cấu hình proxy và quy tắc định tuyến                             |
+| `prompts.ts`            | `prompt_templates`                                             | Các mẫu nhắc nhở, phiên bản có thể tái sử dụng                   |
+| `webhooks.ts`           | `webhooks`                                                     | Đăng ký và nhật ký webhook theo sự kiện                          |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Ghi nhật ký kiểm tra theo yêu cầu (tùy chọn, khối lượng lớn)     |
+| `domainState.ts`        | `domain_*`                                                     | Ngân sách miền, ngắt mạch, khóa, chuỗi dự phòng, lịch sử chi phí |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Khóa API được đưa vào danh sách trắng cho MCP/A2A                |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Việc sử dụng hạn ngạch trước đây                                 |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Ánh xạ các mô hình thành mặc định kết hợp                        |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Trạng thái liên tục dành riêng cho CLI                           |
+| `encryption.ts`         | —                                                              | Người trợ giúp cho các trường encrypting/decrypting              |
+| `readCache.ts`          | —                                                              | Bộ nhớ đệm trong bộ nhớ dành cho các hoạt động đọc nhiều         |
+| `secrets.ts`            | `key_value` (mục được mã hóa)                                  | Lưu trữ bí mật được mã hóa                                       |
+| `stateReset.ts`         | —                                                              | trạng thái Wipe/reset DB để thử nghiệm                           |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Bối cảnh phiên để chuyển giao tổng đài viên                      |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Theo dõi sử dụng                                                 |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Cấu hình nén                                                     |
 
 ### Ranh giới mô-đun
 
-Một quy tắc kiến trúc cốt lõi: **các mô-đun không truy cập trực tiếp vào bảng của nhau**. Để làm việc với dữ liệu của mô-đun khác, hãy nhập hàm từ mô-đun đó.
+Một quy tắc kiến trúc cốt lõi:** các mô-đun không truy cập trực tiếp vào các bảng của nhau** . Để làm việc với dữ liệu của mô-đun khác, hãy nhập hàm từ mô-đun đó.
 
 ```ts
-// ❌ SAI: SQL trực tiếp từ một mô-đun khác
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ ĐÚNG: sử dụng hàm của mô-đun providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Quy tắc này được thực thi thông qua quá trình đánh giá mã — không có cơ chế kiểm tra tĩnh, nhưng các vi phạm sẽ bị đánh dấu.
+Quy tắc này được thực thi bằng cách xem xét mã — không có kiểm tra tĩnh nhưng vi phạm sẽ bị gắn cờ.
 
 ---
 
-## Lược đồ cơ sở (17 bảng)
+## Lược đồ cơ sở
 
-`core.ts` định nghĩa 17 bảng cơ sở trong `SCHEMA_SQL`. Các bảng này được tạo bởi migration `001_initial_schema.sql` và cấu thành lược đồ cốt lõi.
+`core.ts` xác định các bảng cơ sở trong `SCHEMA_SQL` và tạo chúng khi mở cơ sở dữ liệu, trước khi quá trình di chuyển chạy. Do đó, việc di chuyển `001_initial_schema.sql` được ghi lại là đã áp dụng.
 
-### Các bảng cốt lõi (được tạo trong migration ban đầu)
+### Bảng lõi
 
-| Bảng                       | Mục đích                                    | Các cột chính                                                           |
-| -------------------------- | ------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Thông tin xác thực nhà cung cấp (đã mã hóa) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Thông tin định tuyến nút của nhà cung cấp   | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Kho lưu trữ KV dùng chung                   | `namespace`, `key`, `value`                                             |
-| `combos`                   | Định nghĩa tổ hợp định tuyến                | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Khóa API cho gateway                        | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Siêu dữ liệu cơ sở dữ liệu                  | `key`, `value`                                                          |
-| `usage_history`            | Bản ghi mức sử dụng của yêu cầu             | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Payload yêu cầu và phản hồi                 | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Nhật ký yêu cầu proxy                       | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Chuỗi ánh xạ mô hình đến nhà cung cấp       | `model`, `chain`                                                        |
-| `domain_budgets`           | Ngân sách chi tiêu theo từng miền           | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Lịch sử đặt lại ngân sách                   | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Theo dõi chi phí theo từng miền             | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Trạng thái giới hạn tốc độ của miền         | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Trạng thái bộ ngắt mạch theo từng miền      | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Bộ nhớ đệm phản hồi LLM                     | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Ảnh chụp hạn ngạch lịch sử                  | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Bàn                        | Mục đích                                          | Cột chính                                                               |
+| -------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Thông tin xác thực của nhà cung cấp (được mã hóa) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Thông tin định tuyến nút nhà cung cấp             | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Cửa hàng KV tổng hợp                              | `namespace`, `key`, `value`                                             |
+| `combos`                   | Định nghĩa kết hợp định tuyến                     | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | phím API cho cổng                                 | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Siêu dữ liệu cơ sở dữ liệu                        | `key`, `value`                                                          |
+| `usage_history`            | Yêu cầu hồ sơ sử dụng                             | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Yêu cầu tải trọng và phản hồi                     | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Nhật ký yêu cầu proxy                             | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Chuỗi từ mô hình đến nhà cung cấp                 | `model`, `chain`                                                        |
+| `domain_budgets`           | Ngân sách chi tiêu cho mỗi tên miền               | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Lịch sử đặt lại ngân sách                         | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Theo dõi chi phí trên mỗi tên miền                | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Trạng thái giới hạn tỷ lệ tên miền                | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Trạng thái ngắt mạch trên mỗi miền                | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | bộ đệm phản hồi LLM                               | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Ảnh chụp nhanh hạn ngạch lịch sử                  | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | mẫu khóa API                                      | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Các bảng bổ sung (được thêm bởi các migration sau)
+### Các bảng bổ sung (được thêm vào bởi các lần di chuyển sau này)
 
-Các migration tiếp theo bổ sung những bảng như:
+Các lần di chuyển tiếp theo sẽ thêm các bảng như:
 
-- `cli_tool_state` (migration 011) — trạng thái công cụ CLI
-- Các bảng `mcp_*` — kiểm tra máy chủ MCP
-- Các bảng `a2a_*` — trạng thái tác vụ A2A
-- Các bảng `usage_*` — theo dõi mức sử dụng
-- Các bảng `plugin_*` — hệ thống plugin
-- `skill_executions` — lịch sử thực thi kỹ năng
-- Các bảng `memory_*` — hệ thống bộ nhớ
-- Các bảng `compression_*` — hệ thống nén
-- Các bảng `webhook_*` — nhật ký phân phối webhook
-- Các bảng `acp_*` — Agent Client Protocol
-- Các bảng `oneproxy_*` — chợ 1proxy
-- `proxy_assignments` — liên kết phạm vi proxy
-- `detailed_call_artifacts` — siêu dữ liệu artifact của nhật ký lệnh gọi
-- `quota_alert_history` — lịch sử kiểm tra cảnh báo hạn ngạch
-- `command_code_auth_sessions` — các phiên OAuth của Command Code
+- `cli_tool_state` (di chuyển 011) trạng thái công cụ CLI —
+- bảng `mcp_*` kiểm tra máy chủ — MCP
+- bảng `a2a_*` — A2A trạng thái nhiệm vụ
+- bảng `usage_*` theo dõi việc sử dụng —
+- bảng `plugin_*` hệ thống plugin —
+- lịch sử thực hiện kỹ năng `skill_executions` —
+- bảng `memory_*` hệ thống bộ nhớ —
+- bảng `compression_*` hệ thống nén —
+- bảng `webhook_*` ký phân phối webhook —
+- bảng `acp_*` Giao thức máy khách đại lý —
+- bảng `oneproxy_*` — 1proxy thị trường
+- ràng buộc phạm vi proxy `proxy_assignments` —
+- siêu dữ liệu tạo phẩm nhật ký cuộc gọi `detailed_call_artifacts` —
+- kiểm tra cảnh báo hạn ngạch `quota_alert_history` —
+- `command_code_auth_sessions` — Mã lệnh OAuth phiên
 
-Danh sách đầy đủ gồm hơn 30 bảng nằm trong `src/lib/db/migrations/`.
+Danh sách đầy đủ các bảng có trong `src/lib/db/migrations/`.
 
 ---
 
@@ -577,18 +578,18 @@ Nếu lệnh trả về bất kỳ nội dung nào khác `ok`, hãy **ngừng s�
 
 ---
 
-## Khôi phục sau thảm họa
+## Khắc phục thảm họa
 
 ### Tình huống 1: Mất tệp WAL
 
-Tệp `-wal` bị thiếu nhưng `-shm` và DB chính vẫn còn nguyên vẹn:
+Tệp `-wal` bị thiếu nhưng `-shm` và DB chính vẫn còn nguyên:
 
 ```bash
-# Tự động khôi phục trong lần mở tiếp theo
+# Recovers automatically on next open
 omniroute
 ```
 
-Nếu SQLite không thể tự động khôi phục:
+Nếu SQLite không thể tự động phục hồi:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -601,24 +602,23 @@ mv recovered.db ~/.omniroute/storage.sqlite
 Khôi phục từ bản sao lưu:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` chỉ tải xuống một kho lưu trữ `.tar.gz` đầy đủ từ máy chủ đang chạy
-(`GET /api/db-backups/exportAll`, yêu cầu thông tin xác thực của người vận hành); lệnh này không khôi phục bất kỳ dữ liệu nào.
+`omniroute sync pull [outPath]` chỉ tải xuống kho lưu trữ `.tar.gz` đầy đủ từ một máy chủ đang chạy (`GET /api/db-backups/exportAll`, yêu cầu thông tin xác thực của nhà điều hành); nó không khôi phục lại bất cứ điều gì.
 
 ### Tình huống 3: Mất khóa mã hóa
 
-**Không thể khôi phục** nếu không có khóa. Các trường đã mã hóa sẽ không thể đọc được. Hãy thêm lại tất cả nhà cung cấp theo cách thủ công bằng thông tin xác thực mới.
+**Không thể phục hồi được** không có chìa khóa. Các trường được mã hóa không thể đọc được. Thêm lại tất cả các nhà cung cấp theo cách thủ công với thông tin xác thực mới.
 
-> **Biện pháp giảm thiểu**: Luôn sao lưu riêng khóa mã hóa, lý tưởng nhất là trong trình quản lý mật khẩu hoặc KMS.
+> **Giảm nhẹ** : Luôn sao lưu khóa mã hóa riêng biệt, tốt nhất là trong trình quản lý mật khẩu hoặc KMS.
 
-### Tình huống 4: Đĩa đầy
+### Kịch bản 4: Đĩa đầy
 
-SQLite sẽ trả về lỗi `SQLITE_FULL`. Hãy giải phóng dung lượng đĩa, sau đó:
+SQLite sẽ trả về lỗi `SQLITE_FULL`. Dung lượng đĩa trống sau đó:
 
 ```bash
-# Tạo checkpoint cho WAL để giải phóng dung lượng
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,7 +722,7 @@ Bản di chuyển được chạy trong một giao dịch, vì vậy lẽ ra nó
 
 ## Xem thêm
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — các bảng dữ liệu sử dụng
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — giám sát tình trạng hoạt động
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — quy trình phát hành
-- Mã nguồn: `src/lib/db/` (hơn 80 tệp, khoảng 25 nghìn dòng mã)
+- bảng sử dụng [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) —
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — theo dõi sức khỏe
+- luồng phát hành [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) —
+- Nguồn: `src/lib/db/`

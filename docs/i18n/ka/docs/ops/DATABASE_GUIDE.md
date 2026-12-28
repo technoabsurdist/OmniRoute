@@ -4,16 +4,16 @@
 
 ---
 
-> **მოკლედ**: OmniRoute ძირითად საცავად იყენებს **SQLite-ს WAL ჟურნალირებით**, ხოლო მგრძნობიარე ველების უმოქმედო მდგომარეობაში დაშიფვრისთვის — **AES-256-GCM**-ს. ეს სახელმძღვანელო მოიცავს სქემას, მიგრაციებს, სარეზერვო კოპირებას/აღდგენასა და საოპერაციო ინსტრუქციებს.
+> **TL;DR** : OmniRoute იყენებს**SQLite ერთად WAL journaling** როგორც მისი ძირითადი მაღაზია, თან**AES-256-GCM** დაშიფვრა დასვენების მდგომარეობაში მგრძნობიარე ველებისთვის. ეს სახელმძღვანელო მოიცავს სქემას, მიგრაციას, backup/recovery და ოპერაციულ წიგნებს.
 
 **წყაროები:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 საბაზისო ცხრილი)
-- `src/lib/db/migrationRunner.ts` — ვერსირებული მიგრაციები
-- `src/lib/db/migrations/` — 167 ვერსირებული SQL ფაილი
-- `src/lib/db/encryption.ts` — დაშიფვრის დამხმარე ფუნქციები
-- `src/lib/db/backup.ts` — სარეზერვო ასლის ექსპორტი/იმპორტი
-- `src/lib/db/healthCheck.ts` — მდგომარეობის დიაგნოსტიკა
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (საბაზისო ცხრილები)
+- `src/lib/db/migrationRunner.ts` — ვერსიით მიგრაციები
+- `src/lib/db/migrations/` — ვერსიით SQL ფაილები
+- `src/lib/db/encryption.ts` — დაშიფვრის დამხმარეები
+- `src/lib/db/backup.ts` — სარეზერვო export/import
+- `src/lib/db/healthCheck.ts` — ჯანმრთელობის დიაგნოსტიკა
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## დომენური მოდულების არქიტექტურა
+## დომენის მოდულის არქიტექტურა
 
-OmniRoute-ის მონაცემთა ბაზას `src/lib/db/`-ში აქვს **110 უმაღლესი დონის TypeScript მოდული**. თითოეული დომენური მოდული:
+OmniRoute ს მონაცემთა ბაზის კოდი ცხოვრობს `src/lib/db/` ში უმაღლესი დონის TypeScript მოდულებში. თითოეული დომენის მოდული:
 
-- მართავს ერთ ან რამდენიმე კონკრეტულ ცხრილს
-- ექსპორტს უკეთებს ტიპიზებულ CRUD ფუნქციებს
-- არასოდეს ეხება სხვა მოდულის ცხრილებს
-- მონაცემთა ბაზაზე წვდომისთვის იყენებს `core.ts`-ის `getDbInstance()`-ს
+- ფლობს ერთ ან მეტ კონკრეტულ ცხრილს
+- ექსპორტს აკრეფილი CRUD ფუნქციები
+- არასოდეს შეეხოთ სხვა მოდულის ცხრილებს
+- იყენებს `getDbInstance()` დან `core.ts` დან DB ზე წვდომისთვის
 
-### მონაცემთა ბაზის 110 უმაღლესი დონის მოდული
+### უმაღლესი დონის DB მოდულები
 
-OmniRoute-ს `src/lib/db/`-ში აქვს **110 უმაღლესი დონის TypeScript ფაილი**. ქვემოთ მოცემულია ძირითადი მოდულების ნაწილი; სრული სიისთვის იხილეთ დირექტორიის ჩამონათვალი:
+ქვემოთ მოცემულია ძირითადი მოდულების ნიმუში; იხილეთ `src/lib/db/` დირექტორია სრული სიისთვის:
 
-| მოდული                  | ცხრილები                                                       | პასუხისმგებლობა                                                                             |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | პროვაიდერების რეგისტრაცია და ავტორიზაციის მონაცემები OAuth/API გასაღებით                    |
-| `models.ts`             | `key_value` (მოდელის მონაცემები)                               | მოდელების განსაზღვრებები, შესაძლებლობები და ფასები                                          |
-| `combos.ts`             | `combos`                                                       | კომბინირებული მარშრუტიზაციის კონფიგურაციები და თანმიმდევრობა                                |
-| `apiKeys.ts`            | `api_keys`                                                     | API გასაღებების სასიცოცხლო ციკლი, წვდომის სფეროები და კვოტების აღრიცხვა                     |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | სისტემის კონფიგურაცია და საზიარო KV საცავი                                                  |
-| `backup.ts`             | —                                                              | სარეზერვო ასლის ექსპორტისა და იმპორტის ოპერაციები                                           |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | პროქსის კონფიგურაციები და მარშრუტიზაციის წესები                                             |
-| `prompts.ts`            | `prompt_templates`                                             | მრავალჯერადი გამოყენების მოთხოვნის შაბლონები და ვერსიების მართვა                            |
-| `webhooks.ts`           | `webhooks`                                                     | მოვლენებზე დაფუძნებული webhook-ის გამოწერები და ჟურნალები                                   |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | თითოეული მოთხოვნის აუდიტის ჟურნალირება (არასავალდებულო, დიდი მოცულობა)                      |
-| `domainState.ts`        | `domain_*` (5 ცხრილი)                                          | დომენის ბიუჯეტები, წრედის ამომრთველები, ბლოკირებები, სათადარიგო ჯაჭვები და ხარჯების ისტორია |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A-სთვის ნებადართული API გასაღებები                                                    |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | კვოტის გამოყენების ისტორიული მონაცემები                                                     |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | მოდელების ნაგულისხმევ კომბინაციებთან დაკავშირება                                            |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-სთვის სპეციფიკური მუდმივი მდგომარეობა                                                   |
-| `encryption.ts`         | —                                                              | ველების დაშიფვრისა და გაშიფვრის დამხმარე ფუნქციები                                          |
-| `readCache.ts`          | —                                                              | მეხსიერებაში განთავსებული კეში ხშირი წაკითხვის ოპერაციებისთვის                              |
-| `secrets.ts`            | `key_value` (დაშიფრული ჩანაწერები)                             | დაშიფრული საიდუმლო მონაცემების საცავი                                                       |
-| `stateReset.ts`         | —                                                              | ტესტირებისთვის მონაცემთა ბაზის მდგომარეობის წაშლა/გადატვირთვა                               |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | სესიის კონტექსტი აგენტისთვის მართვის გადასაცემად                                            |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | გამოყენების აღრიცხვა                                                                        |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | შეკუმშვის კონფიგურაცია                                                                      |
+| მოდული                  | მაგიდები                                                       | პასუხისმგებლობა                                                                 |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API გასაღები პროვაიდერის რეგისტრაცია და რწმუნებათა სიგელები               |
+| `models.ts`             | `key_value` (მოდელის მონაცემები)                               | მოდელის განმარტებები, შესაძლებლობები, ფასი                                      |
+| `combos.ts`             | `combos`                                                       | კომბინირებული მარშრუტიზაციის კონფიგურაციები და შეკვეთა                          |
+| `apiKeys.ts`            | `api_keys`                                                     | API გასაღების სასიცოცხლო ციკლი, ფარგლები, კვოტების თვალყურის დევნება            |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | სისტემის კონფიგურაცია და გაზიარებული KV მაღაზია                                 |
+| `backup.ts`             | —                                                              | სარეზერვო export/import ოპერაციები                                              |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | პროქსის კონფიგურაციები და მარშრუტიზაციის წესები                                 |
+| `prompts.ts`            | `prompt_templates`                                             | მრავალჯერადი გამოყენების მოთხოვნის შაბლონები, ვერსიები                          |
+| `webhooks.ts`           | `webhooks`                                                     | მოვლენებზე ორიენტირებული webhook გამოწერები და ჟურნალები                        |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | თითო მოთხოვნის აუდიტის აღრიცხვა (სურვილისამებრ, მაღალი მოცულობის)               |
+| `domainState.ts`        | `domain_*`                                                     | დომენის ბიუჯეტები, ამომრთველები, ჩამკეტები, სარეზერვო ჯაჭვები, ხარჯების ისტორია |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | შეტანილი API კლავიშები MCP/A2A სთვის                                            |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | ისტორიული კვოტის გამოყენება                                                     |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | რუკის მოდელები კომბინირებული ნაგულისხმევად                                      |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-სპეციფიკური მდგრადი მდგომარეობა                                             |
+| `encryption.ts`         | —                                                              | დამხმარეები encrypting/decrypting ველებისთვის                                   |
+| `readCache.ts`          | —                                                              | მეხსიერების ქეში წასაკითხად მძიმე ოპერაციებისთვის                               |
+| `secrets.ts`            | `key_value` (დაშიფრული ჩანაწერები)                             | დაშიფრული საიდუმლო საცავი                                                       |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB მდგომარეობა ტესტირებისთვის                                        |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | სესიის კონტექსტი აგენტის გადაცემისთვის                                          |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | გამოყენების თვალყურის დევნება                                                   |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | შეკუმშვის კონფიგურაცია                                                          |
 
-### მოდულების საზღვრები
+### მოდულის საზღვრები
 
-არქიტექტურის ძირითადი წესი: **მოდულები ერთმანეთის ცხრილებს პირდაპირ არ წვდებიან**. სხვა მოდულის მონაცემებთან სამუშაოდ, ფუნქცია შესაბამისი მოდულიდან შემოიტანეთ.
+ძირითადი არქიტექტურული წესი:** მოდულები პირდაპირ არ წვდებიან ერთმანეთის ცხრილებს** . სხვა მოდულის მონაცემებთან მუშაობისთვის, ამ მოდულიდან ფუნქციის იმპორტი.
 
 ```ts
-// ❌ არასწორია: პირდაპირი SQL სხვა მოდულიდან
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ სწორია: გამოიყენეთ providers მოდულის ფუნქცია
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-ამ წესის დაცვა მოწმდება კოდის მიმოხილვისას — სტატიკური შემოწმება არ არსებობს, თუმცა დარღვევები აღინიშნება.
+ეს წესი აღსრულებულია კოდის მიმოხილვით — არ არის სტატიკური შემოწმება, მაგრამ დარღვევები მონიშნულია დროშით.
 
 ---
 
-## საბაზისო სქემა (17 ცხრილი)
+## საბაზისო სქემა
 
-`core.ts` განსაზღვრავს 17 საბაზისო ცხრილს `SCHEMA_SQL`-ში. ისინი იქმნება `001_initial_schema.sql` მიგრაციის მეშვეობით და შეადგენს ძირითად სქემას.
+`core.ts` განსაზღვრავს საბაზისო ცხრილებს `SCHEMA_SQL` ში და ქმნის მათ მონაცემთა ბაზის გახსნისას, მიგრაციის გაშვებამდე. ამიტომ `001_initial_schema.sql` მიგრაცია აღირიცხება როგორც უკვე გამოყენებული.
 
-### ძირითადი ცხრილები (იქმნება საწყისი მიგრაციის დროს)
+### ძირითადი მაგიდები
 
-| ცხრილი                     | დანიშნულება                                         | ძირითადი სვეტები                                                        |
-| -------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | პროვაიდერის ავტორიზაციის მონაცემები (დაშიფრული)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | პროვაიდერის კვანძების მარშრუტიზაციის ინფორმაცია     | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | ზოგადი KV საცავი                                    | `namespace`, `key`, `value`                                             |
-| `combos`                   | მარშრუტიზაციის კომბინაციების განსაზღვრებები         | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | API გასაღებები კარიბჭისთვის                         | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | მონაცემთა ბაზის მეტამონაცემები                      | `key`, `value`                                                          |
-| `usage_history`            | მოთხოვნების გამოყენების ჩანაწერები                  | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | მოთხოვნის მონაცემები და პასუხები                    | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | პროქსი-მოთხოვნების ჟურნალები                        | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | მოდელიდან პროვაიდერამდე ჯაჭვები                     | `model`, `chain`                                                        |
-| `domain_budgets`           | ხარჯვის ბიუჯეტები თითოეული დომენისთვის              | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | ბიუჯეტის განულების ისტორია                          | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | ხარჯების აღრიცხვა თითოეული დომენისთვის              | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | დომენის სიხშირის შეზღუდვის მდგომარეობა              | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | წრედის გამთიშველის მდგომარეობა თითოეული დომენისთვის | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM პასუხების კეში                                  | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | კვოტის ისტორიული სნეპშოტები                         | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| მაგიდა                     | მიზანი                                        | საკვანძო სვეტები                                                        |
+| -------------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | პროვაიდერის სერთიფიკატები (დაშიფრული)         | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | პროვაიდერის კვანძის მარშრუტიზაციის ინფორმაცია | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | გენერალური KV მაღაზია                         | `namespace`, `key`, `value`                                             |
+| `combos`                   | მარშრუტიზაციის კომბინირებული განმარტებები     | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API გასაღებები კარიბჭისთვის                   | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | მონაცემთა ბაზის მეტამონაცემები                | `key`, `value`                                                          |
+| `usage_history`            | მოითხოვეთ გამოყენების ჩანაწერები              | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | მოითხოვეთ დატვირთვები და პასუხები             | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | პროქსის მოთხოვნის ჟურნალი                     | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | მოდელი-პროვაიდერის ჯაჭვები                    | `model`, `chain`                                                        |
+| `domain_budgets`           | დომენის ხარჯვის ბიუჯეტი                       | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | ბიუჯეტის გადატვირთვის ისტორია                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | დომენის ღირებულების თვალყურის დევნება         | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | დომენის განაკვეთის ლიმიტის მდგომარეობა        | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | ამომრთველის მდგომარეობა დომენზე               | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM პასუხის ქეში                              | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | ისტორიული კვოტის კადრები                      | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API გასაღების შაბლონები                       | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### დამატებითი ცხრილები (დამატებულია შემდგომი მიგრაციებით)
+### დამატებითი ცხრილები (დამატებულია მოგვიანებით მიგრაციებით)
 
-შემდგომი მიგრაციები ამატებს ისეთ ცხრილებს, როგორიცაა:
+შემდგომი მიგრაცია ამატებს ცხრილებს, როგორიცაა:
 
-- `cli_tool_state` (მიგრაცია 011) — CLI ხელსაწყოს მდგომარეობა
+- `cli_tool_state` (მიგრაცია 011) — CLI ინსტრუმენტის მდგომარეობა
 - `mcp_*` ცხრილები — MCP სერვერის აუდიტი
-- `a2a_*` ცხრილები — A2A დავალებების მდგომარეობა
-- `usage_*` ცხრილები — გამოყენების აღრიცხვა
-- `plugin_*` ცხრილები — პლაგინების სისტემა
+- `a2a_*` ცხრილები — A2A დავალების მდგომარეობა
+- `usage_*` ცხრილები — გამოყენების თვალყურის დევნება
+- `plugin_*` tables — დანამატის სისტემა
 - `skill_executions` — უნარების შესრულების ისტორია
-- `memory_*` ცხრილები — მეხსიერების სისტემა
-- `compression_*` ცხრილები — შეკუმშვის სისტემა
-- `webhook_*` ცხრილები — ვებჰუკების მიწოდების ჟურნალი
+- `memory_*` მაგიდები — მეხსიერების სისტემა
+- `compression_*` მაგიდები — შეკუმშვის სისტემა
+- `webhook_*` მაგიდები — webhook მიწოდების ჟურნალი
 - `acp_*` ცხრილები — აგენტის კლიენტის პროტოკოლი
-- `oneproxy_*` ცხრილები — 1proxy მარკეტპლეისი
-- `proxy_assignments` — პროქსის მოქმედების არეალის მიბმები
-- `detailed_call_artifacts` — გამოძახებების ჟურნალის არტეფაქტების მეტამონაცემები
-- `quota_alert_history` — კვოტის გაფრთხილებების აუდიტი
-- `command_code_auth_sessions` — Command Code OAuth სესიები
+- `oneproxy_*` მაგიდები — 1proxy marketplace
+- `proxy_assignments` — პროქსის ფარგლების შეკვრა
+- `detailed_call_artifacts` — ზარის ჟურნალის არტეფაქტების მეტამონაცემები
+- `quota_alert_history` — კვოტის გაფრთხილების აუდიტი
+- `command_code_auth_sessions` — ბრძანების კოდი OAuth სესიები
 
-~30-ზე მეტი ცხრილის სრული სია მოცემულია `src/lib/db/migrations/`-ში.
+ცხრილების სრული სია არის `src/lib/db/migrations/` ში.
 
 ---
 
@@ -576,18 +577,18 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ---
 
-## ავარიული აღდგენა
+## კატასტროფის აღდგენა
 
-### სცენარი 1: WAL ფაილი დაკარგულია
+### სცენარი 1: WAL ფაილი დაიკარგა
 
-`-wal` ფაილი არ არის, თუმცა `-shm` და ძირითადი DB ხელუხლებელია:
+`-wal` ფაილი აკლია, მაგრამ `-shm` და მთავარი DB ხელუხლებელია:
 
 ```bash
-# შემდეგი გახსნისას ავტომატურად აღდგება
+# Recovers automatically on next open
 omniroute
 ```
 
-თუ SQLite ავტომატურად ვერ აღდგება:
+თუ SQLite არ შეუძლია ავტომატური აღდგენა:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -595,29 +596,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### სცენარი 2: ძირითადი DB ფაილი დაზიანებულია
+### სცენარი 2: მთავარი DB ფაილი დაზიანებულია
 
-აღადგინეთ სარეზერვო ასლიდან:
+აღდგენა სარეზერვო ასლიდან:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` მხოლოდ სრულ `.tar.gz` არქივს ჩამოტვირთავს გაშვებული სერვერიდან
-(`GET /api/db-backups/exportAll`, საჭიროა ოპერატორის ავტორიზაციის მონაცემები); ის არაფერს აღადგენს.
+`omniroute sync pull [outPath]` ჩამოტვირთავს მხოლოდ სრულ `.tar.gz` არქივს გაშვებული სერვერიდან (`GET /api/db-backups/exportAll`, საჭიროა ოპერატორის სერთიფიკატი); არაფერს არ აღადგენს.
 
 ### სცენარი 3: დაშიფვრის გასაღები დაკარგულია
 
-გასაღების გარეშე **აღდგენა შეუძლებელია**. დაშიფრული ველები წაუკითხავია. ხელახლა დაამატეთ ყველა პროვაიდერი ახალი ავტორიზაციის მონაცემებით.
+**აღდგენა შეუძლებელია** გასაღების გარეშე. დაშიფრული ველები არ იკითხება. ხელახლა დაამატეთ ყველა პროვაიდერი ხელით ახალი სერთიფიკატებით.
 
-> **პრევენციული ზომა**: დაშიფვრის გასაღების სარეზერვო ასლი ყოველთვის ცალკე შეინახეთ, სასურველია პაროლების მენეჯერში ან KMS-ში.
+> **შერბილება** : ყოველთვის შექმენით დაშიფვრის გასაღების სარეზერვო ასლი ცალკე, იდეალურად პაროლის მენეჯერში ან KMS ში.
 
 ### სცენარი 4: დისკი სავსეა
 
-SQLite დააბრუნებს `SQLITE_FULL` შეცდომებს. გაათავისუფლეთ ადგილი დისკზე, შემდეგ კი:
+SQLite დააბრუნებს `SQLITE_FULL` შეცდომებს. თავისუფალი ადგილი დისკზე, შემდეგ:
 
 ```bash
-# სივრცის გასათავისუფლებლად შეასრულეთ WAL-ის საკონტროლო წერტილის შექმნა
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -719,9 +719,9 @@ PRAGMA mmap_size = 0;
 
 ---
 
-## აგრეთვე იხილეთ
+## აგრეთვე
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — გამოყენების ცხრილები
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — მდგომარეობის მონიტორინგი
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — გამოშვების პროცესი
-- წყარო: `src/lib/db/` (80+-ზე მეტი ფაილი, კოდის დაახლოებით 25K სტრიქონი)
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — ჯანმრთელობის მონიტორინგი
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — გამოშვების ნაკადი
+- წყარო: `src/lib/db/`

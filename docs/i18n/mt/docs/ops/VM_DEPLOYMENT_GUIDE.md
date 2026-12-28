@@ -25,7 +25,7 @@ Gwida kompluta biex tinstalla u tikkonfigura OmniRoute fuq VM (VPS) b'dominju ġ
 
 ---
 
-## 1. Ikkonfigura l-VM
+## 1. Konfigura l VM
 
 ### 1.1 Oħloq l-istanza
 
@@ -33,16 +33,16 @@ Fuq il-fornitur VPS preferut tiegħek:
 
 - Agħżel Ubuntu 24.04 LTS
 - Agħżel il-pjan minimu (1 vCPU / 1 GB RAM)
-- Stabbilwal passord root qawwija jew ikkonfigura SSH key
-- Innota l-**IP pubbliku** (e.g., `203.0.113.10`)
+- Issettja password għerq b'saħħitha jew ikkonfigura ċ-ċavetta SSH
+- Innota l-** IP pubblika** (eż., `203.0.113.10`)
 
-### 1.2 Ikkonnettja permezz ta' SSH
+### 1.2 Qabbad permezz ta SSH
 
 ```bash
 ssh root@203.0.113.10
 ```
 
-### 1.3 Ġdid is-sistema
+### 1.3 Aġġorna s-sistema
 
 ```bash
 apt update && apt upgrade -y
@@ -51,10 +51,10 @@ apt update && apt upgrade -y
 ### 1.4 Installa Docker
 
 ```bash
-# Installa dipendenzi
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# Żid ir-repożitorju uffiċjali ta' Docker
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -69,18 +69,18 @@ apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 apt install -y nginx
 ```
 
-### 1.6 Ikkonfigura l-Firewall (UFW)
+### 1.6 Ikkonfigura Firewall (UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (ridirezzjoni)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **Parir**: Għal massimu sigurtà, irstrinġi l-portijiet 80 u 443 biss għall-IPs ta' Cloudflare. Ara t-taqsima [Sigurtà Avvanzata](#advanced-security).
+> **Tip** : Għal sigurtà massima, illimita l-portijiet 80 u 443 għal Cloudflare IPs biss. Is-sezzjoni [ta 'Sigurtà Avvanzata](#6-advanced-security) tikkonfigura indirizzi ta' prokura fdati f'nginx, iżda ma tillimitax l-aċċess għal dawn il-portijiet. Applika dik ir-restrizzjoni tal-firewall separatament.
 
 ---
 

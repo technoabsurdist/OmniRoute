@@ -104,7 +104,8 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` （Qwen4 keep_thinking； `-nothink`变体保持排除）
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -162,6 +163,7 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - **没有推理，没有缓存：**当助手消息没有`reasoning_content` / `reasoning`字段时， `cacheReasoningFromAssistantMessage`返回`0` ，因此非思考响应不需要任何成本。
 - **写入也被门控：** `chatCore.ts`中的两个调用站点（非流式和流式）仅在`requiresReasoningReplay(provider, model)`是`true` —时调用`cacheReasoningFromAssistantMessage()`读取端检查的谓词相同。从未触及重放提供程序的安装将停止为每个带有推理的响应的写入、索引更新和try/catch付费。
 - **非严格提供者：**当`requiresReasoningReplay`为`false`且目标格式为OpenAI时，翻译器**条状**传出消息中的任何`reasoning_content`字段— OpenAI聊天完成不接受它。
+- **Qwen4机会主义保存：** Qwen4 的`preserve_thinking`默认打开， NVIDIA/Inferway接受后续工具轮回回显的`reasoning_content` 。这些模型在 OpenAI 格式工具历史上保留真实的client/translated或捕获的推理，并在 Claude 目标工具历史上重放缓存的思考，而`-nothink`变体保持排除状态，并且非严格主机不会在任一目标格式的缓存未命中时收到合成占位符。
 
 ## Muse 不透明推理所有权
 

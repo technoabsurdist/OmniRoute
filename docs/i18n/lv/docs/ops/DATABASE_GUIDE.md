@@ -4,16 +4,16 @@
 
 ---
 
-> **Īsumā**: OmniRoute kā primāro datu glabātuvi izmanto **SQLite ar WAL žurnalēšanu**, un sensitīvie lauki glabāšanas laikā tiek šifrēti ar **AES-256-GCM**. Šajā rokasgrāmatā ir aplūkota shēma, migrācijas, dublēšana/atkopšana un ekspluatācijas instrukcijas.
+> **TL;DR** : OmniRoute lietojumi**SQLite ar WAL žurnālu** kā savu primāro veikalu, ar**AES-256-GCM** šifrēšana miera stāvoklī jutīgiem laukiem. Šajā rokasgrāmatā ir aprakstīta shēma, migrēšana, backup/recovery un darbības izpildgrāmatas.
 
 **Avoti:**
 
-- `src/lib/db/core.ts` — vieninstance + SCHEMA_SQL (17 pamata tabulas)
-- `src/lib/db/migrationRunner.ts` — versiju migrācijas
-- `src/lib/db/migrations/` — 167 versiju SQL faili
-- `src/lib/db/encryption.ts` — šifrēšanas palīgfunkcijas
-- `src/lib/db/backup.ts` — dublējumu eksportēšana/importēšana
-- `src/lib/db/healthCheck.ts` — darbspējas diagnostika
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (pamata tabulas)
+- `src/lib/db/migrationRunner.ts` — versijas migrācijas
+- `src/lib/db/migrations/` — versijas SQL faili
+- `src/lib/db/encryption.ts` — šifrēšanas palīgi
+- `src/lib/db/backup.ts` — rezerves export/import
+- `src/lib/db/healthCheck.ts` — veselības diagnostika
 
 ---
 
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## Domēna moduļu arhitektūra
 
-OmniRoute datubāzē ir **110 augstākā līmeņa TypeScript moduļi** direktorijā `src/lib/db/`. Katrs domēna modulis:
+OmniRoute datu bāzes kods atrodas `src/lib/db/` augstākā līmeņa TypeScript moduļos. Katrs domēna modulis:
 
-- Pārvalda vienu vai vairākas konkrētas tabulas
-- Eksportē tipizētas CRUD funkcijas
-- Nekad nepiekļūst cita moduļa tabulām
-- Izmanto `getDbInstance()` no `core.ts`, lai piekļūtu datubāzei
+- Pieder viena vai vairākas noteiktas tabulas
+- Eksportē drukātās CRUD funkcijas
+- Nekad nepieskaras cita moduļa galdiņiem
+- Izmanto `getDbInstance()` no `core.ts`, lai piekļūtu DB
 
-### 110 augstākā līmeņa datubāzes moduļi
+### Augstākā līmeņa DB moduļi
 
-OmniRoute ir **110 augstākā līmeņa TypeScript faili** direktorijā `src/lib/db/`. Tālāk ir sniegts galveno moduļu piemēru saraksts; pilnu sarakstu skatiet direktorija saturā:
+Tālāk ir sniegta galveno moduļu izlase; pilnu sarakstu skatiet `src/lib/db/` direktorijā:
 
-| Modulis                 | Tabulas                                                        | Atbildība                                                                         |
-| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | OAuth/API atslēgu nodrošinātāju reģistrācija un akreditācijas dati                |
-| `models.ts`             | `key_value` (modeļu dati)                                      | Modeļu definīcijas, iespējas un cenas                                             |
-| `combos.ts`             | `combos`                                                       | Kombināciju maršrutēšanas konfigurācijas un secība                                |
-| `apiKeys.ts`            | `api_keys`                                                     | API atslēgu dzīves cikls, tvērumi un kvotu uzskaite                               |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Sistēmas konfigurācija un koplietojama atslēgu–vērtību krātuve                    |
-| `backup.ts`             | —                                                              | Dublējumkopiju eksportēšanas/importēšanas darbības                                |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Starpniekserveru konfigurācijas un maršrutēšanas kārtulas                         |
-| `prompts.ts`            | `prompt_templates`                                             | Atkārtoti izmantojamas uzvedņu veidnes un versiju pārvaldība                      |
-| `webhooks.ts`           | `webhooks`                                                     | Notikumu vadīti tīmekļa aizķeru abonementi un žurnāli                             |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Katra pieprasījuma audita reģistrēšana (neobligāta, liels datu apjoms)            |
-| `domainState.ts`        | `domain_*` (5 tabulas)                                         | Domēnu budžeti, ķēdes pārtraucēji, bloķēšana, atkāpšanās ķēdes un izmaksu vēsture |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A atļauto API atslēgu saraksts                                              |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Vēsturiskais kvotu lietojums                                                      |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Modeļu kartēšana uz noklusējuma kombinācijām                                      |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI specifisks pastāvīgais stāvoklis                                              |
-| `encryption.ts`         | —                                                              | Palīgfunkcijas lauku šifrēšanai/atšifrēšanai                                      |
-| `readCache.ts`          | —                                                              | Atmiņas kešatmiņa intensīvām lasīšanas darbībām                                   |
-| `secrets.ts`            | `key_value` (šifrēti ieraksti)                                 | Šifrēta noslēpumu glabāšana                                                       |
-| `stateReset.ts`         | —                                                              | Datubāzes stāvokļa notīrīšana/atiestatīšana testēšanai                            |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Sesijas konteksts aģenta nodošanai                                                |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Lietojuma uzskaite                                                                |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Saspiešanas konfigurācija                                                         |
+| Modulis                 | Tabulas                                                        | Atbildība                                                                       |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API atslēgas nodrošinātāja reģistrācija un akreditācijas dati             |
+| `models.ts`             | `key_value` (modeļa dati)                                      | Modeļu definīcijas, iespējas, cenas                                             |
+| `combos.ts`             | `combos`                                                       | Kombinētās maršrutēšanas konfigurācijas un pasūtīšana                           |
+| `apiKeys.ts`            | `api_keys`                                                     | API atslēgas dzīves cikls, tvērumi, kvotu izsekošana                            |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Sistēmas konfigurācija un kopīgs KV veikals                                     |
+| `backup.ts`             | —                                                              | export/import rezerves operācijas                                               |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Starpniekservera konfigurācijas un maršrutēšanas noteikumi                      |
+| `prompts.ts`            | `prompt_templates`                                             | Atkārtoti lietojamas uzvedņu veidnes, versiju noteikšana                        |
+| `webhooks.ts`           | `webhooks`                                                     | Uz notikumiem balstīti tīmekļa aizķeres abonementi un žurnāli                   |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Audita reģistrēšana pēc pieprasījuma (neobligāti, liels apjoms)                 |
+| `domainState.ts`        | `domain_*`                                                     | Domēna budžeti, automātiskie slēdži, bloķēšana, rezerves ķēdes, izmaksu vēsture |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Baltajā sarakstā iekļauti API taustiņi, kas paredzēti MCP/A2A                   |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Vēsturiskais kvotu lietojums                                                    |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Kartēt modeļus uz kombinētajiem noklusējuma iestatījumiem                       |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI raksturīgs pastāvīgs stāvoklis                                              |
+| `encryption.ts`         | —                                                              | Palīgi encrypting/decrypting laukiem                                            |
+| `readCache.ts`          | —                                                              | Kešatmiņa atmiņā intensīvām lasāmām darbībām                                    |
+| `secrets.ts`            | `key_value` (šifrēti ieraksti)                                 | Šifrēta slepenā krātuve                                                         |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB stāvoklis pārbaudei                                               |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Aģenta nodošanas sesijas konteksts                                              |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Lietojumu izsekošana                                                            |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Kompresijas konfigurācija                                                       |
 
 ### Moduļu robežas
 
-Galvenais arhitektūras noteikums: **moduļi tieši nepiekļūst citu moduļu tabulām**. Lai strādātu ar cita moduļa datiem, importējiet funkciju no attiecīgā moduļa.
+Galvenais arhitektūras noteikums:** moduļi tieši nepiekļūst viens otra tabulām** . Lai strādātu ar cita moduļa datiem, importējiet funkciju no šī moduļa.
 
 ```ts
-// ❌ NEPAREIZI: tiešs SQL vaicājums cita moduļa tabulai
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ PAREIZI: izmantojiet providers moduļa funkciju
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Šī noteikuma ievērošana tiek pārbaudīta koda pārskatīšanas laikā — statiskas pārbaudes nav, taču pārkāpumi tiek atzīmēti.
+Šis noteikums tiek īstenots, izmantojot kodu pārskatīšanu. — nav statiskas pārbaudes, taču pārkāpumi tiek atzīmēti.
 
 ---
 
-## Pamata shēma (17 tabulas)
+## Bāzes shēma
 
-`core.ts` definē 17 pamata tabulas konstantē `SCHEMA_SQL`. Tās izveido migrācija `001_initial_schema.sql`, un tās veido shēmas kodolu.
+`core.ts` definē `SCHEMA_SQL` bāzes tabulas un izveido tās, atverot datu bāzi, pirms tiek veikta migrācija. Tāpēc migrācija `001_initial_schema.sql` tiek reģistrēta kā jau piemērota.
 
-### Pamata tabulas (izveidotas sākotnējā migrācijā)
+### Pamata tabulas
 
-| Tabula                     | Mērķis                                                 | Galvenās kolonnas                                                       |
-| -------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `provider_connections`     | Pakalpojumu sniedzēju akreditācijas dati (šifrēti)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Pakalpojumu sniedzēju mezglu maršrutēšanas informācija | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Vispārīga KV krātuve                                   | `namespace`, `key`, `value`                                             |
-| `combos`                   | Maršrutēšanas kombināciju definīcijas                  | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Vārtejas API atslēgas                                  | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Datubāzes metadati                                     | `key`, `value`                                                          |
-| `usage_history`            | Pieprasījumu lietojuma ieraksti                        | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Pieprasījumu dati un atbildes                          | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Starpniekservera pieprasījumu žurnāli                  | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Modeļu un pakalpojumu sniedzēju ķēdes                  | `model`, `chain`                                                        |
-| `domain_budgets`           | Katra domēna izdevumu budžeti                          | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Budžeta atiestatīšanas vēsture                         | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Katra domēna izmaksu uzskaite                          | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Domēna ātruma ierobežojuma stāvoklis                   | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Katra domēna ķēdes pārtraucēja stāvoklis               | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM atbilžu kešatmiņa                                  | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Vēsturiskie kvotu momentuzņēmumi                       | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Tabula                     | Mērķis                                                    | Atslēgas kolonnas                                                       |
+| -------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Pakalpojumu sniedzēja akreditācijas dati (šifrēti)        | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Informācija par pakalpojumu sniedzēja mezglu maršrutēšanu | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Vispārējais KV veikals                                    | `namespace`, `key`, `value`                                             |
+| `combos`                   | Maršrutēšanas kombinācijas definīcijas                    | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API atslēgas vārtejai                                     | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Datu bāzes metadati                                       | `key`, `value`                                                          |
+| `usage_history`            | Pieprasīt lietošanas ierakstus                            | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Pieprasīt kravas un atbildes                              | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Starpniekservera pieprasījumu žurnāli                     | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Modeļu un pakalpojumu sniedzēju ķēdes                     | `model`, `chain`                                                        |
+| `domain_budgets`           | Tēriņu budžeti katram domēnam                             | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Budžeta atiestatīšanas vēsture                            | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Domēna izmaksu izsekošana                                 | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Domēna ātruma ierobežojuma stāvoklis                      | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Strāvas pārtraucēja stāvoklis katrā domēnā                | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM atbildes kešatmiņa                                    | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Vēsturiskie kvotu momentuzņēmumi                          | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API taustiņu veidnes                                      | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Papildu tabulas (pievienotas vēlākās migrācijās)
+### Papildu tabulas (pievienotas vēlākās migrācijas rezultātā)
 
-Turpmākajās migrācijās tiek pievienotas tādas tabulas kā:
+Turpmākajās migrācijās tiek pievienotas tabulas, piemēram:
 
 - `cli_tool_state` (migrācija 011) — CLI rīka stāvoklis
 - `mcp_*` tabulas — MCP servera audits
-- `a2a_*` tabulas — A2A uzdevumu stāvoklis
-- `usage_*` tabulas — lietojuma uzskaite
+- `a2a_*` tabulas — A2A uzdevuma stāvoklis
+- `usage_*` tabulas — lietojuma izsekošana
 - `plugin_*` tabulas — spraudņu sistēma
 - `skill_executions` — prasmju izpildes vēsture
 - `memory_*` tabulas — atmiņas sistēma
-- `compression_*` tabulas — saspiešanas sistēma
-- `webhook_*` tabulas — tīmekļa aizķeru piegādes žurnāls
+- `compression_*` tabulas — kompresijas sistēma
+- `webhook_*` galdi — webhook piegādes žurnāls
 - `acp_*` tabulas — aģenta klienta protokols
-- `oneproxy_*` tabulas — 1proxy tirgus
-- `proxy_assignments` — starpniekserveru tvēruma piesaistes
-- `detailed_call_artifacts` — izsaukumu žurnāla artefaktu metadati
-- `quota_alert_history` — kvotu brīdinājumu audits
-- `command_code_auth_sessions` — Command Code OAuth sesijas
+- `oneproxy_*` tabulas — 1proxy marketplace
+- `proxy_assignments` — starpniekservera tvēruma stiprinājumi
+- `detailed_call_artifacts` — zvanu žurnāla artefaktu metadati
+- `quota_alert_history` — kvotas brīdinājuma audits
+- `command_code_auth_sessions` — komandu koda OAuth sesijas
 
-Pilns saraksts ar vairāk nekā 30 tabulām atrodas `src/lib/db/migrations/`.
+Pilns tabulu saraksts ir `src/lib/db/migrations/` valodā.
 
 ---
 
@@ -577,18 +578,18 @@ Ja tiek atgriezts jebkas cits, nevis `ok`, **nekavējoties pārtrauciet datubāz
 
 ---
 
-## Avārijas atkopšana
+## Katastrofu seku likvidēšana
 
-### 1. scenārijs: WAL fails ir pazaudēts
+### 1. scenārijs: WAL fails pazaudēts
 
-`-wal` faila nav, bet `-shm` fails un galvenā datubāze nav bojāti:
+Trūkst `-wal` faila, bet `-shm` un galvenais DB ir neskarti:
 
 ```bash
-# Automātiski tiek atkopts nākamajā atvēršanas reizē
+# Recovers automatically on next open
 omniroute
 ```
 
-Ja SQLite nevar veikt automātisku atkopšanu:
+Ja SQLite nevar automātiski atkopt:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### 2. scenārijs: galvenais datubāzes fails ir bojāts
+### 2. scenārijs: galvenais DB fails ir bojāts
 
-Atjaunojiet no dublējuma:
+Atjaunot no dublējuma:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` tikai lejupielādē pilnu `.tar.gz` arhīvu no servera, kas darbojas
-(`GET /api/db-backups/exportAll`, nepieciešami operatora akreditācijas dati); šī komanda neko neatjauno.
+`omniroute sync pull [outPath]` tikai lejupielādē pilnu `.tar.gz` arhīvu no strādājoša servera (`GET /api/db-backups/exportAll`, nepieciešami operatora akreditācijas dati); tas neko neatjauno.
 
-### 3. scenārijs: šifrēšanas atslēga ir pazaudēta
+### 3. scenārijs: pazaudēta šifrēšanas atslēga
 
-Bez atslēgas **atkopšana nav iespējama**. Šifrētie lauki nav nolasāmi. Manuāli atkārtoti pievienojiet visus pakalpojumu sniedzējus, izmantojot jaunus akreditācijas datus.
+**Atgūšana nav iespējama** bez atslēgas. Šifrētie lauki nav nolasāmi. Atkārtoti pievienojiet visus pakalpojumu sniedzējus manuāli ar jauniem akreditācijas datiem.
 
-> **Riska mazināšana**: vienmēr atsevišķi dublējiet šifrēšanas atslēgu, vēlams paroļu pārvaldniekā vai KMS.
+> **Mīkstināšana** : Vienmēr dublējiet šifrēšanas atslēgu atsevišķi, ideālā gadījumā paroļu pārvaldniekā vai KMS.
 
-### 4. scenārijs: disks ir pilns
+### 4. scenārijs: Disks pilns
 
-SQLite atgriezīs `SQLITE_FULL` kļūdas. Atbrīvojiet vietu diskā un pēc tam izpildiet:
+SQLite atgriezīs `SQLITE_FULL` kļūdas. Atbrīvojiet vietu diskā, pēc tam:
 
 ```bash
-# Izveidojiet WAL kontrolpunktu, lai atbrīvotu vietu
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -720,9 +720,9 @@ Lai to novērstu, vienmēr vispirms pārbaudiet migrācijas datubāzes kopijā.
 
 ---
 
-## Skatiet arī
+## Skatīt arī
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — lietojuma tabulas
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — darbspējas pārraudzība
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — laidiena process
-- Avots: `src/lib/db/` (vairāk nekā 80 failu, ~25 tūkst. koda rindu)
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — veselības uzraudzība
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — atbrīvošanas plūsma
+- Avots: `src/lib/db/`

@@ -147,30 +147,30 @@ Za podrobnosti protokola glejte [A2A-SERVER.md](./A2A-SERVER.md).
 
 ### API spretnosti (23)
 
-| ID                     | Območje                | Vstopna točka                           |
-| :--------------------- | :--------------------- | :-------------------------------------- |
-| `omni-auth`            | avt                    | Upravljanje seje Auth +                 |
-| `omni-providers`       | ponudniki              | Upravljanje povezave ponudnika          |
-| `omni-models`          | modeli                 | Katalog modelov in zmogljivosti         |
-| `omni-combos-routing`  | kombinirano usmerjanje | Kombinirane strategije usmerjanja       |
-| `omni-api-keys`        | api-ključi             | upravljanje ključev API                 |
-| `omni-usage-logs`      | dnevniki uporabe       | Dnevniki uporabe in stroškov            |
-| `omni-budget`          | proračun               | Varuhi proračuna                        |
-| `omni-settings`        | nastavitve             | Globalne nastavitve                     |
-| `omni-proxies`         | pooblaščenci           | Upravljanje bazena proxy                |
-| `omni-cache`           | predpomnilnik          | Semantični predpomnilnik +              |
-| `omni-compression`     | stiskanje              | Motorji za stiskanje konteksta          |
-| `omni-context-rtk`     | kontekst-rtk           | stiskanje RTK                           |
-| `omni-resilience`      | odpornost              | Odklopniki + ohladitve                  |
-| `omni-cli-tools`       | cli-orodja             | CLI orodja REST proxy                   |
-| `omni-tunnels`         | tuneli                 | Upravljanje predora                     |
-| `omni-sync-cloud`      | sinhronizacijski oblak | Sinhronizacija v oblaku                 |
-| `omni-db-backups`      | db-varnostne kopije    | Varnostne kopije baz podatkov           |
-| `omni-webhooks`        | webhooks               | Odpremnik dogodkov Webhook              |
-| `omni-mcp`             | mcp                    | strežnik MCP (110 orodij, 3 transporti) |
-| `omni-agents-a2a`      | agents-a2a             | protokol agenta A2A                     |
-| `omni-version-manager` | upravitelj različic    | Upravljanje različic in posodobitev     |
-| `omni-inference`       | sklepanje              | Neposredno sklepanje/dokončanje         |
+| ID                     | Območje                | Vstopna točka                       |
+| :--------------------- | :--------------------- | :---------------------------------- |
+| `omni-auth`            | avt                    | Upravljanje seje Auth +             |
+| `omni-providers`       | ponudniki              | Upravljanje povezave ponudnika      |
+| `omni-models`          | modeli                 | Katalog modelov in zmogljivosti     |
+| `omni-combos-routing`  | kombinirano usmerjanje | Kombinirane strategije usmerjanja   |
+| `omni-api-keys`        | api-ključi             | upravljanje ključev API             |
+| `omni-usage-logs`      | dnevniki uporabe       | Dnevniki uporabe in stroškov        |
+| `omni-budget`          | proračun               | Varuhi proračuna                    |
+| `omni-settings`        | nastavitve             | Globalne nastavitve                 |
+| `omni-proxies`         | pooblaščenci           | Upravljanje bazena proxy            |
+| `omni-cache`           | predpomnilnik          | Semantični predpomnilnik +          |
+| `omni-compression`     | stiskanje              | Motorji za stiskanje konteksta      |
+| `omni-context-rtk`     | kontekst-rtk           | stiskanje RTK                       |
+| `omni-resilience`      | odpornost              | Odklopniki + ohladitve              |
+| `omni-cli-tools`       | cli-orodja             | CLI orodja REST proxy               |
+| `omni-tunnels`         | tuneli                 | Upravljanje predora                 |
+| `omni-sync-cloud`      | sinhronizacijski oblak | Sinhronizacija v oblaku             |
+| `omni-db-backups`      | db-varnostne kopije    | Varnostne kopije baz podatkov       |
+| `omni-webhooks`        | webhooks               | Odpremnik dogodkov Webhook          |
+| `omni-mcp`             | mcp                    | strežnik MCP (stdio, SSE, HTTP tok) |
+| `omni-agents-a2a`      | agents-a2a             | protokol agenta A2A                 |
+| `omni-version-manager` | upravitelj različic    | Upravljanje različic in posodobitev |
+| `omni-inference`       | sklepanje              | Neposredno sklepanje/dokončanje     |
 
 ### CLI spretnosti (21)
 

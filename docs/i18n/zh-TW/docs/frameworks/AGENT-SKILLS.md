@@ -159,7 +159,7 @@ A2A 技能 `list-capabilities` 會以 Markdown 表格成品傳回完整的 45 �
 | `omni-settings`        | 設定       | 全域設定                          |
 | `omni-proxies`         | 代理商     | 代理池管理                        |
 | `omni-cache`           | 快取       | 語意+提示快取                     |
-| `omni-compression`     | 壓縮       | 上下文壓縮引擎                    |
+| `omni-compression`     | 壓縮       | 情境壓縮引擎                      |
 | `omni-context-rtk`     | 上下文RTK  | RTK壓縮                           |
 | `omni-resilience`      | 彈性       | 斷路器+冷卻時間                   |
 | `omni-cli-tools`       | cli工具    | CLI工具REST代理                   |
@@ -167,7 +167,7 @@ A2A 技能 `list-capabilities` 會以 Markdown 表格成品傳回完整的 45 �
 | `omni-sync-cloud`      | 同步雲     | 雲端同步                          |
 | `omni-db-backups`      | 資料庫備份 | 資料庫備份                        |
 | `omni-webhooks`        | 網路鉤子   | Webhook 事件調度程序              |
-| `omni-mcp`             | MCP        | MCP伺服器（110 個工具，3 個傳輸） |
+| `omni-mcp`             | MCP        | MCP伺服器（stdio、 SSE、 HTTP流） |
 | `omni-agents-a2a`      | agents-a2a | A2A代理協議                       |
 | `omni-version-manager` | 版本管理器 | 版本和更新管理                    |
 | `omni-inference`       | 推理       | 直接推理/完成                     |
@@ -200,9 +200,9 @@ A2A 技能 `list-capabilities` 會以 Markdown 表格成品傳回完整的 45 �
 
 ### 配置工作流程 (1)
 
-| ID                 | 區域           | 切入點                           |
-| :----------------- | :------------- | :------------------------------- |
-| `config-codex-cli` | 配置-codex-cli | Codex CLI configuration workflow |
+| ID                 | 區域           | 切入點                |
+| :----------------- | :------------- | :-------------------- |
+| `config-codex-cli` | 配置-codex-cli | Codex CLI配置工作流程 |
 
 ---
 

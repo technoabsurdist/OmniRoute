@@ -216,11 +216,11 @@ OmniRoute 透過兩種刻意讀取
 
 ---
 
-## ToS關注表
+## ToS注意表
 
-> **ToS標誌是建議性的，而不是路由門。**預設情況下，標記為`tos`提供者仍包含在路由和combo/fallback中；該標誌僅出現在`/dashboard/free-tiers`和`/api/free-tier/summary`上。 `excludeTosAvoid`查詢參數僅影響摘要視圖，不影響全域路由。判決存在於`open-sse/config/freeTierCatalog.ts` （資訊性的，不被路由引擎讀取）。
+> **`avoid`也使提供者遠離`auto`路由。**預設情況下 (`excludeTosAvoid`)，自動路由會跳過標記為`avoid`提供者，即使已連接帳戶；直接請求模型仍然有效。若要包含它們，請在組合頁面上啟用「包含標記為ToS提供者：在自動中避免」。其他判決是建議性的，僅在`/dashboard/free-tiers`和`/api/free-tier/summary`上出現。此端點的`excludeTosAvoid`查詢參數僅過濾摘要，而不過濾路由。判決書存在`open-sse/config/freeTierCatalog.ts`中。
 
-> 快速閱讀每個提供者關於自託管、單一使用者個人代理的條款。 `caution` =值得檢查的個人使用或代理條款； `ambiguous` =不清楚； `ok` =明確允許。僅供參考，而非法律建議—由您決定。
+> 快速閱讀每個提供者關於自託管、單一使用者個人代理的條款。 `caution` =值得檢查的個人使用或代理條款； `ambiguous` =不清楚； `ok` =明確允許。僅供參考，而非法律建議—您決定。
 
 ### ⚠️警告—個人使用/代理條款值得檢查 (16)
 
@@ -282,7 +282,7 @@ OmniRoute 透過兩種刻意讀取
 | `jina-reader`    | 警告   | ToS禁止使用輸出來建立競爭服務，並禁止「透過抓取來提取資訊的自動化方法...                                  |
 | `llm7`           | 警告   | ToS將服務定位為「實驗、開發和研究」；沒有明確禁止自託管個人…                                              |
 | `longcat`        | 警告   | API平台服務協定 (longcat.chat/platform/private/) 允許商業整合和自託管應用程式...                          |
-| `mistral`        | 警告   | 消費者ToS明確指出APIs只能用於“個人需求”，並禁止將API鑰提供給…                                             |
+| `mistral`        | 警告   | 消費者ToS明確指出APIs只能用於“個人需求”，並禁止將API密鑰提供給…                                           |
 | `morph`          | 警告   | ToS一般允許商業用途；自架代理部署需要與銷售人員明確安排。第 18 節。 …                                     |
 | `nebius`         | 警告   | ToS （第 5f 條）明確禁止轉售、再分發或「獨立」提供服務—一個自我…                                          |
 | `nomic`          | 警告   | ToS授予非排他性、不可轉讓的API許可；第 6.b 節禁止建立競爭性服務。使用…                                    |

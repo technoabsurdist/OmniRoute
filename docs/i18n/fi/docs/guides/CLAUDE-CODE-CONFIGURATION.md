@@ -164,13 +164,9 @@ Kopioi palveluntarjoajan sivun yhteysrivillä oleva `xxxxxxxx…` sirun tunnus. 
 
 ## Profiilit (`CLAUDE_CONFIG_DIR`)
 
-Claude Codessa **ei ole natiiveja profiilitiedostoja** (toisin kuin Codexin `~/.codex/<name>.config.toml`).
-Suositeltu mekanismi on `CLAUDE_CONFIG_DIR` — erillinen määrityshakemisto kullekin
-profiilille, joista jokaisella on omat `settings.json`-tiedostonsa, tunnistetietonsa, historiansa ja välimuistinsa.
+Claude Codessa on** ei alkuperäisiä profiilitiedostoja** (toisin kuin Codex:n `~/.codex/<name>.config.toml`). Idiomaattinen mekanismi on `CLAUDE_CONFIG_DIR` — erillinen konfigurointihakemisto profiilia kohden, jokaisella on oma `settings.json`, valtuustiedot, historia ja välimuisti.
 
-`omniroute setup-claude` hakee ajantasaisen `/v1/models`-luettelon ja kirjoittaa yhden
-profiilin mallia kohden polkuun `~/.claude/profiles/<name>/settings.json` käyttäen
-**samoja nimiä kuin `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` hakee live- `/v1/models` -luettelon ja kirjoittaa yhden profiilin mallia kohden `~/.claude/profiles/<name>/settings.json` ssä käyttämällä uudelleen** samat nimet kuin `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -187,39 +183,30 @@ profiilin mallia kohden polkuun `~/.claude/profiles/<name>/settings.json` käytt
 }
 ```
 
-> **Todennustunnistetta ei koskaan kirjoiteta profiiliin.** Käynnistä komennolla
-> `omniroute launch --profile <name>` (se lisää `ANTHROPIC_AUTH_TOKEN`-arvon aktiivisesta
-> kontekstista), tai vie `ANTHROPIC_AUTH_TOKEN` itse ja suorita
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Auth-tunnusta ei koskaan kirjoiteta profiiliin.** Käynnistä `omniroute launch --profile <name>` (se lisää `ANTHROPIC_AUTH_TOKEN` aktiivisesta kontekstista) tai vie `ANTHROPIC_AUTH_TOKEN` itse ja suorita `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Automaattinen synkronointi mallien löytämisen jälkeen (valinnainen).** OmniRoute voi luoda nämä samat
-`~/.claude/profiles/<name>/settings.json`-tiedostot automaattisesti uudelleen aina, kun palveluntarjoajan mallien
-synkronointi muuttaa ajantasaista luetteloa — näin uudet tai uudelleennimetyt mallit saavat profiilit ilman komennon
-suorittamista uudelleen. Se on **oletusarvoisesti pois käytöstä**: ota se käyttöön **CLI Code -koontinäytöstä** ("CLI-profiilien
-automaattinen synkronointi" → Claude Code) tai aseta `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (se huomioi myös
-`CLI_ALLOW_CONFIG_WRITES`-asetuksen, joka on oletusarvoisesti käytössä). Kun toiminto on käytössä, se kirjoittaa vain profiilitiedostoja; se ei koskaan
-muuta aktiivista Claude-oletusmääritystäsi, todennusta tai tiedostoa `~/.claude/settings.json`.
+**Automaattinen synkronointi mallin löytämisen jälkeen (opt-in).** OmniRoute voi luoda nämä samat `~/.claude/profiles/<name>/settings.json` tiedostot automaattisesti aina, kun toimittajan mallisynkronointi muuttaa live-luetteloa — joten new/renamed -mallit saavat profiilit suorittamatta komentoa uudelleen. Se on** oletuksena pois päältä** : vaihda se kohdasta**CLI Code kojelauta** ("CLI -profiilin automaattinen synkronointi" → Claude Code) tai aseta `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (se kunnioittaa myös `CLI_ALLOW_CONFIG_WRITES`:ta, oletuksena päällä). Kun se on käytössä, se kirjoittaa vain profiilitiedostoja; se ei koskaan muuta active/default Claude -asetusta, todennusta tai `~/.claude/settings.json`.
 
-### Profiilien luominen ja käyttäminen
+### + luominen profiilien avulla
 
 ```bash
-# Paikallinen OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# Etä-VPS (sisällyttää VPS:n URL-osoitteen jokaiseen profiiliin)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# Vain tietyt palveluntarjoajat
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Kirjoita profiilit myös paikallisille CLI-palveluntarjoajille (zcode, auggie, devin-cli-agentic,
-# codex-app-server), joita ei havaittu tällä koneella (ohitetaan oletusarvoisesti paikalliselle kohteelle)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Esikatsele kirjoittamatta
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Käynnistä profiili
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

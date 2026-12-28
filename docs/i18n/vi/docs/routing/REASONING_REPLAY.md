@@ -104,7 +104,8 @@ Tính năng phát lại được bật khi `requiresReasoningReplay(provider, mo
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 bảo tồn_thinking; các biến thể `-nothink` vẫn bị loại trừ)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -160,8 +161,9 @@ Bộ đệm hiển thị hai điểm cuối dưới `src/app/api/cache/reasoning
 - **Phục hồi sự cố:** Sau khi khởi động lại, bộ nhớ trống nhưng DB vẫn giữ các mục chưa hết hạn. Việc tra cứu đầu tiên cho một `tool_call_id` nhất định là một lần truy cập DB ; tra cứu tiếp theo là lần truy cập bộ nhớ.
 - **Lưu ý nâng cấp:** các mục vẫn tồn tại trước khi thay đổi không gian tên provider/model sử dụng thông báo trước đó và không còn khớp nữa; chúng vẫn ở SQLite cho đến khi 2 h TTL của chúng hết hạn và sau đó được dọn sạch.
 - **Không có lý do, không có bộ đệm:** `cacheReasoningFromAssistantMessage` trả về `0` khi tin nhắn trợ lý không có trường `reasoning_content` / `reasoning`, vì vậy những phản hồi không cần suy nghĩ sẽ không mất phí.
-- **Viết cũng bị kiểm soát:** cả hai đều gọi các trang web trong `chatCore.ts` (không phát trực tuyến và phát trực tuyến) chỉ gọi `cacheReasoningFromAssistantMessage()` khi `requiresReasoningReplay(provider, model)` là `true` — cùng một vị từ kiểm tra bên đọc. Các lượt cài đặt không bao giờ liên quan đến nhà cung cấp dịch vụ phát lại sẽ ngừng trả tiền cho việc ghi, cập nhật chỉ mục và try/catch trên mọi phản hồi có lý do.
+- **Viết cũng bị kiểm soát:** cả hai cuộc gọi các trang web trong `chatCore.ts` (không phát trực tuyến và phát trực tuyến) chỉ gọi `cacheReasoningFromAssistantMessage()` khi `requiresReasoningReplay(provider, model)` là `true` — cùng một vị từ kiểm tra bên đọc. Các lượt cài đặt không bao giờ liên quan đến nhà cung cấp dịch vụ phát lại sẽ ngừng trả tiền cho việc ghi, cập nhật chỉ mục và try/catch trên mọi phản hồi có lý do.
 - **Nhà cung cấp không nghiêm ngặt:** Khi `requiresReasoningReplay` là `false` và định dạng đích là OpenAI, người dịch** dải** bất kỳ trường `reasoning_content` từ các tin nhắn gửi đi — OpenAI Hoàn thành trò chuyện đều không chấp nhận nó.
+- **Bảo tồn cơ hội Qwen4:** Mặc định `preserve_thinking` của Qwen4 được bật và NVIDIA/Inferway chấp nhận `reasoning_content` được lặp lại ở các lượt công cụ tiếp theo. Các mô hình này lưu giữ lý luận client/translated thực hoặc ghi lại được về lịch sử công cụ định dạng OpenAI và phát lại suy nghĩ được lưu trong bộ nhớ đệm về lịch sử công cụ mục tiêu Claude, trong khi các biến thể `-nothink` vẫn bị loại trừ và các máy chủ không nghiêm ngặt không nhận được trình giữ chỗ tổng hợp khi thiếu bộ nhớ đệm cho một trong hai định dạng mục tiêu.
 
 ## Quyền sở hữu của Muse Opaque-Reasoning
 

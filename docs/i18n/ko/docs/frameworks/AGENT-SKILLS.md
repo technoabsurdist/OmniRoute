@@ -147,30 +147,30 @@ A2A 스킬 `list-capabilities`는 45개 스킬 전체 카탈로그를 마크다�
 
 ### API 기술 (23)
 
-| ID                     | 영역            | 진입점                         |
-| :--------------------- | :-------------- | :----------------------------- |
-| `omni-auth`            | 인증            | 인증 + 세션 관리               |
-| `omni-providers`       | 공급자          | 공급자 연결 관리               |
-| `omni-models`          | 모델            | 모델 카탈로그 및 기능          |
-| `omni-combos-routing`  | 콤보 라우팅     | 콤보 라우팅 전략               |
-| `omni-api-keys`        | API 키          | API 키 관리                    |
-| `omni-usage-logs`      | 사용 로그       | 사용량 및 비용 로그            |
-| `omni-budget`          | 예산            | 예산 경비원                    |
-| `omni-settings`        | 설정            | 전역 설정                      |
-| `omni-proxies`         | 프록시          | 프록시 풀 관리                 |
-| `omni-cache`           | 은닉처          | 시맨틱 + 프롬프트 캐시         |
-| `omni-compression`     | 압축            | 컨텍스트 압축 엔진             |
-| `omni-context-rtk`     | 컨텍스트-RTK    | RTK 압축                       |
-| `omni-resilience`      | 회복력          | 회로 차단기 + 쿨다운           |
-| `omni-cli-tools`       | CLI 도구        | CLI 도구 REST 프록시           |
-| `omni-tunnels`         | 터널            | 터널 관리                      |
-| `omni-sync-cloud`      | 동기화 클라우드 | 클라우드 동기화                |
-| `omni-db-backups`      | DB 백업         | 데이터베이스 백업              |
-| `omni-webhooks`        | 웹훅            | 웹훅 이벤트 디스패처           |
-| `omni-mcp`             | mcp             | MCP 서버(도구 110개, 전송 3개) |
-| `omni-agents-a2a`      | agents-a2a      | A2A 에이전트 프로토콜          |
-| `omni-version-manager` | 버전 관리자     | 버전 및 업데이트 관리          |
-| `omni-inference`       | 추론            | 직접 추론/완성                 |
+| ID                     | 영역            | 진입점                            |
+| :--------------------- | :-------------- | :-------------------------------- |
+| `omni-auth`            | 인증            | 인증 + 세션 관리                  |
+| `omni-providers`       | 공급자          | 공급자 연결 관리                  |
+| `omni-models`          | 모델            | 모델 카탈로그 및 기능             |
+| `omni-combos-routing`  | 콤보 라우팅     | 콤보 라우팅 전략                  |
+| `omni-api-keys`        | API 키          | API 키 관리                       |
+| `omni-usage-logs`      | 사용 로그       | 사용량 및 비용 로그               |
+| `omni-budget`          | 예산            | 예산 경비원                       |
+| `omni-settings`        | 설정            | 전역 설정                         |
+| `omni-proxies`         | 프록시          | 프록시 풀 관리                    |
+| `omni-cache`           | 은닉처          | 시맨틱 + 프롬프트 캐시            |
+| `omni-compression`     | 압축            | 컨텍스트 압축 엔진                |
+| `omni-context-rtk`     | 컨텍스트-RTK    | RTK 압축                          |
+| `omni-resilience`      | 회복력          | 회로 차단기 + 쿨다운              |
+| `omni-cli-tools`       | CLI 도구        | CLI 도구 REST 프록시              |
+| `omni-tunnels`         | 터널            | 터널 관리                         |
+| `omni-sync-cloud`      | 동기화 클라우드 | 클라우드 동기화                   |
+| `omni-db-backups`      | DB 백업         | 데이터베이스 백업                 |
+| `omni-webhooks`        | 웹훅            | 웹훅 이벤트 디스패처              |
+| `omni-mcp`             | mcp             | MCP 서버(stdio, SSE, HTTP 스트림) |
+| `omni-agents-a2a`      | agents-a2a      | A2A 에이전트 프로토콜             |
+| `omni-version-manager` | 버전 관리자     | 버전 및 업데이트 관리             |
+| `omni-inference`       | 추론            | 직접 추론/완성                    |
 
 ### CLI 기술 (21)
 
@@ -200,9 +200,9 @@ A2A 스킬 `list-capabilities`는 45개 스킬 전체 카탈로그를 마크다�
 
 ### 구성 워크플로(1)
 
-| ID                 | 영역            | 진입점                  |
-| :----------------- | :-------------- | :---------------------- |
-| `config-codex-cli` | 구성-코덱스-cli | Codex CLI 구성 워크플로 |
+| ID                 | 영역            | 진입점                    |
+| :----------------- | :-------------- | :------------------------ |
+| `config-codex-cli` | 구성-코덱스-cli | Codex CLI 구성 워크플로우 |
 
 ---
 

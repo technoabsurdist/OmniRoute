@@ -19,7 +19,7 @@ Məşhur açıq mənbəli AI marşrutlaşdırıcıları ilə obyektiv xüsusiyy�
 | **Tier 1/2/3 geri qaytarılması (abunə → ucuz → pulsuz)** |                     ✅ + UI                     |       təlimat       |        n/a        |   təlimat   |
 | **Token sıxılması**                                      | 12 mühərrikli yığın (RTK + Caveman + LLMLingua) |      heç biri       |     heç biri      |  heç biri   |
 | **Multimodal nəsil (speech/music/video)**                |                       ✅                        |         ❌          |       keçid       |     ❌      |
-| **Daxili MCP serveri**                                   |        ✅ 110 alətlər, 33 əhatə dairəsi         |         ❌          |        ❌         |     ❌      |
+| **Daxili MCP serveri**                                   |          ✅ hər əsas əhatə dairəsi ilə          |         ❌          |        ❌         |     ❌      |
 | **A2A protokolu**                                        |                ✅ 6 bacarıqları                 |         ❌          |        ❌         |     ❌      |
 | **Yaddaş (FTS5 + vektoru)**                              |                       ✅                        |         ❌          |        ❌         |     ❌      |
 | **Korkuluklar (PII, inyeksiya, görmə)**                  |                       ✅                        |       qismən        |        ❌         | ✅ ödənilib |

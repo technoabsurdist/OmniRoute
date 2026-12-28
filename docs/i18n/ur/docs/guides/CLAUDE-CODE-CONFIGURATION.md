@@ -36,7 +36,7 @@ Claude کوڈ بات کرتا ہے۔**Anthropic پیغامات API** اور ما
 | `ANTHROPIC_API_KEY`                          | متبادل: `x-api-key` کے بطور بھیجا گیا۔ اگر دونوں سیٹ ہو جائیں تو `ANTHROPIC_AUTH_TOKEN` جیت جاتا ہے۔ |
 | `ANTHROPIC_MODEL`                            | ایک مخصوص ماڈل کو مجبور کریں ( `/model` چنندہ ڈیفالٹ کو اوور رائیڈ کرتا ہے)                          |
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → مقامی `/model` چننے والا `/v1/models` سے `claude*`/`anthropic*` ماڈلز کی فہرست دیتا ہے         |
-| `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | کیپ آؤٹ پٹ ٹوکن فی جواب (مثلاً `65536`)                                                              |
+| `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | کیپ آؤٹ پٹ ٹوکن فی جواب (مثلاً `65536`)                                                               |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | آٹو کمپیکشن کے لیے ٹوکن کی حد                                                                        |
 
 > Env vars پڑھی جاتی ہیں۔** ایک بار شروع میں** — Claude کوڈ کو تبدیل کرنے کے بعد دوبارہ شروع کریں۔
@@ -164,13 +164,9 @@ Claude ٹول کارڈ (** ڈیش بورڈ → CLI کوڈ** ) ایک کاپی ب
 
 ## پروفائلز (`CLAUDE_CONFIG_DIR`)
 
-Claude Code میں **مقامی پروفائل فائلیں موجود نہیں ہیں** (Codex کی `~/.codex/<name>.config.toml` کے برعکس)۔
-اس کا روایتی طریقۂ کار `CLAUDE_CONFIG_DIR` ہے — ہر پروفائل کے لیے ایک علیحدہ کنفیگ ڈائریکٹری،
-جس میں اس کی اپنی `settings.json`، اسناد، ہسٹری اور کیش ہوتی ہیں۔
+Claude کوڈ ہے۔** کوئی مقامی پروفائل فائلیں نہیں ہیں۔** ( Codex کے `~/.codex/<name>.config.toml` کے برعکس)۔ محاوراتی طریقہ کار `CLAUDE_CONFIG_DIR` — فی پروفائل ایک الگ کنفیگریشن ڈائرکٹری ہے، ہر ایک کی اپنی `settings.json`، اسناد، تاریخ اور کیش۔
 
-`omniroute setup-claude` فعال `/v1/models` کیٹلاگ حاصل کرتا ہے اور ہر ماڈل کے لیے
-`~/.claude/profiles/<name>/settings.json` پر ایک پروفائل لکھتا ہے، جس میں
-**`setup-codex` والے ہی نام** (`glm52`، `kimi-k27`، `deepseek-pro`، …) دوبارہ استعمال کیے جاتے ہیں:
+`omniroute setup-claude` لائیو `/v1/models` کیٹلاگ لاتا ہے اور `~/.claude/profiles/<name>/settings.json` پر فی ماڈل ایک پروفائل لکھتا ہے، دوبارہ استعمال کرتے ہوئے** `setup-codex` جیسے نام** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -187,40 +183,30 @@ Claude Code میں **مقامی پروفائل فائلیں موجود نہیں 
 }
 ```
 
-> **توثیقی ٹوکن کبھی بھی پروفائل میں نہیں لکھا جاتا۔** اسے
-> `omniroute launch --profile <name>` کے ذریعے چلائیں (یہ فعال کانٹیکسٹ سے `ANTHROPIC_AUTH_TOKEN`
-> شامل کرتا ہے)، یا خود `ANTHROPIC_AUTH_TOKEN` ایکسپورٹ کریں اور
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` چلائیں۔
+> **پروفائل پر توثیق کا ٹوکن کبھی نہیں لکھا جاتا ہے۔** `omniroute launch --profile <name>` کے ساتھ لانچ کریں (یہ `ANTHROPIC_AUTH_TOKEN` فعال سیاق و سباق سے انجیکشن کرتا ہے) یا خود `ANTHROPIC_AUTH_TOKEN` برآمد کریں اور `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude` چلائیں۔
 
-**ماڈل کی دریافت کے بعد خودکار ہم وقت سازی (اختیاری)۔** جب بھی کسی فراہم کنندہ کے ماڈلز کی
-ہم وقت سازی فعال کیٹلاگ کو تبدیل کرے، OmniRoute انہی
-`~/.claude/profiles/<name>/settings.json` فائلوں کو خودکار طور پر دوبارہ بنا سکتا ہے — تاکہ نئے یا
-تبدیل شدہ نام والے ماڈلز کو کمانڈ دوبارہ چلائے بغیر پروفائلز مل جائیں۔ یہ **بطور ڈیفالٹ بند** ہے:
-اسے **CLI Code ڈیش بورڈ** ("CLI پروفائل کی خودکار ہم وقت سازی" → Claude Code) سے ٹوگل کریں، یا
-`OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` سیٹ کریں (یہ `CLI_ALLOW_CONFIG_WRITES` کا بھی لحاظ
-رکھتا ہے، جو بطور ڈیفالٹ فعال ہے)۔ فعال ہونے پر یہ صرف پروفائل فائلیں لکھتا ہے؛ یہ کبھی بھی آپ کی
-فعال/ڈیفالٹ Claude کنفیگ، توثیق، یا `~/.claude/settings.json` کو تبدیل نہیں کرتا۔
+**ماڈل کی دریافت کے بعد خودکار مطابقت پذیری (آپٹ ان)۔** OmniRoute ان ہی `~/.claude/profiles/<name>/settings.json` فائلوں کو خود بخود دوبارہ تخلیق کر سکتا ہے جب بھی کوئی پرووائیڈر ماڈل سنک لائیو کیٹلاگ — کو تبدیل کرتا ہے تاکہ new/renamed ماڈلز کو کمانڈ کو دوبارہ چلائے بغیر پروفائلز مل جائیں۔ یہ ہے** ڈیفالٹ کی طرف سے بند** : اسے سے ٹوگل کریں۔**CLI کوڈ ڈیش بورڈ** ("CLI پروفائل آٹو سنک" → Claude کوڈ)، یا `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` سیٹ کریں (یہ `CLI_ALLOW_CONFIG_WRITES` کو بھی اعزاز دیتا ہے، بطور ڈیفالٹ)۔ فعال ہونے پر یہ صرف پروفائل فائلیں لکھتا ہے۔ یہ کبھی بھی آپ کے active/default Claude تشکیل، auth، یا `~/.claude/settings.json` تبدیل نہیں کرتا ہے۔
 
-### پروفائلز بنانا + استعمال کرنا
+### پروفائلز کا استعمال کرتے ہوئے + تیار کرنا
 
 ```bash
-# مقامی OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# ریموٹ VPS (ہر پروفائل میں VPS URL شامل کرتا ہے)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# صرف کچھ فراہم کنندگان
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# مقامی CLI فراہم کنندگان (zcode، auggie، devin-cli-agentic،
-# codex-app-server) کے لیے بھی پروفائلز لکھیں جو اس ہوسٹ پر دریافت نہیں ہوئے (مقامی ہدف کے لیے بطور ڈیفالٹ چھوڑ دیے جاتے ہیں)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# لکھے بغیر پیش منظر دیکھیں
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# ایک پروفائل چلائیں
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

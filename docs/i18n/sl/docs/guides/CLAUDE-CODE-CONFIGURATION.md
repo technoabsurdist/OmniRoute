@@ -188,13 +188,9 @@ Kopirajte ID iz čipa `xxxxxxxx…` v vrstico za povezavo na strani ponudnika. P
 
 ## Profili (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **nima izvornih datotek profilov** (za razliko od Codexovih `~/.codex/<name>.config.toml`).
-Običajni mehanizem je `CLAUDE_CONFIG_DIR` — ločen konfiguracijski imenik za vsak
-profil, vsak s svojimi nastavitvami `settings.json`, poverilnicami, zgodovino in predpomnilnikom.
+koda Claude ima** ni izvirnih datotek profila** (za razliko od Codex-jevega `~/.codex/<name>.config.toml`). Idiomatični mehanizem je `CLAUDE_CONFIG_DIR` — ločen konfiguracijski imenik na profil, vsak s svojim `settings.json`, poverilnicami, zgodovino in predpomnilnikom.
 
-`omniroute setup-claude` pridobi aktualni katalog `/v1/models` in zapiše en
-profil na model v `~/.claude/profiles/<name>/settings.json`, pri čemer ponovno uporabi
-**ista imena kot `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` pridobi katalog `/v1/models` v živo in zapiše en profil na model na `~/.claude/profiles/<name>/settings.json`, pri čemer ponovno uporabi** enaka imena kot `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -211,39 +207,30 @@ profil na model v `~/.claude/profiles/<name>/settings.json`, pri čemer ponovno 
 }
 ```
 
-> **Žeton za preverjanje pristnosti se nikoli ne zapiše v profil.** Zaženite z
-> `omniroute launch --profile <name>` (vstavi `ANTHROPIC_AUTH_TOKEN` iz
-> aktivnega konteksta) ali pa sami izvozite `ANTHROPIC_AUTH_TOKEN` in zaženite
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Avtoristični žeton se nikoli ne zapiše v profil.** Zaženite z `omniroute launch --profile <name>` (vstavi `ANTHROPIC_AUTH_TOKEN` iz aktivnega konteksta) ali sami izvozite `ANTHROPIC_AUTH_TOKEN` in zaženite `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Samodejna sinhronizacija po odkritju modelov (izbirno).** OmniRoute lahko samodejno znova ustvari iste
-datoteke `~/.claude/profiles/<name>/settings.json` vsakič, ko sinhronizacija modelov ponudnika
-spremeni aktualni katalog — tako novi ali preimenovani modeli dobijo profile brez ponovnega zagona
-ukaza. Privzeto je **izklopljena**: preklopite jo na **nadzorni plošči CLI Code** ("Samodejna
-sinhronizacija profilov CLI" → Claude Code) ali nastavite `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (upošteva tudi
-`CLI_ALLOW_CONFIG_WRITES`, ki je privzeto vklopljen). Ko je omogočena, zapisuje samo datoteke profilov; nikoli
-ne spremeni vaše aktivne/privzete konfiguracije Claude, preverjanja pristnosti ali datoteke `~/.claude/settings.json`.
+**Samodejna sinhronizacija po odkritju modela (opt-in).** OmniRoute lahko te iste datoteke `~/.claude/profiles/<name>/settings.json` samodejno znova generira vsakič, ko sinhronizacija modela ponudnika spremeni živi katalog — tako da modeli new/renamed dobijo profile brez ponovnega zagona ukaza. Je** privzeto izklopljeno** : preklopite iz** Nadzorna plošča kode CLI** (»CLI profile auto-sync« → Claude koda) ali nastavite `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (upošteva tudi `CLI_ALLOW_CONFIG_WRITES`, privzeto vklopljen). Ko je omogočeno, piše samo datoteke profila; nikoli ne spremeni vaše konfiguracije active/default Claude, auth ali `~/.claude/settings.json`.
 
-### Ustvarjanje in uporaba profilov
+### Ustvarjanje + z uporabo profilov
 
 ```bash
-# Lokalni OmniRoute
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# Oddaljeni VPS (v vsak profil vgradi URL strežnika VPS)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# Samo nekateri ponudniki
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Zapiši tudi profile za ponudnike lokalnega CLI-ja (zcode, auggie, devin-cli-agentic,
-# codex-app-server), ki niso zaznani na tem gostitelju (privzeto so za lokalni cilj preskočeni)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Predogled brez zapisovanja
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Zaženi profil
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

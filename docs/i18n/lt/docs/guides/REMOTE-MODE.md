@@ -4,19 +4,15 @@
 
 ---
 
-Paleiskite `omniroute` CLI savo nešiojamajame kompiuteryje, o pati „OmniRoute“ tegul veikia kitur
-(VPS, namų serveryje ar kitame jūsų „Tailnet“ įrenginyje). Vieną kartą prisijungiate naudodami
-`omniroute connect`, o nuo tada **kiekviena** CLI komanda nukreipiama į tą nuotolinį
-serverį — tos pačios komandos, ta pati išvestis, tik vykdoma nuotoliniame serveryje.
+Paleiskite `omniroute` CLI savo nešiojamajame kompiuteryje, o pats OmniRoute veikia kažkur kitur ( VPS, namų serveryje, kitame jūsų Tailnet kompiuteryje). Jūs prisijungiate vieną kartą naudodami `omniroute connect` ir nuo tada CLI komandos nukreipiamos į nuotolinį serverį — tos pačios komandos, ta pati išvestis, tik vykdoma nuotoliniu būdu. Kai kurie gali veikti tik su įrenginiu, kuriame jie veikia: žr. [Komandos, kurios lieka jūsų įrenginyje](#commands-that-stay-on-your-machine).
 
-Nereikia diegti jokio antro įrankio: nuotolinis režimas yra įprastas `omniroute` CLI
-ir aprėptimi apriboti **prieigos prieigos raktai**.
+Antrojo įrankio įdiegti nereikia: nuotolinis režimas yra įprastas `omniroute` CLI plus Scodd** prieigos žetonus** .
 
 ```bash
-npm install -g omniroute                 # įprastas CLI
-omniroute connect 192.168.0.15           # prisijungti (slaptažodis → aprėptimi apribotas prieigos raktas)
-omniroute models list                    # ← dabar pateikiamas NUOTOLINIO serverio modelių sąrašas
-omniroute configure codex                # ← pagal nuotolinį katalogą sukuriamas vietinis „Codex“ profilis
+npm install -g omniroute                 # the normal CLI
+omniroute connect 192.168.0.15           # log in (password → scoped token)
+omniroute models list                    # ← now lists the REMOTE server's models
+omniroute configure codex                # ← writes a local Codex profile from the remote catalog
 ```
 
 ---
@@ -78,23 +74,46 @@ CLI patvirtina jį per `GET /api/cli/whoami` ir išsaugo kaip aktyvų kontekstą
 
 ---
 
-## Aprėptys
+## Taikymo sritis
 
-Trys hierarchiniai lygiai (`admin ⊃ write ⊃ read`):
+Trys lygiai, hierarchinis (`admin ⊃ write ⊃ read`):
 
-| Aprėptis | Leidžiami veiksmai                                                                         |
-| -------- | ------------------------------------------------------------------------------------------ |
-| `read`   | pateikti sąrašą / peržiūrėti — `models list`, `providers status`, `logs`, `usage`, `cost`  |
-| `write`  | skaityti **ir** konfigūruoti / taikyti — `setup-codex`, `keys add`, `config set`, deriniai |
-| `admin`  | rašyti **ir** valdyti — `tokens` CRUD, pridėti teikėjus, paslaugos, politika, oauth        |
+| Taikymo sritis | Gali padaryti                                                                      |
+| -------------- | ---------------------------------------------------------------------------------- |
+| `read`         | list/inspect — `models list`, `providers status`, `logs`, `usage`, `cost`          |
+| `write`        | skaityti**+** configure/apply — `setup-codex`, `config set`, kombinacijos          |
+| `admin`        | rašyti**+** tvarkyti — `tokens` CRUD, pridėti teikėjus, paslaugas, politiką, oauth |
 
-Serveris nustato kiekvienam maršrutui reikalingą aprėptį pagal HTTP metodą
-(`GET`→read, keitimai→write) ir administratoriaus leidžiamų veiksmų sąrašą, skirtą jautrioms sritims
-(`/api/cli/tokens`, `/api/providers` keitimai, `/api/oauth`, `/api/services`, …).
-Nepakankamos aprėpties prieigos raktas gauna `403` su aiškiu pranešimu.
+Serveris nustato apimtį, kurios reikia kiekvienam maršrutui, naudodamas HTTP metodą (`GET` → skaitymas, mutacijos → rašymas) ir jautrių paviršių administratoriaus leistinų sąrašą (`/api/cli/tokens`, `/api/providers` mutacijos, `/api/oauth`, `/api/services`, ...). Nepakankamos apimties prieigos raktas gauna `403` su aiškiu pranešimu.
 
-> Procesus paleidžiantys maršrutai (`/api/services/*`, `/api/mcp/*`, …) lieka
-> pasiekiami **tik per loopback** — nuotolinis prieigos raktas niekada negali jų pasiekti, nepaisant jo aprėpties.
+> Maršrutai, kurie sukuria procesus (`/api/services/*`, `/api/mcp/*`, …), išlieka** tik grįžtamasis ryšys** — nuotolinis prieigos raktas niekada negali jų pasiekti, nepaisant taikymo srities.
+
+---
+
+## Komandos, kurios lieka jūsų kompiuteryje
+
+Šios komandos veikia duomenų bazėje, failuose arba mašinos, kurioje jos veikia, procesuose:
+
+| komandą                                                                                                                                                            | Nuotoliniam serveriui naudokite                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `keys add`, `setup`                                                                                                                                                | `providers add <provider>` (`keys add` pasiekia suderinamą mazgą) |
+| `keys list`, `providers list`                                                                                                                                      | `providers status`                                                |
+| `keys remove`                                                                                                                                                      | `providers remove <connection>`                                   |
+| `providers rotate`                                                                                                                                                 | `providers edit <connection> --credential-stdin`                  |
+| `providers test`, `providers test-all`                                                                                                                             | `test <connection>`, `test --all-providers`                       |
+| `status`                                                                                                                                                           | `health`                                                          |
+| `serve`, `stop`, `restart`, `update`, `uninstall`, `backup`, `restore`, `doctor`, `providers validate`, `auth export`, `reset-password`, `reset-encrypted-columns` | ta pati komanda toje mašinoje                                     |
+
+Kai nuotoliniam serveriui suteikiate pavadinimą `--context` arba `--base-url`, jie sustoja, nieko nekeičia ir išspausdina komandą, kurią reikia naudoti. Kai tai ateina tik iš aktyvaus konteksto arba iš aplinkos, `keys add`, `keys list`, `keys remove` ir `providers rotate` taip pat sustoja; kiti veikia jūsų mašinoje ir taip sako.
+
+`keys add`, `keys list`, `keys remove`, `providers rotate` ir `combo` komandos kreipiasi į jūsų kompiuterio duomenų bazę tik tada, kai taikinys yra jūsų kompiuterio serveris ir tas serveris išjungtas. Trys `keys` komandos taip pat tai daro, kai tas serveris neturi reikiamo maršruto. Jūsų įrenginio serveris reiškia atgalinio ryšio adresą `PORT` (numatytasis `20128`), `DASHBOARD_PORT` arba `API_PORT`. Bet kuris kitas atgalinio ryšio prievadas gali būti tunelis į nuotolinį serverį, todėl jis skaičiuojamas kaip vienas. Tunelio viename iš jūsų kompiuterio prievadų negalima atskirti: uždarykite jį prieš paleisdami šias komandas.
+
+Jei pakeisite `PORT` išsaugoję kontekstą, `default` kontekstas išsaugos senąjį prievadą ir taip pat skaičiuojamas kaip nuotolinis serveris. Išsaugokite kontekstą naudodami naują prievadą ir perjunkite į jį:
+
+```bash
+omniroute contexts add local --url http://localhost:3000
+omniroute contexts use local
+```
 
 ---
 
@@ -319,11 +338,9 @@ opencode -m omniroute/glm/glm-5.2 "..."          # pirma eksportuokite OMNIROUTE
 
 ---
 
-## Kontekstų valdymas (perjungimas tarp serverių)
+## Kontekstų tvarkymas (perjungimas tarp serverių)
 
-**Kontekstas** yra išsaugotas serveris (`baseUrl` + kredencialai + sritis). `omniroute connect`
-sukuria jį ir padaro aktyviu; nuo tada kiekviena komanda nukreipiama į jį. Valdykite ir
-perjunkite juos naudodami `omniroute contexts`:
+A** kontekste** yra išsaugotas serveris (baseUrl + kredencialų + apimtis). `omniroute connect` sukuria vieną ir suaktyvina; nuo tada komandos nukreiptos į jį. Tvarkykite ir perjunkite juos naudodami `omniroute contexts`:
 
 ```bash
 omniroute contexts list            # all contexts; the active one is marked ●
@@ -336,17 +353,30 @@ omniroute contexts current         # the active server, auth status, scope
   | default | http://localhost:20128    | ✗     |       |
 ```
 
-**Perjungti serverius** – kiekviena paskesnė komanda seka aktyvųjį kontekstą:
+**Perjungti serverius** — komandos seka aktyvų kontekstą, išskyrus [tas, kurios lieka jūsų kompiuteryje](#commands-that-stay-on-your-machine) :
 
 ```bash
-omniroute contexts use vps         # → all commands now hit the remote VPS
+omniroute contexts use vps         # → commands now go to the remote VPS
 omniroute tokens list              #   (runs against the VPS)
 
 omniroute contexts use default     # → back to localhost
 omniroute tokens list              #   (runs against the local server)
 ```
 
-**Pridėti kontekstą rankiniu būdu** (vietoj `connect`), patikrinti arba pervadinti:
+**Pasirinkite vienos komandos serverį** be perjungimo. `--context` įvardija išsaugotą serverį, `--base-url` paima bet kokį adresą, o `--api-key` yra siuntimo raktas. Jie dirba prieš ir po komandos:
+
+```bash
+omniroute providers status --context staging
+omniroute --base-url https://staging.example.com:20128 --api-key oma_live_xxxx health
+```
+
+- Tvarka yra tokia: `--base-url`, `--context`, `OMNIROUTE_BASE_URL`, `OMNIROUTE_CONTEXT`, aktyvusis kontekstas. `launch`, `launch-codex`, `fcc-claude` ir `setup-*` komandos neskaito `OMNIROUTE_BASE_URL`. Komandoje, kurioje taip pat yra `--port`, `--base-url` ir `--context` laimi.
+- Konteksto kredencialas siunčiamas tik to konteksto serveriui.
+- Tuščia reikšmė ir neišsaugotas kontekstas yra klaidos, todėl užklausa nesiunčiama.
+- Komanda, kuri siunčia pakeitimą kitam serveriui arba prašo jį patvirtinti, pirmiausia išspausdina adresą stderr: `Server: https://staging.example.com:20128`. `--quiet` tai slepia.
+- Keletas komandų naudoja vieną iš šių pavadinimų kažkam kitam. Po `nodes add` `--base-url` yra mazgo adresas; po `cost` `--api-key` rodo tik raktą su tokiu pavadinimu arba ID. Prieš komandą abu vis tiek pasirenka serverį ir raktą.
+
+**Pridėkite kontekstą rankiniu būdu** (vietoj `connect`), patikrinkite arba pervardykite:
 
 ```bash
 omniroute contexts add staging --url https://staging.example.com:20128 \
@@ -355,21 +385,15 @@ omniroute contexts show staging    # full details for one context
 omniroute contexts rename staging stg
 ```
 
-**Pašalinti kontekstą** – prašoma patvirtinimo; perduokite `--yes`, kad praleistumėte jį
-(reikalinga scenarijams / neinteraktyvioms apvalkalams, kurie kitu atveju saugiai atsisako):
+**Pašalinkite kontekstą** — ragina patvirtinti; Perduokite `--yes`, kad praleistumėte (būtina scenarijus / neinteraktyvius apvalkalus, kurie kitu atveju saugiai atsisako):
 
 ```bash
 omniroute contexts remove stg --yes
 ```
 
-> `default` (localhost) negali būti pašalintas. Pašalinus aktyvųjį kontekstą, grįžtama
-> prie `default`. Patarimas: pašalinus kontekstą, pašalinami tik **vietiniai** išsaugoti kredencialai –
-> atšaukite prieigos raktą serveryje naudodami `omniroute tokens revoke <id>`, kad iš tikrųjų
-> nutrauktumėte prieigą.
+> `default` (localhost) negalima pašalinti. Pašalinus aktyvų kontekstą, grįžtama į `default`. Patarimas: pašalinus kontekstą, tik atmetama** vietinis** išsaugoti kredencialai — atšaukti prieigos raktą serveryje su `omniroute tokens revoke <id>`, kad iš tikrųjų panaikintumėte prieigą.
 
-**Eksportuoti / importuoti** kontekstus (pvz., perkelti juos tarp mašinų). Eksportuojant
-pagal numatytuosius nustatymus praleidžiami kredencialai, įskaitant kredencialus, saugomus failų atsargine kopija. Naudokite
-`--include-secrets` aiškiai, kai reikalinga nešiojama atsarginė kopija su kredencialais:
+**Eksportas / importas** kontekstų (pvz., perkelti juos tarp mašinų). Eksportuojant pagal numatytuosius nustatymus neįtraukiami kredencialai, įskaitant atsarginio failo saugomus kredencialus. Naudokite `--include-secrets` aiškiai, kai reikia atsarginės kopijos su kredencialais:
 
 ```bash
 omniroute contexts export --out contexts.json     # redacted; default destination: stdout
@@ -378,12 +402,7 @@ omniroute contexts import contexts.json            # overwrite; --merge to keep 
 omniroute contexts migrate --yes                  # move legacy plaintext tokens to keychain
 ```
 
-`--include-secrets` išsprendžia raktų paketo nuorodas prieš eksportuojant ir nepavyksta, jei
-bet kuris nurodytas kredencialas negali būti perskaitytas. `--no-secrets` visada turi pirmenybę.
-Eksporto failai rašomi atomiškai su režimu `0600`. Aiškų eksportą su slaptais duomenimis
-laikykite slapta medžiaga. Sistemose be galvos, neturinčiose tinkamo OS raktų paketo, CLI
-grįžta prie `config.json` su režimu `0600` ir atspausdina vienkartinį įspėjimą;
-numatytasis eksportas šiame režime lieka redaguotas.
+`--include-secrets` išsprendžia raktų pakabuko nuorodas prieš eksportuojant ir nepavyksta, jei nepavyksta nuskaityti bet kurio nurodyto kredencialo. `--no-secrets` visada turi pirmenybę. Eksporto failai parašyti atomiškai naudojant režimą `0600`. Aiškų paslaptį turintį eksportą traktuokite kaip slaptą medžiagą. Sistemose be galvučių be tinkamo OS raktų pakabuko CLI grįžta į `config.json` su režimu `0600` ir išspausdina vienkartinį įspėjimą; numatytasis eksportavimas šiame režime lieka redaguotas.
 
 ---
 

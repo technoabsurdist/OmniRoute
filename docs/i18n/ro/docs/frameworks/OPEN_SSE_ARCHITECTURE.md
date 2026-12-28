@@ -405,24 +405,26 @@ Traduceri comune:
 
 ---
 
-## Server MCP
+## MCP Server
 
-`open-sse/mcp-server/` implementează serverul **Model Context Protocol**:
+`open-sse/mcp-server/` implementează** Protocolul de context model** server:
 
-- **110 instrumente** (gestionarea furnizorilor, combinații, memorie, cache, compresie, proxy, abilități, gamificare, pluginuri, Notion, Obsidian, corpus local)
-- **3 transporturi**: stdio, SSE, Streamable HTTP
-- **33 de domenii de autorizare** pentru control granular
+- **Instrumente** (gestionarea furnizorilor, combo-uri, memorie, cache, compresie, proxy, competențe, gamification, pluginuri, Notion, Obsidian, corpus local)
+- **3 transporturi** : stdio, SSE, Streamable HTTP
+- **Domenii de aplicare** pentru autorizare cu granulație fină
 
-### Înregistrarea instrumentelor
+[MCP-SERVER.md](MCP-SERVER.md) are numărul curent de instrumente.
 
-Instrumentele sunt înregistrate ca fișiere independente în `open-sse/mcp-server/tools/`, fiecare exportând un nume, o schemă, un handler și un domeniu de autorizare:
+### Înregistrarea instrumentului
+
+Instrumentele sunt înregistrate ca fișiere autonome în `open-sse/mcp-server/tools/`, fiecare exportând un nume, o schemă, un handler și un domeniu de aplicare:
 
 ```ts
 // open-sse/mcp-server/tools/getHealth.ts
 import { z } from "zod";
 export default {
   name: "omniroute_get_health",
-  description: "Obține un instantaneu al stării sistemului",
+  description: "Get system health snapshot",
   scope: "read:health",
   inputSchema: z.object({}),
   handler: async (_args, ctx) => {
@@ -434,23 +436,23 @@ export default {
 ### Transporturi
 
 ```ts
-// stdio (utilizare CLI)
+// stdio (CLI usage)
 startMcpStdio(server);
 
-// SSE (streaming bazat pe HTTP)
+// SSE (HTTP-based streaming)
 startMcpSse(server, port);
 
-// Streamable HTTP (MCP modern)
+// Streamable HTTP (modern MCP)
 startMcpStreamable(server, port);
 ```
 
 ### Autorizare
 
-Fiecare apel al unui instrument trece prin verificările domeniilor de autorizare (`open-sse/mcp-server/auth/`):
+Fiecare apel de instrument trece prin verificări ale domeniului (`open-sse/mcp-server/auth/`):
 
 ```ts
 if (!hasScope(apiKey, "providers:read")) {
-  throw new Error("Domeniu de autorizare insuficient");
+  throw new Error("Insufficient scope");
 }
 ```
 
@@ -490,7 +492,7 @@ Acesta gestionează:
 
 | Fişier                        | Scop                                                       |
 | ----------------------------- | ---------------------------------------------------------- |
-| `providerRegistry.ts`         | Registrul de model de chat prin catalogul de furnizori 541 |
+| `providerRegistry.ts`         | Registrul de model de chat prin catalogul 541 de furnizori |
 | `providerModels.ts`           | Aliasuri de model, mapare a formatului                     |
 | `constants.ts`                | Timeouts, limite, coduri de stare                          |
 | `defaultThinkingSignature.ts` | Semnătură implicită de gândire Claude                      |

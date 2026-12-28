@@ -35,9 +35,9 @@ Nämä kaksi profiilia ovat **skaalausvaihtoehtoja käyttöönotoille, jotka saa
 
 | Palvelu  | Kuva                    | Portit      | Huomautuksia                                           |
 | -------- | ----------------------- | ----------- | ------------------------------------------------------ |
-| `qdrant` | `qdrant/qdrant:v1.17.1` | `6333` HTTP | HNSW indeksi; jatkuva tilavuus `omniroute_qdrant_data` |
+| `qdrant` | `qdrant/qdrant:v1.20.4` | `6333` HTTP | HNSW indeksi; jatkuva tilavuus `omniroute-qdrant-data` |
 
-**Aktivointi:** flip `qdrantEnabled = true` kohdassa Asetukset UI** tai** aseta `QDRANT_HOST=qdrant` env. Katso [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) ensisijaisuussäännöistä (asetustaulukko → env var → oletus).
+**Aktivointi:** flip `qdrantEnabled = true` kohdassa Asetukset UI** tai** aseta `QDRANT_HOST=qdrant` env. Katso ensisijaisuussäännöt kohdasta [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) (oletusasetustaulukko → env var → ).
 
 **Env vars:** `QDRANT_HOST`, `QDRANT_PORT`, `QDRANT_API_KEY`, `QDRANT_COLLECTION`, `QDRANT_VECTOR_SIZE`, `QDRANT_HNSW_EF_CONSTRUCT` (katso `.env.example` rivit 1672-1683).
 

@@ -318,9 +318,9 @@ Moduły domeny (każdy posiada jedną lub więcej tabel): `apiKeys.ts`, `backup.
 
 `migrations/` przechowuje 281 wersjonowanych plików `.sql` (idempotentnych, transakcyjnych) i jest wykonywany przez `migrationRunner.ts` podczas startu systemu.
 
-Tabele utworzone podczas migracji (łącznie 123):
+Niektóre tabele tworzone przez migracje:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus wirtualne tabele FTS5 do przeszukiwania pamięci).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus wirtualne tabele FTS5 do przeszukiwania pamięci).
 
 ### 3.3 `src/domain/` — Warstwa domeny
 
@@ -546,14 +546,14 @@ Dwa binaria są wystawione w `package.json` → `bin`:
 
 Typowe polecenia:
 
-| Rozkaz                                                   | Co to działa                                                                               |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `npm run test:unit`                                      | Wszystko `tests/unit/*.test.ts` za pośrednictwem modułu testowego węzła (współbieżność 10) |
-| `npm run test:vitest`                                    | pakiet Vitest (MCP, autoCombo, pamięć podręczna)                                           |
-| `npm run test:e2e`                                       | pakiet Playwright UI                                                                       |
-| `npm run test:protocols:e2e`                             | MCP + A2A protokół e2e                                                                     |
-| `npm run test:coverage`                                  | Brama pokrycia (≥ 60% lines/statements/functions/branches)                                 |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Uruchomienie pojedynczego pliku                                                            |
+| Rozkaz                                                                                                                                        | Co to działa                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run test:unit`                                                                                                                           | Wszystko `tests/unit/*.test.ts` za pośrednictwem modułu testowego węzła (współbieżność 10) |
+| `npm run test:vitest`                                                                                                                         | pakiet Vitest (MCP, autoCombo, pamięć podręczna)                                           |
+| `npm run test:e2e`                                                                                                                            | pakiet Playwright UI                                                                       |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A protokół e2e                                                                     |
+| `npm run test:coverage`                                                                                                                       | Brama pokrycia (≥ 60% lines/statements/functions/branches)                                 |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Uruchomienie pojedynczego pliku                                                            |
 
 ---
 

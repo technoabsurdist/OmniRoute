@@ -75,6 +75,8 @@ export function register(program, ctx) {
 }
 ```
 
+`--base-url`, `--context` və `--api-key` `omniroute` variantlarıdır . Onları əmrinizdə bir daha bəyan etməyin: yuxarıdakı kimi onları `cmd.optsWithGlobals()` dən oxuyun.
+
 ## Plagin kontekstinin API-si
 
 `register(program, ctx)` funksiyasına ötürülən `ctx` obyekti:

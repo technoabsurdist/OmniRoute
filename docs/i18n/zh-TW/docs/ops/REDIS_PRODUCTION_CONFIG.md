@@ -108,11 +108,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### Docker撰寫設置
 
-產品組合 (`docker-compose.prod.yml`) 使用`redis:8.8.5-alpine`。添加：
+產品組合 (`docker-compose.prod.yml`) 使用`redis:8.8.6-alpine`。添加：
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -191,7 +191,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | 驗證快取— Redis→SQLite後備                    |
 | `src/lib/quota/redisQuotaStore.ts` | 用於可選配額存儲的單獨Redis客戶端             |
 | `src/lib/quota/storeFactory.ts`    | 在`sqlite`和`redis`配額驅動程式之間切換       |
-| `docker-compose.prod.yml`          | Prod Redis容器（映像`redis:8.8.5-alpine`）    |
+| `docker-compose.prod.yml`          | Prod Redis容器（映像`redis:8.8.6-alpine`）    |
 | `.env.example`                     | Redis環境變數文件                             |
 | `src/app/api/local/redis/`         | 用於開發容器編排的API路由                     |
 | `bin/cli/commands/redis.mjs`       | 用於開發容器編排的CLI指令                     |

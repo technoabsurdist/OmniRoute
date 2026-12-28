@@ -147,30 +147,30 @@ Féach [A2A-SERVER.md](./A2A-SERVER.md) le haghaidh sonraí an phrótacail.
 
 ### Scileanna API (23)
 
-| ID                     | Achar              | Pointe Iontrála                        |
-| :--------------------- | :----------------- | :------------------------------------- |
-| `omni-auth`            | údar               | Auth + bainistíochta seisiúin          |
-| `omni-providers`       | soláthraithe       | Bainistíocht nasc soláthraí            |
-| `omni-models`          | samhlacha          | Catalóg múnla agus cumais              |
-| `omni-combos-routing`  | combos-ródú        | Straitéisí ródaithe teaglama           |
-| `omni-api-keys`        | api-eochracha      | API bainistíochta eochair              |
-| `omni-usage-logs`      | logaí úsáide       | Logaí úsáide agus costais              |
-| `omni-budget`          | buiséad            | Gardaí buiséid                         |
-| `omni-settings`        | socruithe          | Socruithe domhanda                     |
-| `omni-proxies`         | seachfhreastalaí   | Bainistíocht linn seachfhreastalaí     |
-| `omni-cache`           | taisce             | Taisce pras shéimeantach +             |
-| `omni-compression`     | comhbhrú           | Innill comhbhrú comhthéacs             |
-| `omni-context-rtk`     | comhthéacs-rtk     | comhbhrú RTK                           |
-| `omni-resilience`      | athléimneacht      | Scoradáin chiorcaid + cooldowns        |
-| `omni-cli-tools`       | cli-uirlisí        | uirlisí CLI REST seachfhreastalaí      |
-| `omni-tunnels`         | tolláin            | Bainistíocht tolláin                   |
-| `omni-sync-cloud`      | sionc-scamall      | Sioncronú scamall                      |
-| `omni-db-backups`      | db-chúltaca        | Cúltaca bunachar sonraí                |
-| `omni-webhooks`        | cuaillí gréasáin   | Seoltóir imeachtaí webook              |
-| `omni-mcp`             | mcp                | freastalaí MCP (110 uirlis, 3 iompar)  |
-| `omni-agents-a2a`      | agents-a2a         | Prótacal gníomhaire A2A                |
-| `omni-version-manager` | bainisteoir leagan | Bainistíocht leagan agus nuashonraithe |
-| `omni-inference`       | tátal              | Tátail dhíreach / críochnú             |
+| ID                     | Achar              | Pointe Iontrála                          |
+| :--------------------- | :----------------- | :--------------------------------------- |
+| `omni-auth`            | údar               | Auth + bainistíochta seisiúin            |
+| `omni-providers`       | soláthraithe       | Bainistíocht nasc soláthraí              |
+| `omni-models`          | samhlacha          | Catalóg múnla agus cumais                |
+| `omni-combos-routing`  | combos-ródú        | Straitéisí ródaithe teaglama             |
+| `omni-api-keys`        | api-eochracha      | API bainistíochta eochair                |
+| `omni-usage-logs`      | logaí úsáide       | Logaí úsáide agus costais                |
+| `omni-budget`          | buiséad            | Gardaí buiséid                           |
+| `omni-settings`        | socruithe          | Socruithe domhanda                       |
+| `omni-proxies`         | seachfhreastalaí   | Bainistíocht linn seachfhreastalaí       |
+| `omni-cache`           | taisce             | Taisce pras shéimeantach +               |
+| `omni-compression`     | comhbhrú           | Innill comhbhrú comhthéacs               |
+| `omni-context-rtk`     | comhthéacs-rtk     | comhbhrú RTK                             |
+| `omni-resilience`      | athléimneacht      | Scoradáin chiorcaid + cooldowns          |
+| `omni-cli-tools`       | cli-uirlisí        | uirlisí CLI REST seachfhreastalaí        |
+| `omni-tunnels`         | tolláin            | Bainistíocht tolláin                     |
+| `omni-sync-cloud`      | sionc-scamall      | Sioncronú scamall                        |
+| `omni-db-backups`      | db-chúltaca        | Cúltaca bunachar sonraí                  |
+| `omni-webhooks`        | cuaillí gréasáin   | Seoltóir imeachtaí webook                |
+| `omni-mcp`             | mcp                | freastalaí MCP (stdio, SSE, sruth HTTP ) |
+| `omni-agents-a2a`      | agents-a2a         | Prótacal gníomhaire A2A                  |
+| `omni-version-manager` | bainisteoir leagan | Bainistíocht leagan agus nuashonraithe   |
+| `omni-inference`       | tátal              | Tátail dhíreach / críochnú               |
 
 ### Scileanna CLI (21)
 

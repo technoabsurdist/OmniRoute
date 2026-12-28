@@ -166,7 +166,7 @@ refactor(db): consolidar tabelas de limites de taxa
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -214,7 +214,7 @@ Notas de cobertura:
 - Os seus sinalizadores `--check-coverage` impõem 60% statements/lines/functions/branches. Este é o piso absoluto da Hard Rule 9 em [`AGENTS.md`](../../../AGENTS.md), não a barra que decide um pull request.
 - A barra de bloqueio é a catraca de cobertura: as métricas `coverage.*` em [`config/quality/quality-baseline.json`](../../../config/quality/quality-baseline.json), julgadas pelo CI** Cobertura** verificar. Leia os valores atuais desse ficheiro, não de um documento: o lançamento restringe-os com `npm run quality:ratchet -- --update`. Uma corrida que ultrapasse o piso dos 60% pode ainda falhar o torniquete.
 - Numa máquina de desenvolvimento típica, o `npm run test:coverage` monolítico pode não terminar. Todo o conjunto grava dezenas de gigabytes de cobertura bruta do V8, e `c8` duplica tudo no final da execução. CI não funciona dessa forma. Cada fragmento de unidade duplica a sua própria cobertura, e o trabalho Cobertura combina os resultados do fragmento num relatório ( [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md), secções "Cobertura da unidade: fundida por fragmento" e "A roquete de cobertura é executada em `test-coverage`").
-- Para ler o resultado que decide um pull request, abra o seu** Cobertura** verificar. O resumo do trabalho contém o relatório de cobertura e o resultado da catraca, e o artefacto `coverage-report` contém `coverage-summary.json` e `coverage-report.md`. O trabalho é executado apenas quando cada fragmento da unidade é executado e aprovado. Num pull request de rascunho, num pull request, o CI classifica como sem alterações de código ou após um fragmento vermelho,** Cobertura** aparece como ignorado, sem resumo ou artefacto. Numa pull request não rascunho que altera o código e foi aberta numa ramificação deste repositório, o** Comentário de cobertura PR** job publica o relatório como um comentário. Quando a Cobertura não foi executada, este comentário indica que o artefacto de cobertura não estava disponível.
+- Para ler o resultado que decide um pull request, abra o seu** Cobertura** verificar. O resumo do trabalho contém o relatório de cobertura e o resultado da catraca, e o artefacto `coverage-report` contém `coverage-summary.json` e `coverage-report.md`. O trabalho é executado apenas quando cada fragmento de unidade é executado e aprovado. Num pull request de rascunho, num pull request, o CI classifica como sem alterações de código ou após um fragmento vermelho,** Cobertura** aparece como ignorado, sem resumo ou artefacto. Numa pull request não rascunho que altera o código e foi aberta numa ramificação deste repositório, o** Comentário de cobertura PR** job publica o relatório como um comentário. Quando a Cobertura não foi executada, este comentário indica que o artefacto de cobertura não estava disponível.
 - Se um PR alterar o código de produção em `src/`, `open-sse/`, `electron/` ou `bin/`, deverá adicionar ou atualizar testes automatizados no mesmo PR
 - `npm run coverage:report` imprime o relatório detalhado ficheiro a ficheiro da última execução de cobertura
 - `npm run test:coverage:legacy` preserva a métrica mais antiga para comparação histórica
@@ -224,7 +224,7 @@ Notas de cobertura:
 
 Antes de abrir um PR, utilize o [Caminho Dourado de Contribuição](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) para executar o ciclo focado para o que alterou. O conjunto completo de unidades (fragmentado em CI, ver [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ), Vitest, o piso de cobertura e a catraca (ver "Notas de cobertura" acima) e a construção de produção são da responsabilidade do CI— executá-los localmente não acrescenta qualquer sinal que as verificações PR ainda não fornecerão, e em máquinas mais pequenas pode saturar o host (#8084):
 
-- Execute os ficheiros de teste que cobrem a sua alteração: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- Execute os ficheiros de teste que cobrem a sua alteração: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - Execute `npm run lint`
 - Incluir ou atualizar testes automatizados no mesmo PR sempre que o código de produção for alterado
 - Nos ficheiros `node:test`, coloque cada `await` de nível superior (como `await import(...)`) antes do primeiro `test()` / `describe()`: em `--test-force-exit`, os testes registados depois dele nunca poderão ser executados silenciosamente (#18045; aplicado por `npm run check:test-tla-order`)
@@ -235,8 +235,8 @@ Estado atual do teste:** 122 ficheiros de teste de unidade** cobertura:
 
 - Fornecedores de tradutores e conversão de formatos
 - Limitação de taxa, disjuntor e resiliência
-- Cache semântico, idempotência, seguimento do progresso
-- Operações e esquema de base de dados (21 módulos DB )
+- Cache semântica, idempotência, rastreio de progresso
+- Operações e esquema de base de dados
 - fluxos e autenticação OAuth
 - Validação de endpoint API (Zod v4)
 - ferramentas de servidor MCP e aplicação de âmbito
@@ -293,7 +293,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -311,7 +311,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -403,7 +403,7 @@ Escreva testes unitários em `tests/unit/` que abranjam, no mínimo:
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. Abra o PR e adicione `Closes #<issue>` à sua descrição.

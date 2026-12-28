@@ -4,16 +4,16 @@
 
 ---
 
-> **Pe scurt**: OmniRoute utilizează **SQLite cu jurnalizare WAL** ca stocare principală, cu criptare **AES-256-GCM** pentru datele sensibile stocate. Acest ghid prezintă schema, migrările, copierea de siguranță/recuperarea și procedurile operaționale.
+> **TL;DR** : OmniRoute foloseste**SQLite cu jurnalizare WAL** ca magazin principal, cu**AES-256-GCM** criptare în repaus pentru câmpurile sensibile. Acest ghid acoperă schema, migrările, backup/recovery și runbook-urile operaționale.
 
 **Surse:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 tabele de bază)
-- `src/lib/db/migrationRunner.ts` — migrări cu versiuni
-- `src/lib/db/migrations/` — 167 de fișiere SQL cu versiuni
-- `src/lib/db/encryption.ts` — funcții auxiliare pentru criptare
-- `src/lib/db/backup.ts` — exportul/importul copiilor de siguranță
-- `src/lib/db/healthCheck.ts` — diagnosticarea stării de funcționare
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (tabele de bază)
+- Migrații cu versiuni `src/lib/db/migrationRunner.ts` —
+- `src/lib/db/migrations/` — versiunea fișierelor SQL
+- Ajutor de criptare `src/lib/db/encryption.ts` —
+- `src/lib/db/backup.ts` — backup export/import
+- `src/lib/db/healthCheck.ts` — diagnostic de sănătate
 
 ---
 
@@ -79,53 +79,53 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Arhitectura modulelor de domeniu
+## Arhitectura Modulului Domeniului
 
-Baza de date OmniRoute are **110 module TypeScript de nivel superior** în `src/lib/db/`. Fiecare modul de domeniu:
+Codul bazei de date OmniRoute se află în modulele TypeScript de nivel superior din `src/lib/db/`. Fiecare modul de domeniu:
 
 - Deține unul sau mai multe tabele specifice
-- Exportă funcții CRUD tipizate
-- Nu accesează niciodată tabelele altui modul
-- Utilizează `getDbInstance()` din `core.ts` pentru a accesa baza de date
+- Exportă funcțiile CRUD tastate
+- Nu atinge niciodată mesele altui modul
+- Utilizează `getDbInstance()` din `core.ts` pentru a accesa DB
 
-### Cele 110 module DB de nivel superior
+### Module DB de nivel superior
 
-OmniRoute are **110 fișiere TypeScript de nivel superior** în `src/lib/db/`. Mai jos este o selecție de module de bază; consultați listarea directorului pentru lista completă:
+Mai jos este o mostră de module de bază; consultați directorul `src/lib/db/` pentru lista completă:
 
-| Modul                   | Tabele                                                         | Responsabilitate                                                                                  |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Înregistrarea furnizorilor prin OAuth/chei API și gestionarea acreditărilor                       |
-| `models.ts`             | `key_value` (date despre modele)                               | Definiții, capabilități și prețuri ale modelelor                                                  |
-| `combos.ts`             | `combos`                                                       | Configurații de rutare pentru combinații și ordonarea acestora                                    |
-| `apiKeys.ts`            | `api_keys`                                                     | Ciclul de viață al cheilor API, domenii de acces și urmărirea cotelor                             |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Configurarea sistemului și stocarea KV partajată                                                  |
-| `backup.ts`             | —                                                              | Operațiuni de export/import al copiilor de siguranță                                              |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Configurații proxy și reguli de rutare                                                            |
-| `prompts.ts`            | `prompt_templates`                                             | Șabloane reutilizabile de prompturi și gestionarea versiunilor                                    |
-| `webhooks.ts`           | `webhooks`                                                     | Abonamente webhook bazate pe evenimente și jurnale                                                |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Jurnalizare de audit pentru fiecare solicitare (opțională, volum ridicat)                         |
-| `domainState.ts`        | `domain_*` (5 tabele)                                          | Bugete de domeniu, întrerupătoare de circuit, blocări, lanțuri de rezervă și istoricul costurilor |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Chei API din lista permisă pentru MCP/A2A                                                         |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Istoricul utilizării cotelor                                                                      |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Asocierea modelelor cu combinațiile implicite                                                     |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Stare persistentă specifică CLI                                                                   |
-| `encryption.ts`         | —                                                              | Funcții auxiliare pentru criptarea/decriptarea câmpurilor                                         |
-| `readCache.ts`          | —                                                              | Cache în memorie pentru operațiunile cu citire intensivă                                          |
-| `secrets.ts`            | `key_value` (intrări criptate)                                 | Stocarea criptată a secretelor                                                                    |
-| `stateReset.ts`         | —                                                              | Ștergerea/resetarea stării bazei de date pentru testare                                           |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Contextul sesiunii pentru transferul între agenți                                                 |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Urmărirea utilizării                                                                              |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Configurarea compresiei                                                                           |
+| Modul                   | Mesele                                                         | Responsabilitate                                                                             |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | înregistrarea și acreditările furnizorului de chei OAuth/API                                 |
+| `models.ts`             | `key_value` (date model)                                       | Definiții de model, capabilități, prețuri                                                    |
+| `combos.ts`             | `combos`                                                       | Configurații combinate de rutare și comandă                                                  |
+| `apiKeys.ts`            | `api_keys`                                                     | Ciclul de viață al cheii API, domeniile, urmărirea cotelor                                   |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Configurarea sistemului și magazinul KV partajat                                             |
+| `backup.ts`             | —                                                              | Backup operațiuni export/import                                                              |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Configurații proxy și reguli de rutare                                                       |
+| `prompts.ts`            | `prompt_templates`                                             | Șabloane de prompt reutilizabile, versiunea                                                  |
+| `webhooks.ts`           | `webhooks`                                                     | Abonamente și jurnalele webhook bazate pe evenimente                                         |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Înregistrare de audit la cerere (opțional, volum mare)                                       |
+| `domainState.ts`        | `domain_*`                                                     | Bugetele domeniului, întrerupătoarele, blocările, lanțurile de rezervă, istoricul costurilor |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Cheile API pe lista albă pentru MCP/A2A                                                      |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Cota istorică de utilizare                                                                   |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Hartați modelele la valorile implicite combinate                                             |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Stare persistentă specifică CLI                                                              |
+| `encryption.ts`         | —                                                              | Ajutoare pentru câmpurile encrypting/decrypting                                              |
+| `readCache.ts`          | —                                                              | Cache în memorie pentru operațiuni grele de citit                                            |
+| `secrets.ts`            | `key_value` (intrari criptate)                                 | Stocare secretă criptată                                                                     |
+| `stateReset.ts`         | —                                                              | stare Wipe/reset DB pentru testare                                                           |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Contextul de sesiune pentru transferul agentului                                             |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Urmărirea utilizării                                                                         |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Configurare compresie                                                                        |
 
-### Limitele modulelor
+### Limitele modulului
 
-O regulă arhitecturală esențială: **modulele nu accesează direct tabelele altor module**. Pentru a lucra cu datele altui modul, importați funcția din modulul respectiv.
+O regulă arhitecturală de bază:** modulele nu accesează unul altuia direct tabelele** . Pentru a lucra cu datele altui modul, importați funcția din acel modul.
 
 ```ts
-// ❌ GREȘIT: SQL direct dintr-un alt modul
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ CORECT: utilizați funcția modulului providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
@@ -134,53 +134,54 @@ Această regulă este aplicată prin revizuirea codului — nu există nicio ver
 
 ---
 
-## Schema de bază (17 tabele)
+## Schema de bază
 
-`core.ts` definește cele 17 tabele de bază în `SCHEMA_SQL`. Acestea sunt create de migrarea `001_initial_schema.sql` și formează schema principală.
+`core.ts` definește tabelele de bază în `SCHEMA_SQL` și le creează atunci când deschide baza de date, înainte de rularea migrărilor. Prin urmare, migrația `001_initial_schema.sql` este înregistrată ca fiind deja aplicată.
 
-### Tabele principale (create în migrarea inițială)
+### Tabelele de bază
 
-| Tabel                      | Scop                                          | Coloane-cheie                                                           |
-| -------------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Credențiale ale furnizorilor (criptate)       | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Informații de rutare pentru nodul furnizor    | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Depozit KV general                            | `namespace`, `key`, `value`                                             |
-| `combos`                   | Definiții ale combinațiilor de rutare         | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Chei API pentru gateway                       | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Metadatele bazei de date                      | `key`, `value`                                                          |
-| `usage_history`            | Înregistrări privind utilizarea solicitărilor | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Sarcinile utile și răspunsurile solicitărilor | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Jurnalele solicitărilor proxy                 | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Lanțuri model-furnizor                        | `model`, `chain`                                                        |
-| `domain_budgets`           | Bugete de cheltuieli per domeniu              | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Istoricul resetărilor de buget                | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Urmărirea costurilor per domeniu              | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Starea limitării ratei per domeniu            | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Starea disjunctorului per domeniu             | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Cache pentru răspunsurile LLM                 | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Instantanee istorice ale cotelor              | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Masă                       | Scop                                           | Coloane cheie                                                           |
+| -------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Acreditările furnizorului (criptate)           | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Informații despre rutarea nodului furnizorului | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Magazin general KV                             | `namespace`, `key`, `value`                                             |
+| `combos`                   | Definiții combo de rutare                      | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | chei API pentru gateway                        | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Metadatele bazei de date                       | `key`, `value`                                                          |
+| `usage_history`            | Solicitați înregistrări de utilizare           | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Solicitați încărcături utile și răspunsuri     | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Jurnalele cererilor de proxy                   | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Lanțuri de la model la furnizor                | `model`, `chain`                                                        |
+| `domain_budgets`           | Bugetele de cheltuieli pe domeniu              | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Istoricul resetarii bugetului                  | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Urmărirea costurilor pe domeniu                | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Starea limită a ratei domeniului               | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Stare întrerupător de circuit pe domeniu       | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | cache de răspuns LLM                           | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Instantanee istorice ale cotelor               | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | șabloane de cheie API                          | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Tabele suplimentare (adăugate prin migrări ulterioare)
+### Tabele suplimentare (adăugate de migrațiile ulterioare)
 
-Migrările ulterioare adaugă tabele precum:
+Migrațiile ulterioare adaugă tabele precum:
 
-- `cli_tool_state` (migrarea 011) — starea instrumentului CLI
-- Tabele `mcp_*` — auditul serverului MCP
-- Tabele `a2a_*` — starea sarcinilor A2A
-- Tabele `usage_*` — urmărirea utilizării
-- Tabele `plugin_*` — sistemul de pluginuri
-- `skill_executions` — istoricul execuțiilor abilităților
-- Tabele `memory_*` — sistemul de memorie
-- Tabele `compression_*` — sistemul de compresie
-- Tabele `webhook_*` — jurnalul livrărilor webhook
-- Tabele `acp_*` — Agent Client Protocol
-- Tabele `oneproxy_*` — marketplace-ul 1proxy
-- `proxy_assignments` — asocieri ale domeniului de aplicare pentru proxy
-- `detailed_call_artifacts` — metadatele artefactelor din jurnalele apelurilor
-- `quota_alert_history` — auditul alertelor privind cotele
-- `command_code_auth_sessions` — sesiuni OAuth Command Code
+- `cli_tool_state` (migrare 011) starea instrumentului CLI —
+- `mcp_*` tables — MCP server audit
+- tabelele `a2a_*` — A2A
+- tabelele `usage_*` urmărirea utilizării —
+- `plugin_*` tables — plugin system
+- `skill_executions` — istoricul execuției abilităților
+- `memory_*` tables sistem de memorie —
+- `compression_*` tables sistem de compresie —
+- `webhook_*` tables — webhook jurnal de livrare
+- tabele `acp_*` — Agent Client Protocol
+- `oneproxy_*` tables — 1proxy marketplace
+- `proxy_assignments` — legături sfera proxy
+- `detailed_call_artifacts` — metadatele artefactelor jurnalului de apeluri
+- `quota_alert_history` — audit alert alert
+- `command_code_auth_sessions` — Cod de comandă OAuth sesiuni
 
-Lista completă de peste 30 de tabele se află în `src/lib/db/migrations/`.
+Lista completă de tabele este în `src/lib/db/migrations/`.
 
 ---
 
@@ -578,16 +579,16 @@ Dacă returnează orice altceva decât `ok`, **opriți imediat utilizarea bazei 
 
 ## Recuperare în caz de dezastru
 
-### Scenariul 1: Fișierul WAL a fost pierdut
+### Scenariul 1: fișierul WAL pierdut
 
-Fișierul `-wal` lipsește, dar fișierul `-shm` și baza de date principală sunt intacte:
+Fișierul `-wal` lipsește, dar `-shm` și DB principal sunt intacte:
 
 ```bash
-# Se recuperează automat la următoarea deschidere
+# Recovers automatically on next open
 omniroute
 ```
 
-Dacă SQLite nu poate efectua recuperarea automată:
+Dacă SQLite nu se poate recupera automat:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -595,29 +596,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Scenariul 2: Fișierul principal al bazei de date este corupt
+### Scenariul 2: Fișierul principal DB este corupt
 
-Restaurați din copia de rezervă:
+Restaurare din backup:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` doar descarcă o arhivă `.tar.gz` completă de pe un server în execuție
-(`GET /api/db-backups/exportAll`, sunt necesare acreditările operatorului); nu restaurează nimic.
+`omniroute sync pull [outPath]` descarcă doar o arhivă `.tar.gz` completă de pe un server care rulează (`GET /api/db-backups/exportAll`, este necesară acreditările de operator); nu restabileste nimic.
 
-### Scenariul 3: Cheia de criptare a fost pierdută
+### Scenariul 3: Cheie de criptare pierdută
 
-**Recuperarea nu este posibilă** fără cheie. Câmpurile criptate nu pot fi citite. Adăugați din nou manual toți furnizorii, folosind acreditări noi.
+**Nu este posibilă recuperarea** fără cheie. Câmpurile criptate sunt ilizibile. Readăugați manual toți furnizorii cu noi acreditări.
 
-> **Măsură de protecție**: Efectuați întotdeauna separat o copie de rezervă a cheii de criptare, de preferință într-un manager de parole sau într-un KMS.
+> **Atenuare** : Efectuați întotdeauna copii de rezervă separat pentru cheia de criptare, în mod ideal într-un manager de parole sau KMS.
 
-### Scenariul 4: Discul este plin
+### Scenariul 4: Disc plin
 
-SQLite va returna erori `SQLITE_FULL`. Eliberați spațiu pe disc, apoi:
+SQLite va returna erori `SQLITE_FULL`. Spațiu liber pe disc, apoi:
 
 ```bash
-# Efectuați un checkpoint WAL pentru a elibera spațiu
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -719,9 +719,9 @@ Pentru a preveni această situație, testați întotdeauna mai întâi migrăril
 
 ---
 
-## Consultați și
+## Vezi De asemenea
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — tabele de utilizare
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — monitorizarea stării
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — fluxul de lansare
-- Sursă: `src/lib/db/` (peste 80 de fișiere, ~25K linii de cod)
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — monitorizarea stării de sănătate
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — eliberare flux
+- Sursa: `src/lib/db/`

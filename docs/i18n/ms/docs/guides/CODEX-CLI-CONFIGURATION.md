@@ -277,42 +277,31 @@ codex -p chat     # cx/gpt-5.5, tiada usaha ditetapkan (lalai pelayan)
 Jika anda menjalankan OmniRoute pada VPS, anda boleh menjana fail profil secara automatik daripada katalog model langsung:
 
 ```bash
-# Daripada VPS (menggunakan OmniRoute setempat pada port 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Daripada mana-mana mesin — halakan ke VPS anda
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Pratonton tanpa menulis fail
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Hanya jana profil GLM dan Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Tulis ke direktori tersuai
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Perintah tersebut mendapatkan `/v1/models`, menggunakan profil yang ditala untuk model yang diketahui, menggunakan metadata katalog sebagai pilihan sandaran untuk model teks serasi yang lain, dan menulis `~/.codex/<name>.config.toml` bagi setiap model. Idempoten — selamat untuk dijalankan semula.
+Perintah mengambil `/v1/models`, menggunakan profil yang ditala untuk model yang diketahui, kembali ke metadata katalog untuk model teks lain yang serasi dan menulis `~/.codex/<name>.config.toml` untuk setiap satu. — idempoten selamat untuk dijalankan semula.
 
-Jika `config.toml` asas tidak mempunyai takrif `model_providers.omniroute`, arahan eksplisit
-`setup-codex` menyertakan takrif tersebut dalam setiap tindanan yang dijana, menggunakan
-titik akhir setempat atau jauh yang dipilih. Fail asas dibiarkan tanpa perubahan. Takrif penyedia
-sedia ada diwarisi, termasuk tetapan titik akhir dan pengesahannya. TOML asas yang tidak sah
-akan menghentikan penjanaan sebelum profil ditulis.
+Jika `config.toml` asas tidak mempunyai definisi `model_providers.omniroute`, `setup-codex` eksplisit menyertakan definisi tersebut dalam setiap tindanan yang dijana, menggunakan titik akhir setempat atau jauh yang dipilih. Ia meninggalkan fail asas tidak berubah. Definisi penyedia sedia ada diwarisi, termasuk tetapan titik akhir dan pengesahannya. TOML asas tidak sah menghentikan penjanaan sebelum menulis profil.
 
-Apabila anda memberikan `--api-key` atau `OMNIROUTE_API_KEY`, penyedia yang baru ditakrifkan merujuk kepada
-`env_key = "OMNIROUTE_API_KEY"`; kunci itu sendiri tidak pernah disimpan atau dicetak dalam
-pratonton. Tetapkan pemboleh ubah tersebut dalam persekitaran tempat anda melancarkan Codex. Tanpa
-kunci yang diberikan, takrif baharu tidak mempunyai keperluan kunci, untuk tika OmniRoute
-yang dikonfigurasikan agar menerima permintaan tanpa pengesahan.
+Apabila anda membekalkan `--api-key` atau `OMNIROUTE_API_KEY`, pembekal yang baru ditakrifkan merujuk kepada `env_key = "OMNIROUTE_API_KEY"`; kunci itu sendiri tidak pernah disimpan atau dicetak dalam pratonton. Tetapkan pembolehubah itu dalam persekitaran tempat anda melancarkan Codex. Tanpa kunci yang dibekalkan, definisi baharu tidak mempunyai keperluan utama, untuk contoh OmniRoute yang dikonfigurasikan untuk menerima permintaan yang tidak disahkan.
 
-Penyegerakan automatik katalog atas pilihan yang diterangkan di bawah mengekalkan takrif penyedia yang sudah
-ada dalam tindanan tetapi tidak memulakan tetapan penyedia baharu; konfigurasikan penyedia
-terlebih dahulu melalui persediaan eksplisit atau papan pemuka. Tetapan penyedia sedia ada tidak disertakan
-dalam pratonton percubaan kering kerana tetapan tersebut mungkin mengandungi kelayakan yang diuruskan oleh pengendali.
+Autosegerak katalog ikut serta yang diterangkan di bawah mengekalkan takrifan pembekal yang sudah ada dalam tindanan tetapi tidak bootstrap tetapan pembekal baharu; konfigurasikan pembekal dahulu dengan persediaan eksplisit atau papan pemuka. Tetapan penyedia sedia ada diabaikan daripada pratonton larian kering kerana ia mungkin mengandungi bukti kelayakan yang diurus oleh pengendali.
 
-OmniRoute juga boleh **menyegerakkan secara automatik** fail profil yang sama ini selepas penemuan/import model penyedia yang berjaya mengubah katalog langsung. Ciri ini **atas pilihan dan dimatikan secara lalai**: aktifkannya daripada **papan pemuka Kod CLI** ("Penyegerakan automatik profil CLI" → Codex), atau tetapkan `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (ia turut mematuhi `CLI_ALLOW_CONFIG_WRITES`, yang diaktifkan secara lalai). Apabila didayakan, ia hanya menulis fail profil `~/.codex/*.config.toml` yang berasingan; ia tidak sekali-kali mengubah `~/.codex/config.toml` aktif/lalai, tetapan Codex-lb, pengesahan atau pemilihan penyedia.
+OmniRoute pun boleh** penyegerakan automatik** fail profil yang sama ini selepas model pembekal yang berjaya discovery/import menukar katalog langsung. Ini adalah** ikut serta dan matikan secara lalai** : togol ia daripada** papan pemuka Kod CLI** ("CLI profile auto-sync" → Codex), atau tetapkan `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (ia juga menghormati `CLI_ALLOW_CONFIG_WRITES`, dihidupkan secara lalai). Apabila didayakan ia hanya menulis fail profil `~/.codex/*.config.toml` yang berasingan; ia tidak pernah mengubah active/default `~/.codex/config.toml`, tetapan Codex-lb, pengesahan atau pemilihan pembekal.
 
 ---
 

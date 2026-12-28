@@ -4,16 +4,16 @@
 
 ---
 
-> **要約**: OmniRoute はプライマリストアとして **WAL ジャーナリングを使用する SQLite** を採用し、機密フィールドの保存時暗号化には **AES-256-GCM** を使用します。このガイドでは、スキーマ、マイグレーション、バックアップ／リカバリ、および運用ランブックについて説明します。
+> **TL;DR** : OmniRouteが使用します**SQLiteとWALジャーナリング**そのプライマリストアとして、**AES-256-GCM**機密フィールドの保存時の暗号化。このガイドでは、スキーマ、移行、 backup/recovery、および運用 Runbook について説明します。
 
-**ソース:**
+**出典:**
 
-- `src/lib/db/core.ts` — シングルトン + SCHEMA_SQL（17 個の基本テーブル）
-- `src/lib/db/migrationRunner.ts` — バージョン管理されたマイグレーション
-- `src/lib/db/migrations/` — バージョン管理された 167 個の SQL ファイル
-- `src/lib/db/encryption.ts` — 暗号化ヘルパー
-- `src/lib/db/backup.ts` — バックアップのエクスポート／インポート
-- `src/lib/db/healthCheck.ts` — ヘルス診断
+- `src/lib/db/core.ts` —シングルトン+ SCHEMA_SQL (ベーステーブル)
+- `src/lib/db/migrationRunner.ts` —バージョン管理された移行
+- `src/lib/db/migrations/` —バージョン管理されたSQLファイル
+- `src/lib/db/encryption.ts` —暗号化ヘルパー
+- `src/lib/db/backup.ts` —バックアップexport/import
+- `src/lib/db/healthCheck.ts` —健康診断
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## ドメインモジュールアーキテクチャ
+## ドメインモジュールのアーキテクチャ
 
-OmniRoute のデータベースには、`src/lib/db/` 内に **110 個のトップレベル TypeScript モジュール**があります。各ドメインモジュールは、以下の原則に従います。
+OmniRouteのデータベース コードは、 `src/lib/db/`のトップレベルTypeScriptモジュールに存在します。各ドメイン モジュール:
 
-- 1 つ以上の特定のテーブルを所有する
-- 型付けされた CRUD 関数をエクスポートする
-- 他のモジュールのテーブルには一切アクセスしない
-- DB へのアクセスには `core.ts` の `getDbInstance()` を使用する
+- 1 つ以上の特定のテーブルを所有します
+- 型付きCRUD関数をエクスポートします
+- 他のモジュールのテーブルには決して触れない
+- `core.ts`から`getDbInstance()`を使用してDBにアクセスします
 
-### 110 個のトップレベル DB モジュール
+### トップレベルのDBモジュール
 
-OmniRoute の `src/lib/db/` には、**110 個のトップレベル TypeScript ファイル**があります。以下は主要なモジュールの一部です。完全な一覧については、ディレクトリリストを参照してください。
+以下はコアモジュールのサンプルです。完全なリストについては、 `src/lib/db/`ディレクトリを参照してください。
 
-| モジュール              | テーブル                                                       | 責務                                                                                 |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `providers.ts`          | `provider_connections`                                         | OAuth/API キープロバイダーの登録と認証情報                                           |
-| `models.ts`             | `key_value`（モデルデータ）                                    | モデル定義、機能、料金                                                               |
-| `combos.ts`             | `combos`                                                       | コンボルーティング設定と順序                                                         |
-| `apiKeys.ts`            | `api_keys`                                                     | API キーのライフサイクル、スコープ、クォータ追跡                                     |
-| `settings.ts`           | `key_value`、`api_keys`、`combos`                              | システム設定と共有 KV ストア                                                         |
-| `backup.ts`             | —                                                              | バックアップのエクスポート/インポート操作                                            |
-| `proxies.ts`            | `proxy_registry`、`proxy_assignments`、`provider_connections`  | プロキシ設定とルーティングルール                                                     |
-| `prompts.ts`            | `prompt_templates`                                             | 再利用可能なプロンプトテンプレートとバージョニング                                   |
-| `webhooks.ts`           | `webhooks`                                                     | イベント駆動型の Webhook サブスクリプションとログ                                    |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | リクエスト単位の監査ログ記録（任意、大容量）                                         |
-| `domainState.ts`        | `domain_*`（5 テーブル）                                       | ドメイン予算、サーキットブレーカー、ロックアウト、フォールバックチェーン、コスト履歴 |
-| `registeredKeys.ts`     | `registered_keys`、`account_key_limits`、`provider_key_limits` | MCP/A2A 用に許可リストへ登録された API キー                                          |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | 過去のクォータ使用量                                                                 |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | モデルをデフォルトのコンボへマッピング                                               |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI 固有の永続状態                                                                   |
-| `encryption.ts`         | —                                                              | フィールドを暗号化/復号するためのヘルパー                                            |
-| `readCache.ts`          | —                                                              | 読み取り負荷の高い処理向けのインメモリキャッシュ                                     |
-| `secrets.ts`            | `key_value`（暗号化されたエントリ）                            | 暗号化されたシークレットストレージ                                                   |
-| `stateReset.ts`         | —                                                              | テスト用の DB 状態の消去/リセット                                                    |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | エージェントのハンドオフ用セッションコンテキスト                                     |
-| `usage*.ts`             | `usage_history`、`call_logs`、`proxy_logs`                     | 使用量の追跡                                                                         |
-| `compression*.ts`       | `compression_settings`、`compression_combos`                   | 圧縮設定                                                                             |
+| モジュール              | テーブル                                                       | 責任                                                                                     |
+| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/APIキープロバイダーの登録と資格情報                                                |
+| `models.ts`             | `key_value` （モデルデータ）                                   | モデルの定義、機能、価格設定                                                             |
+| `combos.ts`             | `combos`                                                       | コンボルーティング設定と順序付け                                                         |
+| `apiKeys.ts`            | `api_keys`                                                     | APIキーのライフサイクル、スコープ、クォータの追跡                                        |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | システム構成と共有KVストア                                                               |
+| `backup.ts`             | —                                                              | export/import操作のバックアップ                                                          |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | プロキシ構成とルーティング ルール                                                        |
+| `prompts.ts`            | `prompt_templates`                                             | 再利用可能なプロンプト テンプレート、バージョン管理                                      |
+| `webhooks.ts`           | `webhooks`                                                     | イベント駆動型 Webhook サブスクリプションとログ                                          |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | リクエストごとの監査ログ (オプション、大容量)                                            |
+| `domainState.ts`        | `domain_*`                                                     | ドメインの予算、サーキット ブレーカー、ロックアウト、フォールバック チェーン、コスト履歴 |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2Aのホワイトリストに登録されたAPIキー                                               |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | クォータ使用量の履歴                                                                     |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | モデルをコンボのデフォルトにマップする                                                   |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI 固有の永続的な状態                                                                   |
+| `encryption.ts`         | —                                                              | encrypting/decryptingフィールドのヘルパー                                                |
+| `readCache.ts`          | —                                                              | 読み取り負荷の高い操作のためのインメモリ キャッシュ                                      |
+| `secrets.ts`            | `key_value` (暗号化されたエントリ)                             | 暗号化された秘密のストレージ                                                             |
+| `stateReset.ts`         | —                                                              | Wipe/reset DBテスト用の状態                                                              |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | エージェントハンドオフのセッションコンテキスト                                           |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | 使用状況の追跡                                                                           |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | 圧縮構成                                                                                 |
 
-### モジュール境界
+### モジュールの境界
 
-中核となるアーキテクチャルールは、**モジュールが互いのテーブルに直接アクセスしないこと**です。別のモジュールのデータを扱う場合は、そのモジュールから関数をインポートします。
+中心となるアーキテクチャ上のルール:**モジュールは相互のテーブルに直接アクセスしません**。別のモジュールのデータを操作するには、そのモジュールから関数をインポートします。
 
 ```ts
-// ❌ 誤り：別のモジュールから直接 SQL を実行
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ 正しい：providers モジュールの関数を使用
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-このルールはコードレビューによって適用されます。静的チェックはありませんが、違反は指摘されます。
+このルールはコード レビュー—によって適用され、静的チェックは行われませんが、違反にはフラグが立てられます。
 
 ---
 
-## 基本スキーマ（17テーブル）
+## 基本スキーマ
 
-`core.ts` は、`SCHEMA_SQL` 内で17個の基本テーブルを定義します。これらはマイグレーション `001_initial_schema.sql` によって作成され、コアスキーマを構成します。
+`core.ts` 、 `SCHEMA_SQL`にベース テーブルを定義し、データベースを開いたときに、移行を実行する前にベース テーブルを作成します。したがって、移行`001_initial_schema.sql`はすでに適用されているものとして記録されます。
 
-### コアテーブル（初期マイグレーションで作成）
+### コアテーブル
 
-| テーブル                   | 用途                                   | 主なカラム                                                              |
-| -------------------------- | -------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | プロバイダー認証情報（暗号化済み）     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | プロバイダーノードのルーティング情報   | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | 汎用KVストア                           | `namespace`, `key`, `value`                                             |
-| `combos`                   | ルーティングコンボの定義               | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | ゲートウェイ用APIキー                  | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | データベースメタデータ                 | `key`, `value`                                                          |
-| `usage_history`            | リクエスト使用量レコード               | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | リクエストペイロードとレスポンス       | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | プロキシリクエストログ                 | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | モデルからプロバイダーへのチェーン     | `model`, `chain`                                                        |
-| `domain_budgets`           | ドメインごとの支出予算                 | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | 予算リセット履歴                       | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | ドメインごとのコスト追跡               | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | ドメインのレート制限状態               | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | ドメインごとのサーキットブレーカー状態 | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLMレスポンスキャッシュ                | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | 過去のクォータスナップショット         | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| テーブル                   | 目的                                      | キー列                                                                  |
+| -------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | プロバイダーの認証情報 (暗号化された)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | プロバイダーノードのルーティング情報      | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | 総合KVストア                              | `namespace`, `key`, `value`                                             |
+| `combos`                   | ルーティングコンボ定義                    | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | ゲートウェイのAPIキー                     | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | データベースのメタデータ                  | `key`, `value`                                                          |
+| `usage_history`            | 使用記録のリクエスト                      | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | リクエストのペイロードとレスポンス        | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | プロキシリクエストのログ                  | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | モデルからプロバイダーへのチェーン        | `model`, `chain`                                                        |
+| `domain_budgets`           | ドメインごとの支出予算                    | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | 予算リセット履歴                          | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | ドメインごとのコスト追跡                  | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | ドメインのレート制限の状態                | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | ドメインごとのサーキット ブレーカーの状態 | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM応答キャッシュ                         | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | 過去のクォータのスナップショット          | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | APIキーテンプレート                       | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### 追加テーブル（後続のマイグレーションで追加）
+### 追加のテーブル (後の移行によって追加)
 
-後続のマイグレーションでは、以下のようなテーブルが追加されます。
+後続の移行では、次のようなテーブルが追加されます。
 
-- `cli_tool_state`（マイグレーション011）— CLIツールの状態
-- `mcp_*` テーブル — MCPサーバーの監査
-- `a2a_*` テーブル — A2Aタスクの状態
-- `usage_*` テーブル — 使用量の追跡
-- `plugin_*` テーブル — プラグインシステム
-- `skill_executions` — スキル実行履歴
-- `memory_*` テーブル — メモリシステム
-- `compression_*` テーブル — 圧縮システム
-- `webhook_*` テーブル — Webhook配信ログ
-- `acp_*` テーブル — Agent Client Protocol
-- `oneproxy_*` テーブル — 1proxyマーケットプレイス
-- `proxy_assignments` — プロキシスコープのバインディング
-- `detailed_call_artifacts` — 呼び出しログのアーティファクトメタデータ
-- `quota_alert_history` — クォータアラートの監査
-- `command_code_auth_sessions` — Command Code OAuthセッション
+- `cli_tool_state` (移行 011) — CLIツールの状態
+- `mcp_*`テーブル— MCPサーバー監査
+- `a2a_*`テーブル— A2Aタスクの状態
+- `usage_*`テーブル—使用状況の追跡
+- `plugin_*`テーブル—プラグイン システム
+- `skill_executions` —スキル実行履歴
+- `memory_*`テーブル—メモリ システム
+- `compression_*`テーブル—圧縮システム
+- `webhook_*`テーブル— Webhook 配信ログ
+- `acp_*`テーブル—エージェント クライアント プロトコル
+- `oneproxy_*`テーブル— 1proxy マーケットプレイス
+- `proxy_assignments` —プロキシ スコープ バインディング
+- `detailed_call_artifacts` —通話ログ アーティファクト メタデータ
+- `quota_alert_history` —クォータ アラート監査
+- `command_code_auth_sessions` —コマンド コードOAuthセッション
 
-約30以上のテーブルの完全な一覧は、`src/lib/db/migrations/` にあります。
+テーブルの完全なリストは`src/lib/db/migrations/`にあります。
 
 ---
 
@@ -576,18 +577,18 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ---
 
-## ディザスタリカバリ
+## 災害復旧
 
-### シナリオ 1: WAL ファイルの消失
+### シナリオ 1: WALファイルが失われた
 
-`-wal` ファイルが見つからないものの、`-shm` ファイルとメイン DB が無傷の場合:
+`-wal`ファイルはありませんが、 `-shm`とメインDBはそのままです。
 
 ```bash
-# 次回起動時に自動的に復旧
+# Recovers automatically on next open
 omniroute
 ```
 
-SQLite が自動復旧できない場合:
+SQLite自動回復できない場合:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -595,29 +596,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### シナリオ 2: メイン DB ファイルの破損
+### シナリオ 2: メインのDBファイルが破損している
 
-バックアップから復元します:
+バックアップから復元します。
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` は、稼働中のサーバーから完全な `.tar.gz` アーカイブをダウンロードするだけです
-（`GET /api/db-backups/exportAll`、オペレーター認証情報が必要）。復元処理は行いません。
+`omniroute sync pull [outPath]` 、実行中のサーバー (`GET /api/db-backups/exportAll`、オペレーターの資格情報が必要) から完全な`.tar.gz`アーカイブのみをダウンロードします。何も復元しません。
 
 ### シナリオ 3: 暗号化キーの紛失
 
-キーがなければ**復旧は不可能です**。暗号化されたフィールドは読み取れません。新しい認証情報を使用して、すべてのプロバイダーを手動で再追加してください。
+**回復は不可能**鍵なしで。暗号化されたフィールドは読み取ることができません。新しい資格情報を使用して、すべてのプロバイダーを手動で再追加します。
 
-> **対策**: 暗号化キーは必ず別途バックアップしてください。パスワードマネージャーまたは KMS に保管することを推奨します。
+> **緩和**: 暗号化キーは常に個別に、理想的にはパスワード マネージャーまたはKMSにバックアップしてください。
 
-### シナリオ 4: ディスク容量不足
+### シナリオ 4: ディスクがいっぱい
 
-SQLite は `SQLITE_FULL` エラーを返します。ディスク容量を解放してから、次を実行します:
+SQLite `SQLITE_FULL`エラーを返します。ディスク領域を解放してから、次のようにします。
 
 ```bash
-# WAL をチェックポイントして容量を解放
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -721,7 +721,7 @@ PRAGMA mmap_size = 0;
 
 ## 関連項目
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — 使用状況テーブル
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — ヘルスモニタリング
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — リリースフロー
-- ソース: `src/lib/db/`（80 以上のファイル、約 25K LOC）
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) —使用法テーブル
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) —ヘルスモニタリング
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) —リリース フロー
+- 出典: `src/lib/db/`

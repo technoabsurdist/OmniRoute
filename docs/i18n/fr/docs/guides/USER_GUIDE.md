@@ -12,22 +12,22 @@ Guide complet pour configurer les fournisseurs, créer des combinaisons, intégr
 
 ## Table des matières
 
-- [Aperçu des tarifs](#-pricing-at-a-glance)
-- [Cas d’utilisation](#-use-cases)
-- [Configuration des fournisseurs](#-provider-setup)
+- [Aperçu des prix](#-pricing-at-a-glance)
+- [Cas d'utilisation](#-use-cases)
+- [Configuration du fournisseur](#-provider-setup)
 - [Intégration CLI](#-cli-integration)
 - [Déploiement](#-deployment)
 - [Modèles disponibles](#-available-models)
 - [Fonctionnalités avancées](#-advanced-features)
-- [Routage automatique (sans configuration)](#-auto-routing-zero-config)
+- [Routage automatique (zéro-config)](#-auto-routing-zero-config)
 - [Intégration MCP et A2A](#-mcp--a2a-integration)
 - [Système de compétences](#-skills-system)
 - [Système de mémoire](#-memory-system)
 - [Webhooks](#-webhooks)
-- [Agents cloud](#-cloud-agents)
-- [Gestion programmatique](#-programmatic-management)
+- [Agents cloud](#️-cloud-agents)
+- [Gestion programmatique](#️-programmatic-management)
 - [CLI interne](#-internal-cli)
-- [Application de bureau (Electron)](#-desktop-application-electron)
+- [Application de bureau (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -768,7 +768,7 @@ Ces clés vont dans le `providerSpecificData` d'une connexion (par exemple via `
 
 - `toolNameMaxLength` (entier, 1-1024) — pour les connexions compatibles au format de chat OpenAI dont la passerelle rejette les noms d'outils longs. Les noms plus longs sont envoyés sous forme d'alias courts et restaurés dans la réponse. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go et Muse Code ont déjà des noms d'alias de plus de 64 caractères sans paramètre. Une valeur de connexion remplace la valeur par défaut d'Azure OpenAI / Azure AI Foundry (une connexion Azure derrière une passerelle plus stricte) et définit la limite pour un nœud compatible personnalisé ; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go et Muse Code conservent leur limite de registre et l'ignorent.
 - `quotaEndpoint` — le point de terminaison quota/credits de la passerelle, à lire pour la bande de quota du tableau de bord et le routage prenant en compte les quotas. Fonctionne sur les connexions compatibles OpenAI et Anthropic ; la forme complète est documentée dans `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: définissez-le sur `"openai-format"` pour conserver les marqueurs `cache_control` clients dans les requêtes au format OpenAI, pour les amonts qui les acceptent comme les proxys compatibles LiteLLM ou Anthropic. Il est désactivé par défaut. Les connexions compatibles OpenAI l'ont également dans le tableau de bord, comme** Passage du contrôle du cache** dans les boîtes de dialogue Ajouter et Modifier une connexion. Cette option ne suffit pas à elle seule. Avec** Contrôle du cache client** en mode automatique (valeur par défaut), les marqueurs sont conservés uniquement pour les requêtes Claude Code, et uniquement lorsque la connexion définit également `cache.supportsPromptCaching` sur `true`, comme dans l'exemple ci-dessous. Pour les conserver pour chaque client, choisissez** Préservez toujours** plutôt. `PUT` remplace tout l'objet `cache`, envoyez donc les deux clés.
+- `cache.cacheControlPassthrough`: définissez-le sur `"openai-format"` pour conserver les marqueurs `cache_control` clients dans les requêtes au format OpenAI, pour les amonts qui les acceptent comme les proxys compatibles LiteLLM ou Anthropic. Il est désactivé par défaut. Les connexions compatibles OpenAI l'ont également dans le tableau de bord, comme** Passage du contrôle du cache** dans les boîtes de dialogue Ajouter et Modifier une connexion. Cette option ne suffit pas à elle seule. Avec** Contrôle du cache client** en mode automatique (valeur par défaut), les marqueurs sont conservés uniquement pour les requêtes Claude Code, et uniquement lorsque la connexion définit également `cache.supportsPromptCaching` sur `true`, comme dans l'exemple ci-dessous. Pour les conserver pour chaque client, laissez le relais activé et définissez** Contrôle du cache client** à** Préservez toujours** . `PUT` remplace tout l'objet `cache`, envoyez donc les deux clés.
 
 ```json
 {
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` est la route native de Deepgram et nécessite une clé Deepgram API. Si seul OpenRouter est configuré, utilisez `openrouter/deepgram/nova-3`.
+Le préfixe sélectionne le fournisseur. Lorsque ce fournisseur n'a pas de clé, la requête est adressée au premier fournisseur connecté qui répertorie le même modèle, donc `deepgram/nova-3` passe par OpenRouter si seul OpenRouter a une clé.
 
 **Parole-texte (transcription)** prestataires :
 
@@ -1247,19 +1247,19 @@ Le routeur automatique est entièrement décrit dans [AUTO-COMBO.md](../routing/
 
 ---
 
-## 🔌 Intégration MCP et A2A
+## Intégration 🔌 MCP et A2A
 
-OmniRoute est à la fois un **serveur MCP** (Model Context Protocol) et un **serveur A2A** (Agent-to-Agent JSON-RPC 2.0). Tout IDE ou hôte d’agent compatible MCP peut appeler directement les outils OmniRoute — aucune couche intermédiaire supplémentaire n’est requise.
+OmniRoute est à la fois un** serveur MCP** (Model Context Protocol) et un** serveur A2A** (Agent à agent JSON-RPC 2.0). Tout hôte IDE ou agent compatible MCP peut appeler les outils OmniRoute directement — aucun wrapper supplémentaire n'est requis.
 
-### Transports MCP
+### MCP transports
 
-- **SSE** : `http://localhost:20128/api/mcp/sse`
-- **HTTP avec diffusion en continu** : `http://localhost:20128/api/mcp/stream`
-- **stdio** : `omniroute --mcp` (pour les extensions d’IDE qui préfèrent stdio)
+- **SSE**: `http://localhost:20128/api/mcp/sse`
+- **HTTP en streaming** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (pour les plugins IDE qui préfèrent stdio)
 
-### Connecter Claude Desktop
+### Connectez le bureau Claude
 
-Modifiez `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) ou le fichier équivalent sous Windows/Linux :
+Editez `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) ou l'équivalent sur Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1272,13 @@ Modifiez `~/Library/Application Support/Claude/claude_desktop_config.json` (macO
 }
 ```
 
-### Connecter Cursor / Continue / VS Code MCP
+### Connectez Cursor / Continuer / VS Code MCP
 
-Utilisez l’URL SSE `http://localhost:20128/api/mcp/sse` ainsi qu’une clé API Bearer générée dans **Tableau de bord → Clés API**.
+Utilisez le SSE URL `http://localhost:20128/api/mcp/sse` et une clé Bearer API générée dans** Clés du tableau de bord → API** .
 
 ### Portées
 
-MCP définit actuellement 32 portées nommées. Chaque clé Bearer peut être limitée à des portées spécifiques — consultez [MCP-SERVER.md](../frameworks/MCP-SERVER.md) pour la liste de référence des portées et des outils, ainsi que [A2A-SERVER.md](../frameworks/A2A-SERVER.md) pour le schéma JSON-RPC.
+MCP définit des étendues nommées. Chaque clé Bearer peut être limitée à des étendues spécifiques — voir [MCP-SERVER.md](../frameworks/MCP-SERVER.md) pour la portée faisant autorité et l'inventaire des outils et [A2A-SERVER.md](../frameworks/A2A-SERVER.md) pour le schéma JSON-RPC.
 
 ---
 

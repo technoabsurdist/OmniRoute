@@ -272,47 +272,36 @@ codex -p chat     # cx/gpt-5.5, walang nakatakdang effort (default ng server)
 
 ---
 
-## Awtomatikong pagbuo ng mga profile gamit ang `omniroute setup-codex`
+## Awtomatikong bumubuo ng mga profile gamit ang `omniroute setup-codex`
 
-Kung pinapatakbo mo ang OmniRoute sa isang VPS, maaari kang awtomatikong bumuo ng mga profile file mula sa live na katalogo ng modelo:
+Kung nagpapatakbo ka OmniRoute sa isang VPS, maaari kang awtomatikong bumuo ng mga profile file mula sa live na model catalog:
 
 ```bash
-# Mula sa isang VPS (gumagamit ng lokal na OmniRoute sa port 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Mula sa anumang makina — ituro sa iyong VPS
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# I-preview nang hindi nagsusulat ng mga file
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Bumuo lamang ng mga GLM at Kimi profile
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Isulat sa isang custom na direktoryo
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Kinukuha ng command ang `/v1/models`, gumagamit ng mga naka-tune na profile para sa mga kilalang modelo, bumabalik sa metadata ng katalogo para sa iba pang katugmang text model, at nagsusulat ng `~/.codex/<name>.config.toml` para sa bawat isa. Idempotent — ligtas na patakbuhing muli.
+Kinukuha ng command `/v1/models`, gumagamit ng mga nakatutok na profile para sa mga kilalang modelo, bumabalik sa metadata ng catalog para sa iba pang mga katugmang modelo ng text, at nagsusulat ng `~/.codex/<name>.config.toml` para sa bawat isa. Idempotent — ligtas na muling patakbuhin.
 
-Kung walang depinisyon ng `model_providers.omniroute` ang batayang `config.toml`, isinasama ng tahasang
-`setup-codex` ang depinisyong iyon sa bawat nabuong overlay, gamit ang napiling
-lokal o remote na endpoint. Hindi nito binabago ang batayang file. Ang umiiral na depinisyon ng provider
-ay minamana, kabilang ang endpoint at mga setting ng pagpapatotoo nito. Pinatitigil ng di-wastong
-batayang TOML ang pagbuo bago magsulat ng mga profile.
+Kung ang batayang `config.toml` ay walang kahulugan `model_providers.omniroute`, kasama sa tahasang `setup-codex` ang kahulugang iyon sa bawat nabuong overlay, gamit ang napiling lokal o malayong endpoint. Iniiwan nito ang base file na hindi nagbabago. Ang isang umiiral na kahulugan ng provider ay minana, kasama ang mga setting ng endpoint at pagpapatotoo nito. Ang di-wastong base TOML ay humihinto sa pagbuo bago magsulat ng mga profile.
 
-Kapag ibinigay mo ang `--api-key` o `OMNIROUTE_API_KEY`, tumutukoy ang bagong itinakdang provider sa
-`env_key = "OMNIROUTE_API_KEY"`; ang mismong key ay hindi kailanman sine-save o ipinapakita sa
-preview. Itakda ang variable na iyon sa environment kung saan mo inilulunsad ang Codex. Kung walang
-ibinigay na key, walang kinakailangang key ang bagong depinisyon, para sa isang instance ng OmniRoute
-na naka-configure upang tumanggap ng mga kahilingang walang pagpapatotoo.
+Kapag nag-supply ka `--api-key` o `OMNIROUTE_API_KEY`, ang isang bagong tinukoy na provider ay tumutukoy sa `env_key = "OMNIROUTE_API_KEY"`; ang susi mismo ay hindi kailanman nai-save o naka-print sa preview. Itakda ang variable na iyon sa kapaligiran kung saan mo ilulunsad Codex. Kung walang ibinigay na key, ang bagong kahulugan ay walang key na kinakailangan, para sa isang OmniRoute instance na na-configure upang tanggapin ang mga hindi napatotohanang kahilingan.
 
-Pinananatili ng opsyonal na awtomatikong pag-sync ng katalogo na inilalarawan sa ibaba ang mga depinisyon ng provider na nasa
-isang overlay na, ngunit hindi ito nagse-set up ng mga bagong setting ng provider; i-configure muna ang provider
-sa pamamagitan ng tahasang pag-setup o ng dashboard. Hindi isinasama ang mga kasalukuyang setting ng provider
-sa mga dry-run preview dahil maaaring naglalaman ang mga ito ng mga kredensyal na pinamamahalaan ng operator.
+Ang auto-sync ng opt-in catalog na inilarawan sa ibaba ay nagpapanatili ng mga kahulugan ng provider na nasa isang overlay na ngunit hindi nag-bootstrap ng mga bagong setting ng provider; i-configure muna ang provider gamit ang tahasang pag-setup o ang dashboard. Ang mga kasalukuyang setting ng provider ay tinanggal sa mga dry-run na preview dahil maaaring naglalaman ang mga ito ng mga kredensyal na pinamamahalaan ng operator.
 
-Maaari ring **awtomatikong i-sync** ng OmniRoute ang parehong mga profile file na ito pagkatapos mabago ng matagumpay na pagtuklas/pag-import ng modelo ng provider ang live na katalogo. Ito ay **opsyonal at naka-off bilang default**: i-toggle ito mula sa **CLI Code dashboard** ("CLI profile auto-sync" → Codex), o itakda ang `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (sinusunod din nito ang `CLI_ALLOW_CONFIG_WRITES`, na naka-on bilang default). Kapag naka-enable, nagsusulat lamang ito ng magkakahiwalay na `~/.codex/*.config.toml` na mga profile file; hindi nito kailanman binabago ang aktibo/default na `~/.codex/config.toml`, mga setting ng Codex-lb, pagpapatotoo, o pagpili ng provider.
+pwede rin OmniRoute** auto-sync** ang parehong mga profile file na ito pagkatapos ng isang matagumpay na modelo ng provider discovery/import na baguhin ang live na catalog. Ito ay** mag-opt-in at off bilang default** : i-toggle ito mula sa**CLI Code dashboard** ("CLI profile auto-sync" → Codex), o itakda `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (ginagalang din nito `CLI_ALLOW_CONFIG_WRITES`, naka-on bilang default). Kapag pinagana, nagsusulat lamang ito ng hiwalay na mga file ng profile `~/.codex/*.config.toml` ; hindi nito kailanman binabago ang active/default `~/.codex/config.toml`, mga setting ng Codex-lb, auth, o pagpili ng provider.
 
 ---
 

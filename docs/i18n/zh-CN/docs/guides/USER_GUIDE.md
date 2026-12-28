@@ -12,22 +12,22 @@
 
 ## 目录
 
-- [价格概览](#-pricing-at-a-glance)
-- [使用场景](#-use-cases)
+- [定价一览](#-pricing-at-a-glance)
+- [使用案例](#-use-cases)
 - [提供者设置](#-provider-setup)
-- [CLI 集成](#-cli-integration)
+- [CLI集成](#-cli-integration)
 - [部署](#-deployment)
-- [可用模型](#-available-models)
+- [可用型号](#-available-models)
 - [高级功能](#-advanced-features)
 - [自动路由（零配置）](#-auto-routing-zero-config)
-- [MCP 与 A2A 集成](#-mcp--a2a-integration)
+- [MCP和A2A集成](#-mcp--a2a-integration)
 - [技能系统](#-skills-system)
 - [记忆系统](#-memory-system)
-- [Webhook](#-webhooks)
-- [云端智能体](#-cloud-agents)
-- [编程式管理](#-programmatic-management)
-- [内部 CLI](#-internal-cli)
-- [桌面应用程序（Electron）](#-desktop-application-electron)
+- [网络钩子](#-webhooks)
+- [云代理](#️-cloud-agents)
+- [程序化管理](#️-programmatic-management)
+- [内部CLI](#-internal-cli)
+- [桌面应用程序 (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -756,7 +756,7 @@ prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (
 
 - `toolNameMaxLength` （整数，1–1024） —用于OpenAI聊天格式兼容的连接，其网关拒绝长工具名称。较长的名称作为短别名发送并在响应中恢复。 OpenAI、 Azure OpenAI、 Azure AI Foundry、 Mistral、 NVIDIA、 OpenCode Zen/Go和 Muse Code 的别名已超过 64 个字符，无需设置。连接值替换 Azure OpenAI / Azure AI Foundry 默认值（更严格网关后面的 Azure 连接）并设置自定义兼容节点的限制； OpenAI、 Mistral、 NVIDIA、 OpenCode Zen/Go和 Muse Code 保留其注册表限制并忽略它。
 - `quotaEndpoint` —网关的quota/credits端点，读取仪表板配额条和配额感知路由。适用于 OpenAI 和 Anthropic 兼容连接；完整的形状记录在`open-sse/services/usage/openaiCompatible.ts`中。
-- `cache.cacheControlPassthrough`：将其设置为`"openai-format"`以将客户端`cache_control`标记保留在 OpenAI 格式请求中，供接受它们的上游（例如LiteLLM或 Anthropic 兼容代理）使用。默认情况下它是关闭的。与 OpenAI 兼容的连接也出现在仪表板中，如下所示**缓存控制透传**在“添加”和“编辑连接”对话框中。该选项本身还不够。和**客户端缓存控制**自动（默认）时，仅针对Claude代码请求保留标记，并且仅当连接也将`cache.supportsPromptCaching`设置为`true`时，如下例所示。要为每个客户保留它们，请选择**永远保存**反而。 `PUT`替换整个`cache`对象，因此发送两个密钥。
+- `cache.cacheControlPassthrough`：将其设置为`"openai-format"`以将客户端`cache_control`标记保留在 OpenAI 格式请求中，供接受它们的上游（例如LiteLLM或 Anthropic 兼容代理）使用。默认情况下它是关闭的。与 OpenAI 兼容的连接也出现在仪表板中，如下所示**缓存控制透传**在“添加”和“编辑连接”对话框中。该选项本身还不够。和**客户端缓存控制**自动（默认）时，仅针对Claude代码请求保留标记，并且仅当连接也将`cache.supportsPromptCaching`设置为`true`时，如下例所示。要为每个客户保留它们，请保持直通并设置**客户端缓存控制**到**永远保存**。 `PUT`替换整个`cache`对象，因此发送两个密钥。
 
 ```json
 {
@@ -955,8 +955,8 @@ Chain: production-fallback
 
 非常适合编码代理（OpenCode、 Claude Code、 Cursor、 Cline）。最初路由到前沿推理模型，在配额耗尽或错误时回退到快速编码模型。
 
-- **仪表板**：组合→新组合→名称： `agent-coding` →策略： `Priority`
-- **型号**:
+- **仪表板**：连击→新连击→名称： `agent-coding` →策略： `Priority`
+- **型号**：
   1. `claude/claude-sonnet-4-6` （主要编码代理）
   2. `openai/gpt-4o` （二次高容量后备）
   3. `deepseek/deepseek-v4-flash` （高效率、高性价比的后备）
@@ -982,7 +982,7 @@ curl -X POST http://localhost:20128/api/combos \
 链接多个免费层和无密钥提供者，以最大限度地延长正常运行时间，而无需API成本。
 
 - **战略**： `Least Used`或`Round Robin` （跨配额分配负载）
-- **型号**:
+- **型号**：
   1. `groq/llama-3.3-70b-versatile`
   2. `gemini/gemini-2.5-flash`
   3. `cerebras/gpt-oss-120b`
@@ -999,7 +999,7 @@ omniroute combo create free-stack \
 将专门的视觉模型与高速文本生成配对，以实现涉及图像理解和代码生成的工作流程。
 
 - **图案**：一个`Priority`组合，首先列出具有视觉功能的模型，最后列出高吞吐量text/code模型。
-- **型号**:
+- **型号**：
   1. `gemini/gemini-2.5-pro` （强image/multimodal理解）
   2. `openai/gpt-4o` （平衡愿景和工具使用）
   3. `deepseek/deepseek-v4-flash` （Text/code一代）
@@ -1084,7 +1084,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 | ---------- | ---------------------------------------------------------------------------------------------------------------- |
 | **一般的** | 系统存储工具、默认行为、端点隧道可见性                                                                           |
 | **外貌**   | 主题控件 (light/dark/system)、侧边栏可见性、 Cloudflare/Tailscale/ngrok隧道卡的面板切换                          |
-| **AI**     | 思维预算（直通/自动条带/自定义/自适应—参见[THINKING_BUDGET](./THINKING_BUDGET.md) ），全局系统提示，提示缓存统计 |
+| **AI**     | 思考预算（直通/自动条带/自定义/自适应—参见[THINKING_BUDGET](./THINKING_BUDGET.md) ）、全局系统提示、提示缓存统计 |
 | **安全**   | Login/Password设置、 IP访问控制、 `/models`的API身份验证、提供者阻止、提示注入防护                               |
 | **路由**   | 全局路由策略（首先填充/循环/ P2C /随机/最少使用/成本优化）、通配符模型别名、后备链、组合默认值                   |
 | **弹力**   | 请求队列、连接冷却、提供者断路器配置和等待冷却行为                                                               |
@@ -1130,10 +1130,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3`是 Deepgram 的原生路由，需要 Deepgram API密钥。如果仅配置了OpenRouter ，则使用`openrouter/deepgram/nova-3`。
+前缀选择提供者。当该提供程序没有密钥时，请求将发送到列出相同模型的第一个连接的提供程序，因此如果只有OpenRouter有密钥，则`deepgram/nova-3`会通过OpenRouter 。
 
 **语音转文本（转录）**提供者：
 
@@ -1181,7 +1181,7 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 
 全局组合默认值可以在**仪表板→设置→路由→组合默认值**。默认情况下，组合目标超时继承当前请求超时。使用**目标超时（秒）**仅当较短的每个目标限制应触发更快的回退时，才在组合默认值或单个组合上。
 
-零延迟组合优化是可选的。离开**零延迟优化**禁用以防止这些延迟功能与后备目标竞争、根据TTFT历史跳过目标或压缩后备请求；启用它允许配置对冲、预测TTFT跳过和主动回退压缩，以牺牲routing/request保真度来降低尾部延迟。
+零延迟组合优化是可选的。离开**零延迟优化**禁用以防止这些延迟功能与回退目标竞争、根据TTFT历史跳过目标或压缩回退请求；启用它允许配置对冲、预测TTFT跳过和主动回退压缩，以牺牲routing/request保真度来降低尾部延迟。
 
 禁用**推理令牌缓冲区**当上游提供者需要严格的`max_tokens` / `maxOutputTokens`限制时。启用后，组合路由只会为具有已知输出上限的模型添加推理模型余量，并在安全缓冲值超过该上限时保持客户端令牌限制不变。如果客户端限制已经高于已知上限， OmniRoute在发送上游请求之前将其限制到该上限。
 
@@ -1235,19 +1235,19 @@ curl -X POST http://localhost:20128/v1/chat/completions \
 
 ---
 
-## 🔌 MCP 与 A2A 集成
+## 🔌 MCP和A2A集成
 
-OmniRoute 既是 **MCP 服务器**（模型上下文协议），也是 **A2A 服务器**（智能体间 JSON-RPC 2.0）。任何兼容 MCP 的 IDE 或智能体宿主都可以直接调用 OmniRoute 工具——无需额外的封装器。
+OmniRoute既是**MCP服务器**（模型上下文协议）和**A2A服务器**（代理到代理 JSON-RPC 2.0）。任何 MCP 兼容的IDE或代理主机都可以直接调用OmniRoute工具—无需额外的包装器。
 
-### MCP 传输方式
+### MCP运输
 
-- **SSE**：`http://localhost:20128/api/mcp/sse`
-- **可流式传输的 HTTP**：`http://localhost:20128/api/mcp/stream`
-- **stdio**：`omniroute --mcp`（适用于偏好 stdio 的 IDE 插件）
+- **SSE**: `http://localhost:20128/api/mcp/sse`
+- **流媒体HTTP** ： `http://localhost:20128/api/mcp/stream`
+- **标准输入输出**： `omniroute --mcp` （适用于更喜欢 stdio 的IDE插件）
 
-### 连接 Claude Desktop
+### 连接Claude桌面
 
-编辑 `~/Library/Application Support/Claude/claude_desktop_config.json`（macOS）或 Windows/Linux 上的等效文件：
+编辑`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) 或Windows/Linux上的等效项：
 
 ```json
 {
@@ -1260,13 +1260,13 @@ OmniRoute 既是 **MCP 服务器**（模型上下文协议），也是 **A2A 服
 }
 ```
 
-### 连接 Cursor / Continue / VS Code MCP
+### 连接Cursor / 继续 / VS代码MCP
 
-使用 SSE URL `http://localhost:20128/api/mcp/sse`，并使用在**控制面板 → API 密钥**中生成的 Bearer API 密钥。
+使用SSE URL `http://localhost:20128/api/mcp/sse`和生成的 Bearer API密钥**仪表板→ API按键**。
 
-### 作用域
+### 范围
 
-MCP 目前定义了 32 个命名作用域。每个 Bearer 密钥都可以限制为仅允许特定作用域——有关权威的作用域和工具清单，请参阅 [MCP-SERVER.md](../frameworks/MCP-SERVER.md)；有关 JSON-RPC 模式，请参阅 [A2A-SERVER.md](../frameworks/A2A-SERVER.md)。
+MCP定义命名范围。每个 Bearer key 都可以限制在特定范围内， —请参阅[MCP-SERVER.md](../frameworks/MCP-SERVER.md)以了解权威范围和工具清单，请参阅[A2A-SERVER.md](../frameworks/A2A-SERVER.md)以了解 JSON-RPC 模式。
 
 ---
 

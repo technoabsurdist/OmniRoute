@@ -167,7 +167,7 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 | `omni-sync-cloud`      | синхронизация-облако       | Облачная синхронизация                             |
 | `omni-db-backups`      | резервные копии баз данных | Резервные копии базы данных                        |
 | `omni-webhooks`        | вебхуки                    | Диспетчер событий вебхука                          |
-| `omni-mcp`             | мкп                        | сервер MCP (110 инструментов, 3 транспорта)        |
+| `omni-mcp`             | мкп                        | сервер MCP (stdio, SSE, поток HTTP )               |
 | `omni-agents-a2a`      | agents-a2a                 | протокол агента A2A                                |
 | `omni-version-manager` | менеджер версий            | Управление версиями и обновлениями                 |
 | `omni-inference`       | вывод                      | Прямой вывод/дополнения                            |
@@ -186,7 +186,7 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 | `cli-resilience`      | Кли-устойчивость                        | `omniroute resilience`  |
 | `cli-compression`     | cli-сжатие                              | `omniroute compression` |
 | `cli-contexts`        | Кли-контексты                           | `omniroute contexts`    |
-| `cli-cost-usage`      | использование cli-стоимости             | `omniroute cost`        |
+| `cli-cost-usage`      | использование стоимости клика           | `omniroute cost`        |
 | `cli-mcp`             | Кли-MCP                                 | `omniroute mcp`         |
 | `cli-a2a`             | cli-a2a                                 | `omniroute a2a`         |
 | `cli-tunnel`          | Кли-туннель                             | `omniroute tunnel`      |

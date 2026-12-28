@@ -58,39 +58,39 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### 專案文件
 
-| 文件                     | 目的                                                                     |
-| ------------------------ | ------------------------------------------------------------------------ |
-| `README.md`              | Landing page: feature overview, quick start, install methods             |
-| `CHANGELOG.md`           | Per-release changelog (fragments from `changelog.d/` are folded in here) |
-| `ROADMAP.md`             | 公共路線圖                                                               |
-| `LICENSE`                | MIT許可證                                                                |
-| `THIRD_PARTY_NOTICES.md` | Notices for bundled third-party code (for example the wreq-js bindings)  |
-| `CONTRIBUTING.md`        | Contributor guide: setup, conventional commits, test matrix, PR flow     |
-| `SECURITY.md`            | 漏洞通報政策                                                             |
-| `CODE_OF_CONDUCT.md`     | 社區行為期望                                                             |
-| `llm.txt`                | LLM爬蟲和助手的純文字項目總結                                            |
+| 文件                     | 目的                                                |
+| ------------------------ | --------------------------------------------------- |
+| `README.md`              | 登陸頁面：功能概述、快速入門、安裝方法              |
+| `CHANGELOG.md`           | 每個版本的變更日誌（ `changelog.d/`的片段折疊在此） |
+| `ROADMAP.md`             | 公共路線圖                                          |
+| `LICENSE`                | MIT許可證                                           |
+| `THIRD_PARTY_NOTICES.md` | 捆綁第三方程式碼的注意事項（例如 wreq-js 綁定）     |
+| `CONTRIBUTING.md`        | 貢獻者指南：設定、常規提交、測試矩陣、 PR流程       |
+| `SECURITY.md`            | 漏洞通報政策                                        |
+| `CODE_OF_CONDUCT.md`     | 社區行為期望                                        |
+| `llm.txt`                | LLM爬蟲和助手的純文字項目總結                       |
 
 ### AI輔助指令
 
-| 文件        | 目的                                                                                  |
-| ----------- | ------------------------------------------------------------------------------------- |
-| `AGENTS.md` | Single source of truth for every AI assistant: conventions, quality gates, Hard Rules |
-| `CLAUDE.md` | 克勞德代碼 - 特定的增量；進口`AGENTS.md`                                              |
-| `GEMINI.md` | 雙子座特有的三角洲；指向`AGENTS.md`                                                   |
+| 文件        | 目的                                           |
+| ----------- | ---------------------------------------------- |
+| `AGENTS.md` | 每個AI助理的單一事實來源：慣例、質量門、硬規則 |
+| `CLAUDE.md` | Claude代碼特定增量；進口`AGENTS.md`            |
+| `GEMINI.md` | 雙子座特有的三角洲；指向`AGENTS.md`            |
 
-Nested guides also exist next to the code they describe: `open-sse/services/AGENTS.md` and `src/lib/db/AGENTS.md`.
+嵌套指南也存在於它們所描述的程式碼旁邊： `open-sse/services/AGENTS.md`和`src/lib/db/AGENTS.md`。
 
 ### 包清單和節點工具鏈
 
-| 文件                       | 目的                                                                      |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `package.json`             | npm 清單：腳本、依賴項、 `engines`、 `workspaces`、已發佈的`files`        |
-| `package-lock.json`        | 鎖定的依賴樹                                                              |
-| `pnpm-workspace.yaml`      | pnpm workspace list (`packages/*`, `open-sse`) and native-build allowlist |
-| `.npmrc` / `.npmignore`    | npm 配置和發布排除                                                        |
-| `.node-version` / `.nvmrc` | 版本管理器的節點版本引腳                                                  |
-| `flake.nix` / `flake.lock` | Nix dev shell 及其鎖                                                      |
-| `Makefile`                 | 委託給 npm 腳本的`make`快捷方式                                           |
+| 文件                       | 目的                                                             |
+| -------------------------- | ---------------------------------------------------------------- |
+| `package.json`             | npm 清單：腳本、依賴項、 `engines`、 `workspaces`、發佈的`files` |
+| `package-lock.json`        | 鎖定的依賴樹                                                     |
+| `pnpm-workspace.yaml`      | pnpm 工作區清單（`packages/*`、 `open-sse`）及本機構建白名單     |
+| `.npmrc` / `.npmignore`    | npm 配置和發布排除                                               |
+| `.node-version` / `.nvmrc` | 版本管理器的節點版本引腳                                         |
+| `flake.nix` / `flake.lock` | Nix dev shell 及其鎖                                             |
+| `Makefile`                 | 委託給 npm 腳本的`make`快捷方式                                  |
 
 ### TypeScript、 Next.js和文件構建
 
@@ -109,21 +109,21 @@ Nested guides also exist next to the code they describe: `open-sse/services/AGEN
 
 ### Lint 和格式化
 
-| 文件                                      | 目的                                                                              |
-| ----------------------------------------- | --------------------------------------------------------------------------------- |
-| `eslint.config.mjs`                       | 主要ESLint平面配置（`npm run lint`，與`config/quality/eslint-suppressions.json`） |
-| `eslint.complexity-ratchets.config.mjs`   | 一次ESLint傳遞中的複雜性和認知複雜性棘輪所使用的獨立配置                          |
-| `eslint.complexity.config.mjs`            | 僅具有核心`complexity` + `max-lines-per-function`獨立配置（由測試使用）           |
-| `prettier.config.mjs` / `.prettierignore` | Prettier規則和排除                                                                |
-| `.editorconfig`                           | 編輯器預設值（2 個空格縮排）                                                      |
-| `.markdownlint.json`                      | 諮詢 Markdown lint (`npm run lint:md`)                                            |
-| `.vale.ini`                               | 諮商散文 lint (`npm run lint:prose`)， `.vale/`中的詞彙                           |
+| 文件                                      | 目的                                                                               |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| `eslint.config.mjs`                       | 主要ESLint平面配置（`npm run lint`，與`config/quality/eslint-suppressions.json`）  |
+| `eslint.complexity-ratchets.config.mjs`   | 一次ESLint傳遞中的複雜性和認知複雜性棘輪所使用的獨立配置                           |
+| `eslint.complexity.config.mjs`            | 僅具有核心`complexity` + `max-lines-per-function`獨立配置（由測試使用）            |
+| `prettier.config.mjs` / `.prettierignore` | Prettier規則和排除                                                                 |
+| `.editorconfig`                           | 編輯器預設值（2 個空格縮排）                                                       |
+| `.markdownlint.json`                      | 建議 markdown lint (`npm run lint:md`)，它在`.markdownlint-cli2.jsonc`中跳過的文件 |
+| `.vale.ini`                               | 諮商散文 lint (`npm run lint:prose`)， `.vale/`中的詞彙                            |
 
 ### 測試、評估和覆蓋範圍
 
 | 文件                          | 目的                                                                                         |
 | ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `vitest.config.ts`            | jsdom Vitest套件： `npm run test:vitest:ui` （儀表板`.tsx`、hooks、 memory/skills測試）      |
+| `vitest.config.ts`            | jsdom Vitest套件： `npm run test:vitest:ui` （儀表板`.tsx`、掛鉤、 memory/skills測試）       |
 | `vitest.mcp.config.ts`        | 節點Vitest套件： `npm run test:vitest` （MCP伺服器， autoCombo，組合， API `.spec.ts`）      |
 | `vitest.quarantine.config.ts` | 運行`config/quality/vitest-exclusions.json`中列出的隔離文件                                  |
 | `vitest.e2e-live.config.ts`   | 實時伺服器Vitest套件（`tests/e2e/ecosystem.test.ts`、 `tests/e2e/protocol-clients.test.ts`） |
@@ -133,7 +133,7 @@ Nested guides also exist next to the code they describe: `open-sse/services/AGEN
 | `promptfooconfig.yaml`        | Promptfoo LLM-安全套件                                                                       |
 | `codecov.yml`                 | Codecov 補丁覆蓋設置                                                                         |
 
-### Docker和部署
+### Docker and deployment
 
 | 文件                              | 目的                                                                   |
 | --------------------------------- | ---------------------------------------------------------------------- |
@@ -143,7 +143,7 @@ Nested guides also exist next to the code they describe: `open-sse/services/AGEN
 | `docker-compose.prod.yml`         | 在連接埠 20130 上的單獨生產快照實例                                    |
 | `docker-compose.selfhost.yml`     | 一指令環回自主機（與`.env.selfhost.example`配對）                      |
 | `docker-compose.ollama-local.yml` | Docker OmniRoute與主機本地Ollama對話                                   |
-| `.dockerignore`                   | Docker建構上下文排除                                                   |
+| `.dockerignore`                   | Docker build-context exclusions                                        |
 | `fly.toml`                        | Fly.io 應用程式設定（連接埠 20128， `/data`磁碟區）                    |
 
 ### 安全、供應鏈和儲存庫機器人
@@ -154,11 +154,11 @@ Nested guides also exist next to the code they describe: `open-sse/services/AGEN
 | `.trivyignore`                               | 容器鏡像掃描可接受的風險抑制                                         |
 | `.zizmor.yml`                                | zizmor GitHub操作安全審核配置                                        |
 | `socket.yml`                                 | Socket.dev 應用程式配置（路徑忽略；不是CI門）                        |
-| `sonar-project.properties`                   | SonarQube/SonarCloud專案配置                                         |
+| `sonar-project.properties`                   | SonarQube/SonarCloud project config                                  |
 | `knip.json`                                  | Knip 未使用的files/exports/deps配置（提供`npm run check:dead-code`） |
-| `.size-limit.json`                           | 捆綁預算                                                             |
+| `.size-limit.json`                           | Bundle-size budgets                                                  |
 | `.mergify.yml`                               | Mergify 合併佇列配置                                                 |
-| `.coderabbit.yaml`                           | CodeRabbit審核配置                                                   |
+| `.coderabbit.yaml`                           | CodeRabbit review config                                             |
 | `.cbmignore`                                 | 忽略 codebase-memory-mcp 代碼索引列表                                |
 | `.gitignore` / `.gitattributes` / `.mailmap` | 忽略規則、腳本的LF行結尾、規範作者身份                               |
 
@@ -167,7 +167,7 @@ Nested guides also exist next to the code they describe: `open-sse/services/AGEN
 | 文件                        | 目的                                              |
 | --------------------------- | ------------------------------------------------- |
 | `.env.example`              | 首次安裝時將模板複製到`.env` ；環境變數的參考列表 |
-| `.env.selfhost.example`     | `docker-compose.selfhost.yml`模板                 |
+| `.env.selfhost.example`     | Template for `docker-compose.selfhost.yml`        |
 | `.env.homolog.example`      | 認證跑者的範本 (`npm run homolog`)                |
 | `.env.devin-bridge.example` | Devin橋設定的範例 env 檔案                        |
 | `.i18n-state.json`          | 增量翻譯狀態（每個文件和區域設定的來源哈希）      |
@@ -262,14 +262,14 @@ API路線遵循`Route → CORS → Zod validation → optional auth → policy �
 
 ### `src/lib/db/` —資料庫
 
-| 小路                  | 目的                                                                                      |
-| --------------------- | ----------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()`單例（WAL日誌）                                                          |
-| `db/migrations/`      | 編號、冪等`.sql`遷移（撰寫本文時有 281 個檔案； `check-migration-numbering.mjs`保護編號） |
-| `db/migrationRunner/` | 遷移運行者                                                                                |
-| `db/adapters/`        | SQLite驅動器（better-sqlite3、node:sqlite、bun:sqlite、 sql.js）                          |
-| `db/repositories/`    | SQLite儲存庫實作（組合、遊樂場預設、路由配置）                                            |
-| `db/<domain>.ts`      | 大約 213 個域模組（提供者、組合、 apiKeys、設定、用法等） —總是直接匯入這些模組           |
+| 小路                  | 目的                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `db/core.ts`          | `getDbInstance()`單例（WAL日誌）                                                           |
+| `db/migrations/`      | 編號、冪等`.sql`遷移（撰寫本文時有 281 個檔案； `check-migration-numbering.mjs`保護編號）  |
+| `db/migrationRunner/` | 遷移運行者                                                                                 |
+| `db/adapters/`        | SQLite驅動器（better-sqlite3、node:sqlite、bun:sqlite、 sql.js）                           |
+| `db/repositories/`    | SQLite儲存庫實作（組合、遊樂場預設、路由配置）                                             |
+| `db/<domain>.ts`      | 大約 213 個網域模組（providers、combos、 apiKeys、settings、usage，...） —總是直接導入這些 |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 

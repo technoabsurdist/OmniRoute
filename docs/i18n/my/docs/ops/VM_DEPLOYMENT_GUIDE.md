@@ -12,49 +12,49 @@ Cloudflare မှတစ်ဆင့် စီမံခန့်ခွဲထာ�
 
 ## ကြိုတင်လိုအပ်ချက်များ
 
-| အမျိုးအစား | အနည်းဆုံး                         | အကြံပြုချက်      |
-| ---------- | --------------------------------- | ---------------- |
-| **CPU**    | 1 vCPU                            | 2 vCPU           |
-| **RAM**    | 1 GB                              | 2 GB             |
-| **Disk**   | 10 GB SSD                         | 25 GB SSD        |
-| **OS**     | Ubuntu 22.04 LTS                  | Ubuntu 24.04 LTS |
+| အမျိုးအစား   | အနည်းဆုံး                    | အကြံပြုချက်         |
+| ---------- | ------------------------- | ---------------- |
+| **CPU**    | 1 vCPU                    | 2 vCPU           |
+| **RAM**    | 1 GB                      | 2 GB             |
+| **Disk**   | 10 GB SSD                 | 25 GB SSD        |
+| **OS**     | Ubuntu 22.04 LTS          | Ubuntu 24.04 LTS |
 | **Domain** | Cloudflare တွင် မှတ်ပုံတင်ထားရမည် | —                |
-| **Docker** | Docker Engine 24+                 | Docker 27+       |
+| **Docker** | Docker Engine 24+         | Docker 27+       |
 
 **စမ်းသပ်ထားသော ဝန်ဆောင်မှုပေးသူများ**: Akamai (Linode), DigitalOcean, Vultr, Hetzner, AWS Lightsail။
 
 ---
 
-## 1. VM ကို စီစဉ်သတ်မှတ်ခြင်း
+## 1. VM ကို configure လုပ်ပါ။
 
-### 1.1 Instance ကို ဖန်တီးခြင်း
+### 1.1 ဥပမာကိုဖန်တီးပါ။
 
-သင်နှစ်သက်ရာ VPS ဝန်ဆောင်မှုပေးသူတွင်-
+သင်နှစ်သက်သော VPS ဝန်ဆောင်မှုပေးသူတွင်-
 
-- Ubuntu 24.04 LTS ကို ရွေးချယ်ပါ
-- အနည်းဆုံးအစီအစဉ် (1 vCPU / 1 GB RAM) ကို ရွေးချယ်ပါ
-- ခိုင်မာသော root စကားဝှက်တစ်ခု သတ်မှတ်ပါ သို့မဟုတ် SSH key ကို စီစဉ်သတ်မှတ်ပါ
-- **public IP** ကို မှတ်သားထားပါ (ဥပမာ၊ `203.0.113.10`)
+- Ubuntu 24.04 LTS ကို ရွေးပါ။
+- အနည်းဆုံး အစီအစဉ် (1 vCPU / 1 GB RAM) ကို ရွေးပါ
+- ခိုင်မာသော root စကားဝှက်တစ်ခုသတ်မှတ်ပါ သို့မဟုတ် SSH သော့ကို စီစဉ်သတ်မှတ်ပါ။
+- မှတ်ထားပါ။** အများသူငှာ IP** (ဥပမာ `203.0.113.10`)
 
-### 1.2 SSH မှတစ်ဆင့် ချိတ်ဆက်ခြင်း
+### 1.2 SSH မှတဆင့်ချိတ်ဆက်ပါ။
 
 ```bash
 ssh root@203.0.113.10
 ```
 
-### 1.3 စနစ်ကို အပ်ဒိတ်လုပ်ခြင်း
+### 1.3 စနစ်အား အပ်ဒိတ်လုပ်ပါ။
 
 ```bash
 apt update && apt upgrade -y
 ```
 
-### 1.4 Docker ကို ထည့်သွင်းခြင်း
+### 1.4 Docker install လုပ်ပါ။
 
 ```bash
-# မှီခိုပက်ကေ့ဂျ်များကို ထည့်သွင်းပါ
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# တရားဝင် Docker repository ကို ထည့်သွင်းပါ
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -63,24 +63,24 @@ apt update
 apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 ```
 
-### 1.5 nginx ကို ထည့်သွင်းခြင်း
+### 1.5 nginx ကို install လုပ်ပါ။
 
 ```bash
 apt install -y nginx
 ```
 
-### 1.6 Firewall (UFW) ကို စီစဉ်သတ်မှတ်ခြင်း
+### 1.6 Firewall ကို စီစဉ်သတ်မှတ်ခြင်း (UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (လမ်းကြောင်းပြောင်းခြင်း)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **အကြံပြုချက်**: လုံခြုံရေးအမြင့်ဆုံးရရှိရန် port 80 နှင့် 443 ကို Cloudflare IP များသာ ဝင်ရောက်နိုင်အောင် ကန့်သတ်ပါ။ [အဆင့်မြင့်လုံခြုံရေး](#advanced-security) ကဏ္ဍကို ကြည့်ပါ။
+> **ထိပ်ဖျား** - အမြင့်ဆုံးလုံခြုံရေးအတွက်၊ ဆိပ်ကမ်း 80 နှင့် 443 ကို Cloudflare IPs တွင်သာ ကန့်သတ်ပါ။ [Advanced Security](#6-advanced-security) အပိုင်းသည် nginx တွင် ယုံကြည်ရသော ပရောက်စီလိပ်စာများကို စီစဉ်သတ်မှတ်ပေးသော်လည်း အဆိုပါ port များသို့ ဝင်ရောက်ခွင့်ကို ကန့်သတ်မထားပေ။ ထို firewall ကန့်သတ်ချက်ကို သီးခြားအသုံးပြုပါ။
 
 ---
 
@@ -264,9 +264,9 @@ nginx -t && systemctl reload nginx
 
 Cloudflare dashboard → DNS တွင်-
 
-| အမျိုးအစား | အမည်   | အကြောင်းအရာ            | Proxy ချိတ်ဆက်မှု |
-| ---------- | ------ | ---------------------- | ----------------- |
-| A          | `llms` | `203.0.113.10` (VM IP) | ✅ Proxied        |
+| အမျိုးအစား | အမည်    | အကြောင်းအရာ             | Proxy ချိတ်ဆက်မှု |
+| -------- | ------ | ---------------------- | ------------ |
+| A        | `llms` | `203.0.113.10` (VM IP) | ✅ Proxied   |
 
 ### 4.2 SSL ကို ပြင်ဆင်သတ်မှတ်ခြင်း
 
@@ -408,11 +408,11 @@ Repository အတွင်းရှိ Cloudflare Tunnel လမ်းညွှ�
 
 ## Port အကျဉ်းချုပ်
 
-| Port  | ဝန်ဆောင်မှု | ဝင်ရောက်အသုံးပြုခွင့်               |
-| ----- | ----------- | ----------------------------------- |
+| Port  | ဝန်ဆောင်မှု     | ဝင်ရောက်အသုံးပြုခွင့်                 |
+| ----- | ----------- | ----------------------------- |
 | 22    | SSH         | အများပြည်သူသုံး (fail2ban ဖြင့်)    |
-| 80    | nginx HTTP  | HTTPS သို့ ပြန်ညွှန်းသည်            |
-| 443   | nginx HTTPS | Cloudflare Proxy မှတစ်ဆင့်          |
+| 80    | nginx HTTP  | HTTPS သို့ ပြန်ညွှန်းသည်              |
+| 443   | nginx HTTPS | Cloudflare Proxy မှတစ်ဆင့်        |
 | 20128 | OmniRoute   | Localhost သာလျှင် (nginx မှတစ်ဆင့်) |
 
 ## Memory နည်းသော / VPS အသေးစားအတွက် အကောင်းဆုံးဖြစ်အောင် ချိန်ညှိခြင်း

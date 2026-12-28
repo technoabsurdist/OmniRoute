@@ -12,14 +12,14 @@ Cloudflare દ્વારા સંચાલિત ડોમેન સાથે
 
 ## પૂર્વજરૂરિયાતો
 
-| વસ્તુ      | ન્યૂનતમ                | ભલામણ કરેલ       |
-| ---------- | ---------------------- | ---------------- |
-| **CPU**    | 1 vCPU                 | 2 vCPU           |
-| **RAM**    | 1 GB                   | 2 GB             |
-| **ડિસ્ક**  | 10 GB SSD              | 25 GB SSD        |
-| **OS**     | Ubuntu 22.04 LTS       | Ubuntu 24.04 LTS |
-| **ડોમેન**  | Cloudflare પર નોંધાયેલ | —                |
-| **Docker** | Docker Engine 24+      | Docker 27+       |
+| વસ્તુ        | ન્યૂનતમ                | ભલામણ કરેલ        |
+| ---------- | -------------------- | ---------------- |
+| **CPU**    | 1 vCPU               | 2 vCPU           |
+| **RAM**    | 1 GB                 | 2 GB             |
+| **ડિસ્ક**   | 10 GB SSD            | 25 GB SSD        |
+| **OS**     | Ubuntu 22.04 LTS     | Ubuntu 24.04 LTS |
+| **ડોમેન**   | Cloudflare પર નોંધાયેલ | —                |
+| **Docker** | Docker Engine 24+    | Docker 27+       |
 
 **ચકાસાયેલા પ્રદાતાઓ**: Akamai (Linode), DigitalOcean, Vultr, Hetzner, AWS Lightsail.
 
@@ -27,14 +27,14 @@ Cloudflare દ્વારા સંચાલિત ડોમેન સાથે
 
 ## 1. VM રૂપરેખાંકિત કરો
 
-### 1.1 ઇન્સ્ટન્સ બનાવો
+### 1.1 દાખલો બનાવો
 
-તમારા પસંદગીના VPS પ્રદાતા પર:
+તમારા મનપસંદ VPS પ્રદાતા પર:
 
-- Ubuntu 24.04 LTS પસંદ કરો
-- ન્યૂનતમ પ્લાન (1 vCPU / 1 GB RAM) પસંદ કરો
-- મજબૂત root પાસવર્ડ સેટ કરો અથવા SSH કી રૂપરેખાંકિત કરો
-- **સાર્વજનિક IP** નોંધી લો (દા.ત., `203.0.113.10`)
+- ઉબુન્ટુ 24.04 LTS પસંદ કરો
+- ન્યૂનતમ પ્લાન પસંદ કરો (1 vCPU / 1 GB RAM)
+- મજબૂત રૂટ પાસવર્ડ સેટ કરો અથવા SSH કી ગોઠવો
+- નોંધ કરો** જાહેર IP** (દા.ત., `203.0.113.10`)
 
 ### 1.2 SSH દ્વારા કનેક્ટ કરો
 
@@ -48,13 +48,13 @@ ssh root@203.0.113.10
 apt update && apt upgrade -y
 ```
 
-### 1.4 Docker ઇન્સ્ટૉલ કરો
+### 1.4 Docker ઇન્સ્ટોલ કરો
 
 ```bash
-# નિર્ભરતાઓ ઇન્સ્ટૉલ કરો
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# અધિકૃત Docker રિપોઝિટરી ઉમેરો
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -63,24 +63,24 @@ apt update
 apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 ```
 
-### 1.5 nginx ઇન્સ્ટૉલ કરો
+### 1.5 nginx ઇન્સ્ટોલ કરો
 
 ```bash
 apt install -y nginx
 ```
 
-### 1.6 ફાયરવૉલ (UFW) રૂપરેખાંકિત કરો
+### 1.6 ફાયરવોલ ગોઠવો (UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (રીડાયરેક્ટ)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **સૂચન**: મહત્તમ સુરક્ષા માટે, પોર્ટ 80 અને 443 ને ફક્ત Cloudflare IP સુધી મર્યાદિત કરો. [અદ્યતન સુરક્ષા](#advanced-security) વિભાગ જુઓ.
+> **ટીપ** : મહત્તમ સુરક્ષા માટે, પોર્ટ 80 અને 443 ને માત્ર Cloudflare IPs સુધી મર્યાદિત કરો. [અદ્યતન સુરક્ષા](#6-advanced-security) વિભાગ nginx માં વિશ્વસનીય પ્રોક્સી સરનામાંઓને ગોઠવે છે, પરંતુ આ પોર્ટ્સની ઍક્સેસને પ્રતિબંધિત કરતું નથી. તે ફાયરવોલ પ્રતિબંધને અલગથી લાગુ કરો.
 
 ---
 
@@ -270,9 +270,9 @@ nginx -t && systemctl reload nginx
 
 Cloudflare ડૅશબોર્ડ → DNS માં:
 
-| પ્રકાર | નામ    | સામગ્રી                | પ્રોક્સી         |
-| ------ | ------ | ---------------------- | ---------------- |
-| A      | `llms` | `203.0.113.10` (VM IP) | ✅ પ્રોક્સી કરેલ |
+| પ્રકાર | નામ    | સામગ્રી                 | પ્રોક્સી        |
+| ----- | ------ | ---------------------- | ------------- |
+| A     | `llms` | `203.0.113.10` (VM IP) | ✅ પ્રોક્સી કરેલ |
 
 ### 4.2 SSL ગોઠવો
 
@@ -414,11 +414,11 @@ npx wrangler deploy
 
 ## પોર્ટ સારાંશ
 
-| પોર્ટ | સેવા        | ઍક્સેસ                          |
-| ----- | ----------- | ------------------------------- |
+| પોર્ટ  | સેવા         | ઍક્સેસ                          |
+| ----- | ----------- | ----------------------------- |
 | 22    | SSH         | જાહેર (`fail2ban` સાથે)         |
 | 80    | nginx HTTP  | રીડાયરેક્ટ → HTTPS              |
-| 443   | nginx HTTPS | Cloudflare Proxy મારફતે         |
+| 443   | nginx HTTPS | Cloudflare Proxy મારફતે        |
 | 20128 | OmniRoute   | ફક્ત Localhost (`nginx` મારફતે) |
 
 ## ઓછી મેમરી / નાના VPS માટે ઑપ્ટિમાઇઝેશન

@@ -270,7 +270,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 - Cititorul de cote schimbă jetonul de reîmprospătare la `https://signin.sensecore.cn/oauth2/token` cu un jeton de acces la consolă (aproximativ 3 ore, sau `expires_in` pe care îl returnează consola) și scrie `sensenovaRefreshToken`, `sensenovaAccessToken` și `sensenovaAccessTokenExpiresAt` rotite înapoi la conexiune.
 - Consola rotește jetonul de reîmprospătare la fiecare schimb și îl invalidează pe cel precedent, așa că nu stocați același jeton pe două conexiuni sau două instanțe OmniRoute.
-- Echilibrul vine din `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; pool-ul implicit al contului este raportat ca două ferestre, `5h` și `7d`.
+- Echilibrul provine din `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; pool-ul implicit al contului este raportat ca două ferestre, `5h` și `7d`.
 
 ---
 
@@ -378,11 +378,11 @@ Datele de utilizare cresc ~ 1-10 KB per solicitare. La scară, acest lucru poate
 
 ### Setări de păstrare
 
-Reținerea istoricului utilizării este configurată prin Setările bazei de date din UI sau prin `/api/settings/database`.
+Reținerea istoricului de utilizare este configurată prin Setările bazei de date din UI sau prin `/api/settings/database`.
 
 În mod implicit, istoricul utilizării este păstrat pentru** 90 de zile** .
 
-Instantaneele cotei furnizorilor sunt analizate separat, cu o limită încorporată de 90 de zile. O valoare salvată o înlocuiește:** Instantanee de cotă (zile)** în Setările bazei de date acceptă de la 1 la 365, iar `retention.quotaSnapshots` în API acceptă de la 1 la 3650. Orice salvare pe pagina respectivă de tablou de bord stochează și valoarea afișată în câmp.
+Instantaneele cotei furnizorilor sunt analizate separat, cu o limită încorporată de 90 de zile. O valoare salvată o înlocuiește:** Instantanee de cotă (zile)** în Setările bazei de date acceptă de la 1 la 365, iar `retention.quotaSnapshots` în API acceptă de la 1 la 3650. Salvarea setărilor bazei de date în tabloul de bord stochează și valoarea afișată în acel câmp.
 
 ### Curăță
 
@@ -422,7 +422,7 @@ curl -d '{"model":"auto/smart","messages":[...]}'
 
 ### 2. Activați stocarea în cache
 
-Anthropic prompt salvează cache** 90% pe context repetat** :
+Anthropic promptă salvări în cache** 90% pe context repetat** :
 
 ```ts
 // The caching is automatic — just include the same large system prompt

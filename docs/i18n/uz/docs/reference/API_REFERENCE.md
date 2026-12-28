@@ -648,7 +648,7 @@ Upstream shartnomalari: [ovoz effektlari](https://elevenlabs.io/docs/api-referen
 | POST | `/api/v1/vscode/{token}/api/chat`         | Ollama tokenlashtirilgan taxallus          |
 | GET  | `/api/v1/vscode/{token}/api/tags`         | Ollama teglari tokenlashtirilgan taxallus  |
 
-Barcha POST marshrutlari bir xil shaklga ega: `Bearer your-api-key` + Zod tomonidan tasdiqlangan JSON tanasi (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema` va boshqalar, `src/shared/validation/schemas.ts` ga qarang). 4xx sxema xatosi bilan qaytariladi.
+Barcha POST marshrutlari bir xil shaklga amal qiladi: `Bearer your-api-key` + Zod tomonidan tasdiqlangan JSON tanasi (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema` va boshqalar, `src/shared/validation/schemas.ts` ga qarang). 4xx sxema xatosi bilan qaytariladi.
 
 `Authorization: Bearer ...` biriktira olmaydigan mijozlar uchun OmniRoute API kalitlarini URL qatori muvofiqligi (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) yoki quyida hujjatlashtirilgan maxsus `/api/v1/vscode/{token}/...` so'nggi nuqtalari orqali ham qabul qiladi.
 
@@ -695,7 +695,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Provayder tugunlarini qayta tartiblash:** `POST /v1/rerank` shuningdek, `<node-prefix>/<model>` sifatida manzillangan OpenAI-ga mos keladigan provayder tugunlariga (oMLX, vLLM, Infinity, shlyuz orqasidagi TEI,…) yo‘naltiradi. Orqaga aylanish tugunlari (`localhost`, `127.0.0.1`, `172.16.0.0/12`) har doim mos keladi va operator `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` da roʻyxatlaydigan xost nomlari (masalan Docker/Compose xizmat nomi, masalan `http://reranker:8080/v1`; ular toʻgʻridan-toʻgʻri chaqiriladi, hech qachon `HTTP(S)_PROXY` yoki ulanishning mahkamlangan proksi-serveri orqali chaqirilmaydi). Boshqa har qanday xost — a LAN box yoki Tailscale peer — tugunlari operator `RERANK_REMOTE_PROVIDER_NODES` funksiyasi bayrog‘ini yoqsagina mos keladi.** va** tugunning URL bazasi provayderning chiqish URL siyosatidan o'tadi (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Xotira mexanizmining qayta tartiblash bosqichi bu marshrutni orqaga aylanish orqali chaqiradi, shuning uchun Xotira sozlamalarida `rerankProviderModel` xuddi shu qoida boshqaradi.
 >
-> **Mahalliy server shakllari:** tugun `<base>/v1/rerank` va 404 da `<base>/rerank` (Infinity, TEI) da chaqiriladi. Yuqori oqim tanasi Cohere/OpenAI imlosini (`documents`, `return_documents`) va TEI imlosini (`texts`, `return_text`) o'z ichiga oladi va yuqori oqim javobi Cohere konvertiga normallashtiriladi: TEI ning yalang'och `[{index, score, text}]`, `{results: [{index, score}]}` dan yupqa shlyuzlar va barcha uslublar qaytib keladi `{results: [{index, relevance_score, document?}]}` `{data: [...]}` ball bo'yicha tartiblangan va `top_n` bilan chegaralangan.
+> **Local server shapes:** the node is called at `<base>/v1/rerank` and, on 404, at `<base>/rerank` (Infinity, TEI). A base URL whose path already ends in `/rerank` or `/reranks` is called as-is — appending `/v1/rerank` there would produce a doubled path (`…/v1/reranks/v1/rerank`) that 404s. The upstream body carries both the Cohere/OpenAI spelling (`documents`, `return_documents`) and the TEI spelling (`texts`, `return_text`), and the upstream response is normalized to the Cohere envelope: TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` from thin gateways, and Voyage-style `{data: [...]}` all come back to the client as `{results: [{index, relevance_score, document?}]}`, sorted by score and capped at `top_n`.
 
 > **Provayder tugunini aniqlash:** OpenAI-ga mos keladigan provayder tugunidagi modellar tugun prefiksi ostida `GET /v1/models` da paydo bo'ladi. Oxirgi nuqta metamaʼlumotlariga ega boʻlmagan satrlar (mahalliy `/v1/models` roʻyxatlari uchun odatiy) tugunning `apiType` meros qilib oladi, shuning uchun `embeddings` tugunining modellari `type: "embedding"` va `rerank` tugunining modellari chat uchun sukut boʻyicha oʻrniga `type: "rerank"` boʻladi; sinxronlangan yoki qo'lda qo'shilgan qatordagi aniq `supportedEndpoints` hali ham ustunlik qiladi.
 
@@ -1549,7 +1549,7 @@ Kanal modeli (`latest` = v3 gacha 4.0 GA, `next` = rc, `nightly` = `develop` Bui
 
 ---
 
-## Audio transkripsiyasi
+## Audio transkripsiya
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1557,35 +1557,21 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Har qanday sozlangan STT provayderidan foydalanib audio fayllarni transkripsiya qiling. Birinchi yo‘l
-segmenti native provayderni tanlaydi (`openai/…`, `deepgram/…`). Boshqa vendor modelini
-qayta eksport qiladigan gateway'lar kvalifikatsiyalangan id'dan foydalanadi
-(`openrouter/deepgram/nova-3`).
+Har qanday sozlangan STT provayderi yordamida audio fayllarni transkripsiya qiling. Birinchi yo'l segmenti mahalliy provayderni tanlaydi (`openai/…`, `deepgram/…`). Boshqa sotuvchining modelini qayta eksport qiluvchi shlyuzlar malakali identifikatordan (`openrouter/deepgram/nova-3`) foydalanadi.
 
-**Codex Transcribe (OAuth)** ni **Nutqdan matnga** bo‘limida tanlang yoki
-`model=cx/transcribe` yuboring (`codex/transcribe` ham ishlaydi). OmniRoute mavjud Codex OAuth
-ulanishidan qayta foydalanadi va yozuvni ChatGPT'ning ichki transkripsiya endpoint'iga yuboradi.
+Tanlang**Codex Transkripsiya (OAuth)** ichida** Nutqdan matnga** tab yoki `model=cx/transcribe` yuboring (`codex/transcribe` ham ishlaydi). OmniRoute mavjud Codex OAuth ulanishidan qayta foydalanadi va yozuvni ChatGPT ning ichki transkripsiya so‘nggi nuqtasiga yuboradi.
 
-> **Norasmiy endpoint.** Bu OpenAI tomonidan hujjatlashtirilgan API emas. Audio
-> Codex OAuth hisobidan OpenAI'ga (ulanishda sozlangan proksi orqali) yuboriladi va
-> endpoint ogohlantirishsiz o‘zgarishi yoki ishlamay qolishi mumkin. U faqat model orqali
-> ixtiyoriy ravishda yoqiladi: `cx/transcribe` hech qachon avtomatik tanlanmaydi. Undan faqat
-> OpenAI'ga yuborishga vakolatingiz bo‘lgan audio uchun foydalaning.
+> **Norasmiy yakuniy nuqta.** Bu hujjatlashtirilgan OpenAI API emas. Audio Codex OAuth hisobi ostida (ulanishning sozlangan proksi-serveri orqali) OpenAI ga yuboriladi va oxirgi nuqta ogohlantirishsiz o'zgarishi yoki ishlamay qolishi mumkin. U faqat model bo'yicha qo'shiladi: `cx/transcribe` hech qachon avtomatik tanlanmaydi. Uni faqat OpenAI ga yuborishga ruxsat berilgan audio uchun foydalaning.
 
-Bu model hajmi 25 MiB gacha va davomiyligi 120 soniyagacha bo‘lgan multipart `file`ni qabul qiladi. Ixtiyoriy
-`response_format` qiymati `json` (standart, `text` maydoni bilan) yoki `text` bo‘lishi mumkin. Til,
-promptlar, vaqt belgilari va subtitr formatlari qo‘llab-quvvatlanmaydi. FFmpeg audioni mahalliy
-ravishda mono 16 kHz PCM16 WAV formatiga o‘giradi. FFmpeg `PATH`da bo‘lishi shart: standart Docker
-image uni o‘z ichiga olmaydi, shuning uchun `--build-arg OMNIROUTE_INSTALL_FFMPEG=1` bilan build qiling.
-FFmpeg bo‘lmasa, so‘rov 503 xatosi bilan yakunlanadi.
+Ushbu model 25 MiB va 120 soniyagacha bo'lgan ko'p qismli `file` qabul qiladi. Ixtiyoriy `response_format` `json` (standart, `text` maydoni bilan) yoki `text`. Til, takliflar, vaqt belgilari va subtitr formatlari qo‘llab-quvvatlanmaydi. FFmpeg audioni lokal ravishda mono 16 kHz PCM16 WAV ga o'zgartiradi. FFmpeg `PATH` da bo'lishi kerak: standart Docker tasviri uni o'z ichiga olmaydi, shuning uchun `--build-arg OMNIROUTE_INSTALL_FFMPEG=1` bilan tuzing. FFmpeg bo'lmasa, so'rov 503 bilan bajarilmaydi.
 
-**So‘rov:**
+**Talab:**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
 **Javob:**
@@ -1593,28 +1579,17 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Model id'lariga misollar:** `openai/whisper-1` (OpenAI kalitini talab qiladi),
-`openrouter/deepgram/nova-3` (OpenRouter kalitini talab qiladi),
-`deepgram/nova-3` (native Deepgram kalitini talab qiladi). Oddiy
-`deepgram/nova-3` so‘rovi **OpenRouter**dan foydalanmaydi.
+**Misol identifikatorlari:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Prefiks provayderni tanlaydi. Ushbu provayderda kalit bo'lmasa, so'rov xuddi shu model ro'yxatini ko'rsatadigan va sizning API kalitingiz bloklanmagan birinchi ulangan provayderga yuboriladi, shuning uchun `deepgram/nova-3` faqat OpenRouter kalitiga ega bo'lsa, OpenRouter orqali o'tadi. Maxsus provayder uchun audio provayderda qoladi.
 
-**Qo‘llab-quvvatlanadigan formatlar:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
+**Qo'llab-quvvatlanadigan formatlar:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** Gemini Live
-WebSocket orqali fayl rejimida transkripsiya (Gemini API kalitini talab qiladi). Yuklangan fayl
-`ffmpeg` yordamida 16 kHz mono PCM formatiga o‘giriladi
-(fayl allaqachon 16 kHz mono PCM WAV bo‘lmasa, `PATH`da bo‘lishi shart), sessiyaga oqim orqali
-uzatiladi va yakuniy matn `{ "text": "..." }` ko‘rinishida qaytariladi. Ixtiyoriy `language` va
-`prompt` form maydonlari uzatiladi. Cheklovlar: 25 MiB dan katta yuklamalar yoki dekodlangan audio
-10 daqiqadan uzun bo‘lsa, `413` javobi qaytariladi; konvertatsiya 60 soniyadan uzoq davom etsa,
-jarayon to‘xtatiladi va `504` javobi qaytariladi. API kaliti faqat `x-goog-api-key` sarlavhasida
-yuboriladi, WebSocket URL'ida hech qachon yuborilmaydi.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** `gpt-transcribe` bilan `json` formatidan foydalaning. U takroriy `languages[]` va `keywords[]` forma maydonlarini oladi; bitta `language` `languages[]` sifatida uzatiladi. Vaqt belgilari, `verbose_json`, `srt` yoki `vtt` uchun `whisper-1` foydalaning, OpenAI 2027-02-26 da `/v1/audio/translations` bilan birga oʻchadi.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** Gemini Live WebSocket orqali fayl rejimi transkripsiyasi ( Gemini API kaliti talab qilinadi). Yuklash `ffmpeg` bilan 16 kHz mono PCM ga oʻzgartiriladi (fayl allaqachon 16 kHz mono PCM WAV boʻlmasa, `PATH` da boʻlishi kerak), sessiyaga uzatiladi va yakuniy matn `{ "text": "..." }` sifatida qaytariladi. Ixtiyoriy `language` va `prompt` forma maydonlari uzatiladi. Cheklovlar: 25 MiB dan yuqori yuklangan yoki 10 daqiqadan ko'proq vaqt dekodlangan audio javob `413`; 60 s dan ortiq davom etadigan konvertatsiya o'ldiriladi va `504` javob beradi. API kaliti faqat `x-goog-api-key` sarlavhasida yuboriladi, hech qachon WebSocket URL da yuborilmaydi.
 
 ---
 

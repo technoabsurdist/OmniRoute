@@ -10,7 +10,7 @@
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -28,10 +28,10 @@ OmniRoute ਪ੍ਰੋਫਾਈਲਾਂ (`base`, `web`, `cli`, `host`, `cliprox
 
 `docker-compose.selfhost.yml` KISS ਓਵਰਲੇ ਹੈ:** ਇੱਕ ਕਮਾਂਡ, ਪ੍ਰਕਾਸ਼ਿਤ ਚਿੱਤਰ, ਲੂਪਬੈਕ-ਸਿਰਫ਼, Redis ਸ਼ਾਮਲ, ਕੋਈ ਪ੍ਰੋਫਾਈਲ ਵਿਕਲਪ ਨਹੀਂ, ਕੋਈ ਬਿਲਡ ਸਟੈਪ ਨਹੀਂ।** ਜਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਵਧਾਉਂਦੇ ਹੋ, ਤਾਂ ਪੂਰੇ [DOCKER_GUIDE](../guides/DOCKER_GUIDE.md) ਪ੍ਰੋਫਾਈਲਾਂ 'ਤੇ ਗ੍ਰੈਜੂਏਟ ਹੋਵੋ।
 
-| ਦਰਸ਼ਕ                                               | ਇੱਥੇ ਸ਼ੁਰੂ ਕਰੋ | ਤੱਕ ਗ੍ਰੈਜੂਏਟ ਹੈ               |
-| --------------------------------------------------- | -------------- | ----------------------------- |
-| ਸਵੈ-ਹੋਸਟਰ, ਸਿੰਗਲ ਉਪਭੋਗਤਾ                            | ਇਹ ਗਾਈਡ        | —                             |
-| ਪਾਵਰ ਉਪਭੋਗਤਾ, CLI ਟੂਲ / ਵੈਬ-ਕੂਕੀ ਪ੍ਰਦਾਤਾ / ਸਾਈਡਕਾਰਸ | —              | `docker-compose.yml` ਪ੍ਰੋਫਾਈਲ |
+| ਦਰਸ਼ਕ                                           | ਇੱਥੇ ਸ਼ੁਰੂ ਕਰੋ | ਤੱਕ ਗ੍ਰੈਜੂਏਟ ਹੈ                  |
+| ---------------------------------------------- | -------- | --------------------------- |
+| ਸਵੈ-ਹੋਸਟਰ, ਸਿੰਗਲ ਉਪਭੋਗਤਾ                           | ਇਹ ਗਾਈਡ  | —                           |
+| ਪਾਵਰ ਉਪਭੋਗਤਾ, CLI ਟੂਲ / ਵੈਬ-ਕੂਕੀ ਪ੍ਰਦਾਤਾ / ਸਾਈਡਕਾਰਸ | —        | `docker-compose.yml` ਪ੍ਰੋਫਾਈਲ |
 
 ---
 
@@ -47,11 +47,11 @@ OmniRoute ਪ੍ਰੋਫਾਈਲਾਂ (`base`, `web`, `cli`, `host`, `cliprox
 
 ## ਕਦਮ 1 — ਕੌਂਫਿਗਰ ਕਰੋ (1 ਮਿੰਟ)
 
-ਦੋ ਸਵੈ-ਹੋਸਟ ਫਾਈਲਾਂ ਨੂੰ ਇੱਕ ਖਾਲੀ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਡਾਊਨਲੋਡ ਕਰੋ, ਰੀਲੀਜ਼ ਟੈਗ ਨਾਲ ਪਿੰਨ ਕੀਤਾ ਗਿਆ ਹੈ, ਅਤੇ ਟੈਂਪਲੇਟ ਤੋਂ ਆਪਣਾ `.env` ਬਣਾਓ:
+ਦੋ ਸਵੈ-ਹੋਸਟ ਫਾਈਲਾਂ ਨੂੰ ਇੱਕ ਖਾਲੀ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਡਾਉਨਲੋਡ ਕਰੋ ਅਤੇ ਟੈਂਪਲੇਟ ਤੋਂ ਆਪਣਾ `.env` ਬਣਾਓ। `main` ਸ਼ਾਖਾ ਨਵੀਨਤਮ ਰੀਲੀਜ਼ ਰੱਖਦੀ ਹੈ:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +84,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-`cheaperinference/omniroute:latest` (ਮਲਟੀ-arch AMD64 + ARM64, ~ 530 MB ਕੰਪਰੈੱਸਡ) ਅਤੇ `redis:8.8.5-alpine` ਨੂੰ ਖਿੱਚਦਾ ਹੈ, ਦੋਵਾਂ ਨੂੰ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ, ਅਤੇ ਐਪ ਦੇ ਬੂਟ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ Redis ਤੰਦਰੁਸਤ ਹੋਣ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ।
+`cheaperinference/omniroute:latest` (ਮਲਟੀ-arch AMD64 + ARM64, ~ 530 MB ਕੰਪਰੈੱਸਡ) ਅਤੇ `redis:8.8.6-alpine` ਨੂੰ ਖਿੱਚਦਾ ਹੈ, ਦੋਵਾਂ ਨੂੰ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ, ਅਤੇ ਐਪ ਦੇ ਬੂਟ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ Redis ਤੰਦਰੁਸਤ ਹੋਣ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ।
 
 ### ਕਦਮ 3 — ਪੁਸ਼ਟੀ ਕਰੋ (30 ਸਕਿੰਟ)
 
@@ -108,11 +108,11 @@ http://127.0.0.1:20128
 
 ## ਬੰਦਰਗਾਹਾਂ
 
-| ਪੋਰਟ    | ਕੀ                                            | ਪੂਰਵ-ਨਿਰਧਾਰਤ ਬੰਨ੍ਹ |
-| ------- | --------------------------------------------- | ------------------ |
-| `20128` | ਡੈਸ਼ਬੋਰਡ + `/v1` LLM ਪ੍ਰੌਕਸੀ (ਯੂਨੀਫਾਈਡ ਐਂਟਰੀ) | `127.0.0.1`        |
-| `20129` | API ਪੋਰਟ (ਸਰਵਰ-ਟੂ-ਸਰਵਰ)                       | `127.0.0.1`        |
-| `20132` | ਲਾਈਵ WebSocket (ਰੀਅਲਟਾਈਮ ਡੈਸ਼ਬੋਰਡ ਅੱਪਡੇਟ)     | `127.0.0.1`        |
+| ਪੋਰਟ     | ਕੀ                                     | ਪੂਰਵ-ਨਿਰਧਾਰਤ ਬੰਨ੍ਹ |
+| ------- | -------------------------------------- | --------------- |
+| `20128` | ਡੈਸ਼ਬੋਰਡ + `/v1` LLM ਪ੍ਰੌਕਸੀ (ਯੂਨੀਫਾਈਡ ਐਂਟਰੀ) | `127.0.0.1`     |
+| `20129` | API ਪੋਰਟ (ਸਰਵਰ-ਟੂ-ਸਰਵਰ)                  | `127.0.0.1`     |
+| `20132` | ਲਾਈਵ WebSocket (ਰੀਅਲਟਾਈਮ ਡੈਸ਼ਬੋਰਡ ਅੱਪਡੇਟ)   | `127.0.0.1`     |
 
 ਸਾਰੇ ਤਿੰਨ ਨਾਲ ਬੰਨ੍ਹਦੇ ਹਨ** ਸਿਰਫ਼ ਲੂਪਬੈਕ** ਮੂਲ ਰੂਪ ਵਿੱਚ. Redis ਹੈ** ਨਹੀਂ** ਸਾਰੇ — 'ਤੇ ਹੋਸਟ ਨੂੰ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤਾ ਗਿਆ ਹੈ, ਐਪ ਕੰਪੋਜ਼ ਨੈੱਟਵਰਕ 'ਤੇ ਇਸ ਤੱਕ ਪਹੁੰਚਦੀ ਹੈ। ਇਹ ਜਾਣਬੁੱਝ ਕੇ ਹੈ: `0.0.0.0` ਤੇ ਅਣ-ਪ੍ਰਮਾਣਿਤ Redis ਸ਼ਿਪਿੰਗ ਕਰਨਾ ਇੱਕ ਫੁਟਗਨ ਹੈ।
 
@@ -204,7 +204,7 @@ TLS /a ਡੋਮੇਨ ਲਈ, ਸਾਹਮਣੇ Caddy ਜਾਂ Traefik ਚਲ
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-ਸਵੈ-ਹੋਸਟ ਫਾਈਲਾਂ ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਨਹੀਂ ਹਨ। ਉਹਨਾਂ ਨੂੰ ਪਹਿਲਾਂ ਡਾਊਨਲੋਡ ਕਰੋ ( [ਪੜਾਅ 1](#step-1--configure-1-min) ਦੇਖੋ); ਉਹ v3.8.51 ਤੋਂ ਭੇਜਦੇ ਹਨ, ਇਸਲਈ ਟੈਗ-ਪਿੰਨ ਕੀਤੇ URLs v3.8.50 ਜਾਂ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਦੇ ਲਈ ਮੌਜੂਦ ਨਹੀਂ ਹਨ। v3.8.50 'ਤੇ [`docker run` ਫਲੋ ਦੀ](../guides/DOCKER_GUIDE.md#quick-run) ਵਰਤੋਂ ਕਰੋ।
+ਸਵੈ-ਹੋਸਟ ਫਾਈਲਾਂ ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਨਹੀਂ ਹਨ। ਉਹਨਾਂ ਨੂੰ ਪਹਿਲਾਂ ਡਾਊਨਲੋਡ ਕਰੋ ( [ਪੜਾਅ 1](#step-1--configure-1-min) ਦੇਖੋ)। ਉਹ v3.8.51 ਅਤੇ ਬਾਅਦ ਦੇ ਲਈ ਹਨ। v3.8.50 'ਤੇ [`docker run` ਪ੍ਰਵਾਹ ਦੀ](../guides/DOCKER_GUIDE.md#quick-run) ਵਰਤੋਂ ਕਰੋ।
 </details>
 
 <details>
@@ -263,7 +263,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 <summary>ਵੈੱਬ-ਕੂਕੀ ਪ੍ਰਦਾਤਾ (Gemini ਵੈੱਬ, Claude ਟਰਨਸਟਾਇਲ) ਨਾਲ ਫੇਲ ਹੁੰਦੇ ਹਨ
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-`base` ਚਿੱਤਰ Chromium ਤੋਂ ਬਿਨਾਂ ਭੇਜਦਾ ਹੈ। ਸਵੈ-ਹੋਸਟ ਕੰਪੋਜ਼ ਪ੍ਰਕਾਸ਼ਿਤ `base` ਚਿੱਤਰ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ। ਵੈੱਬ-ਕੂਕੀ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ, `web` ਪ੍ਰੋਫਾਈਲ (ਜੋ ਕਿ Playwright/Chromium ਨੂੰ ਬੰਡਲ ਕਰਦਾ ਹੈ) ਨਾਲ ਪੂਰੀ ਰਚਨਾ 'ਤੇ ਸਵਿਚ ਕਰੋ:
+`base` ਚਿੱਤਰ Chromium ਤੋਂ ਬਿਨਾਂ ਭੇਜਦਾ ਹੈ। ਸਵੈ-ਹੋਸਟ ਕੰਪੋਜ਼ ਪ੍ਰਕਾਸ਼ਿਤ `base` ਚਿੱਤਰ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ। ਵੈੱਬ-ਕੂਕੀ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ, `web` ਪ੍ਰੋਫਾਈਲ (ਜੋ Playwright/Chromium ਨੂੰ ਬੰਡਲ ਕਰਦਾ ਹੈ) ਦੇ ਨਾਲ ਪੂਰੀ ਰਚਨਾ 'ਤੇ ਸਵਿਚ ਕਰੋ:
 
 ```bash
 docker compose --profile web up -d

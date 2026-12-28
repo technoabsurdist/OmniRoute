@@ -726,7 +726,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Sağlayıcı düğümlerini yeniden sıralayın:** `POST /v1/rerank` ayrıca `<node-prefix>/<model>` olarak adreslenen OpenAI uyumlu sağlayıcı düğümlerine (oMLX, vLLM, Infinity, TEI bir ağ geçidinin arkasında,…) yönlendirir. Geri döngü düğümleri (`localhost`, `127.0.0.1`, `172.16.0.0/12`) ve `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` operatörün listelediği ana bilgisayar adları da her zaman uygundur (örneğin, `http://reranker:8080/v1` gibi bir Docker/Compose hizmet adı; bunlar doğrudan çağrılır, asla `HTTP(S)_PROXY` veya bir bağlantının sabitlenmiş proxy'si aracılığıyla çağrılmaz). Başka herhangi bir ana bilgisayardaki —, LAN kutusu veya Tailscale eş — düğümler, yalnızca operatör `RERANK_REMOTE_PROVIDER_NODES` özellik işaretini etkinleştirdiğinde uygundur** Ve** düğümün tabanı URL sağlayıcının giden URL politikasını (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`) geçirir. Bellek motorunun yeniden sıralama adımı bu rotayı geri döngü üzerinden çağırır, dolayısıyla Bellek ayarlarında `rerankProviderModel` de aynı kural yönetir.
 >
-> **Yerel sunucu şekilleri:** düğüm `<base>/v1/rerank` ve 404'te `<base>/rerank` (Sonsuz, TEI) çağrılır. Yukarı akış gövdesi hem Cohere/OpenAI yazımını (`documents`, `return_documents`) hem de TEI yazımını (`texts`, `return_text`) taşır ve yukarı akış yanıtı Cohere zarfına normalleştirilir: TEI çıplak `[{index, score, text}]`, ince ağ geçitlerinden `{results: [{index, score}]}` ve Voyage tarzı `{data: [...]}` tümü müşteriye `{results: [{index, relevance_score, document?}]}` olarak geri döner, puana göre sıralanır ve `top_n` ile sınırlanır.
+> **Yerel sunucu şekilleri:** düğüm `<base>/v1/rerank` ve 404'te `<base>/rerank` (Sonsuz, TEI) çağrılır. Yolu zaten `/rerank` veya `/reranks` ile biten bir URL tabanına olduğu gibi — adı verilir ve `/v1/rerank` buraya eklenirse 404'lerin iki katına çıkan bir yol (`…/v1/reranks/v1/rerank`) üretilir. Yukarı akış gövdesi hem Cohere/OpenAI yazımını (`documents`, `return_documents`) hem de TEI yazımını (`texts`, `return_text`) taşır ve yukarı akış yanıtı Cohere zarfına normalleştirilir: TEI çıplak `[{index, score, text}]`, ince ağ geçitlerinden `{results: [{index, score}]}` ve Voyage tarzı `{data: [...]}` tümü müşteriye `{results: [{index, relevance_score, document?}]}` olarak geri döner, puana göre sıralanır ve `top_n` ile sınırlanır.
 
 > **Sağlayıcı düğüm keşfi:** OpenAI uyumlu sağlayıcı düğümündeki modeller `GET /v1/models` düğüm öneki altında görünür. Hiçbir uç nokta meta verisi taşımayan satırlar (yerel `/v1/models` listeleri için tipiktir), düğümün `apiType` devralır; dolayısıyla, sohbeti varsayılan olarak ayarlamak yerine bir `embeddings` düğümünün modelleri `type: "embedding"` ve bir `rerank` düğümünün modelleri `type: "rerank"` ; senkronize edilmiş veya manuel olarak eklenen bir satırdaki açık bir `supportedEndpoints` hâlâ önceliklidir.
 
@@ -773,7 +773,7 @@ Bir yanıtı kimliğine göre takip etmek için onu `background: true` ile ve ak
 - `POST /v1/responses/{id}/cancel` bunu iptal eder.
 - `{ "input": "..." }` ile `POST /v1/responses/{id}/steer` çalışan bir Codex uygulama sunucusu dönüşüne yeni talimatlar gönderir. OpenAI bağlantıları 400 (`persistent_steering_unsupported`) değerini döndürür.
 
-Bir API anahtarı yalnızca oluşturduğu yanıtları okuyabilir, iptal edebilir veya yönlendirebilir; diğer herhangi bir kimlik 404 değerini döndürür. Aramalar, yanıtı oluşturan bağlantıya gider ve hiçbir zaman başka bir hesaba aktarılmaz. OmniRoute istemi, çıktıyı veya kimlik bilgilerini değil, bu yanıtlara ilişkin yönlendirme meta verilerini saklar.
+Bir API anahtarı yalnızca oluşturduğu yanıtları okuyabilir, iptal edebilir veya yönlendirebilir; diğer herhangi bir kimlik 404 değerini döndürür. Aramalar, yanıtı oluşturan bağlantıya gider ve hiçbir zaman başka bir hesaba geçmez. OmniRoute istemi, çıktıyı veya kimlik bilgilerini değil, bu yanıtlara ilişkin yönlendirme meta verilerini saklar.
 
 ### Özel Sağlayıcı Rotaları
 
@@ -1549,7 +1549,7 @@ Kanal modeli (4.0 GA kadar `latest` = v3, `next` = rc, `nightly` = `develop` yap
 
 ---
 
-## Ses Transkripsiyonu
+## Ses Transkripsiyon
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1557,64 +1557,39 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Yapılandırılmış herhangi bir STT sağlayıcısını kullanarak ses dosyalarının transkripsiyonunu
-gerçekleştirin. İlk yol segmenti yerel sağlayıcıyı seçer (`openai/…`, `deepgram/…`). Başka
-bir tedarikçinin modelini yeniden dışa aktaran ağ geçitleri, nitelikli bir kimlik kullanır
-(`openrouter/deepgram/nova-3`).
+Yapılandırılmış herhangi bir STT sağlayıcısını kullanarak ses dosyalarını yazıya dökün. İlk yol bölümü yerel sağlayıcıyı seçer (`openai/…`, `deepgram/…`). Başka bir satıcının modelini yeniden dışarı aktaran ağ geçitleri, nitelikli bir kimlik (`openrouter/deepgram/nova-3`) kullanır.
 
-**Speech to Text** sekmesinde **Codex Transcribe (OAuth)** seçeneğini belirleyin veya
-`model=cx/transcribe` gönderin (`codex/transcribe` de çalışır). OmniRoute mevcut bir Codex
-OAuth bağlantısını yeniden kullanır ve kaydı ChatGPT'nin dahili transkripsiyon uç noktasına
-gönderir.
+Seçme**Codex Metne Dönüştür (OAuth)** içinde** Metne Konuşma** sekmesine tıklayın veya `model=cx/transcribe` gönderin (`codex/transcribe` de çalışır). OmniRoute mevcut bir Codex OAuth bağlantısını yeniden kullanır ve kaydı ChatGPT dahili transkripsiyon uç noktasına gönderir.
 
-> **Resmî olmayan uç nokta.** Bu, belgelenmiş bir OpenAI API'si değildir. Ses, OpenAI'ye
-> Codex OAuth hesabı üzerinden (bağlantının yapılandırılmış proxy'si aracılığıyla) gönderilir
-> ve uç nokta önceden bildirimde bulunulmaksızın değişebilir veya çalışmayı durdurabilir.
-> Bu özellik yalnızca model üzerinden etkinleştirilir: `cx/transcribe` hiçbir zaman otomatik
-> olarak seçilmez. Bunu yalnızca OpenAI'ye göndermeye yetkiniz olan sesler için kullanın.
+> **Resmi olmayan son nokta.** Bu belgelenmiş bir OpenAI API değil. Ses, Codex OAuth hesabı altında (bağlantının yapılandırılmış proxy'si aracılığıyla) OpenAI gönderilir ve uç nokta, bildirimde bulunmaksızın değişebilir veya çalışmayı durdurabilir. Yalnızca modele göre tercih edilebilir: `cx/transcribe` hiçbir zaman otomatik olarak seçilmez. Bunu yalnızca OpenAI göndermeye yetkili olduğunuz ses için kullanın.
 
-Bu model, 25 MiB ve 120 saniyeye kadar bir multipart `file` kabul eder. İsteğe bağlı
-`response_format`, `json` (varsayılan, `text` alanıyla birlikte) veya `text` olabilir.
-Dil, istemler, zaman damgaları ve altyazı biçimleri desteklenmez. FFmpeg, sesi yerel olarak
-mono 16 kHz PCM16 WAV'a dönüştürür. FFmpeg `PATH` üzerinde bulunmalıdır: varsayılan Docker
-imajı bunu içermez; bu nedenle `--build-arg OMNIROUTE_INSTALL_FFMPEG=1` ile derleyin.
-FFmpeg olmadan istek 503 hatasıyla başarısız olur.
+Bu model, 25 MiB ve 120 saniyeye kadar çok parçalı `file` kabul eder. İsteğe bağlı `response_format` `json` (varsayılan, `text` alanıyla birlikte) veya `text`. Dil, istemler, zaman damgaları ve altyazı biçimleri desteklenmez. FFmpeg sesi yerel olarak mono 16 kHz PCM16 WAV dönüştürür. FFmpeg `PATH` üzerinde olmalıdır: varsayılan Docker görüntüsü onu içermez, bu nedenle `--build-arg OMNIROUTE_INSTALL_FFMPEG=1` ile oluşturun. FFmpeg olmadan istek 503 ile başarısız olur.
 
-**İstek:**
+**Rica etmek:**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**Yanıt:**
+**Cevap:**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Örnek model kimlikleri:** `openai/whisper-1` (OpenAI anahtarı gerektirir),
-`openrouter/deepgram/nova-3` (OpenRouter anahtarı gerektirir),
-`deepgram/nova-3` (yerel Deepgram anahtarı gerektirir). Salt
-`deepgram/nova-3` isteği **OpenRouter kullanmaz**.
+**Örnek model kimlikleri:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Önek sağlayıcıyı seçer. Bu sağlayıcının anahtarı olmadığında, istek aynı modeli listeleyen ve API anahtarınızın engellemediği ilk bağlı sağlayıcıya gider, dolayısıyla yalnızca OpenRouter bir anahtar varsa `deepgram/nova-3` OpenRouter geçer. Özel bir sağlayıcının sesi o sağlayıcıda kalır.
 
-**Desteklenen biçimler:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
+**Desteklenen formatlar:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** Gemini Live
-WebSocket'i üzerinden dosya modunda transkripsiyon (Gemini API anahtarı gerektirir). Yükleme,
-`ffmpeg` ile 16 kHz mono PCM'e dönüştürülür (`PATH` üzerinde bulunmalıdır; dosya zaten 16 kHz
-mono PCM WAV değilse), oturuma aktarılır ve sonlandırılmış metin `{ "text": "..." }` olarak
-döndürülür. İsteğe bağlı `language` ve `prompt` form alanları iletilir. Sınırlar: 25 MiB
-üzerindeki yüklemeler veya kodu çözülen sesin 10 dakikadan uzun olması durumunda `413` yanıtı
-verilir; 60 saniyeden uzun süren bir dönüştürme sonlandırılır ve `504` yanıtı verilir. API
-anahtarı yalnızca `x-goog-api-key` başlığında gönderilir, WebSocket URL'sinde gönderilmez.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** `json` biçimini `gpt-transcribe` ile kullanın. Tekrarlanan `languages[]` ve `keywords[]` form alanlarını alır; tek bir `language` `languages[]` olarak iletilir. Zaman damgaları için `verbose_json`, `srt` veya `vtt`, OpenAI 2027-02-26'da `/v1/audio/translations` ile birlikte kapanacağı `whisper-1` kullanın.
+
+**Gemini Canlı (`gemini/gemini-3.5-transcribe-live`):** Gemini Live WebSocket üzerinden dosya modunda transkripsiyon (bir Gemini API anahtarı gerektirir). Yükleme, `ffmpeg` ile 16 kHz mono PCM dönüştürülür (dosya zaten 16 kHz mono PCM WAV olmadığı sürece `PATH` üzerinde olmalıdır), oturuma aktarılır ve sonlandırılmış metin `{ "text": "..." }` olarak döndürülür. İsteğe bağlı `language` ve `prompt` form alanları iletilir. Sınırlar: 25 MiB üzerindeki yüklemeler veya 10 dakikadan uzun süren kodu çözülmüş ses `413` yanıtı; 60 saniyeden uzun süren bir dönüşüm sonlandırılır ve `504` yanıtını verir. API anahtarı yalnızca `x-goog-api-key` başlığında gönderilir, asla WebSocket URL dosyasında gönderilmez.
 
 ---
 

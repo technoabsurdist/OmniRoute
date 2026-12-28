@@ -10,24 +10,24 @@ Mwongozo kamili wa kusanidi watoa huduma, kuunda michanganyiko, kuunganisha zana
 
 ---
 
-## Yaliyomo
+## Jedwali la Yaliyomo
 
-- [Muhtasari wa Bei](#-pricing-at-a-glance)
-- [Matumizi](#-use-cases)
-- [Usanidi wa Mtoa Huduma](#-provider-setup)
-- [Ujumuishaji wa CLI](#-cli-integration)
+- [Bei kwa Mtazamo](#-pricing-at-a-glance)
+- [Tumia Kesi](#-use-cases)
+- [Mpangilio wa Mtoa huduma](#-provider-setup)
+- [CLI Integration](#-cli-integration)
 - [Usambazaji](#-deployment)
-- [Modeli Zinazopatikana](#-available-models)
-- [Vipengele vya Kina](#-advanced-features)
-- [Uelekezaji Otomatiki (Bila usanidi)](#-auto-routing-zero-config)
-- [Ujumuishaji wa MCP na A2A](#-mcp--a2a-integration)
+- [Miundo Inayopatikana](#-available-models)
+- [Vipengele vya Juu](#-advanced-features)
+- [Uelekezaji Kiotomatiki (Zero-config)](#-auto-routing-zero-config)
+- [MCP & A2A Ushirikiano](#-mcp--a2a-integration)
 - [Mfumo wa Ujuzi](#-skills-system)
 - [Mfumo wa Kumbukumbu](#-memory-system)
-- [Webhooks](#-webhooks)
-- [Mawakala wa Wingu](#-cloud-agents)
-- [Usimamizi wa Kiprogramu](#-programmatic-management)
-- [CLI ya Ndani](#-internal-cli)
-- [Programu ya Eneo-kazi (Electron)](#-desktop-application-electron)
+- [Viboko vya mtandao](#-webhooks)
+- [Mawakala wa Wingu](#️-cloud-agents)
+- [Usimamizi wa Programu](#️-programmatic-management)
+- [CLI ya ndani](#-internal-cli)
+- [Programu ya Kompyuta ya mezani (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -754,7 +754,7 @@ Nodi hupata kitambulisho cha ndani cha fomu `openai-compatible-<apiType>-<uuid>`
 
 #### Viambishi awali vilivyohifadhiwa
 
-Kiambishi awali hakiwezi kuwa kitambulisho au lakabu ya mtoa huduma aliyejengewa ndani (kwa mfano `openai`, `cf`), wala kitambulisho cha mtoa huduma aliyestaafu. Kitatuzi cha mfano hukagua vitambulisho vilivyojengewa ndani na lakabu kabla ya nodi maalum, kwa hivyo nodi inayotumia mojawapo ya viambishi awali haitawahi kupokea trafiki: `<prefix>/model` ingeenda kwa mtoa huduma aliyejengewa ndani badala yake, au kushindwa kufungwa ikiwa mtoaji huyo angestaafu. Kuunda au kuhariri nodi iliyo na kiambishi awali kama hicho imekataliwa na:
+Kiambishi awali hakiwezi kuwa kitambulisho au lakabu ya mtoa huduma aliyejengewa ndani (kwa mfano `openai`, `cf`), wala kitambulisho cha mtoa huduma aliyestaafu. Kitatuzi cha modeli hukagua vitambulisho vilivyojengewa ndani na lakabu kabla ya nodi maalum, kwa hivyo nodi inayotumia mojawapo ya viambishi awali haitawahi kupokea trafiki: `<prefix>/model` ingeenda kwa mtoa huduma aliyejengewa ndani badala yake, au kushindwa kufungwa ikiwa mtoaji huyo angestaafu. Kuunda au kuhariri nodi iliyo na kiambishi awali kama hicho imekataliwa na:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -768,7 +768,7 @@ Vifunguo hivi huenda kwenye `providerSpecificData` ya unganisho (kwa mfano kupit
 
 - `toolNameMaxLength` (integer, 1–1024) — kwa miunganisho inayooana ya umbizo la OpenAI ambalo lango lake linakataa majina ya zana ndefu. Majina marefu hutumwa kama lakabu fupi na kurejeshwa katika jibu. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go na Msimbo wa Muse tayari zina majina zaidi ya vibambo 64 bila mpangilio wowote. Thamani ya muunganisho inachukua nafasi ya chaguo-msingi la Azure OpenAI / Azure AI Foundry (muunganisho wa Azure nyuma ya lango kali zaidi) na kuweka kikomo kwa nodi maalum inayoendana; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go na Msimbo wa Muse huweka kikomo chao cha usajili na kupuuza.
 - `quotaEndpoint` — sehemu ya mwisho ya quota/credits ya lango, soma kwa ukanda wa kiasi cha dashibodi na uelekezaji wa kufahamu kiasi. Inafanya kazi kwenye viunganisho vinavyoendana na OpenAI- na Anthropic; umbo kamili umeandikwa katika `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: iweke kuwa `"openai-format"` ili kuweka alama za `cache_control` mteja katika maombi ya umbizo la OpenAI, kwa mikondo ya juu inayokubali kama vile proksi LiteLLM au Anthropic-patanifu. Imezimwa kwa chaguo-msingi. Viunganishi vinavyoendana na OpenAI pia vina kwenye dashibodi, kama** Njia ya kudhibiti akiba** katika Ongeza na Hariri vidadisi vya muunganisho. Chaguo hilo haitoshi peke yake. Na** Udhibiti wa Akiba ya Mteja** kwa kiotomatiki (chaguo-msingi), alama huwekwa tu kwa ombi la Msimbo wa Claude, na tu wakati unganisho pia huweka `cache.supportsPromptCaching` kwa `true`, kama katika mfano hapa chini. Ili kuwaweka kwa kila mteja, chagua** Daima Hifadhi** badala yake. `PUT` inachukua nafasi ya kitu kizima `cache`, kwa hivyo tuma funguo zote mbili.
+- `cache.cacheControlPassthrough`: iweke kuwa `"openai-format"` ili kuweka alama za `cache_control` mteja katika maombi ya umbizo la OpenAI, kwa mikondo ya juu inayokubali kama vile proksi LiteLLM au Anthropic-patanifu. Imezimwa kwa chaguo-msingi. Viunganishi vinavyoendana na OpenAI pia vina kwenye dashibodi, kama** Njia ya kudhibiti akiba** katika Ongeza na Hariri vidadisi vya muunganisho. Chaguo hilo haitoshi peke yake. Na** Udhibiti wa Akiba ya Mteja** kwa kiotomatiki (chaguo-msingi), alama huwekwa tu kwa ombi la Msimbo wa Claude, na tu wakati unganisho pia huweka `cache.supportsPromptCaching` kwa `true`, kama katika mfano hapa chini. Ili kuziweka kwa kila mteja, acha njia ya kupita na uweke** Udhibiti wa Akiba ya Mteja** kwa** Daima Hifadhi** . `PUT` inachukua nafasi ya kitu kizima `cache`, kwa hivyo tuma funguo zote mbili.
 
 ```json
 {
@@ -901,7 +901,7 @@ Sanidi kupitia** Dashibodi → Mipangilio → Njia** . Dashibodi inafichua mikak
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | **Jaza Kwanza**                 | Hutumia akaunti katika mpangilio wa kipaumbele akaunti ya msingi ya — hushughulikia maombi yote hadi isipatikane |
 | **Mzunguko wa Robin**           | Hupitia akaunti zote zilizo na kikomo cha kunata kinachoweza kusanidiwa (chaguo-msingi: simu 3 kwa kila akaunti) |
-| **P2C (Nguvu ya Chaguo Mbili)** | Huchagua akaunti 2 nasibu na njia kuelekea kwenye salio bora — moja na ufahamu wa afya                           |
+| **P2C (Nguvu ya Chaguo Mbili)** | Huchagua akaunti 2 nasibu na njia kuelekea kwenye salio bora zaidi — moja na ufahamu wa afya                     |
 | **Nasibu**                      | Nasibu huchagua akaunti kwa kila ombi kwa kutumia uchanganuzi wa Fisher-Yates                                    |
 | **Angalau Inatumika**           | Njia za kwenda kwenye akaunti yenye muhuri wa zamani zaidi `lastUsedAt`, unaosambaza trafiki kwa usawa           |
 | **Gharama Imeboreshwa**         | Njia za kwenda kwenye akaunti yenye thamani ya chini zaidi, zikiboresha kwa watoa huduma wa bei ya chini         |
@@ -965,7 +965,7 @@ Hapa kuna mifano ya mifumo ya kuchanganya watoa huduma wengi na kuelekeza kati y
 
 #### 1. Mchanganyiko wa Wakala wa Usimbaji: Hoja ya Hali ya Juu na Cost/Speed Fallback
 
-Inafaa kwa mawakala wa usimbaji (OpenCode, Claude Code, Cursor, Cline). Njia za mwanzo hadi miundo ya hoja za mipaka, kurudi nyuma kwa miundo ya usimbaji ya haraka juu ya uchovu wa mgawo au hitilafu.
+Inafaa kwa mawakala wa usimbaji (OpenCode, Claude Code , Cursor, Cline). Njia za mwanzo hadi miundo ya hoja ya mipaka, kurudi nyuma kwa miundo ya usimbaji ya haraka juu ya uchovu wa mgawo au hitilafu.
 
 - **Dashibodi** : Combos → Combo Mpya → Jina: `agent-coding` → Mkakati: `Priority`
 - **Mifano** :
@@ -1008,7 +1008,7 @@ omniroute combo create free-stack \
 
 #### 3. Multimodal / Maono & Nakala Bomba
 
-Kuoanisha miundo maalum ya maono na utengenezaji wa maandishi ya kasi ya juu kwa mtiririko wa kazi unaohusisha uelewa wa picha na utengenezaji wa msimbo.
+Kuoanisha miundo maalum ya maono na utengenezaji wa maandishi ya kasi ya juu kwa mtiririko wa kazi unaohusisha uelewaji wa picha na utengenezaji wa msimbo.
 
 - **Muundo** : Mchanganyiko `Priority` unaoorodhesha miundo inayoweza kuona kwanza na muundo wa text/code wenye matokeo ya juu mwisho.
 - **Mifano** :
@@ -1029,10 +1029,10 @@ OmniRoute inatekeleza uthabiti wa kiwango cha mtoa huduma na vipengele vitano:
    - **Muda mdogo kati ya Maombi** — Kima cha chini cha pengo katika milisekunde kati ya maombi
    - **Maombi ya Juu Sanjari** — Upeo wa maombi ya wakati mmoja kwa kila akaunti
 
-2. **Cooldown ya Muunganisho** — usanidi wa aina ya Per-auth kwa muunganisho mmoja baada ya hitilafu zinazoweza kujaribu tena:
+2. **Cooldown ya Muunganisho** — usanidi wa aina ya Per-auth kwa muunganisho mmoja baada ya kushindwa kujaribu tena:
    - **Upungufu wa Msingi** — Dirisha chaguo-msingi la kupozea kwa hitilafu zinazoweza kujaribiwa tena juu ya mkondo
    - **Tumia Vidokezo vya Kujaribu tena Mkondo wa Juu** — Inaheshimu `Retry-After` iliyoidhinishwa au weka upya vidokezo inapotolewa
-   - **Max Backoff Hatua** — Kiwango cha juu cha urejesho wa kielelezo kwa kushindwa mara kwa mara
+   - **Max Backoff Hatua** — Kiwango cha juu kabisa cha kurudi nyuma kwa kushindwa mara kwa mara
 3. **Mtoa huduma Mzunguko** — Hufuatilia kutofaulu kwa watoa huduma kutoka mwisho hadi mwisho, huashiria mtoaji aliyepunguzwa kiwango kwenye kizingiti cha onyo kilichosanidiwa, na hufungua kivunja wakati kizingiti cha kutofaulu kilichosanidiwa kinapofikiwa:
    - **Kizingiti cha Uharibifu** — Kushindwa kwa mtoa huduma mfululizo kabla ya kuingia `DEGRADED`
    - **Kizingiti cha Kushindwa** — Kushindwa kwa mtoa huduma mfululizo kabla ya kuingia `OPEN`
@@ -1092,17 +1092,17 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 Ukurasa wa mipangilio umepangwa kuwa** 7 tabo** kwa urambazaji rahisi:
 
-| Kichupo          | Yaliyomo                                                                                                                                                                                                       |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mkuu**         | Zana za uhifadhi wa mfumo, tabia chaguo-msingi, mwonekano wa njia ya mwisho                                                                                                                                    |
-| **Muonekano**    | Vidhibiti vya mandhari (light/dark/system), mwonekano wa upau wa pembeni, vibadilishaji vya paneli vya kadi za handaki Cloudflare/Tailscale/ngrok                                                              |
-| **AI**           | Bajeti ya kufikiria (njia / ukanda wa kiotomatiki / maalum / — inayoweza kubadilika tazama [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), ari ya mfumo wa kimataifa, takwimu za akiba za haraka                 |
-| **Usalama**      | mipangilio Login/Password, Udhibiti wa Ufikiaji IP, uthibitisho wa API wa `/models`, Uzuiaji wa Mtoa Huduma, mlinzi wa kudunga haraka                                                                          |
-| **Kuelekeza**    | Mbinu ya kimataifa ya uelekezaji (Jaza Kwanza / Mzunguko wa Robin / P2C / Nasibu / Haijatumika Chache / Gharama Imeboreshwa), lakabu za miundo ya kadi-mwitu, minyororo mbadala, chaguo-msingi za mchanganyiko |
-| **Ustahimilivu** | Omba foleni, upunguzaji wa muunganisho, usanidi wa kivunja mtoa huduma, na tabia ya kusubiri-utulivu                                                                                                           |
-| **Advanced**     | Usanidi wa wakala wa kimataifa (HTTP/SOCKS5), seva mbadala kwa kila mtoaji hubatilisha                                                                                                                         |
+| Kichupo          | Yaliyomo                                                                                                                                                                                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mkuu**         | Zana za uhifadhi wa mfumo, tabia chaguo-msingi, mwonekano wa njia ya mwisho                                                                                                                                     |
+| **Muonekano**    | Vidhibiti vya mandhari (light/dark/system), mwonekano wa upau wa pembeni, vibadilishaji vya paneli vya kadi za handaki Cloudflare/Tailscale/ngrok                                                               |
+| **AI**           | Bajeti ya kufikiria (njia / ukanda wa kiotomatiki / maalum / — inayoweza kubadilika tazama [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), haraka ya mfumo wa kimataifa, takwimu za akiba za haraka               |
+| **Usalama**      | mipangilio Login/Password, Udhibiti wa Ufikiaji IP, uthibitisho wa API wa `/models`, Uzuiaji wa Mtoa Huduma, mlinzi wa kudunga haraka                                                                           |
+| **Kuelekeza**    | Mbinu ya kimataifa ya uelekezaji (Jaza Kwanza / Mzunguko wa Robin / P2C / Nasibu / Haijatumika Chache / Gharama Iliyoboreshwa), lakabu za modeli ya kadi-mwitu, minyororo mbadala, chaguomsingi za mchanganyiko |
+| **Ustahimilivu** | Omba foleni, upunguzaji wa muunganisho, usanidi wa kivunja mtoa huduma, na tabia ya kusubiri-utulivu                                                                                                            |
+| **Advanced**     | Usanidi wa wakala wa kimataifa (HTTP/SOCKS5), seva mbadala kwa kila mtoaji hubatilisha                                                                                                                          |
 
-Kwa ujumla hairudishi tena ukataji wa kusoma tu na madokezo ya akiba. Mipangilio ya kuhifadhi hifadhidata na uboreshaji inaendelea kupitia `/api/settings/database`; ufutaji kache wa mwongozo hutumia `DELETE /api/cache`. Ombi na vifuniko vya safu mlalo vya wakala vinadhibitiwa na `CALL_LOGS_TABLE_MAX_ROWS` na `PROXY_LOGS_TABLE_MAX_ROWS`.
+Kwa ujumla hairudishi tena ukataji wa kusoma tu na madokezo ya akiba. Mipangilio ya kuhifadhi hifadhidata na uboreshaji inaendelea kupitia `/api/settings/database`; ufutaji kache wa mwongozo hutumia `DELETE /api/cache`. Vifuniko vya safu mlalo vya ombi na seva mbadala vinadhibitiwa na `CALL_LOGS_TABLE_MAX_ROWS` na `PROXY_LOGS_TABLE_MAX_ROWS`.
 
 ---
 
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` ndio njia asili ya Deepgram na inahitaji kitufe cha Deepgram API. Ikiwa OpenRouter pekee imesanidiwa, tumia `openrouter/deepgram/nova-3`.
+Kiambishi awali huchagua mtoaji. Wakati mtoaji huyo hana ufunguo, ombi huenda kwa mtoaji wa kwanza aliyeunganishwa ambaye anaorodhesha modeli sawa, kwa hivyo `deepgram/nova-3` hupitia OpenRouter ikiwa tu OpenRouter ina ufunguo.
 
 **Hotuba-kwa-Maandishi (nukuu)** watoa huduma:
 
@@ -1185,7 +1185,7 @@ Sanidi usawazishaji wa kila-combo** Dashibodi → Combos → Create/Edit →** .
 | Mkakati                     | Maelezo                                                                                         |
 | --------------------------- | ----------------------------------------------------------------------------------------------- |
 | **Mzunguko-Robin**          | Inazunguka kupitia mifano kwa mfululizo                                                         |
-| **Kipaumbele**              | Daima hujaribu mfano wa kwanza; inarudi nyuma tu kwa makosa                                     |
+| **Kipaumbele**              | Daima hujaribu mfano wa kwanza; inarudi kwa makosa tu                                           |
 | **Nasibu**                  | Huchagua muundo nasibu kutoka kwa mseto kwa kila ombi                                           |
 | **Uzito**                   | Njia sawia kulingana na uzani uliowekwa kwa kila modeli                                         |
 | **Inatumika Angalau**       | Njia za modeli zilizo na maombi machache zaidi ya hivi majuzi (hutumia vipimo vya mchanganyiko) |
@@ -1193,7 +1193,7 @@ Sanidi usawazishaji wa kila-combo** Dashibodi → Combos → Create/Edit →** .
 
 Chaguomsingi za mseto wa kimataifa zinaweza kuwekwa** Dashibodi → Mipangilio → Usambazaji Chaguomsingi →** . Muda unaolengwa wa Combo hurithi muda wa kuisha kwa ombi kwa chaguomsingi. Tumia** Muda uliolengwa (sekunde)** kwenye chaguo-msingi za mseto au mseto wa mtu binafsi tu wakati kikomo kifupi kwa kila-lengo kinapaswa kusababisha urejesho wa haraka.
 
-Uboreshaji wa mseto wa sifuri ni kuchagua kuingia. Ondoka** Uboreshaji wa kusubiri bila kusubiri** imezimwa ili kuzuia vipengele hivi vya kusubiri kutoka kwa malengo ya kurudi nyuma ya mbio, kuruka malengo kulingana na historia TTFT, au kubana maombi mbadala; kuiwezesha huruhusu ua uliosanidiwa, kuruka kwa TTFT kwa ubashiri, na mgandamizo wa nyuma ulio makini ili kufanya biashara ya uaminifu wa routing/request kwa utulivu wa mkia wa chini.
+Uboreshaji wa mseto wa sifuri ni kuchagua kuingia. Ondoka** Uboreshaji wa kusubiri bila kusubiri** imezimwa ili kuzuia vipengele hivi vya kusubiri kutoka kwa malengo ya kurudi nyuma ya mbio, kuruka malengo kulingana na historia TTFT, au kubana maombi mbadala; kuiwezesha huruhusu ua uliosanidiwa, kuruka kwa TTFT kwa ubashiri, na mgandamizo wa nyuma ulio makini ili kufanya biashara ya uaminifu wa routing/request kwa muda wa chini wa mkia.
 
 Zima** Akiba ya ishara** wakati watoa huduma wa juu wanahitaji mipaka kali `max_tokens` / `maxOutputTokens`. Inapowashwa, uelekezaji wa mseto huongeza tu chumba cha kichwa cha modeli ya kufikiria kwa miundo iliyo na kikomo cha matokeo kinachojulikana na kuacha kikomo cha tokeni ya mteja bila kubadilika wakati thamani iliyoakibishwa salama itazidi kipimo hicho. Ikiwa kikomo cha mteja tayari kiko juu ya kofia inayojulikana, OmniRoute huibana hadi kwenye kofia hiyo kabla ya kutuma ombi la juu.
 
@@ -1247,19 +1247,19 @@ Kipanga njia kiotomatiki kinafafanuliwa kikamilifu katika [AUTO-COMBO.md](../rou
 
 ---
 
-## 🔌 Muunganisho wa MCP na A2A
+## 🔌 MCP & A2A Ushirikiano
 
-OmniRoute ni **seva ya MCP** (Itifaki ya Muktadha wa Modeli) na pia **seva ya A2A** (JSON-RPC 2.0 ya Wakala-kwa-Wakala). IDE yoyote inayooana na MCP au kipangishi cha wakala kinaweza kuita zana za OmniRoute moja kwa moja — hakuna kifungashio cha ziada kinachohitajika.
+OmniRoute zote mbili ni** seva ya MCP** (Itifaki ya Muktadha wa Mfano) na** seva A2A** (Wakala-kwa-Wakala JSON-RPC 2.0). IDE au seva pangishi yoyote inayooana na MCP inaweza kuita zana za OmniRoute moja kwa moja — hakuna karatasi ya ziada inayohitajika.
 
-### Njia za usafirishaji za MCP
+### MCP husafirisha
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **HTTP inayoweza kutiririshwa**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (kwa programu-jalizi za IDE zinazopendelea stdio)
+- **HTTP inayoweza kutiririka** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (kwa programu-jalizi IDE zinazopendelea stdio)
 
-### Unganisha Claude Desktop
+### Unganisha Claude -kazi
 
-Hariri `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) au faili inayolingana kwenye Windows/Linux:
+Hariri `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) au sawa kwenye Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1272,13 @@ Hariri `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
 }
 ```
 
-### Unganisha Cursor / Continue / VS Code MCP
+### Unganisha Cursor / Endelea / VS Msimbo MCP
 
-Tumia URL ya SSE `http://localhost:20128/api/mcp/sse` na ufunguo wa API wa Bearer uliozalishwa katika **Dashibodi → Funguo za API**.
+Tumia SSE URL `http://localhost:20128/api/mcp/sse` na kitufe cha Bearer API kilichozalishwa ndani** Vifunguo vya Dashibodi → API** .
 
 ### Mawanda
 
-Kwa sasa MCP inafafanua mawanda 32 yenye majina. Kila ufunguo wa Bearer unaweza kuwekewa kikomo cha mawanda mahususi — angalia [MCP-SERVER.md](../frameworks/MCP-SERVER.md) kwa orodha rasmi ya mawanda na zana, na [A2A-SERVER.md](../frameworks/A2A-SERVER.md) kwa skema ya JSON-RPC.
+MCP inafafanua mawanda yaliyopewa jina. Kila ufunguo wa Bearer unaweza kuwekewa mipaka kwa mawanda maalum — ona [MCP-SERVER.md](../frameworks/MCP-SERVER.md) kwa upeo unaoidhinishwa na orodha ya zana na [A2A-SERVER.md](../frameworks/A2A-SERVER.md) kwa schema ya JSON-RPC.
 
 ---
 

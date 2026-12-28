@@ -19,7 +19,7 @@ Objektiv jämförelse av funktioner kontra populära AI routrar med öppen käll
 | **Tier 1/2/3 fallback (prenumeration → billig → gratis)** |                   ✅ + UI                   |       manuell        |        n/a        |  manuell   |
 | **Token-komprimering**                                    | 12-motors stack (RTK + Caveman + LLMLingua) |        ingen         |       ingen       |   ingen    |
 | **Multimodal generation (speech/music/video)**            |                     ✅                      |          ❌          |     genomgång     |     ❌     |
-| **Inbyggd MCP server**                                    |       ✅ 110 verktyg, 33 kikarsikten        |          ❌          |        ❌         |     ❌     |
+| **Inbyggd MCP server**                                    |          ✅ med per-nyckel scopes           |          ❌          |        ❌         |     ❌     |
 | **A2A protokoll**                                         |              ✅ 6 färdigheter               |          ❌          |        ❌         |     ❌     |
 | **Minne (FTS5 + vektor)**                                 |                     ✅                      |          ❌          |        ❌         |     ❌     |
 | **Skyddsräcken (PII, injektion, syn)**                    |                     ✅                      |       partiell       |        ❌         | ✅ betalat |

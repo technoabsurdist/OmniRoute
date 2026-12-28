@@ -708,7 +708,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Weka upya nodi za watoa huduma:** `POST /v1/rerank` pia huelekeza kwa nodi za watoa huduma zinazolingana na OpenAI (oMLX, vLLM, Infinity, TEI nyuma ya lango, ...) zinazoshughulikiwa kama `<node-prefix>/<model>`. Nodi za Loopback (`localhost`, `127.0.0.1`, `172.16.0.0/12`) hustahiki kila wakati, na vile vile majina ya wapangishi ambayo opereta huorodhesha katika `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (km jina la huduma Docker/Compose kama vile `http://reranker:8080/v1`; haya huitwa moja kwa moja, kamwe kupitia `HTTP(S)_PROXY` au seva mbadala ya muunganisho iliyobandikwa). Nodi kwenye seva pangishi nyingine yoyote — a LAN box au Tailscale peer — zinastahiki tu wakati opereta atawasha kipengele cha bendera `RERANK_REMOTE_PROVIDER_NODES`** na** msingi wa nodi URL hupitisha sera ya URL zinazotoka kwa mtoaji (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Hatua ya kurekebisha injini ya kumbukumbu huita njia hii juu ya kurudi nyuma, kwa hivyo sheria hiyo hiyo inatawala `rerankProviderModel` katika mipangilio ya Kumbukumbu.
 >
-> **Maumbo ya seva ya ndani:** nodi inaitwa `<base>/v1/rerank` na, mnamo 404, kwa `<base>/rerank` (Infinity, TEI). Sehemu ya juu ya mkondo hubeba tahajia Cohere/OpenAI (`documents`, `return_documents`) na tahajia TEI (`texts`, `return_text`), na jibu la juu la mkondo linarekebishwa kwa bahasha Cohere : TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` kutoka lango nyembamba, na Voyage-style back to `{data: [...]}` na mpangilio wa `{results: [{index, relevance_score, document?}]}` kwa mteja. `top_n`.
+> **Local server shapes:** the node is called at `<base>/v1/rerank` and, on 404, at `<base>/rerank` (Infinity, TEI). A base URL whose path already ends in `/rerank` or `/reranks` is called as-is — appending `/v1/rerank` there would produce a doubled path (`…/v1/reranks/v1/rerank`) that 404s. The upstream body carries both the Cohere/OpenAI spelling (`documents`, `return_documents`) and the TEI spelling (`texts`, `return_text`), and the upstream response is normalized to the Cohere envelope: TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` from thin gateways, and Voyage-style `{data: [...]}` all come back to the client as `{results: [{index, relevance_score, document?}]}`, sorted by score and capped at `top_n`.
 
 > **Ugunduzi wa nodi za mtoaji:** mifano kwenye nodi ya mtoaji inayoendana na OpenAI inaonekana katika `GET /v1/models` chini ya kiambishi awali cha nodi. Safu mlalo ambazo hazina metadata ya mwisho (kawaida kwa uorodheshaji wa `/v1/models` wa ndani) hurithi nodi ya `apiType`, kwa hivyo miundo ya nodi `embeddings` ni `type: "embedding"` na miundo ya nodi ya `rerank` ni `type: "rerank"` badala ya kughairi kupiga gumzo; `supportedEndpoints` dhahiri kwenye safu mlalo iliyosawazishwa au iliyoongezwa kwa mikono bado inachukua nafasi ya kwanza.
 
@@ -1533,27 +1533,13 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Nakili faili za sauti kwa kutumia mtoa huduma yeyote wa STT aliyesanidiwa. Sehemu ya kwanza ya njia
-huchagua mtoa huduma asilia (`openai/…`, `deepgram/…`). Milango inayotoa tena modeli ya
-muuzaji mwingine hutumia kitambulisho kilichohitimu
-(`openrouter/deepgram/nova-3`).
+Nakili faili za sauti kwa kutumia mtoa huduma yeyote wa STT aliyesanidiwa. Sehemu ya njia ya kwanza huchagua mtoaji asili (`openai/…`, `deepgram/…`). Lango ambalo husafirisha tena mfano wa muuzaji mwingine hutumia kitambulisho kilichohitimu (`openrouter/deepgram/nova-3`).
 
-Chagua **Codex Transcribe (OAuth)** katika kichupo cha **Hotuba hadi Maandishi**, au tuma
-`model=cx/transcribe` (`codex/transcribe` pia hufanya kazi). OmniRoute hutumia tena muunganisho
-uliopo wa Codex OAuth na kutuma rekodi kwenye endpoint ya ndani ya unukuzi ya ChatGPT.
+Chagua**Codex Nakili (OAuth)** katika** Hotuba kwa Maandishi** tab, au tuma `model=cx/transcribe` (`codex/transcribe` pia inafanya kazi). OmniRoute hutumia tena muunganisho uliopo Codex OAuth na kutuma rekodi kwenye sehemu ya mwisho ya unukuzi wa ChatGPT.
 
-> **Endpoint isiyo rasmi.** Hii si API ya OpenAI iliyoandikwa kwenye nyaraka. Sauti hutumwa kwa
-> OpenAI chini ya akaunti ya Codex OAuth (kupitia proksi iliyosanidiwa ya muunganisho), na
-> endpoint inaweza kubadilika au kuacha kufanya kazi bila taarifa. Hutumika kwa hiari kupitia modeli pekee:
-> `cx/transcribe` haichaguliwi kiotomatiki kamwe. Itumie tu kwa sauti ambayo umeidhinishwa
-> kuituma kwa OpenAI.
+> **Mwisho usio rasmi.** Hii sio OpenAI API iliyoandikwa. Sauti hutumwa kwa OpenAI chini ya akaunti ya Codex OAuth (kupitia seva mbadala iliyosanidiwa ya muunganisho), na sehemu ya mwisho inaweza kubadilika au kuacha kufanya kazi bila taarifa. Ni kuchagua kuingia kwa mtindo pekee: `cx/transcribe` haichaguliwi kiotomatiki. Itumie tu kwa sauti uliyoidhinishwa kutuma kwa OpenAI.
 
-Modeli hii inakubali `file` ya multipart yenye ukubwa wa hadi MiB 25 na muda wa sekunde 120. `response_format`
-ya hiari ni `json` (chaguomsingi, ikiwa na sehemu ya `text`) au `text`. Lugha,
-vidokezo, mihuri ya muda na miundo ya manukuu havitumiki. FFmpeg hubadilisha
-sauti ndani ya mashine kuwa WAV ya mono 16 kHz PCM16. FFmpeg lazima iwe kwenye `PATH`: picha chaguomsingi ya Docker
-haiijumuishi, kwa hivyo jenga kwa `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`.
-Bila FFmpeg ombi litashindikana kwa 503.
+Muundo huu unakubali `file` za sehemu nyingi hadi MiB 25 na sekunde 120. `response_format` ya hiari ni `json` (chaguo-msingi, yenye sehemu ya `text` ) au `text`. Lugha, vidokezo, mihuri ya muda na umbizo la manukuu hayatumiki. FFmpeg hubadilisha sauti ndani ya nchi hadi mono 16 kHz PCM16 WAV. FFmpeg lazima iwe kwenye `PATH`: picha chaguo-msingi Docker haijumuishi, kwa hivyo jenga na `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Bila FFmpeg ombi linashindwa na 503.
 
 **Ombi:**
 
@@ -1561,7 +1547,7 @@ Bila FFmpeg ombi litashindikana kwa 503.
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
 **Jibu:**
@@ -1569,26 +1555,17 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Mifano ya vitambulisho vya modeli:** `openai/whisper-1` (inahitaji ufunguo wa OpenAI),
-`openrouter/deepgram/nova-3` (inahitaji ufunguo wa OpenRouter),
-`deepgram/nova-3` (inahitaji ufunguo asilia wa Deepgram). Ombi la
-`deepgram/nova-3` lisilo na kiambishi halitumii OpenRouter.
+**Vitambulisho vya mfano:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Kiambishi awali huchagua mtoaji. Wakati mtoaji huyo hana ufunguo, ombi huenda kwa mtoa huduma wa kwanza aliyeunganishwa ambaye anaorodhesha modeli sawa na kwamba ufunguo wako API hauzui, kwa hivyo `deepgram/nova-3` hupitia OpenRouter ikiwa ni OpenRouter pekee inayo ufunguo. Sauti ya mtoa huduma maalum hukaa na mtoa huduma huyo.
 
 **Miundo inayotumika:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** unukuzi wa hali ya faili kupitia WebSocket ya Gemini Live
-(inahitaji ufunguo wa API wa Gemini). Upakiaji hubadilishwa kuwa PCM ya mono 16 kHz kwa `ffmpeg`
-(lazima iwe kwenye `PATH`, isipokuwa faili tayari ni WAV ya PCM ya mono 16 kHz), hutumwa kwa mtiririko kwenye kipindi na
-maandishi yaliyokamilishwa hurudishwa kama `{ "text": "..." }`. Sehemu za fomu za `language` na `prompt` za hiari
-hutumwa mbele. Vikomo: upakiaji unaozidi MiB 25 au sauti iliyotambuliwa yenye muda unaozidi dakika 10 hujibu
-`413`; ubadilishaji unaochukua zaidi ya sekunde 60 hukatishwa na kujibu `504`. Ufunguo wa API hutumwa
-kwenye kichwa cha `x-goog-api-key` pekee, kamwe si kwenye URL ya WebSocket.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** tumia umbizo la `json` na `gpt-transcribe`. Inachukua mashamba ya fomu ya `languages[]` na `keywords[]` mara kwa mara; `language` moja inatumwa kama `languages[]`. Kwa mihuri ya muda, `verbose_json`, `srt` au `vtt`, tumia `whisper-1`, ambayo OpenAI huzima mnamo 2027-02-26 pamoja na `/v1/audio/translations`.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** unukuzi wa hali ya faili juu ya Gemini Live WebSocket (inahitaji kitufe cha Gemini API ). Upakiaji unabadilishwa hadi 16 kHz mono PCM kwa `ffmpeg` (lazima iwe kwenye `PATH`, isipokuwa faili tayari ni 16 kHz mono PCM WAV), inayotiririshwa hadi kwenye kipindi na maandishi yaliyokamilishwa yanarudishwa kama `{ "text": "..." }`. Sehemu za hiari za `language` na `prompt` hutumwa mbele. Vikomo: upakiaji zaidi ya MiB 25 au sauti iliyosimbuliwa yenye urefu wa zaidi ya dakika 10 hujibu `413`; ubadilishaji unaochukua muda mrefu zaidi ya s60 huuawa na hujibu `504`. Kitufe API kinatumwa kwa kichwa cha `x-goog-api-key` pekee, kamwe katika WebSocket URL.
 
 ---
 
@@ -1688,7 +1665,7 @@ Content-Type: application/json
 }
 ```
 
-> **Vidokezo vya schema** (`setBudgetSchema`): `apiKeyId` inahitajika; angalau moja ya `dailyLimitUsd`, `weeklyLimitUsd`, au `monthlyLimitUsd` lazima iwe kubwa kuliko sufuri. Sehemu za hiari: `warningThreshold` (0–1), `resetInterval` (`daily` | `weekly` | `monthly`), `resetTime` (`HH:MM`). Umbo la `{keyId, limit, period}` urithi hurejesha `400 Bad Request`.
+> **Vidokezo vya Schema** (`setBudgetSchema`): `apiKeyId` inahitajika; angalau moja ya `dailyLimitUsd`, `weeklyLimitUsd`, au `monthlyLimitUsd` lazima iwe kubwa kuliko sufuri. Sehemu za hiari: `warningThreshold` (0–1), `resetInterval` (`daily` | `weekly` | `monthly`), `resetTime` (`HH:MM`). Umbo la `{keyId, limit, period}` urithi hurejesha `400 Bad Request`.
 
 > Kila kikomo kilicho juu ya sufuri hutekelezwa kwa kipindi chake (siku, wiki kuanzia Jumatatu, mwezi wa kalenda; UTC, hubadilishwa na `resetTime`). `resetInterval` huchagua kipindi ambacho muhtasari na ripoti ya onyo. Sheria moja ya zamani bado inatumika juu: wakati `resetInterval` ni `weekly` au `monthly` na kikomo cha kipindi hicho ni sifuri, `dailyLimitUsd` pia inaangaliwa dhidi ya matumizi ya kipindi chote. `Retry-After` ya ombi lililokataliwa ni kuweka upya kikomo kinachokataa; wakati kadhaa kufanya, karibuni.
 

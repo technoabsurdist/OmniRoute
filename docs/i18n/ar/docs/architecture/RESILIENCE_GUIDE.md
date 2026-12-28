@@ -84,10 +84,10 @@
 
 - قاعدة OAuth : 5S
 - قاعدة مفاتيح API: 3s
-- مفتاح API 429: يفضل نص إعادة تعيين `Retry-After`/reset headers/parseable
+- API-key 429: يفضل نص إعادة تعيين `Retry-After` /reset headers/parseable
 - التراجع: `baseCooldownMs * 2 ** failureIndex`
 
-**تأخير إعادة المحاولة لكل موفر.** تحتوي صفحة تفاصيل الموفر على** إعادة محاولة التأخير** حدد (تلقائي، 15 ثانية حتى 1 ساعة). يحفظ `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600، من خلال `PATCH /api/resilience`). عندما لا يحمل خطأ حد المعدل أي تلميح لإعادة المحاولة الأولية، تحل هذه القيمة محل التراجع المقاس للموفر وتعيد تعيين `backoffLevel` إلى 0 (`open-sse/services/rotationConfig.ts::overrideFor`). الأسبقية للخطأ محدود المعدل، الأعلى أولاً: تلميح إعادة المحاولة الأولية، ثم `providerSpecificData.rotationOverrides.rateLimitResetSeconds` لكل اتصال، ثم تأخير إعادة المحاولة لكل موفر، ثم env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`، ثم التراجع المقاس. يقوم تلقائيًا بإزالة الحقل. إنه يؤثر فقط على سبب الحد الأقصى للمعدل، ولا يؤثر أبدًا على الحالات النهائية.
+**تأخير إعادة المحاولة لكل موفر.** تحتوي صفحة تفاصيل الموفر على** إعادة محاولة التأخير** حدد (تلقائي، 15 ثانية حتى 1 ساعة). يحفظ `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600، من خلال `PATCH /api/resilience`). عندما لا يحمل خطأ حد المعدل أي تلميح لإعادة المحاولة الأولية، تحل هذه القيمة محل التراجع المقاس للموفر وتعيد تعيين `backoffLevel` إلى 0 (`open-sse/services/rotationConfig.ts::overrideFor`). الأسبقية للخطأ محدود المعدل، الأعلى أولاً: تلميح إعادة المحاولة الأولية، ثم `providerSpecificData.rotationOverrides.rateLimitResetSeconds` لكل اتصال، ثم تأخير إعادة المحاولة لكل موفر، ثم env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`، ثم التراجع المقيس. يقوم تلقائيًا بإزالة الحقل. إنه يؤثر فقط على سبب الحد الأقصى للمعدل، ولا يؤثر أبدًا على الحالات النهائية.
 
 **سقف `Retry-After` الداخلي لكل مزود.** يحد `resilienceSettings.providerQuotaOverrides[<providerId>].retryAfterHeaderMaxSeconds` الاختياري (عدد صحيح، 1–2592000، `PATCH /api/resilience`، فارغ افتراضيًا) انتظارًا داخليًا NEW يأتي من رأس `Retry-After` المنبع: تباطؤ connection/model في `checkFallbackError()`، والانتظار الداخلي الذي تتم قراءته بواسطة مسارات الخطأ المتدفقة وغير المتدفقة (`internalRetryAfterMs`)، والإيقاف المؤقت لحالة المفتاح، وتباطؤ دوران Codex. يتم تحويله إلى ملف التعريف الفعال كـ `retryAfterHeaderMaxMs` (`open-sse/services/upstreamRetryAfter.ts`). قواعد:
 
@@ -115,7 +115,7 @@
 - `expired` (الانتقالات إلى المحطة بعد إعادة المحاولة المقيدة — `EXPIRED_RETRY_MAX = 3` مع التراجع الأسي — بحيث يمكن إصلاح أخطاء OAuth العابرة ذاتيًا قبل إلغاء تنشيط الحساب نهائيًا)
 - `credits_exhausted`
 
-وتستمر هذه حتى تتغير بيانات الاعتماد أو يقوم المشغل بإعادة تعيينها. لا تقم بالكتابة فوق الحالات الطرفية بحالة التباطؤ العابرة.
+وتستمر هذه حتى تتغير بيانات الاعتماد أو يقوم المشغل بإعادة تعيينها. لا تقم بالكتابة فوق الحالات الطرفية بحالة التهدئة العابرة.
 
 **التعافي البطيء:** عندما تنتهي `rateLimitedUntil` ، يصبح الاتصال مؤهلاً مرة أخرى. عند الاستخدام الناجح، يقوم `clearAccountError()` بمسح كافة حقول الخطأ.
 
@@ -135,7 +135,7 @@
 
 **تطبيق:**
 
-- تصنيف استجابة آلة الحالة + : `open-sse/services/claudeLowPriority.ts`
+- تصنيف استجابة آلة الدولة + : `open-sse/services/claudeLowPriority.ts`
 - إعادة تعيين عميل status/claim : `open-sse/services/claudeLimitReset.ts`
 - خطاف المنفذ (إعادة محاولة حقن الرأس + لنفس الحساب): `open-sse/executors/base.ts::execute()`
 - استمرارية التقيد: `src/lib/providers/requestDefaults.ts::normalizeProviderSpecificData()`
@@ -184,7 +184,7 @@
 3. الحد الأقصى خلال آخر 24 ساعة: `maxPerAccountPerDay` (1)، `maxPerDay` (3)، و `minSpacingMinutes` (30) بين أي عمليتي استرداد.
 4. المشغل: نافذة `session` أو `weekly` مسورة (اقرأ من `getQuotaWindowStatus().reachedThreshold`، وليس `isAccountQuotaExhausted()`، والتي تبلغ فقط عن حساب مع كل نافذة يتم إنفاقها)، أو رصيد تنتهي صلاحيته خلال `expiringCreditHours` (24) على حساب استخدم `expiringCreditMinUsedPercent` (50) على الأقل.
 5. حماية إعادة الضبط الطبيعية: قم بالتخطي عند إعادة ضبط النافذة المسورة لمدة 5 ساعات ضمن `sessionResetGuardMinutes` (90)، أو النافذة الأسبوعية المسورة داخل `weeklyResetGuardHours` (12).
-6. الحد الأسبوعي: تخطي إعادة التعيين لمدة 5 ساعات عندما يكون المتبقي الأسبوعي أقل من `weeklyFloorPercent` (10).
+6. الحد الأسبوعي: قم بتخطي إعادة التعيين لمدة 5 ساعات عندما يكون المتبقي الأسبوعي أقل من `weeklyFloorPercent` (10).
 7. وضع `last-resort` : تخطي بينما يكون لدى حساب آخر داخل النطاق لنفس الموفر ما لا يقل عن `poolHeadroomPercent` (10) متبقي في كلا النافذتين. تتجاوز مشغلات انتهاء صلاحية الائتمان هذا.
 8. `dry-run` يسجل صفًا ولا يسترد شيئًا؛ تخليص `last-resort` و `eager`.
 
@@ -206,7 +206,7 @@
 
 - قرار TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - دبوس selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- الدبابيس الجديدة: `fill-first` و `priority` و `cost-optimized` تثبت جلسة جديدة لأول حساب مؤهل بترتيب الأولوية (تخطي الحسابات ذات الحد الأقصى للتزامن)، بحيث تظل الأولويات الأقل لتجاوز الفشل فقط. تقوم إستراتيجيات الحساب الأخرى بتثبيته على الحساب الأقل استخدامًا (`startsNewSessionsOnLru()`).
+- الدبابيس الجديدة: `fill-first` و `priority` و `cost-optimized` تثبت جلسة جديدة لأول حساب مؤهل بترتيب الأولوية (تخطي الحسابات ذات الحد الأقصى للتزامن)، بحيث تظل الأولويات الأقل لتجاوز الفشل فقط. يقوم `expiry-first` مع `expiryFirstOrder: "deadline"` بتثبيته على الحساب الذي تتم إعادة تعيين حصته أولاً. استراتيجيات الحساب الأخرى، و `expiry-first` بترتيب `rate` الافتراضي الخاص به، تثبته على الحساب الأقل استخدامًا (`startsNewSessionsOnLru()`).
 - استخراج الرأس (عام، أي مزود): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - جدول الدبوس المستمر: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - الإعداد: `sessionAffinityTtlMs` ( TTL العام في مللي ثانية، تعطيل `0` ) — `src/lib/db/settings.ts`. تمت إعادة تسميته من `codexSessionAffinityTtlMs` المخصص للمخطوطة فقط عن طريق الترحيل `124_generic_session_affinity_ttl.sql`، والذي ينقل أي Codex TTL الذي تم تكوينه مسبقًا باعتباره الإعداد الافتراضي الجديد.
@@ -241,7 +241,7 @@
 
 تظل الآليات ذات الصلة منفصلة:
 
-- إن إشغال جلسة OAuth هو التوزيع الناعم للعملية المحلية لحسابات OAuth.
+- إشغال جلسة OAuth هو التوزيع الناعم للعملية المحلية لحسابات OAuth.
 - تمنح إشارات الحساب تصاريح تزامن الطلب وتنتهي عند اكتمال الطلب.
 - تعد عقود إيجار الجلسة المُدارة الحصرية ملكية دائمة طوال دورة الحياة مع سياج جيل.
 

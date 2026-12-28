@@ -4,16 +4,16 @@
 
 ---
 
-> **A Taƙaice**: OmniRoute yana amfani da **SQLite tare da rubutun mujallar WAL** a matsayin ma’ajiyar sa ta farko, tare da ɓoyewar **AES-256-GCM** don muhimman filaye yayin da bayanai suke ajiye. Wannan jagorar ta ƙunshi tsarin bayanai, ƙaura, ajiyar wucin-gadi/maido da bayanai, da littattafan gudanarwa.
+> **TL;DR** OmniRoute : amfani**SQLite tare da WAL jarida** a matsayin kantin farko, tare da**AES-256-GCM** boye-boye a sauran wurare masu mahimmanci. Wannan jagorar ta ƙunshi tsari, ƙaura, backup/recovery, da littattafan runduna masu aiki.
 
-**Madogara:**
+**Sources:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (teburori na asali 17)
-- `src/lib/db/migrationRunner.ts` — ƙaura masu lambobin siga
-- `src/lib/db/migrations/` — fayilolin SQL masu lambobin siga guda 167
-- `src/lib/db/encryption.ts` — kayan taimako na ɓoyewa
-- `src/lib/db/backup.ts` — fitarwa/shigo da ajiyar wucin-gadi
-- `src/lib/db/healthCheck.ts` — binciken lafiyar tsarin
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (tushen tebur)
+- `src/lib/db/migrationRunner.ts` — sigar ƙaura
+- `src/lib/db/migrations/` — sigar fayilolin SQL
+- `src/lib/db/encryption.ts` — encryption helpers
+- `src/lib/db/backup.ts` — madadin export/import
+- `src/lib/db/healthCheck.ts` — kiwon lafiya diagnostics
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Tsarin Gine-ginen Module na Domain
+## Rukunin Module Architecture
 
-Rumbun bayanan OmniRoute yana da **module na TypeScript guda 110 na babban mataki** a cikin `src/lib/db/`. Kowane module na domain:
+Lambar bayanai ta OmniRoute tana rayuwa a cikin manyan matakan TypeScript a cikin `src/lib/db/`. Kowane tsarin yanki:
 
-- Yana kula da takamaiman table guda ɗaya ko fiye
-- Yana fitar da typed CRUD functions
-- Ba ya taɓa tables na wani module
-- Yana amfani da `getDbInstance()` daga `core.ts` don samun damar shiga DB
+- Ya mallaki tebur guda ɗaya ko fiye da haka
+- Ana fitar da ayyukan CRUD da aka buga
+- Kar a taɓa teburin wani tsarin
+- Yana amfani da `getDbInstance()` daga `core.ts` don samun dama ga DB
 
-### Modules na DB Guda 110 na Babban Mataki
+### Babban matakin DB Modules
 
-OmniRoute yana da **fayilolin TypeScript guda 110 na babban mataki** a cikin `src/lib/db/`. A ƙasa akwai wasu daga cikin muhimman modules; duba jerin directory don cikakken jeri:
+A ƙasa akwai samfurin ainihin kayayyaki; duba kundin adireshin `src/lib/db/` don cikakken jerin sunayen:
 
-| Module                  | Tables                                                         | Alhaki                                                                    |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Rijistar provider ta OAuth/API key da bayanan shaidar shiga               |
-| `models.ts`             | `key_value` (bayanan model)                                    | Ma'anar models, ƙwarewa, da farashi                                       |
-| `combos.ts`             | `combos`                                                       | Saitunan routing na combo da jerewa                                       |
-| `apiKeys.ts`            | `api_keys`                                                     | Tsarin rayuwar API key, scopes, da bin diddigin quota                     |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Saitin tsarin da ma'ajiyar KV ta gama-gari                                |
-| `backup.ts`             | —                                                              | Ayyukan fitarwa/shigarwa na backup                                        |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Saitunan proxy da ƙa'idojin routing                                       |
-| `prompts.ts`            | `prompt_templates`                                             | Templates na prompt masu sake amfani da versioning                        |
-| `webhooks.ts`           | `webhooks`                                                     | Biyan kuɗin webhook bisa events da logs                                   |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Audit logging na kowace request (na zaɓi, mai yawa)                       |
-| `domainState.ts`        | `domain_*` (tables 5)                                          | Kasafin domain, circuit breakers, lockouts, fallback chains, tarihin kuɗi |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API keys da aka amince da su don MCP/A2A                                  |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Tarihin amfani da quota                                                   |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Haɗa models da tsoffin combos                                             |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Persistent state na musamman ga CLI                                       |
-| `encryption.ts`         | —                                                              | Helpers don ɓoye da buɗe fields                                           |
-| `readCache.ts`          | —                                                              | Cache na cikin memory don ayyukan karantawa masu yawa                     |
-| `secrets.ts`            | `key_value` (encrypted entries)                                | Ma'ajiyar secrets da aka ɓoye                                             |
-| `stateReset.ts`         | —                                                              | Goge/sake saita state na DB don gwaji                                     |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Context na session don miƙa aiki tsakanin agents                          |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Bin diddigin amfani                                                       |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Saitin compression                                                        |
+| Module                  | Tables                                                         | Nauyi                                                                                         |
+| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | rajista na mabuɗin mai bada OAuth/API da takaddun shaida                                      |
+| `models.ts`             | `key_value` (model data)                                       | Ma'anar samfuri, iyawa, farashi                                                               |
+| `combos.ts`             | `combos`                                                       | Haɗin kai da tsari da oda                                                                     |
+| `apiKeys.ts`            | `api_keys`                                                     | API key lifecycle, scopes, tracking tracking                                                  |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Tsarin tsari da ma'ajiyar KV da aka raba                                                      |
+| `backup.ts`             | —                                                              | Ajiyayyen ayyukan export/import                                                               |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Saitunan wakili da ka'idojin tuƙi                                                             |
+| `prompts.ts`            | `prompt_templates`                                             | Samfuran gaggawar da za a sake amfani da su, siga                                             |
+| `webhooks.ts`           | `webhooks`                                                     | Biyan kuɗi da rajistan ayyukan gidan yanar gizo wanda ke haifar da aukuwa                     |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Yin rajistar rajista ta kowace-wata (na zaɓi, babban girma)                                   |
+| `domainState.ts`        | `domain_*`                                                     | Kasafin kuɗi na yanki, masu watsewar da'ira, kulle-kulle, sarƙoƙin koma baya, tarihin farashi |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Maɓallan API da aka zaɓa don MCP/A2A                                                          |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Amfani da rabon tarihi                                                                        |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Samfuran taswira don haɗa abubuwan da suka dace                                               |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Ƙayyadaddun yanayin dagewar CLI                                                               |
+| `encryption.ts`         | —                                                              | Masu taimako ga filayen encrypting/decrypting                                                 |
+| `readCache.ts`          | —                                                              | Ma'ajiyar ajiyar ajiya don ops masu nauyi na karatu                                           |
+| `secrets.ts`            | `key_value` (shigar da aka ɓoye)                               | Rufaffen ma'ajin sirri                                                                        |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB state don gwaji                                                                 |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Mahallin zama don handoff wakili                                                              |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Bibiyar amfani                                                                                |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Saitin matsawa                                                                                |
 
 ### Iyakokin Module
 
-Wata muhimmiyar ƙa'idar gine-gine ita ce: **modules ba sa shiga tables na juna kai tsaye**. Don aiki da bayanan wani module, import function ɗin daga wannan module.
+Babban ƙa'idar gine-gine:** kayayyaki ba sa shiga teburin juna kai tsaye** . Don aiki tare da bayanan wani module, shigo da aikin daga wannan tsarin.
 
 ```ts
-// ❌ BA DAI-DAI BA: SQL kai tsaye daga wani module
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ DAI-DAI NE: yi amfani da function na providers module
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Ana tabbatar da bin wannan ƙa'ida ta hanyar bitar code — babu static check, amma ana nuna duk wani karya ta.
+Ana aiwatar da wannan doka ta hanyar sake duba lambar — babu wani tabbataccen rajistan, amma ana tuta tuta.
 
 ---
 
-## Tsarin Asali (teburori 17)
+## Tsarin tushe
 
-`core.ts` yana ayyana teburorin asali guda 17 a cikin `SCHEMA_SQL`. Migration `001_initial_schema.sql` ne ke ƙirƙirar su, kuma su ne ginshiƙin schema.
+`core.ts` tana ayyana ma'auni na tushe a cikin `SCHEMA_SQL` kuma ya ƙirƙira su idan ya buɗe ma'ajin bayanai, kafin ƙaura. Don haka ana yin rikodin hijira `001_initial_schema.sql` kamar yadda aka riga aka yi amfani da su.
 
-### Muhimman Teburori (waɗanda aka ƙirƙira a migration na farko)
+### Babban Tebura
 
-| Tebur                      | Manufa                                           | Muhimman ginshiƙai                                                      |
-| -------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `provider_connections`     | Bayanan shaidar masu samarwa (rufaffu)           | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Bayanan tura zirga-zirga na node ɗin mai samarwa | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Ma'ajiyar KV ta gama-gari                        | `namespace`, `key`, `value`                                             |
-| `combos`                   | Ma'anoni na haɗin hanyoyin turawa                | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Maɓallan API na gateway                          | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Metadata na ma'ajiyar bayanai                    | `key`, `value`                                                          |
-| `usage_history`            | Bayanan tarihin amfani da buƙatu                 | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Abubuwan buƙatu da martani                       | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Rajistan buƙatun proxy                           | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Jerin hanyoyin model-zuwa-mai-samarwa            | `model`, `chain`                                                        |
-| `domain_budgets`           | Kasafin kashe kuɗi na kowane domain              | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Tarihin sake saita kasafin kuɗi                  | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Bibiyar kuɗin kowane domain                      | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Halin iyakance ƙimar domain                      | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Halin circuit breaker na kowane domain           | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Cache na martanin LLM                            | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Tarihin hotunan rabon amfani                     | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Tebur                      | Manufar                                  | Mabuɗin ginshiƙai                                                       |
+| -------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Takaddun shaida na mai bayarwa (rufewa)  | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Bayanin kewayar kumburin mai bayarwa     | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | General KV store                         | `namespace`, `key`, `value`                                             |
+| `combos`                   | Ma'anar haɗakarwa ta hanya               | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | makullin API na gateway                  | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Database metadata                        | `key`, `value`                                                          |
+| `usage_history`            | Nemi bayanan amfani                      | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Nemi kayan biya & martani                | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Dokokin neman wakili                     | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Sarƙoƙi-zuwa-masu bayarwa                | `model`, `chain`                                                        |
+| `domain_budgets`           | Kasafin kudi na kowane yanki             | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Tarihin sake saita kasafin kuɗi          | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Bibiyar farashin kowane yanki            | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Yanayin iyaka-iyakan yanki               | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Jihar mai watsewar kewayawa kowane yanki | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM cache                                | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Hoton keɓaɓɓen tarihi                    | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API key templates                        | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Ƙarin Teburori (waɗanda migrations na baya suka ƙara)
+### Ƙarin Tables (ƙara ta ƙaura daga baya)
 
-Migrations na gaba suna ƙara teburori kamar haka:
+Ƙaura masu zuwa suna ƙara teburi kamar:
 
-- `cli_tool_state` (migration 011) — halin kayan aikin CLI
-- Teburorin `mcp_*` — binciken uwar-garken MCP
-- Teburorin `a2a_*` — halin aikin A2A
-- Teburorin `usage_*` — bibiyar amfani
-- Teburorin `plugin_*` — tsarin plugin
-- `skill_executions` — tarihin aiwatar da ƙwarewa
-- Teburorin `memory_*` — tsarin ƙwaƙwalwa
-- Teburorin `compression_*` — tsarin matsawa
-- Teburorin `webhook_*` — rajistan isar da webhook
-- Teburorin `acp_*` — Agent Client Protocol
-- Teburorin `oneproxy_*` — kasuwar 1proxy
-- `proxy_assignments` — haɗa iyakar proxy
-- `detailed_call_artifacts` — metadata na kayan rajistan kira
-- `quota_alert_history` — binciken faɗakarwar rabon amfani
-- `command_code_auth_sessions` — zaman OAuth na Command Code
+- `cli_tool_state` (hijira 011) — CLI kayan aiki jihar
+- `mcp_*` tebur — MCP uwar garken duba
+- `a2a_*` tables — A2A task state
+- `usage_*` tebur — bin diddigin amfani
+- `plugin_*` tebur — tsarin plugin
+- tarihin aiwatar da fasaha `skill_executions` —
+- `memory_*` tebur tsarin ƙwaƙwalwar ajiya —
+- `compression_*` tebur tsarin matsawa —
+- `webhook_*` tables — webhook log na isarwa
+- `acp_*` tables — Agent Client Protocol
+- `oneproxy_*` tebur — 1proxy kasuwa
+- `proxy_assignments` — proxy scope bindings
+- `detailed_call_artifacts` — kira log artifacts metadata
+- `quota_alert_history` — adadin faɗakarwa audit
+- `command_code_auth_sessions` — Command Code OAuth zaman
 
-Cikakken jerin teburori ~30+ yana cikin `src/lib/db/migrations/`.
+Cikakken jeri na tebur yana cikin `src/lib/db/migrations/`.
 
 ---
 
@@ -577,18 +578,18 @@ Idan ya dawo da wani abu ban da `ok`, **dakatar da amfani da ma’ajiyar bayanan
 
 ---
 
-## Farfadowa Daga Bala’i
+## Farfado da Bala'i
 
-### Yanayi na 1: Fayil ɗin WAL Ya Ɓace
+### Yanayi na 1: Fayil WAL ɓace
 
-Fayil ɗin `-wal` ya ɓace amma `-shm` da babban DB suna nan yadda suke:
+Fayil ɗin `-wal` ya ɓace amma `-shm` da babban DB ba su da kyau:
 
 ```bash
-# Yana farfadowa ta atomatik a buɗewa ta gaba
+# Recovers automatically on next open
 omniroute
 ```
 
-Idan SQLite ba zai iya farfadowa ta atomatik ba:
+Idan SQLite ba zai iya murmurewa ta atomatik ba:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Yanayi na 2: Babban Fayil ɗin DB Ya Lalace
+### Yanayi na 2: Babban fayil ɗin DB ya lalace
 
-Mayar daga madadin ajiya:
+Maidowa daga madadin:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` yana sauke cikakken rumbun `.tar.gz` ne kawai daga sabar da ke aiki
-(`GET /api/db-backups/exportAll`, ana buƙatar shaidar mai gudanarwa); ba ya mayar da komai.
+`omniroute sync pull [outPath]` yana sauke cikakken tarihin `.tar.gz` ne kawai daga uwar garken da ke gudana (`GET /api/db-backups/exportAll`, ana buƙatar takardar shaidar aiki); baya mayar da komai.
 
-### Yanayi na 3: An Rasa Maɓallin Ɓoyewa
+### Yanayi na 3: Maɓallin ɓoyewa ya ɓace
 
-**Ba za a iya farfadowa ba** ba tare da maɓallin ba. Ba za a iya karanta filayen da aka ɓoye ba. Sake ƙara duk masu samarwa da hannu tare da sabbin bayanan shaida.
+**Babu farfadowa da zai yiwu** ba tare da maɓalli ba. Filayen da aka rufaffen ba za su iya karantawa ba. Sake ƙara duk masu samarwa da hannu tare da sababbin takaddun shaida.
 
-> **Matakin kariya**: Koyaushe ajiye madadin maɓallin ɓoyewa daban, zai fi kyau a cikin manajan kalmomin sirri ko KMS.
+> **Ragewa** : Koyaushe ajiye maɓallin ɓoyewa daban, da kyau a cikin mai sarrafa kalmar sirri ko KMS.
 
-### Yanayi na 4: Faifai Ya Cika
+### Yanayi na 4: Cikakken Disk
 
-SQLite zai mayar da kurakuran `SQLITE_FULL`. Samar da sarari a faifai, sannan:
+SQLite zai dawo da kurakurai `SQLITE_FULL`. Wurin faifai kyauta, sannan:
 
 ```bash
-# Yi checkpoint na WAL don samar da sarari
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -720,9 +720,9 @@ Don hana wannan, koyaushe fara gwada ƙaura a kan kwafi.
 
 ---
 
-## Duba Kuma
+## Duba kuma
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — teburorin amfani
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — sa ido kan lafiyar tsarin
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — tsarin fitarwa
-- Tushe: `src/lib/db/` (fayiloli 80+, ~25K LOC)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — tebur masu amfani
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — kula da lafiya
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — fitowar fitarwa
+- Source: `src/lib/db/`

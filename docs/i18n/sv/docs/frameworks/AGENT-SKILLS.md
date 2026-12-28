@@ -147,30 +147,30 @@ Se [A2A-SERVER.md](./A2A-SERVER.md) för protokollinformation.
 
 ### API färdigheter (23)
 
-| ID                     | Område             | Ingångspunkt                            |
-| :--------------------- | :----------------- | :-------------------------------------- |
-| `omni-auth`            | auth               | Auth + sessionshantering                |
-| `omni-providers`       | leverantörer       | Hantering av leverantörsanslutningar    |
-| `omni-models`          | modeller           | Modellkatalog och kapacitet             |
-| `omni-combos-routing`  | combos-routing     | Kombinerade routingstrategier           |
-| `omni-api-keys`        | api-nycklar        | API nyckelhantering                     |
-| `omni-usage-logs`      | användningsloggar  | Användnings- och kostnadsloggar         |
-| `omni-budget`          | budget             | Budgetvakter                            |
-| `omni-settings`        | inställningar      | Globala inställningar                   |
-| `omni-proxies`         | fullmakter         | Proxypoolhantering                      |
-| `omni-cache`           | cache              | Semantisk + prompt cache                |
-| `omni-compression`     | kompression        | Kontextkompressionsmotorer              |
-| `omni-context-rtk`     | sammanhang-rtk     | RTK komprimering                        |
-| `omni-resilience`      | elasticitet        | Strömbrytare + nedkylningar             |
-| `omni-cli-tools`       | cli-verktyg        | CLI verktyg REST proxy                  |
-| `omni-tunnels`         | tunnlar            | Tunnelhantering                         |
-| `omni-sync-cloud`      | sync-moln          | Molnsynkronisering                      |
-| `omni-db-backups`      | db-säkerhetskopior | Säkerhetskopiering av databas           |
-| `omni-webhooks`        | webhooks           | Webhook-händelseledare                  |
-| `omni-mcp`             | mcp                | MCP server (110 verktyg, 3 transporter) |
-| `omni-agents-a2a`      | agents-a2a         | A2A agent protokoll                     |
-| `omni-version-manager` | versionshanterare  | Versions- och uppdateringshantering     |
-| `omni-inference`       | slutledning        | Direkt slutledning / kompletteringar    |
+| ID                     | Område             | Ingångspunkt                         |
+| :--------------------- | :----------------- | :----------------------------------- |
+| `omni-auth`            | auth               | Auth + sessionshantering             |
+| `omni-providers`       | leverantörer       | Hantering av leverantörsanslutningar |
+| `omni-models`          | modeller           | Modellkatalog och kapacitet          |
+| `omni-combos-routing`  | combos-routing     | Kombinerade routingstrategier        |
+| `omni-api-keys`        | api-nycklar        | API nyckelhantering                  |
+| `omni-usage-logs`      | användningsloggar  | Användnings- och kostnadsloggar      |
+| `omni-budget`          | budget             | Budgetvakter                         |
+| `omni-settings`        | inställningar      | Globala inställningar                |
+| `omni-proxies`         | fullmakter         | Proxypoolhantering                   |
+| `omni-cache`           | cache              | Semantisk + prompt cache             |
+| `omni-compression`     | kompression        | Kontextkompressionsmotorer           |
+| `omni-context-rtk`     | sammanhang-rtk     | RTK komprimering                     |
+| `omni-resilience`      | elasticitet        | Strömbrytare + nedkylningar          |
+| `omni-cli-tools`       | cli-verktyg        | CLI verktyg REST proxy               |
+| `omni-tunnels`         | tunnlar            | Tunnelhantering                      |
+| `omni-sync-cloud`      | sync-moln          | Molnsynkronisering                   |
+| `omni-db-backups`      | db-säkerhetskopior | Säkerhetskopiering av databas        |
+| `omni-webhooks`        | webhooks           | Webhook-händelseledare               |
+| `omni-mcp`             | mcp                | MCP server (stdio, SSE, HTTP -ström) |
+| `omni-agents-a2a`      | agents-a2a         | A2A agent protokoll                  |
+| `omni-version-manager` | versionshanterare  | Versions- och uppdateringshantering  |
+| `omni-inference`       | slutledning        | Direkt slutledning / kompletteringar |
 
 ### CLI färdigheter (21)
 

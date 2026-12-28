@@ -10,24 +10,24 @@ Guida completa alla configurazione dei provider, alla creazione delle combinazio
 
 ---
 
-## Indice
+## Sommario
 
-- [Prezzi in sintesi](#-pricing-at-a-glance)
+- [Prezzi in breve](#-pricing-at-a-glance)
 - [Casi d'uso](#-use-cases)
-- [Configurazione dei provider](#-provider-setup)
-- [Integrazione con la CLI](#-cli-integration)
+- [Configurazione del fornitore](#-provider-setup)
+- [CLI Integrazione](#-cli-integration)
 - [Distribuzione](#-deployment)
 - [Modelli disponibili](#-available-models)
 - [Funzionalità avanzate](#-advanced-features)
-- [Instradamento automatico (senza configurazione)](#-auto-routing-zero-config)
+- [Routing automatico (configurazione zero)](#-auto-routing-zero-config)
 - [Integrazione MCP e A2A](#-mcp--a2a-integration)
-- [Sistema delle skill](#-skills-system)
+- [Sistema di competenze](#-skills-system)
 - [Sistema di memoria](#-memory-system)
 - [Webhook](#-webhooks)
-- [Agenti cloud](#-cloud-agents)
-- [Gestione programmatica](#-programmatic-management)
+- [Agenti cloud](#️-cloud-agents)
+- [Gestione programmatica](#️-programmatic-management)
 - [CLI interna](#-internal-cli)
-- [Applicazione desktop (Electron)](#-desktop-application-electron)
+- [Applicazione desktop (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -768,7 +768,7 @@ Queste chiavi vanno nella `providerSpecificData` di una connessione (ad esempio 
 
 - `toolNameMaxLength` (intero, 1–1024) — per connessioni compatibili con il formato chat OpenAI il cui gateway rifiuta nomi di strumenti lunghi. I nomi più lunghi vengono inviati come alias brevi e ripristinati nella risposta. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go e Muse Code hanno già nomi alias di oltre 64 caratteri senza alcuna impostazione. Un valore di connessione sostituisce l'impostazione predefinita di Azure OpenAI /Azure AI Foundry (una connessione di Azure dietro un gateway più rigido) e imposta il limite per un nodo compatibile personalizzato; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go e Muse Code mantengono il limite del registro e lo ignorano.
 - `quotaEndpoint` — l'endpoint quota/credits del gateway, leggere per la striscia di quota del dashboard e il routing in base alla quota. Funziona su connessioni compatibili sia con OpenAI che con Anthropic; la forma completa è documentata in `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: impostalo su `"openai-format"` per mantenere i marcatori `cache_control` del client nelle richieste in formato OpenAI, per gli upstream che li accettano come LiteLLM o proxy compatibili con Anthropic. È disattivato per impostazione predefinita. Anche le connessioni compatibili con OpenAI lo hanno nella dashboard, come** Passthrough del controllo della cache** nelle finestre di dialogo Aggiungi e Modifica connessione. Questa opzione da sola non è sufficiente. Con** Controllo della cache del client** in automatico (impostazione predefinita), i marcatori vengono mantenuti solo per le richieste di codice Claude e solo quando la connessione imposta anche `cache.supportsPromptCaching` su `true`, come nell'esempio seguente. Per conservarli per ogni cliente, scegli** Conserva sempre** Invece. `PUT` sostituisce l'intero oggetto `cache`, quindi invia entrambe le chiavi.
+- `cache.cacheControlPassthrough`: impostalo su `"openai-format"` per mantenere i marcatori `cache_control` del client nelle richieste in formato OpenAI, per gli upstream che li accettano come LiteLLM o proxy compatibili con Anthropic. È disattivato per impostazione predefinita. Anche le connessioni compatibili con OpenAI lo hanno nella dashboard, come** Passthrough del controllo della cache** nelle finestre di dialogo Aggiungi e Modifica connessione. Questa opzione da sola non è sufficiente. Con** Controllo della cache del client** in automatico (impostazione predefinita), i marcatori vengono mantenuti solo per le richieste di codice Claude e solo quando la connessione imposta anche `cache.supportsPromptCaching` su `true`, come nell'esempio seguente. Per mantenerli per ogni cliente, lascia attivo il passthrough e impostalo** Controllo della cache del client** A** Conserva sempre** . `PUT` sostituisce l'intero oggetto `cache`, quindi invia entrambe le chiavi.
 
 ```json
 {
@@ -965,7 +965,7 @@ Ecco alcuni modelli di esempio per combinare più fornitori e instradarli tra lo
 
 #### 1. Combo agente di codifica: ragionamento di fascia alta con fallback Cost/Speed
 
-Ideale per agenti di codifica (OpenCode, Claude Code, Cursor, Cline). Percorsi inizialmente verso modelli di ragionamento di frontiera, per ricadere verso modelli di codifica veloce sull'esaurimento delle quote o sugli errori.
+Ideale per agenti di codifica (OpenCode, Claude Code, Cursor, Cline). Percorsi inizialmente verso modelli di ragionamento di frontiera, per ricadere verso modelli di codifica rapida sull'esaurimento delle quote o sugli errori.
 
 - **Pannello di controllo** : Combo → Nuova combo → Nome: `agent-coding` → Strategia: `Priority`
 - **Modelli** :
@@ -1050,7 +1050,7 @@ OmniRoute implementa la resilienza a livello di fornitore con cinque componenti:
 
 5. **Rilevamento automatico del limite di velocità** — Quando i provider upstream restituiscono finestre di attesa esplicite, tali suggerimenti sovrascrivono il tempo di attesa della connessione locale quando l'impostazione è abilitata.
 
-**Suggerimento professionale:** Usa il** Salute** pagina per controllare e reimpostare gli interruttori attivi del provider dopo un'interruzione. La pagina Resilienza modifica solo la configurazione.
+**Suggerimento professionale:** Usa il** Salute** pagina per controllare e ripristinare gli interruttori attivi del provider dopo un'interruzione. La pagina Resilienza modifica solo la configurazione.
 
 ---
 
@@ -1078,7 +1078,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 **Convalida dell'importazione:** Il file importato viene convalidato per l'integrità (SQLite pragma check), le tabelle richieste (`provider_connections`, `provider_nodes`, `combos`, `api_keys`) e le dimensioni (max 100 MB).
 
-**Tasti del sistema API :** entrambi i download tralasciano il segreto delle chiavi API di proprietà del sistema (chiavi che una funzionalità del server crea e utilizza solo all'interno del server). Il file `.sqlite` e l'archivio contengono invece un indicatore non segreto, quindi dopo aver importato un file scaricato quelle chiavi non possono più essere utilizzate (`required_api_key_unavailable`) e la funzione che le possiede deve associare una nuova chiave. Il ripristino di un backup del server tramite id (`POST /api/db-backups`) li mantiene. Le chiavi API ordinarie vengono esportate come prima.
+**Tasti del sistema API :** entrambi i download tralasciano il segreto delle chiavi API di proprietà del sistema (chiavi che una funzionalità del server crea e utilizza solo all'interno del server). Il file `.sqlite` e l'archivio contengono invece un indicatore non segreto, quindi dopo aver importato un file scaricato quelle chiavi non possono più essere utilizzate (`required_api_key_unavailable`) e la funzionalità che le possiede deve associare una nuova chiave. Il ripristino di un backup del server tramite id (`POST /api/db-backups`) li mantiene. Le chiavi API ordinarie vengono esportate come prima.
 
 **Casi d'uso:**
 
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` è il percorso nativo di Deepgram e necessita di una chiave API di Deepgram. Se è configurato solo OpenRouter, utilizzare `openrouter/deepgram/nova-3`.
+Il prefisso seleziona il provider. Quando quel provider non ha una chiave, la richiesta va al primo provider connesso che elenca lo stesso modello, quindi `deepgram/nova-3` passa attraverso OpenRouter se solo OpenRouter ha una chiave.
 
 **Discorso in testo (trascrizione)** fornitori:
 
@@ -1195,7 +1195,7 @@ Configura il bilanciamento per combo in** Dashboard → Combo → Create/Edit �
 
 Le ottimizzazioni combinate a latenza zero sono attivabili. Partire** Ottimizzazioni a latenza zero** disabilitato per impedire a queste funzionalità di latenza di eseguire target di fallback, saltare target in base alla cronologia TTFT o comprimere richieste di fallback; abilitandolo consente la copertura configurata, i salti TTFT predittivi e la compressione fallback proattiva per scambiare la fedeltà routing/request con una latenza della coda inferiore.
 
-Disabilita** Buffer del token di ragionamento** quando i fornitori a monte richiedono rigidi limiti `max_tokens` / `maxOutputTokens`. Quando abilitato, il routing combinato aggiunge spazio al modello di ragionamento solo per i modelli con un limite di output noto e lascia invariato il limite del token client quando il valore bufferizzato sicuro supera tale limite. Se il limite del client è già superiore a un limite noto, OmniRoute lo fissa a quel limite prima di inviare la richiesta upstream.
+Disabilita** Buffer del token di ragionamento** quando i fornitori a monte richiedono rigidi limiti `max_tokens` / `maxOutputTokens`. Quando abilitato, il routing combinato aggiunge margine al modello di ragionamento solo per i modelli con un limite di output noto e lascia invariato il limite del token client quando il valore bufferizzato sicuro supera tale limite. Se il limite del client è già superiore a un limite noto, OmniRoute lo fissa a quel limite prima di inviare la richiesta upstream.
 
 ---
 
@@ -1247,19 +1247,19 @@ Il router automatico è completamente descritto in [AUTO-COMBO.md](../routing/AU
 
 ---
 
-## 🔌 Integrazione MCP e A2A
+## Integrazione 🔌 MCP e A2A
 
-OmniRoute è sia un **server MCP** (Model Context Protocol) sia un **server A2A** (JSON-RPC 2.0 da agente ad agente). Qualsiasi IDE o host per agenti compatibile con MCP può chiamare direttamente gli strumenti di OmniRoute, senza richiedere wrapper aggiuntivi.
+OmniRoute è sia un** server MCP** (Model Context Protocol) e un** server A2A** (JSON-RPC 2.0 da agente ad agente). Qualsiasi host IDE o agente compatibile con MCP può chiamare direttamente gli strumenti OmniRoute — senza bisogno di wrapper aggiuntivi.
 
-### Trasporti MCP
+### MCP trasporti
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **HTTP con streaming**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (per i plugin IDE che preferiscono stdio)
+- **HTTP streaming** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (per plugin IDE che preferiscono stdio)
 
-### Connettere Claude Desktop
+### Connetti Claude Desktop
 
-Modificare `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o il file equivalente su Windows/Linux:
+Modifica `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o l'equivalente su Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1272,13 @@ Modificare `~/Library/Application Support/Claude/claude_desktop_config.json` (ma
 }
 ```
 
-### Connettere Cursor / Continue / VS Code MCP
+### Connetti Cursor / Continua / VS Codice MCP
 
-Utilizzare l'URL SSE `http://localhost:20128/api/mcp/sse` e una chiave API Bearer generata in **Dashboard → API Keys**.
+Utilizza la chiave SSE URL `http://localhost:20128/api/mcp/sse` e una chiave Bearer API generata in** Tasti → API del cruscotto** .
 
 ### Ambiti
 
-MCP definisce attualmente 32 ambiti denominati. Ogni chiave Bearer può essere limitata ad ambiti specifici; consultare [MCP-SERVER.md](../frameworks/MCP-SERVER.md) per l'elenco ufficiale degli ambiti e degli strumenti e [A2A-SERVER.md](../frameworks/A2A-SERVER.md) per lo schema JSON-RPC.
+MCP definisce gli ambiti denominati. Ogni chiave di connessione può essere limitata ad ambiti specifici — vedere [MCP-SERVER.md](../frameworks/MCP-SERVER.md) per l'ambito autorevole e l'inventario degli strumenti e [A2A-SERVER.md](../frameworks/A2A-SERVER.md) per lo schema JSON-RPC.
 
 ---
 

@@ -14,20 +14,20 @@ Volledige handleiding voor het configureren van providers, het maken van combo's
 
 - [Prijzen in één oogopslag](#-pricing-at-a-glance)
 - [Gebruiksscenario's](#-use-cases)
-- [Providerconfiguratie](#-provider-setup)
-- [CLI-integratie](#-cli-integration)
-- [Implementatie](#-deployment)
+- [Aanbieder instellen](#-provider-setup)
+- [CLI -integratie](#-cli-integration)
+- [Inzet](#-deployment)
 - [Beschikbare modellen](#-available-models)
 - [Geavanceerde functies](#-advanced-features)
-- [Automatische routering (zonder configuratie)](#-auto-routing-zero-config)
-- [MCP- en A2A-integratie](#-mcp--a2a-integration)
-- [Vaardighedensysteem](#-skills-system)
+- [Automatische routering (Zero-config)](#-auto-routing-zero-config)
+- [MCP & A2A -integratie](#-mcp--a2a-integration)
+- [Vaardigheden systeem](#-skills-system)
 - [Geheugensysteem](#-memory-system)
-- [Webhooks](#-webhooks)
-- [Cloudagents](#-cloud-agents)
-- [Programmatisch beheer](#-programmatic-management)
+- [Webhaken](#-webhooks)
+- [Cloudagenten](#️-cloud-agents)
+- [Programmatisch beheer](#️-programmatic-management)
 - [Interne CLI](#-internal-cli)
-- [Desktopapplicatie (Electron)](#-desktop-application-electron)
+- [Desktop-applicatie (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -736,7 +736,7 @@ Opmerkingen:
 
 ### Ingebouwde Anthropic met een aangepast Berichten-eindpunt
 
-Om een ingebouwd**Anthropic** API-sleutelverbinding via een gateway, bewerk de verbinding, kies** Geavanceerd: basis URL overschrijven** en voer het volledige Berichten-eindpunt van de gateway in, bijvoorbeeld `https://gateway.example/v1/messages?deployment=blue`. OmniRoute gebruikt die URL voor verzoeken en voor de verbindingscontrole. Het voegt alleen `beta=true` toe als de query geen `beta` parameter heeft en laat de rest van de query zoals geschreven, zodat een ondertekende URL blijft werken. Een URL die niet parseert, of die niet `http` of `https` is, mislukt het verzoek in plaats van terug te vallen op `api.anthropic.com`.
+Om een ingebouwd**Anthropic** API-sleutelverbinding via een gateway, bewerk de verbinding, kies** Geavanceerd: basis URL overschrijven** en voer het volledige Berichten-eindpunt van de gateway in, bijvoorbeeld `https://gateway.example/v1/messages?deployment=blue`. OmniRoute gebruikt die URL voor verzoeken en voor de verbindingscontrole. Het voegt `beta=true` alleen toe als de query geen `beta` parameter heeft en laat de rest van de query zoals geschreven, zodat een ondertekende URL blijft werken. Een URL die niet parseert, of die niet `http` of `https` is, mislukt het verzoek in plaats van terug te vallen op `api.anthropic.com`.
 
 Het eindpunt is alleen van toepassing op API sleutels. Een Claude OAuth token (`sk-ant-oat…`) op deze verbinding behoudt Anthropic's eigen eindpunt. Installatietokens horen bij de Claude Code-provider, zie [Claude Code met een `claude setup-token` token](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
@@ -769,7 +769,7 @@ Deze sleutels gaan in de `providerSpecificData` van een verbinding (bijvoorbeeld
 
 - `toolNameMaxLength` (geheel getal, 1–1024) — voor OpenAI -chat-compatibele verbindingen waarvan de gateway lange toolnamen afwijst. Langere namen worden als korte aliassen verzonden en in het antwoord hersteld. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go en Muse Code hebben al aliasnamen van meer dan 64 tekens zonder instelling. Een verbindingswaarde vervangt de standaardwaarde van Azure OpenAI /Azure AI Foundry (een Azure-verbinding achter een striktere gateway) en stelt de limiet in voor een aangepast compatibel knooppunt; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go en Muse Code behouden hun registerlimiet en negeren deze.
 - `quotaEndpoint` — het quota/credits eindpunt van de gateway, lees voor de dashboardquotastrook en quotabewuste routering. Werkt op zowel OpenAI- als Anthropic-compatibele verbindingen; de volledige vorm is gedocumenteerd in `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: stel dit in op `"openai-format"` om `cache_control` markers van clients te behouden in verzoeken in OpenAI-indeling, voor upstreams die deze accepteren, zoals LiteLLM of Anthropic-compatibele proxy's. Het is standaard uitgeschakeld. OpenAI-compatibele verbindingen hebben het ook in het dashboard, zoals** Passthrough voor cachecontrole** in de dialoogvensters Verbinding toevoegen en bewerken. Die optie is op zichzelf niet voldoende. Met** Beheer van clientcache** op automatisch (de standaardinstelling) worden markeringen alleen bewaard voor Claude -codeverzoeken, en alleen wanneer de verbinding ook `cache.supportsPromptCaching` instelt op `true`, zoals in het onderstaande voorbeeld. Om ze voor elke klant te bewaren, kiest u** Altijd behouden** in plaats van. `PUT` vervangt het hele `cache` object, dus stuur beide sleutels.
+- `cache.cacheControlPassthrough`: stel dit in op `"openai-format"` om `cache_control` markers van clients te behouden in verzoeken in OpenAI-indeling, voor upstreams die deze accepteren, zoals LiteLLM of Anthropic-compatibele proxy's. Het is standaard uitgeschakeld. OpenAI-compatibele verbindingen hebben het ook in het dashboard, zoals** Passthrough voor cachecontrole** in de dialoogvensters Verbinding toevoegen en bewerken. Die optie is op zichzelf niet voldoende. Met** Beheer van clientcache** op automatisch (de standaardinstelling) worden markeringen alleen bewaard voor Claude -codeverzoeken, en alleen wanneer de verbinding ook `cache.supportsPromptCaching` instelt op `true`, zoals in het onderstaande voorbeeld. Om ze voor elke klant te bewaren, laat u de passthrough ingeschakeld en stelt u deze in** Beheer van clientcache** naar** Altijd behouden** . `PUT` vervangt het hele `cache` object, dus stuur beide sleutels.
 
 ```json
 {
@@ -936,7 +936,7 @@ Als u Nginx gebruikt en headers in onderstrepingsformulier verzendt, schakelt u 
 underscores_in_headers on;
 ```
 
-#### Wildcard-modelaliassen
+#### Modelaliassen met jokertekens
 
 Maak jokertekenpatronen om modelnamen opnieuw toe te wijzen:
 
@@ -1098,9 +1098,9 @@ De instellingenpagina is georganiseerd in** 7 tabbladen** voor eenvoudige naviga
 | **Algemeen**     | Hulpmiddelen voor systeemopslag, standaardgedrag, zichtbaarheid van eindpunttunnels                                                                                                                   |
 | **Verschijning** | Themabediening (light/dark/system), zichtbaarheid in de zijbalk, paneelschakelaars voor Cloudflare/Tailscale/ngrok tunnelkaarten                                                                      |
 | **AI**           | Denkbudget (passthrough / auto-strip / custom / adaptive — zie [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), globale systeemprompt, prompt cache-statistieken                                         |
-| **Beveiliging**  | Login/Password instellingen, IP toegangscontrole, API -authenticatie voor `/models`, providerblokkering, prompt-injectiebewaking                                                                      |
+| **Beveiliging**  | Login/Password instellingen, IP toegangscontrole, API -authenticatie voor `/models`, providerblokkering, prompt-injectiebeveiliging                                                                   |
 | **Routering**    | Globale routeringsstrategie (eerst vullen / Round Robin / P2C / willekeurig / minst gebruikt / kostengeoptimaliseerd), aliassen voor wildcard-modellen, fallback-ketens, standaard combo-instellingen |
-| **Weerstand**    | Verzoekwachtrij, cooldown van verbinding, configuratie van provideronderbrekers en wachten op cooldown-gedrag                                                                                         |
+| **Weerstand**    | Verzoekwachtrij, afkoeling van de verbinding, configuratie van provideronderbrekers en gedrag bij wachten op afkoeling                                                                                |
 | **Geavanceerd**  | Globale proxyconfiguratie (HTTP/SOCKS5), proxy-overschrijvingen per provider                                                                                                                          |
 
 Algemeen dupliceert niet langer alleen-lezen logboekregistratie en cache-aantekeningen. Instellingen voor het bewaren en optimaliseren van databases blijven behouden via `/api/settings/database`; handmatig cache wissen maakt gebruik van `DELETE /api/cache`. Rijlimieten voor aanvraag- en proxylogboeken worden beheerd door `CALL_LOGS_TABLE_MAX_ROWS` en `PROXY_LOGS_TABLE_MAX_ROWS`.
@@ -1143,10 +1143,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` is de oorspronkelijke Deepgram-route en heeft een Deepgram API -sleutel nodig. Als alleen OpenRouter is geconfigureerd, gebruik dan `openrouter/deepgram/nova-3`.
+Het voorvoegsel kiest de provider. Als die provider geen sleutel heeft, gaat het verzoek naar de eerste aangesloten provider die hetzelfde model vermeldt, dus `deepgram/nova-3` gaat via OpenRouter als alleen OpenRouter een sleutel heeft.
 
 **Spraak-naar-tekst (transcriptie)** aanbieders:
 
@@ -1248,19 +1248,19 @@ De auto-router wordt volledig beschreven in [AUTO-COMBO.md](../routing/AUTO-COMB
 
 ---
 
-## 🔌 MCP- en A2A-integratie
+## 🔌 MCP & A2A integratie
 
-OmniRoute is zowel een **MCP-server** (Model Context Protocol) als een **A2A-server** (Agent-to-Agent JSON-RPC 2.0). Elke MCP-compatibele IDE of agenthost kan OmniRoute-tools rechtstreeks aanroepen — zonder dat een extra wrapper nodig is.
+OmniRoute is zowel een**MCP -server** (Model Context Protocol) en een**A2A -server** (Agent-tot-agent JSON-RPC 2.0). Elke MCP-compatibele IDE of agenthost kan OmniRoute tools rechtstreeks — aanroepen, zonder dat er een extra wrapper nodig is.
 
-### MCP-transportmethoden
+### MCP transporten
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Streamable HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (voor IDE-plug-ins die de voorkeur geven aan stdio)
+- **Streambare HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (voor IDE plug-ins die de voorkeur geven aan stdio)
 
-### Claude Desktop verbinden
+### Sluit Claude Desktop aan
 
-Bewerk `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) of het equivalent daarvan op Windows/Linux:
+Bewerk `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) of het equivalent op Windows/Linux:
 
 ```json
 {
@@ -1273,13 +1273,13 @@ Bewerk `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
 }
 ```
 
-### Cursor / Continue / VS Code MCP verbinden
+### Verbind Cursor / Doorgaan / VS Code MCP
 
-Gebruik de SSE-URL `http://localhost:20128/api/mcp/sse` en een Bearer-API-sleutel die is gegenereerd via **Dashboard → API Keys**.
+Gebruik de SSE URL `http://localhost:20128/api/mcp/sse` en een Bearer API sleutel gegenereerd in** Dashboard → API sleutels** .
 
-### Bereiken
+### Bereik
 
-MCP definieert momenteel 32 benoemde bereiken. Elke Bearer-sleutel kan tot specifieke bereiken worden beperkt — raadpleeg [MCP-SERVER.md](../frameworks/MCP-SERVER.md) voor het gezaghebbende overzicht van bereiken en tools, en [A2A-SERVER.md](../frameworks/A2A-SERVER.md) voor het JSON-RPC-schema.
+MCP definieert benoemde bereiken. Elke Bearer-sleutel kan worden beperkt tot specifieke bereiken. — zie [MCP-SERVER.md](../frameworks/MCP-SERVER.md) voor de gezaghebbende scope en toolinventaris en [A2A-SERVER.md](../frameworks/A2A-SERVER.md) voor het JSON-RPC-schema.
 
 ---
 

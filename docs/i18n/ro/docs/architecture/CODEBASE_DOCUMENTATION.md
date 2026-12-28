@@ -68,58 +68,52 @@ OmniRoute/
 
 ---
 
-## 3. `src/` — Aplicația Next.js
+## 3. `src/` — Next.js Aplicație
 
 ```
 src/
-├── app/                  Pagini App Router + rute API
-├── lib/                  Biblioteci de bază (DB, autentificare, OAuth, competențe, memorie, …)
-├── domain/               Strat de domeniu pur (politici, fallback, cost, blocare, …)
-├── server/               Module exclusiv pentru server (autorizare, CORS, autentificare)
-├── shared/               Tipuri, constante, validare, contracte, utilitare (sigure între granițe)
-├── mitm/                 Utilitare proxy man-in-the-middle pentru integrarea CLI
-├── models/               Metadate / aliasuri pentru modelele locale
-├── sse/                  Gestionari SSE moșteniți care încă se află sub src/ (nu în open-sse/)
-├── store/                Magazine de stare pe partea clientului
-├── middleware/           Utilitare middleware la nivel de rută (nu middleware global Next.js)
-├── scripts/              Scripturi din arbore, importabile de codul aplicației
-├── types/                Tipuri TS ambientale și partajate
-├── i18n/                 Pachete pentru localizări
-├── instrumentation.ts    Hook de instrumentare Next.js
+├── app/                  App Router pages + API routes
+├── lib/                  Core libraries (DB, auth, OAuth, skills, memory, …)
+├── domain/               Pure domain layer (policy, fallback, cost, lockout, …)
+├── server/               Server-only modules (authz, cors, auth)
+├── shared/               Types, constants, validation, contracts, utils (cross-boundary safe)
+├── mitm/                 Man-in-the-middle proxy helpers for CLI integration
+├── models/               Local model metadata / aliasing
+├── sse/                  Legacy SSE handlers that still live under src/ (not open-sse/)
+├── store/                Client-side state stores
+├── middleware/           Route-level middleware utilities (not Next.js global middleware)
+├── scripts/              In-tree scripts importable by app code
+├── types/                Ambient and shared TS types
+├── i18n/                 Locale bundles
+├── instrumentation.ts    Next.js instrumentation hook
 ├── instrumentation-node.ts
-└── proxy.ts              Utilitar de inițializare proxy la nivel superior
+└── proxy.ts              Top-level proxy bootstrap helper
 ```
 
 ### 3.1 `src/app/` — App Router
 
-App Router expune atât interfața UI a tabloului de bord, cât și API-ul HTTP public/de administrare.
-**Nu există middleware global** — interceptarea se realizează per rută.
+App Router-ul expune atât tabloul de bord UI, cât și public/management HTTP API. Există** fără middleware global** interceptarea — se face pe rută.
 
 Segmente de nivel superior sub `src/app/`:
 
-| Cale                                                                          | Scop                                                             |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `api/`                                                                        | Toate rutele API HTTP (consultați detalierea de mai jos)         |
-| `a2a/`                                                                        | Endpoint A2A JSON-RPC 2.0 (`POST /a2a`)                          |
-| `.well-known/agent.json/`                                                     | Document de descoperire A2A Agent Card                           |
-| `(dashboard)/`                                                                | Interfața UI a tabloului de bord (grup de rute, fără prefix URL) |
-| `auth/`, `login/`, `forgot-password/`, `callback/`                            | Fluxuri de autentificare                                         |
-| `landing/`                                                                    | Pagină de marketing/landing                                      |
-| `docs/`                                                                       | Vizualizator încorporat pentru documentația API                  |
-| `status/`, `maintenance/`, `offline/`                                         | Pagini operaționale                                              |
-| `privacy/`, `terms/`                                                          | Pagini juridice                                                  |
-| `400/`, `401/`, `403/`, `408/`, `429/`, `500/`, `502/`, `503/`                | Pagini statice de eroare                                         |
-| `error.tsx`, `global-error.tsx`, `not-found.tsx`, `forbidden/`, `loading.tsx` | Granițe de eroare/încărcare ale frameworkului                    |
-| `layout.tsx`, `page.tsx`, `globals.css`, `manifest.ts`                        | Shell rădăcină                                                   |
+| Cale                                                                          | Scop                                                |
+| ----------------------------------------------------------------------------- | --------------------------------------------------- |
+| `api/`                                                                        | Toate rutele HTTP API (vezi defalcarea de mai jos)  |
+| `a2a/`                                                                        | Punct final A2A JSON-RPC 2.0 (`POST /a2a`)          |
+| `.well-known/agent.json/`                                                     | Document de descoperire a cardului agent A2A        |
+| `(dashboard)/`                                                                | Tabloul de bord UI (grup de rute, fără prefix URL ) |
+| `auth/`, `login/`, `forgot-password/`, `callback/`                            | Auth flows                                          |
+| `landing/`                                                                    | pagina Marketing/landing                            |
+| `docs/`                                                                       | Vizualizator de documente API încorporat            |
+| `status/`, `maintenance/`, `offline/`                                         | Pagini operaționale                                 |
+| `privacy/`, `terms/`                                                          | Pagini legale                                       |
+| `400/`, `401/`, `403/`, `408/`, `429/`, `500/`, `502/`, `503/`                | Pagini de eroare statice                            |
+| `error.tsx`, `global-error.tsx`, `not-found.tsx`, `forbidden/`, `loading.tsx` | Cadru error/loading granițe                         |
+| `layout.tsx`, `page.tsx`, `globals.css`, `manifest.ts`                        | Învelișul rădăcinii                                 |
 
-#### 3.1.1 `src/app/(dashboard)/dashboard/` — Pagini UI
+#### 3.1.1 pagini `src/app/(dashboard)/dashboard/` — UI
 
-`agents`, `analytics`, `api-manager`, `audit`, `auto-combo`, `batch`, `cache`,
-`changelog`, `cli-tools`, `cloud-agents`, `combos`, `compression`, `context`,
-`costs`, `endpoint`, `health`, `limits`, `logs`, `memory`, `onboarding`,
-`playground`, `providers`, `search-tools`, `settings`, `skills`, `system`,
-`translator`, `usage`, `webhooks`, plus pagina rădăcină `page.tsx`, `HomePageClient.tsx`,
-`BootstrapBanner.tsx`.
+`agents`, `analytics`, `api-manager`, `audit`, `auto-combo`, `batch`, `cache`, `changelog`, `cli-tools`, `cloud-agents`, `combos`, `compression`, `context`, `costs`, `endpoint`, `health`, `limits`, `logs`, `memory`, `onboarding` `playground`, `providers`, `search-tools`, `settings`, `system` `skills` `translator`, `usage`, `webhooks`, plus rădăcină `page.tsx`, `HomePageClient.tsx`, `BootstrapBanner.tsx`.
 
 #### 3.1.2 `src/app/api/` — Grupuri API de nivel superior
 
@@ -174,143 +168,137 @@ src/app/api/
 ├── token-health/
 ├── translator/
 ├── tunnels/
-├── services/   Gestionarea serviciilor încorporate (9router, cliproxy) — LOCAL_ONLY
+├── services/   Embedded service management (9router, cliproxy) — LOCAL_ONLY
 ├── upstream-proxy/
 ├── usage/
-├── v1/         API public compatibil cu OpenAI
-├── v1beta/     Compatibilitate de tip Gemini
+├── v1/         OpenAI-compatible public API
+├── v1beta/     Gemini-style compat
 ├── version-manager/
 └── webhooks/
 ```
 
-#### 3.1.2a `src/app/api/services/` — Gestionarea serviciilor încorporate
+#### 3.1.2a `src/app/api/services/` — Managementul Serviciilor încorporate
 
-Rute pentru instalarea, pornirea, oprirea și monitorizarea 9Router și CLIProxyAPI.
-Toate căile sunt clasificate **LOCAL_ONLY** (doar loopback, regula strictă #17), deoarece pot
-invoca `npm install` și pot genera procese copil.
+Rute pentru instalarea, pornirea, oprirea și monitorizarea 9Router și CLIProxyAPI. Toate căile sunt clasificate**LOCAL_ONLY** (numai loopback, regulă rigidă #17) deoarece pot invoca `npm install` și pot genera procese copil.
 
 ```
 src/app/api/services/
 ├── 9router/
-│   ├── _lib.ts             helper getOrInitSupervisor()
-│   ├── install/route.ts    POST — instalare npm prin execFile
+│   ├── _lib.ts             getOrInitSupervisor() helper
+│   ├── install/route.ts    POST — npm install via execFile
 │   ├── start/route.ts      POST — supervisor.start()
 │   ├── stop/route.ts       POST — supervisor.stop()
 │   ├── restart/route.ts    POST — supervisor.restart()
-│   ├── update/route.ts     POST — instalarea unei versiuni mai noi prin npm
-│   ├── rotate-key/route.ts POST — generarea unei chei API noi + repornire
-│   ├── status/route.ts     GET  — stare live + stare din DB + metadate despre versiune
-│   └── auto-start/route.ts POST — comutarea indicatorului auto_start
+│   ├── update/route.ts     POST — npm install newer version
+│   ├── rotate-key/route.ts POST — generate new API key + restart
+│   ├── status/route.ts     GET  — live + DB status + version metadata
+│   └── auto-start/route.ts POST — toggle auto_start flag
 ├── cliproxy/
-│   ├── _lib.ts             helper getOrInitSupervisor()
-│   ├── install/route.ts    POST — instalare npm
+│   ├── _lib.ts             getOrInitSupervisor() helper
+│   ├── install/route.ts    POST — npm install
 │   ├── start/route.ts      POST — supervisor.start()
 │   ├── stop/route.ts       POST — supervisor.stop()
 │   ├── restart/route.ts    POST — supervisor.restart()
-│   ├── update/route.ts     POST — instalarea unei versiuni mai noi prin npm
-│   ├── status/route.ts     GET  — stare live + stare din DB + metadate despre versiune
-│   └── auto-start/route.ts POST — comutarea indicatorului auto_start
+│   ├── update/route.ts     POST — npm install newer version
+│   ├── status/route.ts     GET  — live + DB status + version metadata
+│   └── auto-start/route.ts POST — toggle auto_start flag
 └── [name]/
-    └── logs/route.ts       GET  — flux SSE continuu al jurnalelor (partajat de toate serviciile)
+    └── logs/route.ts       GET  — SSE log tail (shared by all services)
 ```
 
-Interfața corespunzătoare a tabloului de bord:
-`src/app/(dashboard)/dashboard/providers/services/` — pagină cu două file (CLIProxyAPI + 9Router).
-Proxy invers pentru interfața încorporată a 9Router:
-`src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
+Tabloul de bord corespunzător UI: `src/app/(dashboard)/dashboard/providers/services/` — pagină cu două file (CLIProxyAPI + 9Router). Proxy invers pentru 9Router încorporat UI: `src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
 
-Analiză aprofundată: `docs/frameworks/EMBEDDED-SERVICES.md`
+Scufundare adâncă: `docs/frameworks/EMBEDDED-SERVICES.md`
 
-#### 3.1.3 `src/app/api/v1/` — API public compatibil cu OpenAI
+#### 3.1.3 `src/app/api/v1/` — public compatibil API OpenAI
 
 ```
 v1/
-├── accounts/[id]/                       căutarea unui cont
-├── agents/tasks/[id]/, agents/tasks/    endpointuri de sarcini cu specific A2A
-├── api/                                 module ajutătoare API interne expuse sub v1/api
+├── accounts/[id]/                       account lookup
+├── agents/tasks/[id]/, agents/tasks/    A2A-flavored task endpoints
+├── api/                                 internal API helpers exposed under v1/api
 ├── audio/{speech, transcriptions}/      TTS + STT
-├── batches/[id]/{cancel}, batches/      API OpenAI Batches
-├── chat/completions/                    Chat Completions (endpointul principal)
-├── completions/                         Completări de text moștenite
+├── batches/[id]/{cancel}, batches/      OpenAI Batches API
+├── chat/completions/                    Chat Completions (the main endpoint)
+├── completions/                         Legacy text completions
 ├── embeddings/                          Embeddings
-├── files/[id]/, files/                  API Files
-├── _helpers/                            Module ajutătoare partajate pentru rute (fără URL public)
-├── images/{edits, generations}/         Generare + editare de imagini
-├── issues/                              Endpointuri ajutătoare pentru triaj
-├── management/{proxies}/                Rute cu domeniu de gestionare în v1
-├── messages/{count_tokens}/             Compatibilitate pentru mesaje de tip Anthropic
-├── models/                              Listarea modelelor (`route.ts`, `catalog.ts`)
-├── moderations/                         Moderare
-├── music/                               Generare de muzică
-├── providers/[provider]/                Operațiuni pentru fiecare furnizor
-├── quotas/{check}                       Verificări de cotă
-├── registered-keys/                     Administrarea cheilor înregistrate
-├── rerank/                              Reordonare
-├── responses/[...path]/                 API OpenAI Responses (captură a tuturor rutelor)
-├── search/                              Căutare web
-├── videos/                              Generare de videoclipuri
-├── ws/                                  Punte WebSocket
-└── route.ts                             Handler pentru index
+├── files/[id]/, files/                  Files API
+├── _helpers/                            Shared route helpers (no public URL)
+├── images/{edits, generations}/         Image gen + edit
+├── issues/                              Triage helper endpoints
+├── management/{proxies}/                Management-scoped routes inside v1
+├── messages/{count_tokens}/             Anthropic-style messages compat
+├── models/                              Model listing (`route.ts`, `catalog.ts`)
+├── moderations/                         Moderation
+├── music/                               Music gen
+├── providers/[provider]/                Per-provider operations
+├── quotas/{check}                       Quota probes
+├── registered-keys/                     Registered key admin
+├── rerank/                              Reranking
+├── responses/[...path]/                 OpenAI Responses API (catch-all)
+├── search/                              Web search
+├── videos/                              Video gen
+├── ws/                                  WebSocket bridge
+└── route.ts                             Index handler
 ```
 
-Fiecare fișier de rută urmează același tipar:
+Fiecare fișier de rută urmează același model:
 
 ```
-Rută → preflight CORS → validarea corpului cu Zod → autentificare opțională
-      → aplicarea politicii cheii API → delegarea către handler (open-sse)
+Route → CORS preflight → Zod body validation → optional auth
+      → API key policy enforcement → handler delegation (open-sse)
 ```
 
-`v1beta/` este suprafața de compatibilitate în stil Gemini (un wrapper subțire care traduce în
-aceeași conductă `open-sse/handlers/`).
+`v1beta/` este suprafața de compat în stil Gemini (un înveliș subțire care se traduce în aceeași conductă `open-sse/handlers/` ).
 
-### 3.2 `src/lib/` — Biblioteci de bază
+### 3.2 biblioteci de bază `src/lib/` —
 
-Importați întotdeauna datele, sincronizarea, OAuth, competențele, memoria etc. prin aceste module. Tabelul grupează directoarele propriu-zise și fișierele importante de la nivel superior.
+Importați întotdeauna date, sincronizare, OAuth, abilități, memorie etc. prin aceste module. Tabelul grupează directoarele reale și fișierele notabile de nivel superior.
 
-| Modul             | Scop                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `a2a/`            | Server de protocol A2A: `taskManager.ts`, `streaming.ts`, `taskExecution.ts`, `routingLogger.ts`, `skills/` (6 competențe: analiză a costurilor, raport de stare, descoperirea furnizorilor, gestionarea cotelor, rutare inteligentă, list-capabilities)                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `acp/`            | Agent-Control-Protocol: `index.ts`, `manager.ts`, `registry.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `api/`            | Ajutoare API interne: `requireManagementAuth.ts`, `requireCliToolsAuth.ts`, `errorResponse.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `auth/`           | `managementPassword.ts` (resetarea / hash-uirea parolei)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `batches/`        | Serviciul OpenAI Batches API (`service.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `catalog/`        | Sincronizarea catalogului OpenRouter (`openrouterCatalog.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `cloudAgent/`     | Registrul agenților cloud: `api.ts`, `baseAgent.ts`, `db.ts`, `index.ts`, `registry.ts`, `types.ts`, `agents/{codex, devin, jules}.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `combos/`         | Ajutoare pentru rezolvarea combo-urilor                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `compliance/`     | Audit + audit al furnizorului: `index.ts`, `providerAudit.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `config/`         | Legături pentru configurația de execuție                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `db/`             | Module de domeniu SQLite (consultați §3.2.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `display/`        | Ajutoare pentru interfața și afișarea utilizate de răspunsurile API                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `embeddings/`     | Registrul serviciilor de embedding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `env/`            | Încărcarea și introspecția mediului                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `evals/`          | Runtime de evaluare                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `guardrails/`     | `piiMasker.ts`, `promptInjection.ts`, `visionBridge.ts`, `visionBridgeHelpers.ts`, `registry.ts`, `base.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `jobs/`           | Joburi în fundal (`autoUpdate.ts`, …)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `memory/`         | Memorie persistentă: `store.ts`, `cache.ts`, `retrieval.ts`, `summarization.ts`, `extraction.ts`, `injection.ts`, `qdrant.ts`, `settings.ts`, `verify.ts`, `schemas.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `monitoring/`     | `observability.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `oauth/`          | Module ale furnizorilor OAuth/import (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex`, `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder`, `trae`, `xai-oauth`, `zed-hosted`, `zed`, plus `services/`, `utils/` și `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                                           |
-| `plugins/`        | Încărcător de pluginuri (`index.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `promptCache/`    | `prefixAnalyzer.ts`, `index.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `providerModels/` | Gestionarea ciclului de viață al modelelor: `modelDiscovery.ts`, `managedModelImport.ts`, `managedAvailableModels.ts`, `cursorAgent.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `providers/`      | Asistenți pentru furnizori: `catalog.ts`, `validation.ts`, `imageValidation.ts`, `claudeExtraUsage.ts`, `codexConnectionDefaults.ts`, `codexFastTier.ts`, `webCookieAuth.ts`, `managedAvailableModels.ts`, `requestDefaults.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `resilience/`     | `settings.ts` — setări pentru întrerupătorul de circuit, perioada de răcire și blocare                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `runtime/`        | Detectarea funcționalităților disponibile în timpul execuției                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `services/`       | Cadru pentru servicii încorporate: `ServiceSupervisor.ts` (supervizor generic pentru procese copil, cu blocare a operațiunilor, buffer circular și verificator de stare), `bootstrap.ts` (înregistrare la nivel de proces și pornire automată), `registry.ts` (mapare instrument → supervizor), `apiKey.ts` (depozit de chei AES-256-GCM), `modelSync.ts` (sincronizare periodică a modelelor), `ringBuffer.ts` (buffer circular de loguri de 5 MB), `healthCheck.ts` (sondă HTTP pentru verificarea stării), `types.ts`, `embedWsProxy.ts` (proxy WebSocket), `installers/{ninerouter,cliproxy}.ts`. Consultați `docs/frameworks/EMBEDDED-SERVICES.md`                                                        |
-| `agentSkills/`    | Catalog și generator pentru Agent Skills: `catalog.ts` (getCatalog/getSkillById/filterCatalog/computeCoverage), `generator.ts` (generateAgentSkills → scrie `skills/{id}/SKILL.md`), `openapiParser.ts` (extrage endpointuri REST din specificația OpenAPI), `cliRegistryParser.ts` (extrage subcomenzi CLI din bin/cli-registry), `schemas.ts` (Zod: AgentSkillSchema, SkillCoverageSchema, ListQuerySchema, GenerateBodySchema), `types.ts` (AgentSkill, SkillCoverage, SkillMarkdown, GeneratorReport). Utilizat de rutele REST (`/api/agent-skills/*`), instrumentele MCP (`omniroute_agent_skills_*`) și abilitatea A2A `list-capabilities`. Consultați [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md). |
-| `skills/`         | Cadrul de aptitudini: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `spend/`          | `batchWriter.ts` (buffer cu scriere ulterioară)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `sync/`           | `bundle.ts`, `tokens.ts` (Sincronizare în cloud)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `system/`         | Ajutoare la nivel de sistem                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `translator/`     | Cod de legătură pentru traducătorul de nivel superior (delegă în `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `usage/`          | Contabilizarea utilizării: `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `versionManager/` | Actualizare automată + manifest de versiuni                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `ws/`             | Punte WebSocket                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `zed-oauth/`      | Flux OAuth pentru editorul Zed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Modul             | Scop                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `a2a/`            | Server de protocol A2A : `taskManager.ts`, `streaming.ts`, `taskExecution.ts`, `routingLogger.ts`, `skills/` (6 abilități: analiza costurilor, raportul de sănătate, descoperirea furnizorului, gestionarea cotelor, rutare inteligentă, abilități de listă)                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `acp/`            | Agent-Control-Protocol: `index.ts`, `manager.ts`, `registry.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `api/`            | Ajutoare interne API : `requireManagementAuth.ts`, `requireCliToolsAuth.ts`, `errorResponse.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `auth/`           | `managementPassword.ts` (resetarea parolei/hashing)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `batches/`        | OpenAI Loturi API service (`service.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `catalog/`        | Sincronizarea catalogului OpenRouter (`openrouterCatalog.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `cloudAgent/`     | Registrul agentului cloud: `api.ts`, `baseAgent.ts`, `db.ts`, `index.ts`, `registry.ts`, `types.ts`, `agents/{codex, devin, jules}.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `combos/`         | Ajutor de rezoluție combinată                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `compliance/`     | Audit + audit furnizor: `index.ts`, `providerAudit.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `config/`         | Lipici de configurare pentru runtime                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `db/`             | module de domeniu SQLite (vezi §3.2.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `display/`        | Ajutoarele UI/display utilizate de răspunsurile API                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `embeddings/`     | Încorporarea registrului de servicii                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `env/`            | Env se încarcă + introspecție                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `evals/`          | Eval runtime                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `guardrails/`     | `piiMasker.ts`, `promptInjection.ts`, `visionBridge.ts`, `visionBridgeHelpers.ts`, `registry.ts`, `base.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `jobs/`           | Lucrări de fundal (`autoUpdate.ts`, …)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `memory/`         | Memorie persistentă: `store.ts`, `cache.ts`, `retrieval.ts`, `summarization.ts`, `extraction.ts`, `injection.ts`, `qdrant.ts`, `settings.ts`, `verify.ts`, `schemas.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `monitoring/`     | `observability.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `oauth/`          | module de furnizor OAuth/import (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex`, `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder` `trae`, `xai-oauth`, `zed-hosted`, `zed`, plus `services/`, `utils/` și `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                                        |
+| `plugins/`        | Încărcător de pluginuri (`index.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `promptCache/`    | `prefixAnalyzer.ts`, `index.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `providerModels/` | Ciclul de viață al modelului gestionat: `modelDiscovery.ts`, `managedModelImport.ts`, `managedAvailableModels.ts`, `cursorAgent.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `providers/`      | Furnizori de ajutor: `catalog.ts`, `validation.ts`, `imageValidation.ts`, `claudeExtraUsage.ts`, `codexConnectionDefaults.ts`, `codexFastTier.ts`, `webCookieAuth.ts`, `managedAvailableModels.ts`, `requestDefaults.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `resilience/`     | `settings.ts` — setări pentru întrerupător, răcire, blocare                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `runtime/`        | Detectarea caracteristicilor de rulare                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `services/`       | Cadru de servicii încorporate: `ServiceSupervisor.ts` (supervizor generic de proces pentru copii cu blocare a operațiunii, buffer de inel, verificator de sănătate), `bootstrap.ts` (înregistrare la nivel de proces și pornire automată), `registry.ts` (hartă de supraveghere a instrumentului → ), `apiKey.ts` (magazin de chei AES-256-GCM ), `modelSync.ts` (sincronizare periodică a modelului), `ringBuffer.ts` jurnal circular (HTTP jurnal de sănătate), `healthCheck.ts` jurnal de sănătate ( MB 5), `types.ts`, `embedWsProxy.ts` (WebSocket proxy ), `installers/{ninerouter,cliproxy}.ts`. Vezi `docs/frameworks/EMBEDDED-SERVICES.md`                                                   |
+| `agentSkills/`    | Generator + pentru catalogul de abilități de agent: `catalog.ts` (getCatalog/getSkillById/filterCatalog/computeCoverage), `generator.ts` (generateAgentSkills → scrie `skills/{id}/SKILL.md`), `openapiParser.ts` (extrage punctele finale REST din spec. OpenAPI ), `cliRegistryParser.ts` (extrage subcomenzile CLI din bin/cli-registry), `schemas.ts` (Zod, SkillCoverageSchemaGenerateBodySchemaListQuerySchema, `types.ts` (AgentSkill, SkillCoverage, AgentSkillSchema, SkillMarkdownGeneratorReport. Consumat de rutele REST (`/api/agent-skills/*`), instrumentele MCP (`omniroute_agent_skills_*`) și A2A skill `list-capabilities`. Vezi [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md). |
+| `skills/`         | Cadrul de aptitudini: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `spend/`          | `batchWriter.ts` (buffer de scriere în urmă)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `sync/`           | `bundle.ts`, `tokens.ts` (Cloud Sync)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `system/`         | Ajutoare la nivel de sistem                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `translator/`     | Lipici de traducător de nivel superior (delegați în `open-sse/translator/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `usage/`          | Contabilitate de utilizare: `costCalculator.ts`, `tokenAccounting.ts`, `usageHistory.ts`, `aggregateHistory.ts`, `usageStats.ts`, `callLogs.ts`, `callLogArtifacts.ts`, `fetcher.ts`, `providerLimits.ts`, `migrations.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `versionManager/` | Actualizare automată a versiunii + a manifestului                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `ws/`             | WebSocket                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `zed-oauth/`      | Zed editor OAuth flow                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-Fișiere de nivel superior din `src/lib/`:
+Fișiere de nivel superior în `src/lib/`:
 
-- Vechea bară `localDb.ts` a fost eliminată — consumatorii importă direct modulele specifice `src/lib/db/*`.
+- Vechiul butoi `localDb.ts` a fost eliminat. Consumatorii — importă direct module `src/lib/db/*` specifice.
 - `proxyHealth.ts`, `proxyLogger.ts`, `tokenHealthCheck.ts`, `localHealthCheck.ts`
 - `apiBridgeServer.ts`, `cacheLayer.ts`, `semanticCache.ts`, `settingsCache.ts`
 - `cloudSync.ts`, `initCloudSync.ts`
@@ -324,80 +312,45 @@ Fișiere de nivel superior din `src/lib/`:
 
 #### 3.2.1 `src/lib/db/`
 
-Bază de date SQLite singleton (`getDbInstance()` în `core.ts`, jurnalizare WAL).
-**Nu scrieți niciodată SQL brut în rute sau handler-e** — folosiți aceste module.
+Baza de date Singleton SQLite (`getDbInstance()` în `core.ts`, jurnalizare WAL ).** Nu scrie niciodată SQL brut în rute sau handlere** — parcurge aceste module.
 
-![Prezentare generală a schemei bazei de date (tabelele de bază selectate)](../diagrams/exported/db-schema-overview.svg)
+![Database schema overview (selected core tables)](../diagrams/exported/db-schema-overview.svg)
 
-> Sursă: [diagrams/db-schema-overview.mmd](../diagrams/db-schema-overview.mmd)
+> Sursa: [diagrams/db-schema-overview.mmd](../diagrams/db-schema-overview.mmd)
 
-Module de domeniu (fiecare deține unul sau mai multe tabele): `apiKeys.ts`, `backup.ts`,
-`batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`,
-`commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`,
-`compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`,
-`contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`,
-`detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`,
-`healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`,
-`modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`,
-`providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`,
-`readCache.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`,
-`sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`,
-`syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`,
-`webhooks.ts`.
+Module de domeniu (fiecare deține una sau mai multe tabele): `apiKeys.ts`, `backup.ts` `evals.ts` `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts` `readCache.ts` `quotaSnapshots.ts` `reasoningCache.ts`,, `registeredKeys.ts`,, `secrets.ts` `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`, `webhooks.ts`.
 
-`migrations/` conține 281 fișiere `.sql` versionate (idempotente, tranzacționale) și este
-executat de `migrationRunner.ts` la pornire.
+`migrations/` deține 281 de fișiere `.sql` versiuni (idempotente, tranzacționale) și este executat de `migrationRunner.ts` la pornire.
 
-Tabele create în cadrul migrărilor (123 în total):
+Unele dintre tabelele create de migrații:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`,
-`combo_adaptation_state`, `combos`, `command_code_auth_sessions`,
-`compression_analytics`, `compression_cache_stats`,
-`compression_combo_assignments`, `compression_combos`, `context_handoffs`,
-`daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`,
-`domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`,
-`eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`,
-`key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`,
-`provider_connections`, `provider_key_limits`, `provider_nodes`,
-`proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`,
-`reasoning_cache`, `registered_keys`, `request_detail_logs`,
-`routing_decisions`, `semantic_cache`, `session_account_affinity`,
-`skill_executions`, `skills`, `sync_tokens`, `tier_assignments`,
-`tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`,
-`webhooks` (plus tabele virtuale FTS5 pentru căutarea în memorii).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases` `eval_runs`, `eval_suites`, `files`, `mcp_tool_audit`, `hourly_usage_summary`, `key_value`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs` `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus tabele virtuale FTS5 pentru căutarea în memorie).
 
 ### 3.3 `src/domain/` — Stratul de domeniu
 
-Servicii de domeniu și contracte pentru evaluare. Unele module sunt apelate de calea
-activă a solicitărilor; celelalte rămân contracte autonome. Nu presupuneți că întregul
-director este lipsit de I/O sau că modificarea fiecărui modul afectează rutarea din producție.
+Servicii de domeniu si contracte de evaluare. Unele module sunt apelate de calea cererii live; altele rămân contracte independente. Nu presupuneți că întregul director nu are I/O sau că schimbarea fiecărui modul afectează rutarea producției.
 
-Suprafețele active ale politicilor sunt `src/shared/utils/apiKeyPolicy.ts` și
-`src/sse/handlers/chat/resolvedModelPolicy.ts`. Gestionarea activă a combinațiilor și
-rezoluția țintelor folosesc `open-sse/services/combo.ts`. Contractele testate
-`policyEngine.ts` și `comboResolver.ts`, împreună cu `src/lib/container.ts`, nu reprezintă
-conectarea căii inspectate a solicitărilor de chat. Păstrați-le separat de aceste
-suprafețe active atunci când planificați o modificare a rutării.
+Suprafețele de politică live sunt `src/shared/utils/apiKeyPolicy.ts` și `src/sse/handlers/chat/resolvedModelPolicy.ts`. Manipularea combo live și rezoluția țintă folosesc `open-sse/services/combo.ts`. Contractele `policyEngine.ts` și `comboResolver.ts` testate, împreună cu `src/lib/container.ts`, nu sunt cablarea căii de solicitare de chat inspectată. Păstrați-le separat de acele suprafețe active atunci când planificați o modificare a traseului.
 
-| Fișier                                     | Scop                                                    |
-| ------------------------------------------ | ------------------------------------------------------- |
-| `policyEngine.ts`                          | Contract rezervat pentru evaluarea politicilor          |
-| `fallbackPolicy.ts`                        | Arbore de decizii pentru fallback                       |
-| `costRules.ts`                             | Reguli de calcul al costurilor                          |
-| `lockoutPolicy.ts`                         | Decizii de blocare a modelelor                          |
-| `tagRouter.ts`                             | Rutare bazată pe etichete                               |
-| `comboResolver.ts`                         | Contract rezervat pentru selectarea combinațiilor       |
-| `connectionModelRules.ts`                  | Filtre de modele per conexiune                          |
-| `modelAvailability.ts`                     | Verificarea disponibilității modelului                  |
-| `degradation.ts`                           | Tranziții în modul degradat                             |
-| `providerExpiration.ts`                    | Detectarea conturilor/cheilor expirate                  |
-| `quotaCache.ts`                            | Decizii de cotă memorate în cache                       |
-| `responses.ts`, `omnirouteResponseMeta.ts` | Asistenți pentru structura răspunsurilor                |
-| `configAudit.ts`                           | Auditul modificărilor configurației                     |
-| `assessment/`                              | Evaluarea modelelor (conform RFC, implementată parțial) |
-| `types.ts`                                 | Tipuri comune ale domeniului                            |
+| Fişier                                     | Scop                                         |
+| ------------------------------------------ | -------------------------------------------- |
+| `policyEngine.ts`                          | Contract rezervat de evaluare a polițelor    |
+| `fallbackPolicy.ts`                        | Arborele de decizie de rezervă               |
+| `costRules.ts`                             | Reguli de calcul al costurilor               |
+| `lockoutPolicy.ts`                         | Model de decizii de blocare                  |
+| `tagRouter.ts`                             | Rutare bazată pe etichete                    |
+| `comboResolver.ts`                         | Contract de selecție combinată rezervat      |
+| `connectionModelRules.ts`                  | Filtre de model per conexiune                |
+| `modelAvailability.ts`                     | Verificarea disponibilitatii modelului       |
+| `degradation.ts`                           | Tranziții în modul degradat                  |
+| `providerExpiration.ts`                    | Detectarea account/key expirat               |
+| `quotaCache.ts`                            | Deciziile privind cotele stocate în cache    |
+| `responses.ts`, `omnirouteResponseMeta.ts` | Ajutoare pentru forma de răspuns             |
+| `configAudit.ts`                           | Auditul modificării configurației            |
+| `assessment/`                              | Evaluare model (pe RFC, implementat parțial) |
+| `types.ts`                                 | Tipuri de domenii partajate                  |
 
-### 3.4 `src/server/` — Doar pentru server
+### 3.4 `src/server/` — Numai pentru server
 
 Nu poate fi importat din componentele clientului.
 
@@ -405,46 +358,26 @@ Nu poate fi importat din componentele clientului.
 server/
 ├── auth/loginGuard.ts
 ├── authz/
-│   ├── classify.ts        Clasifică rutele ca publice sau de administrare
-│   ├── assertAuth.ts      Ajutor pentru aserțiuni
-│   ├── context.ts         Context authz per solicitare
+│   ├── classify.ts        Classifies routes as public vs management
+│   ├── assertAuth.ts      Assertion helper
+│   ├── context.ts         Per-request authz context
 │   ├── headers.ts
-│   ├── pipeline.ts        Pipeline authz
-│   ├── policies/          Politici concrete
+│   ├── pipeline.ts        Authz pipeline
+│   ├── policies/          Concrete policies
 │   └── types.ts
-└── cors/origins.ts        Listă de autorizare a originilor CORS
+└── cors/origins.ts        CORS origin allowlist
 ```
 
-### 3.5 `src/shared/` — Sigur de partajat
+### 3,5 `src/shared/` — Sigur pentru partajare
 
-Împărțit în subdirectoare specializate:
+Împărțit în subdirectoare focalizate:
 
-- `constants/` — `providers.ts` (catalog de furnizori validat cu Zod), `models.ts`,
-  `modelSpecs.ts`, `modelCompat.ts`, `pricing.ts`, `cliTools.ts`,
-  `cliCompatProviders.ts`, `routingStrategies.ts`, `comboConfigMode.ts`,
-  `headers.ts`, `upstreamHeaders.ts` (listă de blocare), `mcpScopes.ts`,
-  `errorCodes.ts`, `publicApiRoutes.ts`, `batch.ts`, `batchEndpoints.ts`,
-  `bodySize.ts`, `colors.ts`, `appConfig.ts`, `config.ts`,
-  `sidebarVisibility.ts`, `visionBridgeDefaults.ts`.
-- `validation/` — `schemas.ts` (aproximativ 80 de scheme Zod), `compressionConfigSchemas.ts`,
-  `providerSchema.ts`, `settingsSchemas.ts`, `helpers.ts`.
-- `contracts/` — contracte API publice distribuite prin npm.
-- `types/` — tipuri TS partajate.
-- `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`,
-  `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`,
-  `cors.ts`, `featureFlags.ts`, `fetchTimeout.ts`, `formatting.ts`, `inputSanitizer.ts`,
-  `logger.ts`, `machine.ts`, `machineId.ts`, `maskEmail.ts`, `modelCatalogSearch.ts`,
-  `nodeRuntimeSupport.ts`, `parseApiKeys.ts`, `providerHints.ts`,
-  `providerModelAliases.ts`, `rateLimiter.ts`, `releaseNotes.ts`,
-  `a11yAudit.ts`, precum și hook-uri/componente pentru tabloul de bord în
-  `services/`, `network/`, `middleware/`, `schemas/`, `hooks/`, `components/`.
-- `components/` — API-ul componentelor tabloului de bord (barilul `index.tsx`: `Button`, `Input`,
-  `Select`, `Modal`, `Card`, `DataTable`, …). Primitivele sunt adaptoare peste
-  kitul inclus în depozit (`packages/ui-kit`, importat prin subcalea componentei, precum
-  `@omniroute/ui-kit/button`), astfel încât ecranele își păstrează importurile, iar marcajul este
-  cel al kitului. Shell-ul este `layouts/DashboardLayout.tsx` → `layouts/DashboardShell.tsx`
-  (`SidebarProvider`/`SidebarInset` din kit), cu `Sidebar.tsx` și `Header.tsx`; pictogramele trec
-  prin `Icon.tsx` și `constants/iconMap.ts`. Consultați `docs/architecture/DESIGN_SYSTEM.md`.
+- `constants/` — `providers.ts` (catalog de furnizori validați de Zod), `models.ts`, `modelSpecs.ts`, `modelCompat.ts`, `pricing.ts`, `cliTools.ts`, `cliCompatProviders.ts`, `routingStrategies.ts`, `comboConfigMode.ts`, `headers.ts`, `upstreamHeaders.ts` (denylist), `mcpScopes.ts`, `errorCodes.ts`, `publicApiRoutes.ts`, `batch.ts`, `batchEndpoints.ts`, `bodySize.ts` `config.ts` `colors.ts` `appConfig.ts`, `sidebarVisibility.ts` `visionBridgeDefaults.ts`
+- `validation/` — `schemas.ts` (~ 80 Zod schemes), `compressionConfigSchemas.ts`, `providerSchema.ts`, `settingsSchemas.ts`, `helpers.ts`.
+- `contracts/` — contracte publice API expediate la npm.
+- `types/` — partajate tipuri TS.
+- `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`, `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`, `cors.ts`, `featureFlags.ts`, `fetchTimeout.ts`, `formatting.ts`, `inputSanitizer.ts`, `logger.ts`, `machine.ts`, `machineId.ts`, `maskEmail.ts`, `modelCatalogSearch.ts`, `nodeRuntimeSupport.ts`, `parseApiKeys.ts`, `providerHints.ts`, `providerModelAliases.ts`, `releaseNotes.ts` `a11yAudit.ts` plus `rateLimiter.ts` de bord hooks/components sub `services/`, `network/`, `middleware/`, `schemas/`, `hooks/`, `components/`.
+- `components/` — componenta tabloului de bord API (`index.tsx` baril: `Button`, `Input`, `Select`, `Modal`, `Card`, `DataTable`, …). Primitivele sunt adaptoare peste kitul vândut (`packages/ui-kit`, importat de subcalea componente, cum ar fi `@omniroute/ui-kit/button`), astfel încât ecranele își păstrează importurile în timp ce marcajul este al kit-ului. Învelișul este `layouts/DashboardLayout.tsx` → `layouts/DashboardShell.tsx` (kit `SidebarProvider`/`SidebarInset`) cu `Sidebar.tsx` și `Header.tsx`; pictogramele trec prin `Icon.tsx` și `constants/iconMap.ts`. Vezi `docs/architecture/DESIGN_SYSTEM.md`.
 
 ---
 
@@ -636,28 +569,28 @@ Două fișiere binare sunt expuse în `package.json` → `bin`:
 
 ## 7. `tests/`
 
-| Director                                             | Tip                                                                                                                 |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Teste unitare prin executorul de teste nativ Node (1821 de fișiere, plus subdirectoarele `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Teste între module și teste ale stării bazei de date                                                                |
-| `tests/e2e/`                                         | Teste UI Playwright                                                                                                 |
-| `tests/e2e/protocol-clients.test.ts`                 | Teste e2e pentru protocoalele MCP/A2A                                                                               |
-| `tests/translator/`                                  | Teste specifice traducătorului                                                                                      |
-| `tests/security/`                                    | Teste de regresie pentru securitate                                                                                 |
-| `tests/load/`                                        | Teste de încărcare/stres                                                                                            |
-| `tests/golden-set/`                                  | Rezultate de referință pentru regresiile traducătorului                                                             |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Suport                                                                                                              |
+| Director                                             | Tip                                                                                                |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Teste unitare prin testul nativ Node (1821 de fișiere, plus subdir-uri `api/`, `auth/`, `authz/` ) |
+| `tests/integration/`                                 | Teste încrucișate + DB-state                                                                       |
+| `tests/e2e/`                                         | teste Playwright UI                                                                                |
+| `tests/e2e/protocol-clients.test.ts`                 | protocolul MCP/A2A e2e                                                                             |
+| `tests/translator/`                                  | Teste specifice traducătorului                                                                     |
+| `tests/security/`                                    | Regresiuni de securitate                                                                           |
+| `tests/load/`                                        | Teste de sarcină/stres                                                                             |
+| `tests/golden-set/`                                  | Ieșiri de referință pentru regresiile translator                                                   |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Sprijin                                                                                            |
 
-Comenzi uzuale:
+Comenzi comune:
 
-| Comandă                                                  | Ce execută                                                                         |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Toate testele `tests/unit/*.test.ts` prin executorul de teste Node (concurență 10) |
-| `npm run test:vitest`                                    | Suita Vitest (MCP, autoCombo, cache)                                               |
-| `npm run test:e2e`                                       | Suita UI Playwright                                                                |
-| `npm run test:protocols:e2e`                             | Teste e2e pentru protocoalele MCP + A2A                                            |
-| `npm run test:coverage`                                  | Prag de acoperire (≥60% linii/instrucțiuni/funcții/ramuri)                         |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Executarea unui singur fișier                                                      |
+| Comanda                                                                                                                                       | Ce rulează                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `npm run test:unit`                                                                                                                           | Toate `tests/unit/*.test.ts` prin runner de testare Node (concurență 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP, autoCombo, cache)                                     |
+| `npm run test:e2e`                                                                                                                            | Playwright UI suite                                                      |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A protocol e2e                                                   |
+| `npm run test:coverage`                                                                                                                       | Poarta de acoperire (≥ 60% lines/statements/functions/branches)          |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Executare un singur fișier                                               |
 
 ---
 

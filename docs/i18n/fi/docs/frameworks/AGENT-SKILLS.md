@@ -147,30 +147,30 @@ Katso protokollan tiedot tiedostosta [A2A-SERVER.md](./A2A-SERVER.md).
 
 ### API taidot (23)
 
-| ID                     | Alue              | Sisääntulopiste                           |
-| :--------------------- | :---------------- | :---------------------------------------- |
-| `omni-auth`            | tod               | Auth + -istunnon hallinta                 |
-| `omni-providers`       | tarjoajat         | Palveluntarjoajan yhteydenhallinta        |
-| `omni-models`          | mallit            | Malliluettelo ja ominaisuudet             |
-| `omni-combos-routing`  | combo-reititys    | Yhdistetyt reititysstrategiat             |
-| `omni-api-keys`        | api-avaimet       | API avainten hallinta                     |
-| `omni-usage-logs`      | käyttölokit       | Käyttö- ja kustannuslokit                 |
-| `omni-budget`          | budjetti          | Budjettivartijat                          |
-| `omni-settings`        | asetukset         | Globaalit asetukset                       |
-| `omni-proxies`         | välityspalvelimet | Välityspalvelimen hallinta                |
-| `omni-cache`           | välimuisti        | Semanttinen + -kehotevälimuisti           |
-| `omni-compression`     | puristus          | Kontekstikompressiomoottorit              |
-| `omni-context-rtk`     | konteksti-rtk     | RTK -pakkaus                              |
-| `omni-resilience`      | joustavuutta      | Katkaisijat + cooldowns                   |
-| `omni-cli-tools`       | cli-työkalut      | CLI työkalut REST -välityspalvelin        |
-| `omni-tunnels`         | tunnelit          | Tunnelin hallinta                         |
-| `omni-sync-cloud`      | synkronointipilvi | Pilven synkronointi                       |
-| `omni-db-backups`      | db-varmuuskopiot  | Tietokannan varmuuskopiot                 |
-| `omni-webhooks`        | webhookit         | Webhook-tapahtuman välittäjä              |
-| `omni-mcp`             | mcp               | MCP palvelin (110 työkalua, 3 kuljetusta) |
-| `omni-agents-a2a`      | agents-a2a        | A2A agenttiprotokolla                     |
-| `omni-version-manager` | versionhallinta   | Versio- ja päivityshallinta               |
-| `omni-inference`       | päättely          | Suora päätelmä / täydennykset             |
+| ID                     | Alue              | Sisääntulopiste                        |
+| :--------------------- | :---------------- | :------------------------------------- |
+| `omni-auth`            | tod               | Auth + -istunnon hallinta              |
+| `omni-providers`       | tarjoajat         | Palveluntarjoajan yhteydenhallinta     |
+| `omni-models`          | mallit            | Malliluettelo ja ominaisuudet          |
+| `omni-combos-routing`  | combo-reititys    | Yhdistetyt reititysstrategiat          |
+| `omni-api-keys`        | api-avaimet       | API avainten hallinta                  |
+| `omni-usage-logs`      | käyttölokit       | Käyttö- ja kustannuslokit              |
+| `omni-budget`          | budjetti          | Budjettivartijat                       |
+| `omni-settings`        | asetukset         | Globaalit asetukset                    |
+| `omni-proxies`         | välityspalvelimet | Välityspalvelimen hallinta             |
+| `omni-cache`           | välimuisti        | Semanttinen + -kehotevälimuisti        |
+| `omni-compression`     | puristus          | Kontekstikompressiomoottorit           |
+| `omni-context-rtk`     | konteksti-rtk     | RTK -pakkaus                           |
+| `omni-resilience`      | joustavuutta      | Katkaisijat + cooldowns                |
+| `omni-cli-tools`       | cli-työkalut      | CLI työkalut REST -välityspalvelin     |
+| `omni-tunnels`         | tunnelit          | Tunnelin hallinta                      |
+| `omni-sync-cloud`      | synkronointipilvi | Pilven synkronointi                    |
+| `omni-db-backups`      | db-varmuuskopiot  | Tietokannan varmuuskopiot              |
+| `omni-webhooks`        | webhookit         | Webhook-tapahtuman välittäjä           |
+| `omni-mcp`             | mcp               | MCP palvelin (stdio, SSE, HTTP stream) |
+| `omni-agents-a2a`      | agents-a2a        | A2A agenttiprotokolla                  |
+| `omni-version-manager` | versionhallinta   | Versio- ja päivityshallinta            |
+| `omni-inference`       | päättely          | Suora päätelmä / täydennykset          |
 
 ### CLI taidot (21)
 

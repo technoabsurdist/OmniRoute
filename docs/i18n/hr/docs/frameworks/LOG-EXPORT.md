@@ -68,7 +68,11 @@ Prema zadanim postavkama izvoz sadrži samo polja sažetka Dnevnike** popis** po
 | `pipeline_error`                 | Detalj pogreške na razini cjevovoda za neuspjeli poziv             |
 | `bodies_truncated`               | Istina kada bilo koje polje iznad pogodi `maxBodyBytes`            |
 
-Ovo je promptan sadržaj, tako je** isključeno prema zadanim postavkama** i namjerno izbor po odredištu. Ono što se šalje je ono što pokazuje nadzorna ploča, jer izvoz i `getCallLogById` dijele rezoluciju detalja: korisni podaci su već pročišćeni PII-om i tajno redigirani kada su napisani, a poziv upućen s ključem `noLog` API uopće ne pohranjuje korisni sadržaj, tako da nema ništa za izvoz.
+Ovo je promptan sadržaj, tako je** isključeno prema zadanim postavkama** i namjerno izbor po odredištu. Ono što se isporučuje je ono što pokazuje nadzorna ploča, jer export i `getCallLogById` dijele rezoluciju detalja. Redakcija se događa kada se poziv bilježi, a ne kada se izvozi:
+
+- **vjerodajnice:** polja kao što su `api_key`, `authorization` i `password` pohranjena su kao `[REDACTED]`. Ključ zalijepljen u upit je tekst, a ne polje, pa se pohranjuje onako kako je upisan.
+- **Osobni podaci:** pohranjeno prema zadanim postavkama. S uključenim `PII_RESPONSE_SANITIZATION`, u `redact` (zadani način) ili `block` načinu, vrste odabrane u** Nadzorna ploča → Postavke → Sigurnost → PII maskiranje** su maskirani u zahtjevima i odgovorima. `PII_REDACTION_ENABLED` sam po sebi nije dovoljan: maskira zahtjev poslan davatelju, dok se zahtjev onako kako ga je klijent poslao i odgovori pohranjuju kao što su primljeni. Uključivanje oznake ne mijenja pozive koji su već zabilježeni.
+- **Ključevi bez zapisivanja:** poziv napravljen s ključem `noLog` API uopće ne pohranjuje korisni teret, tako da nema ništa za izvoz.
 
 Korisni učinci se čitaju po retku iz artefakta datotečnog sustava, tako da se hidratacija izvodi samo za odredišta koja su to tražila. Artefakt koji nedostaje ili je oštećen izvozi svoj sažetak s nultim korisnim opterećenjem umjesto da ne uspije u paketu i nasuka kursor.
 

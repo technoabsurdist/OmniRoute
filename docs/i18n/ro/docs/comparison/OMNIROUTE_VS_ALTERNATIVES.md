@@ -14,12 +14,12 @@ Comparație obiectivă a caracteristicilor față de routerele AI sursă deschis
 | **Furnizori cu acces gratuit**                          |             **78 cu acces gratuit**             |         n/a          |      trecere      |     n/a     |
 | **Auto-găzduit**                                        |                       ✅                        |          ✅          |        ❌         |  ⚠ plătit   |
 | **OAuth intrări de catalog**                            |                     **23**                      |       parţial        |        ❌         |     ❌      |
-| **Combo-uri de rezervă automată**                       |               **22 de strategii**               | bazate pe prioritate | bazat pe niveluri |  ponderat   |
+| **Combo-uri de rezervă automată**                       |               **22 de strategii**               | bazate pe prioritati | bazat pe niveluri |  ponderat   |
 | **Fusion (sinteza arbitrului + în paralel)**            |                       ✅                        |          ❌          |        ❌         |     ❌      |
 | **Tier 1/2/3 fallback (abonament → ieftin → gratuit)**  |                     ✅ + UI                     |        manual        |        n/a        |   manual    |
 | **Compresie de jetoane**                                | Stivă cu 12 motoare (RTK + Caveman + LLMLingua) |      nici unul       |     nici unul     |  nici unul  |
 | **Generare multimodală (speech/music/video)**           |                       ✅                        |          ❌          |      trecere      |     ❌      |
-| **Server MCP încorporat**                               |             ✅ 110 scule, 33 lunete             |          ❌          |        ❌         |     ❌      |
+| **Server MCP încorporat**                               |            ✅ cu ambalaje per-cheie             |          ❌          |        ❌         |     ❌      |
 | **protocolul A2A**                                      |                 ✅ 6 aptitudini                 |          ❌          |        ❌         |     ❌      |
 | **Memorie (vector FTS5 + )**                            |                       ✅                        |          ❌          |        ❌         |     ❌      |
 | **Balustrade (PII, injecție, vedere)**                  |                       ✅                        |       parţial        |        ❌         |  ✅ plătit  |
@@ -31,7 +31,7 @@ Comparație obiectivă a caracteristicilor față de routerele AI sursă deschis
 | **CLI cu bară de sistem (fără Electron)**               |                       ✅                        |          ❌          |        n/a        |     n/a     |
 | **CLI machine-ID auto-auth**                            |                       ✅                        |          ❌          |        n/a        |     n/a     |
 | **Bord**                                                |                   Next.js 16                    |       de bază        |    proprietate    | proprietate |
-| **i18n**                                                |               **67 de localuri**                |          ❌          |        ❌         |      ⚠      |
+| **i18n**                                                |              **67 de localități**               |          ❌          |        ❌         |      ⚠      |
 | **Abilități de agent public (SKILL.md)**                |                      ✅ 45                      |          ❌          |        ❌         |     ❌      |
 | **Suport pentru tunel (Cloudflared, Tailscale, Ngrok)** |                       ✅                        |          ❌          |        n/a        |     n/a     |
 | **Licenţă**                                             |                       MIT                       |         MIT          |    proprietate    | proprietate |

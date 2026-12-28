@@ -165,7 +165,7 @@ Pogledajte [A2A-SERVER.md](./A2A-SERVER.md) za detalje protokola.
 | `omni-sync-cloud`      | sync-cloud        | Sinhronizacija u oblaku              |
 | `omni-db-backups`      | db-backups        | Sigurnosne kopije baze podataka      |
 | `omni-webhooks`        | webhooks          | Dispečer događaja Webhook            |
-| `omni-mcp`             | mcp               | MCP server (110 alata, 3 transporta) |
+| `omni-mcp`             | mcp               | MCP server (stdio, SSE, HTTP stream) |
 | `omni-agents-a2a`      | agents-a2a        | A2A agent protokol                   |
 | `omni-version-manager` | verzija-menadžer  | Upravljanje verzijama i ažuriranjima |
 | `omni-inference`       | zaključivanje     | Direktno zaključivanje/dovršenje     |

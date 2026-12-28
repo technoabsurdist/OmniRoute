@@ -163,11 +163,11 @@ Szczegóły protokołu znajdują się w pliku [A2A-SERVER.md](./A2A-SERVER.md).
 | `omni-context-rtk`     | kontekst-rtk             | kompresja RTK                              |
 | `omni-resilience`      | odporność                | Wyłączniki automatyczne + cooldowns        |
 | `omni-cli-tools`       | narzędzia cli            | narzędzia CLI REST proxy                   |
-| `omni-tunnels`         | tunele                   | Zarządzanie tunelami                       |
+| `omni-tunnels`         | tunele                   | Zarządzanie tunelem                        |
 | `omni-sync-cloud`      | synchronizacja w chmurze | Synchronizacja w chmurze                   |
 | `omni-db-backups`      | kopie zapasowe db        | Kopie zapasowe baz danych                  |
 | `omni-webhooks`        | webhooki                 | Dyspozytor zdarzeń webhooka                |
-| `omni-mcp`             | mcp                      | serwer MCP (110 narzędzi, 3 transporty)    |
+| `omni-mcp`             | mcp                      | serwer MCP (stdio, SSE, strumień HTTP )    |
 | `omni-agents-a2a`      | agents-a2a               | protokół agenta A2A                        |
 | `omni-version-manager` | menedżer wersji          | Zarządzanie wersjami i aktualizacjami      |
 | `omni-inference`       | wnioskowanie             | Bezpośrednie wnioskowanie/uzupełnienia     |

@@ -147,30 +147,30 @@ Se [A2A-SERVER.md](./A2A-SERVER.md) for protokoldetaljer.
 
 ### API færdigheder (23)
 
-| ID                     | Areal               | Indgangspunkt                             |
-| :--------------------- | :------------------ | :---------------------------------------- |
-| `omni-auth`            | auth                | Auth + session management                 |
-| `omni-providers`       | udbydere            | Administration af udbyderforbindelse      |
-| `omni-models`          | modeller            | Modelkatalog og muligheder                |
-| `omni-combos-routing`  | combos-routing      | Combo routing strategier                  |
-| `omni-api-keys`        | api-nøgler          | API nøglestyring                          |
-| `omni-usage-logs`      | brugs-logs          | Logs for brug og omkostninger             |
-| `omni-budget`          | budget              | Budgetvagter                              |
-| `omni-settings`        | indstillinger       | Globale indstillinger                     |
-| `omni-proxies`         | fuldmagter          | Proxy pool management                     |
-| `omni-cache`           | cache               | Semantisk + prompt cache                  |
-| `omni-compression`     | kompression         | Kontekstkompressionsmotorer               |
-| `omni-context-rtk`     | kontekst-rtk        | RTK kompression                           |
-| `omni-resilience`      | modstandsdygtighed  | Circuit breakers + cooldowns              |
-| `omni-cli-tools`       | cli-værktøjer       | CLI værktøjer REST proxy                  |
-| `omni-tunnels`         | tunneler            | Tunnelstyring                             |
-| `omni-sync-cloud`      | sync-sky            | Skysynkronisering                         |
-| `omni-db-backups`      | db-sikkerhedskopier | Database backups                          |
-| `omni-webhooks`        | webhooks            | Webhook begivenhedskoordinator            |
-| `omni-mcp`             | mcp                 | MCP server (110 værktøjer, 3 transporter) |
-| `omni-agents-a2a`      | agents-a2a          | A2A agent protokol                        |
-| `omni-version-manager` | version-manager     | Versions- og opdateringsstyring           |
-| `omni-inference`       | slutning            | Direkte slutninger/afslutninger           |
+| ID                     | Areal               | Indgangspunkt                        |
+| :--------------------- | :------------------ | :----------------------------------- |
+| `omni-auth`            | auth                | Auth + session management            |
+| `omni-providers`       | udbydere            | Administration af udbyderforbindelse |
+| `omni-models`          | modeller            | Modelkatalog og muligheder           |
+| `omni-combos-routing`  | combos-routing      | Combo routing strategier             |
+| `omni-api-keys`        | api-nøgler          | API nøglestyring                     |
+| `omni-usage-logs`      | brugslogs           | Logs for brug og omkostninger        |
+| `omni-budget`          | budget              | Budgetvagter                         |
+| `omni-settings`        | indstillinger       | Globale indstillinger                |
+| `omni-proxies`         | fuldmagter          | Proxy pool management                |
+| `omni-cache`           | cache               | Semantisk + prompt cache             |
+| `omni-compression`     | kompression         | Kontekstkompressionsmotorer          |
+| `omni-context-rtk`     | kontekst-rtk        | RTK kompression                      |
+| `omni-resilience`      | modstandsdygtighed  | Circuit breakers + cooldowns         |
+| `omni-cli-tools`       | cli-værktøjer       | CLI værktøjer REST proxy             |
+| `omni-tunnels`         | tunneler            | Tunnelstyring                        |
+| `omni-sync-cloud`      | sync-sky            | Skysynkronisering                    |
+| `omni-db-backups`      | db-sikkerhedskopier | Database backups                     |
+| `omni-webhooks`        | webhooks            | Webhook begivenhedskoordinator       |
+| `omni-mcp`             | mcp                 | MCP server (stdio, SSE, HTTP stream) |
+| `omni-agents-a2a`      | agents-a2a          | A2A agent protokol                   |
+| `omni-version-manager` | version-manager     | Versions- og opdateringsstyring      |
+| `omni-inference`       | slutning            | Direkte slutninger/afslutninger      |
 
 ### CLI færdigheder (21)
 

@@ -407,15 +407,17 @@ if (needsTranslation(sourceFormat, targetFormat)) {
 
 ## MCP 서버
 
-`open-sse/mcp-server/`는 **Model Context Protocol** 서버를 구현합니다.
+`open-sse/mcp-server/` 다음을 구현합니다.** 모델 컨텍스트 프로토콜** 섬기는 사람:
 
-- **110개의 도구**(제공자 관리, 조합, 메모리, 캐시, 압축, 프록시, 스킬, 게임화, 플러그인, Notion, Obsidian, 로컬 코퍼스)
-- **3가지 전송 방식**: stdio, SSE, Streamable HTTP
-- 세분화된 권한 부여를 위한 **33개의 범위**
+- **도구** (공급자 관리, 콤보, 메모리, 캐시, 압축, 프록시, 기술, 게임화, 플러그인, Notion, Obsidian, 로컬 코퍼스)
+- **3개의 운송수단** : stdio, SSE, 스트리밍 가능한 HTTP
+- **범위** 세분화된 승인을 위해
+
+[MCP-SERVER.md](MCP-SERVER.md) 에는 현재 도구 수가 있습니다.
 
 ### 도구 등록
 
-도구는 `open-sse/mcp-server/tools/`에 독립형 파일로 등록되며, 각 파일은 이름, 스키마, 핸들러 및 범위를 내보냅니다.
+도구는 `open-sse/mcp-server/tools/` 에 독립 실행형 파일로 등록되며 각각 이름, 스키마, 처리기 및 범위를 내보냅니다.
 
 ```ts
 // open-sse/mcp-server/tools/getHealth.ts
@@ -431,22 +433,22 @@ export default {
 };
 ```
 
-### 전송 방식
+### 교통수단
 
 ```ts
-// stdio(CLI 사용)
+// stdio (CLI usage)
 startMcpStdio(server);
 
-// SSE(HTTP 기반 스트리밍)
+// SSE (HTTP-based streaming)
 startMcpSse(server, port);
 
-// Streamable HTTP(최신 MCP)
+// Streamable HTTP (modern MCP)
 startMcpStreamable(server, port);
 ```
 
 ### 권한 부여
 
-모든 도구 호출은 범위 검사(`open-sse/mcp-server/auth/`)를 거칩니다.
+모든 도구 호출은 범위 확인(`open-sse/mcp-server/auth/`)을 거칩니다.
 
 ```ts
 if (!hasScope(apiKey, "providers:read")) {
@@ -488,13 +490,13 @@ createResponsesApiTransformStream(): TransformStream
 
 `open-sse/config/` 구성 레이어를 보유합니다.
 
-| 파일                          | 목적                                            |
-| ----------------------------- | ----------------------------------------------- |
-| `providerRegistry.ts`         | 541 제공자 카탈로그를 통한 채팅 모델 레지스트리 |
-| `providerModels.ts`           | 모델 별칭, 형식 매핑                            |
-| `constants.ts`                | 시간 초과, 한도, 상태 코드                      |
-| `defaultThinkingSignature.ts` | 기본 Claude 사고 서명                           |
-| `modelStrip.ts` (서비스 중)   | 공급자별 필드 제거                              |
+| 파일                          | 목적                                      |
+| ----------------------------- | ----------------------------------------- |
+| `providerRegistry.ts`         | 541 제공자 카탈로그를 통한 채팅 모델 등록 |
+| `providerModels.ts`           | 모델 별칭, 형식 매핑                      |
+| `constants.ts`                | 시간 초과, 한도, 상태 코드                |
+| `defaultThinkingSignature.ts` | 기본 Claude 사고 서명                     |
+| `modelStrip.ts` (서비스 중)   | 공급자별 필드 제거                        |
 
 ### 공급자 레지스트리 스키마
 

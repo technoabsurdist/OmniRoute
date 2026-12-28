@@ -84,7 +84,7 @@ Poniżej progu znajduje się dostawca** nie** rozważane chłodzenie; sukces czy
 
 - podstawa OAuth : 5s
 - Baza kluczy API: 3s
-- Klucz API 429: preferuje tekst resetowania `Retry-After`/reset headers/parseable
+- Klucz API 429: preferuje tekst resetowania `Retry-After` /reset headers/parseable
 - Wycofanie: `baseCooldownMs * 2 ** failureIndex`
 
 **Opóźnienie ponownej próby dla każdego dostawcy.** Na stronie szczegółów dostawcy znajduje się plik** Opóźnienie ponownej próby** wybierz (Auto, 15 s do 1 godz.). Oszczędza `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, do `PATCH /api/resilience`). Gdy błąd ograniczenia szybkości nie zawiera wskazówki dotyczącej ponownej próby w górę, ta wartość zastępuje skalowane wycofywanie dla dostawcy i resetuje `backoffLevel` do 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Pierwszeństwo błędu o ograniczonej szybkości, najpierw najwyższe: wskazówka dotycząca ponownej próby w górę strumienia, następnie `providerSpecificData.rotationOverrides.rateLimitResetSeconds` dla każdego połączenia, następnie opóźnienie ponownej próby dla każdego dostawcy, następnie env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, a następnie skalowane wycofywanie. Auto usuwa pole. Wpływa tylko na przyczynę ograniczenia szybkości, nigdy na stany końcowe.
@@ -206,14 +206,14 @@ Strażnicy regresji: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banke
 
 - rozdzielczość TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Nowe piny: `fill-first`, `priority` i `cost-optimized` przypinają nową sesję do pierwszego kwalifikującego się konta w kolejności priorytetów (pomijając konta z limitem współbieżności), więc niższe priorytety pozostają tylko w trybie przełączania awaryjnego. Inne strategie dotyczące kont przypinają je do ostatnio używanego konta (`startsNewSessionsOnLru()`).
+- Nowe piny: `fill-first`, `priority` i `cost-optimized` przypinają nową sesję do pierwszego kwalifikującego się konta w kolejności priorytetów (pomijając konta z limitem współbieżności), więc niższe priorytety pozostają tylko w trybie przełączania awaryjnego. `expiry-first` za pomocą `expiryFirstOrder: "deadline"` przypina go do konta, którego limit zostanie zresetowany jako pierwszy. Pozostałe strategie kont i `expiry-first` w domyślnej kolejności `rate` przypinają je do ostatnio używanego konta (`startsNewSessionsOnLru()`).
 - Ekstrakcja nagłówka (ogólna, dowolny dostawca): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Utrwalony stół z pinami: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Ustawienie: `sessionAffinityTtlMs` (globalne TTL w ms, `0` wyłączone) — `src/lib/db/settings.ts`. Zmieniono nazwę z `codexSessionAffinityTtlMs` dostępnego tylko w Kodeksie przez migrację `124_generic_session_affinity_ttl.sql`, która przenosi wszelkie wcześniej skonfigurowane Codex TTL jako nowe domyślne.
 
 Przed #7274 `resolveSessionAffinityTtlMs()` na stałe przełączyło się na `0` dla każdego dostawcy z wyjątkiem `codex`, więc ustawienie TTL (i nagłówki sesji) nie miało żadnego wpływu nigdzie indziej, mimo że mechanizm przypinania i wyodrębnianie nagłówków były już niezależne od dostawcy. Poprawka usunęła ten wcześniejszy powrót; TTL ma teraz jednolite zastosowanie do każdego dostawcy po ustawieniu globalnym powyżej `0`.
 
-Trzy nagłówki powinowactwa sesji nigdy nie są przesyłane dalej. Wykonawcy — budują od zera własne nagłówki nadrzędne, zamiast przekazywać przez nie nagłówki klientów, więc pozostaje to jedynie wewnętrznym identyfikatorem korelacji.
+Trzy nagłówki powinowactwa sesji nigdy nie są przekazywane dalej. Wykonawcy — budują od zera własne nagłówki nadrzędne, zamiast przekazywać przez nie nagłówki klientów, więc pozostaje to jedynie wewnętrznym identyfikatorem korelacji.
 
 ### Przełączanie awaryjne po unieważnieniu poświadczeń (`revokedCredentialFailover`)
 

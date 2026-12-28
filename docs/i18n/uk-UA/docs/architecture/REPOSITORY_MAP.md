@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | Файл        | призначення                                                                                  |
 | ----------- | -------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Єдине джерело правди для кожного помічника AI : умовності, обмеження якості, жорсткі правила |
-| `CLAUDE.md` | Специфічні дельти Клода Коду; імпортує `AGENTS.md`                                           |
+| `CLAUDE.md` | Claude Специфічні для коду дельти; імпортує `AGENTS.md`                                      |
 | `GEMINI.md` | Специфічні для Близнюків дельти; вказує назад на `AGENTS.md`                                 |
 
 Вкладені напрямні також існують поруч із кодом, який вони описують: `open-sse/services/AGENTS.md` та `src/lib/db/AGENTS.md`.
@@ -100,7 +100,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `tsconfig.typecheck-core.json`            | зріз `npm run typecheck:core`                                                      |
 | `tsconfig.typecheck-noimplicit-core.json` | `npm run typecheck:noimplicit:core` (суворий `noImplicitAny`) фрагмент             |
 | `tsconfig.typecheck-api.json`             | Зріз перевірки типу маршруту API (`scripts/check/check-api-typecheck.mjs`)         |
-| `tsconfig.typecheck-dashboard.json`       | Зріз контрольної панелі (`npm run check:dashboard-typecheck`)                      |
+| `tsconfig.typecheck-dashboard.json`       | Зріз перевірки типу інформаційної панелі (`npm run check:dashboard-typecheck`)     |
 | `tsconfig.build.json`                     | Перевірка типу виробництва (`npm run typecheck:build`, `check:build-typecheck`)    |
 | `tsconfig.mitm.json`                      | конфігурація збірки MITM, яку використовує `scripts/build/buildMitm.mjs`           |
 | `next.config.mjs`                         | конфігурація Next.js 16 (автономний вихід, псевдоніми профілів збірки)             |
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | Автономна конфігурація лише з ядром `complexity` + `max-lines-per-function` (використовується в тестах)             |
 | `prettier.config.mjs` / `.prettierignore` | правила та винятки Prettier                                                                                         |
 | `.editorconfig`                           | Стандартні параметри редактора (відступ 2 пробіли)                                                                  |
-| `.markdownlint.json`                      | Консультаційна уцінка lint (`npm run lint:md`)                                                                      |
+| `.markdownlint.json`                      | Консультаційна розцінка lint (`npm run lint:md`), файли, які він пропускає в `.markdownlint-cli2.jsonc`             |
 | `.vale.ini`                               | Консультативна проза lint (`npm run lint:prose`), лексика в `.vale/`                                                |
 
 ### Тести, оцінка та покриття
@@ -221,7 +221,7 @@ src/
 | `app/(dashboard)/home/`                                             | Головний екран і його віджети                                                                                                                                                                   |
 | `app/docs/`                                                         | Переглядач документів, що відображає розділи Fumadocs, перелічені в `source.config.ts`                                                                                                          |
 | `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | Кореневе розташування, кореневий запис (перенаправлення), маніфест PWA, глобальний CSS                                                                                                          |
-| `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | Межі помилок і запасні варіанти                                                                                                                                                                 |
+| `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | Межі помилок і резервні варіанти                                                                                                                                                                |
 
 маршрути API слідують `Route → CORS → Zod validation → optional auth → policy → handler`; див. [ARCHITECTURE.md](ARCHITECTURE.md) і [API_REFERENCE.md](../reference/API_REFERENCE.md).
 
@@ -262,14 +262,14 @@ src/
 
 ### база даних `src/lib/db/` —
 
-| шлях                  | призначення                                                                                                                      |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()` singleton (журналування WAL )                                                                                  |
-| `db/migrations/`      | Пронумеровані, ідемпотентні міграції `.sql` (281 файлів на момент написання; `check-migration-numbering.mjs` охороняє нумерацію) |
-| `db/migrationRunner/` | Бігун міграції                                                                                                                   |
-| `db/adapters/`        | адаптери драйверів SQLite (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                      |
-| `db/repositories/`    | реалізації репозиторію SQLite (комбінації, налаштування ігрового майданчика, конфігурація маршрутизації)                         |
-| `db/<domain>.ts`      | Близько 213 модулів домену (постачальники, комбо, apiKeys, налаштування, використання, …) — завжди імпортує їх безпосередньо     |
+| шлях                  | призначення                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `db/core.ts`          | `getDbInstance()` singleton (журналування WAL )                                                                                |
+| `db/migrations/`      | Пронумеровані, ідемпотентні міграції `.sql` (281 файл на момент написання; `check-migration-numbering.mjs` охороняє нумерацію) |
+| `db/migrationRunner/` | Бігун міграції                                                                                                                 |
+| `db/adapters/`        | адаптери драйверів SQLite (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                                    |
+| `db/repositories/`    | реалізації репозиторію SQLite (комбінації, налаштування ігрового майданчика, конфігурація маршрутизації)                       |
+| `db/<domain>.ts`      | Близько 213 модулів домену (постачальники, комбо, apiKeys, налаштування, використання, …) — завжди імпортує їх безпосередньо   |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -281,7 +281,7 @@ src/
 | `domain/assessment/`                                           | Модель оцінювання (оцінювач, категоризатор, самозцілення)                                                                                                  |
 | `server/authz/`                                                | Конвеєр авторизації та захист маршруту (`routeGuard.ts`) — див. [AUTHZ_GUIDE.md](AUTHZ_GUIDE.md), [ROUTE_GUARD_TIERS.md](../security/ROUTE_GUARD_TIERS.md) |
 | `server/origin/`, `server/cors/`                               | Public/MCP/WS вихідна роздільна здатність і CORS — див [CORS.md](../security/CORS.md)                                                                      |
-| `server/ws/`                                                   | Сервер WebSocket на інформаційній панелі                                                                                                                   |
+| `server/ws/`                                                   | Сервер WebSocket на панелі інструментів                                                                                                                    |
 | `shared/components/`                                           | Компоненти та адаптери приладової панелі через `packages/ui-kit` — див. [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)                                               |
 | `shared/constants/`                                            | Каталог провайдерів (`providers.ts`), стратегії маршрутизації, інструменти CLI, карта значків, список заборонених заголовків, …                            |
 | `shared/validation/`                                           | схеми Zod та помічники перевірки                                                                                                                           |

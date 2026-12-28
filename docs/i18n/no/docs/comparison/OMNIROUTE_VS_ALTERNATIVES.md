@@ -19,7 +19,7 @@ Objektiv funksjonssammenligning kontra populære AI -rutere med åpen kildekode.
 | **Tier 1/2/3 fallback (abonnement → billig → gratis)** |                   ✅ + UI                    |       håndbok       |        n/a        |  håndbok   |
 | **Token-komprimering**                                 | 12-motors stabel (RTK + Caveman + LLMLingua) |        ingen        |       ingen       |   ingen    |
 | **Multimodal generasjon (speech/music/video)**         |                      ✅                      |         ❌          |   gjennomføring   |     ❌     |
-| **Innebygd MCP server**                                |          ✅ 110 verktøy, 33 skoper           |         ❌          |        ❌         |     ❌     |
+| **Innebygd MCP server**                                |           ✅ med per-nøkkel scopes           |         ❌          |        ❌         |     ❌     |
 | **A2A -protokollen**                                   |               ✅ 6 ferdigheter               |         ❌          |        ❌         |     ❌     |
 | **Minne (FTS5 + vektor)**                              |                      ✅                      |         ❌          |        ❌         |     ❌     |
 | **Rekkverk (PII, injeksjon, syn)**                     |                      ✅                      |       delvis        |        ❌         | ✅ betalt  |
@@ -29,7 +29,7 @@ Objektiv funksjonssammenligning kontra populære AI -rutere med åpen kildekode.
 | **Eval rammeverk**                                     |                 ✅ innebygd                  |         ❌          |        ❌         |  ⚠ betalt  |
 | **MITM proxy (skjærer opp Cursor/Antigravity)**        |          ✅ på tvers av plattformer          |         ❌          |        ❌         |     ❌     |
 | **CLI med systemstatusfelt (ingen Electron)**          |                      ✅                      |         ❌          |        n/a        |    n/a     |
-| **CLI maskin-ID autoaut**                              |                      ✅                      |         ❌          |        n/a        |    n/a     |
+| **CLI maskin-ID auto-aut**                             |                      ✅                      |         ❌          |        n/a        |    n/a     |
 | **Dashbord**                                           |                  Next.js 16                  |    grunnleggende    |    proprietær     | proprietær |
 | **i18n**                                               |                **67 steder**                 |         ❌          |        ❌         |     ⚠      |
 | **Offentlig agent ferdigheter (SKILL.md)**             |                    ✅ 45                     |         ❌          |        ❌         |     ❌     |

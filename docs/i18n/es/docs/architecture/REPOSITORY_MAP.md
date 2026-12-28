@@ -75,7 +75,7 @@ Todos los archivos rastreados en la raíz del repositorio (`git ls-files | grep 
 | Archivo     | Objetivo                                                                                           |
 | ----------- | -------------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Fuente única de verdad para cada asistente AI : convenciones, puertas de calidad, reglas estrictas |
-| `CLAUDE.md` | Código Claude: deltas específicos; importaciones `AGENTS.md`                                       |
+| `CLAUDE.md` | Código Claude : deltas específicos; importaciones `AGENTS.md`                                      |
 | `GEMINI.md` | Deltas específicos de Géminis; apunta de nuevo a `AGENTS.md`                                       |
 
 También existen guías anidadas junto al código que describen: `open-sse/services/AGENTS.md` y `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ También existen guías anidadas junto al código que describen: `open-sse/servi
 | `eslint.complexity.config.mjs`            | Configuración independiente con solo el núcleo `complexity` + `max-lines-per-function` (utilizado por las pruebas)   |
 | `prettier.config.mjs` / `.prettierignore` | reglas y exclusiones Prettier                                                                                        |
 | `.editorconfig`                           | Valores predeterminados del editor (sangría de 2 espacios)                                                           |
-| `.markdownlint.json`                      | Pelusa de rebajas de asesoramiento (`npm run lint:md`)                                                               |
+| `.markdownlint.json`                      | Pelusa de rebajas de aviso (`npm run lint:md`), archivos que omite en `.markdownlint-cli2.jsonc`                     |
 | `.vale.ini`                               | Pelusa en prosa consultiva (`npm run lint:prose`), vocabulario en `.vale/`                                           |
 
 ### Pruebas, evaluación y cobertura.

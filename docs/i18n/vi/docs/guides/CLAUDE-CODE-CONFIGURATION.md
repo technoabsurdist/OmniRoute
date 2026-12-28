@@ -195,13 +195,9 @@ chính xác hành vi dự phòng.
 
 ## Hồ sơ (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **không có tệp hồ sơ gốc** (không giống `~/.codex/<name>.config.toml` của Codex).
-Cơ chế tiêu chuẩn là `CLAUDE_CONFIG_DIR` — một thư mục cấu hình riêng cho mỗi
-hồ sơ, mỗi thư mục có `settings.json`, thông tin xác thực, lịch sử và bộ nhớ đệm riêng.
+Claude có** không có tập tin hồ sơ gốc** (không giống như Codex của `~/.codex/<name>.config.toml`). Cơ chế thành ngữ là `CLAUDE_CONFIG_DIR` — một thư mục cấu hình riêng cho mỗi cấu hình, mỗi thư mục có `settings.json`, thông tin xác thực, lịch sử và bộ đệm riêng.
 
-`omniroute setup-claude` lấy danh mục `/v1/models` hiện tại và ghi một
-hồ sơ cho mỗi mô hình tại `~/.claude/profiles/<name>/settings.json`, sử dụng lại
-**cùng tên như `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` tìm nạp danh mục `/v1/models` trực tiếp và viết một hồ sơ cho mỗi mô hình tại `~/.claude/profiles/<name>/settings.json`, sử dụng lại** cùng tên với `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -218,38 +214,30 @@ hồ sơ cho mỗi mô hình tại `~/.claude/profiles/<name>/settings.json`, s�
 }
 ```
 
-> **Token xác thực không bao giờ được ghi vào hồ sơ.** Khởi chạy bằng
-> `omniroute launch --profile <name>` (lệnh này chèn `ANTHROPIC_AUTH_TOKEN` từ
-> ngữ cảnh đang hoạt động), hoặc tự xuất `ANTHROPIC_AUTH_TOKEN` rồi chạy
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Mã thông báo xác thực không bao giờ được ghi vào hồ sơ.** Khởi chạy bằng `omniroute launch --profile <name>` (nó tiêm `ANTHROPIC_AUTH_TOKEN` từ ngữ cảnh hoạt động) hoặc tự xuất `ANTHROPIC_AUTH_TOKEN` và chạy `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Tự động đồng bộ sau khi phát hiện mô hình (tùy chọn bật).** OmniRoute có thể tự động tạo lại
-các tệp `~/.claude/profiles/<name>/settings.json` này bất cứ khi nào thao tác đồng bộ mô hình
-của nhà cung cấp làm thay đổi danh mục hiện tại — nhờ đó các mô hình mới hoặc được đổi tên sẽ có
-hồ sơ mà không cần chạy lại lệnh. Tính năng này **mặc định bị tắt**: bật hoặc tắt từ **bảng điều khiển CLI Code** ("Tự động đồng bộ hồ sơ CLI" → Claude Code), hoặc đặt `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (tính năng này cũng tuân theo
-`CLI_ALLOW_CONFIG_WRITES`, mặc định được bật). Khi được bật, tính năng này chỉ ghi các tệp hồ sơ; nó không bao giờ
-thay đổi cấu hình Claude đang hoạt động/mặc định, thông tin xác thực hoặc `~/.claude/settings.json`.
+**Tự động đồng bộ hóa sau khi khám phá mô hình (chọn tham gia).** OmniRoute có thể tự động tạo lại các tệp `~/.claude/profiles/<name>/settings.json` tương tự này bất cứ khi nào đồng bộ hóa mô hình nhà cung cấp thay đổi danh mục trực tiếp — để các mô hình new/renamed nhận được hồ sơ mà không cần chạy lại lệnh. Đó là** tắt theo mặc định** : chuyển đổi nó từ** bảng điều khiển mã CLI** ("CLI profile auto-sync" → Claude Code) hoặc đặt `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (nó cũng tôn trọng `CLI_ALLOW_CONFIG_WRITES`, theo mặc định). Khi được bật, nó chỉ ghi các tập tin hồ sơ; nó không bao giờ thay đổi cấu hình active/default Claude, auth hoặc `~/.claude/settings.json` của bạn.
 
-### Tạo + sử dụng hồ sơ
+### Tạo + bằng hồ sơ
 
 ```bash
-# OmniRoute cục bộ
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS từ xa (nhúng URL của VPS vào mọi hồ sơ)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# Chỉ một số nhà cung cấp
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Đồng thời ghi hồ sơ cho các nhà cung cấp CLI cục bộ (zcode, auggie, devin-cli-agentic,
-# codex-app-server) không được phát hiện trên máy này (mặc định bị bỏ qua đối với đích cục bộ)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Xem trước mà không ghi
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Khởi chạy một hồ sơ
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

@@ -162,15 +162,11 @@ Daakọ id lati chirún `xxxxxxxx…` lori ọna asopọ ti oju-iwe olupese. PIN
 
 ---
 
-## Àwọn prófáìlì (`CLAUDE_CONFIG_DIR`)
+## Awọn profaili (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **kò ní fáìlì prófáìlì abinibi** (yàtọ̀ sí `~/.codex/<name>.config.toml` ti Codex).
-Ọ̀nà tí ó bá ìlànà mu ni `CLAUDE_CONFIG_DIR` — àkọsílẹ̀ ìṣètò ọ̀tọ̀ fún
-prófáìlì kọ̀ọ̀kan, tí ọ̀kọ̀ọ̀kan ní `settings.json`, ẹ̀rí ìdánimọ̀, ìtàn àti cache tirẹ̀.
+Claude Code ni o ni** ko si abinibi profaili awọn faili** (ko dabi Codex's `~/.codex/<name>.config.toml`). Ilana idiomatic jẹ `CLAUDE_CONFIG_DIR` — itọsọna atunto lọtọ fun profaili, ọkọọkan pẹlu `settings.json` tirẹ, awọn iwe-ẹri, itan-akọọlẹ ati kaṣe.
 
-`omniroute setup-claude` máa ń gba àkójọ `/v1/models` tó wà láàyè, ó sì máa ń kọ
-prófáìlì kan fún model kọ̀ọ̀kan sí `~/.claude/profiles/<name>/settings.json`, nípa lílo
-**àwọn orúkọ kan náà bí `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` mu katalogi `/v1/models` laaye ati kọ profaili kan fun awoṣe ni `~/.claude/profiles/<name>/settings.json`, ni tunlo awọn** awọn orukọ kanna bi `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -187,39 +183,30 @@ prófáìlì kan fún model kọ̀ọ̀kan sí `~/.claude/profiles/<name>/settin
 }
 ```
 
-> **A kì í kọ token ìfàṣẹsí sínú prófáìlì láé.** Bẹ̀rẹ̀ rẹ̀ pẹ̀lú
-> `omniroute launch --profile <name>` (ó máa ń fi `ANTHROPIC_AUTH_TOKEN` láti inú
-> àyíká tó ń ṣiṣẹ́ lọ́wọ́ sínú rẹ̀), tàbí kí o export `ANTHROPIC_AUTH_TOKEN` fúnra rẹ, kí o sì ṣiṣẹ́
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **Aami auth ko ni kikọ si profaili.** Lọlẹ pẹlu `omniroute launch --profile <name>` (o ṣe itasi `ANTHROPIC_AUTH_TOKEN` lati ipo ti nṣiṣe lọwọ), tabi gbejade `ANTHROPIC_AUTH_TOKEN` funrararẹ ati ṣiṣe `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**Ìmúdójúìwọ̀n aládàáṣe lẹ́yìn ìṣàwárí model (àṣàyàn ni).** OmniRoute lè tún àwọn fáìlì
-`~/.claude/profiles/<name>/settings.json` kan náà ṣe ní aládàáṣe nígbàkigbà tí ìmúdójúìwọ̀n model
-olùpèsè kan bá yí àkójọ tó wà láàyè padà — nítorí náà, àwọn model tuntun/tí a tún lorúkọ máa gba prófáìlì láìsí pé a tún
-ṣiṣẹ́ àṣẹ náà. Ó jẹ́ **pípà ní àkọ́kọ́**: yí i padà láti inú **CLI Code dashboard** ("Ìmúdójúìwọ̀n
-prófáìlì CLI aládàáṣe" → Claude Code), tàbí ṣètò `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (ó tún máa ń tẹ̀lé
-`CLI_ALLOW_CONFIG_WRITES`, tí ó jẹ́ títàn ní àkọ́kọ́). Nígbà tí a bá tàn án, fáìlì prófáìlì nìkan ni ó máa ń kọ; kò ní
-yí ìṣètò Claude tó ń ṣiṣẹ́/àìpé, ìfàṣẹsí, tàbí `~/.claude/settings.json` padà láé.
+**Amuṣiṣẹpọ alaifọwọyi lẹhin wiwa awoṣe (ijade-inu).** OmniRoute le ṣe atunto awọn faili `~/.claude/profiles/<name>/settings.json` kanna laifọwọyi nigbakugba ti amuṣiṣẹpọ awoṣe olupese kan yipada — katalogi laaye nitorinaa awọn awoṣe new/renamed gba awọn profaili laisi ṣiṣiṣẹ aṣẹ naa. O jẹ** pipa nipa aiyipada** : yi pada lati awọn**CLI Code Dasibodu** ("CLI profaili imuṣiṣẹpọ aladaaṣe" koodu → Claude ), tabi ṣeto `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (o tun bu ọla fun `CLI_ALLOW_CONFIG_WRITES`, titan nipasẹ aiyipada). Nigbati o ba ṣiṣẹ, o kọ awọn faili profaili nikan; ko ṣe ayipada atunto active/default Claude rẹ, auth, tabi `~/.claude/settings.json` naa.
 
-### Ṣíṣe + lílo àwọn prófáìlì
+### Ṣiṣẹda + nipa lilo awọn profaili
 
 ```bash
-# OmniRoute ti agbègbè
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS jíjìnnà (ó fi URL VPS sínú gbogbo prófáìlì)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# Àwọn olùpèsè kan nìkan
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# Tún kọ àwọn prófáìlì fún àwọn olùpèsè CLI-agbègbè (zcode, auggie, devin-cli-agentic,
-# codex-app-server) tí a kò rí lórí host yìí (a máa ń fò wọ́n ré ní àkọ́kọ́ fún ibi àfojúsùn agbègbè)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# Ṣàwòkọ́kọ́ láìkọ ohunkóhun
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# Bẹ̀rẹ̀ prófáìlì kan
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

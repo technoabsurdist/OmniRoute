@@ -405,17 +405,19 @@ Gyakori fordítások:
 
 ---
 
-## MCP-kiszolgáló
+## MCP szerver
 
-Az `open-sse/mcp-server/` valósítja meg a **Model Context Protocol** kiszolgálót:
+`open-sse/mcp-server/` valósítja meg a** Model Context Protocol** szerver:
 
-- **110 eszköz** (szolgáltatókezelés, kombinációk, memória, gyorsítótár, tömörítés, proxy, készségek, játékosítás, beépülő modulok, Notion, Obsidian, helyi korpusz)
-- **3 átviteli mód**: stdio, SSE, Streamable HTTP
-- **33 hatókör** a részletes jogosultságkezeléshez
+- **Eszközök** (szolgáltatókezelés, kombók, memória, gyorsítótár, tömörítés, proxy, készségek, gamification, bővítmények, Notion, Obsidian, helyi korpusz)
+- **3 szállítás** : stdio, SSE, streamelhető HTTP
+- **Hatókör** finomszemcsés engedélyezéshez
 
-### Eszközök regisztrálása
+[MCP-SERVER.md](MCP-SERVER.md) rendelkezik az aktuális szerszámszámmal.
 
-Az eszközök önálló fájlokként vannak regisztrálva az `open-sse/mcp-server/tools/` könyvtárban; mindegyik egy nevet, sémát, kezelőt és hatókört exportál:
+### Szerszám regisztráció
+
+Az eszközök önálló fájlként vannak regisztrálva `open-sse/mcp-server/tools/` ban, mindegyik exportál egy nevet, sémát, kezelőt és hatókört:
 
 ```ts
 // open-sse/mcp-server/tools/getHealth.ts
@@ -431,20 +433,20 @@ export default {
 };
 ```
 
-### Átviteli módok
+### Szállítások
 
 ```ts
-// stdio (CLI-használat)
+// stdio (CLI usage)
 startMcpStdio(server);
 
-// SSE (HTTP-alapú streamelés)
+// SSE (HTTP-based streaming)
 startMcpSse(server, port);
 
 // Streamable HTTP (modern MCP)
 startMcpStreamable(server, port);
 ```
 
-### Jogosultságkezelés
+### Engedélyezés
 
 Minden eszközhívás hatókör-ellenőrzésen megy keresztül (`open-sse/mcp-server/auth/`):
 
@@ -488,13 +490,13 @@ Ez a következőket kezeli:
 
 `open-sse/config/` tartalmazza a konfigurációs réteget:
 
-| Fájl                                | Cél                                                                   |
-| ----------------------------------- | --------------------------------------------------------------------- |
-| `providerRegistry.ts`               | Chat-modell regisztrációja a 541-es szolgáltató katalógusán keresztül |
-| `providerModels.ts`                 | Modell álnevek, formátumleképezés                                     |
-| `constants.ts`                      | Időtúllépések, korlátok, állapotkódok                                 |
-| `defaultThinkingSignature.ts`       | Alapértelmezett Claude gondolkodó aláírás                             |
-| `modelStrip.ts` (szolgáltatásokban) | Szolgáltatónkénti mezőcsupaszítás                                     |
+| Fájl                                | Cél                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| `providerRegistry.ts`               | Chat-modell regisztrációja az 541 szolgáltató katalógusán keresztül |
+| `providerModels.ts`                 | Modellálnevek, formátumleképezés                                    |
+| `constants.ts`                      | Időtúllépések, korlátok, állapotkódok                               |
+| `defaultThinkingSignature.ts`       | Alapértelmezett Claude gondolkodó aláírás                           |
+| `modelStrip.ts` (szolgáltatásokban) | Szolgáltatónkénti mezőcsupaszítás                                   |
 
 ### Szolgáltatói regisztrációs séma
 

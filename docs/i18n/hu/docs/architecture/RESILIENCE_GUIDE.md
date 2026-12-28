@@ -98,7 +98,7 @@ A küszöb alatt van a szolgáltató** nem** hűtésnek tekinthető; a siker kit
 
 - OAuth alap: 5s
 - API-kulcs alap: 3s
-- 429-es API-kulcs: az upstream `Retry-After`/reset headers/parseable reset szöveget részesíti előnyben
+- API-kulcs 429: előnyben részesíti az upstream `Retry-After` /reset headers/parseable reset szöveget
 - Visszalépés: `baseCooldownMs * 2 ** failureIndex`
 
 **Szolgáltatónkénti újrapróbálkozási késleltetés.** A szolgáltató részletes oldalán található a** Próbálja újra késleltetés** válasszon (Automatikus, 15 mp-től 1 óráig). Megmenti `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, `PATCH /api/resilience` n keresztül). Ha egy sebességkorlátozási hiba nem tartalmaz felfelé irányuló újrapróbálkozási utalást, ez az érték helyettesíti a szolgáltató skálázott visszalépését, és visszaállítja `backoffLevel` 0-ra (`open-sse/services/rotationConfig.ts::overrideFor`). A sebességkorlátozott hiba elsőbbsége, először a legmagasabb: upstream újrapróbálkozási tipp, majd kapcsolatonkénti `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, majd szolgáltatónkénti újrapróbálkozási késleltetés, majd env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, majd a skálázott visszalépés. Automatikusan eltávolítja a mezőt. Csak a sebességkorlát okát érinti, a végállapotokat soha.
@@ -121,11 +121,11 @@ A küszöb alatt van a szolgáltató** nem** hűtésnek tekinthető; a siker kit
 
 **Az érvelési keretek újraindítják a tartalomleállási költségkeretet.** Egy érvelési modell percekig képes gondolkodni az első látható tokenje előtt: Claude olyan `thinking_delta` -kereteket sugároz, amelyek gondolkodó szövege üres lehet, a Válaszok API pedig egyik érvelési elemet a másik után streameli. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) felismeri ezeket a kereteket, és a watchdog újraindítja a költségvetését mindegyiknél a kör megszakítása helyett. Még mindig nem modellkimenet, így a csak érveléssel végződő fordulat továbbra is üresként jelenik meg, az érvelést leállító és csak szívveréseket küldő fordulat pedig továbbra is leállítja az őrzőkutyát.
 
-Kiro bináris `reasoningContentEvent` keretei nem üres aláírással megőrzik ezt az érvelési tevékenységet a végrehajtón keresztül üres `reasoning_content` deltaként. Az aláírást nem továbbítják. A metaadatok, a hiányos keretek és az üres aláírások nem indítják újra a tartalmi költségvetést; a független aktív adatfolyam időtúllépése és az ügyfél törlése továbbra is érvényes (`open-sse/executors/kiro/reasoning.ts`).
+Kiro bináris `reasoningContentEvent` keretei nem üres aláírással megőrzik ezt az érvelési tevékenységet a végrehajtón keresztül üres `reasoning_content` deltaként. Az aláírást nem továbbítják. A metaadatok, a hiányos keretek és az üres aláírások nem indítják újra a tartalmi költségvetést; a független aktív adatfolyam időtúllépése és a kliens törlése továbbra is érvényes (`open-sse/executors/kiro/reasoning.ts`).
 
 **Végállapotok (NOT lehűlés):**
 
-- `banned` — a tiltott kulcsszó / fióktiltás észlelése által beállított (lásd [BAN_DETECTION](../security/BAN_DETECTION.md) ). Az upstream kérésenkénti elutasítások (`request_rejected`, pl. Anthropic OAuth 403 "Kérés nem engedélyezett") soha nem állítják be: kapcsolatonként és modellenként számolják, és kivonják a modellt a forgásból `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 óra) növekvő lehűtésével, vagy lehűtik a kapcsolatot, ha nem ismert modell — `open-sse/services/requestRejectedStreak.ts`
+- `banned` — tiltott kulcsszó / fióktiltás észlelése által beállított (lásd [BAN_DETECTION](../security/BAN_DETECTION.md) ). Az upstream kérésenkénti elutasítások (`request_rejected`, pl. Anthropic OAuth 403 "Kérés nem engedélyezett") soha nem állítják be: kapcsolatonként és modellenként számolják, és kivonják a modellt a forgásból `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 óra) növekvő lehűtésével, vagy lehűtik a kapcsolatot, ha nem ismert modell — `open-sse/services/requestRejectedStreak.ts`
 - `expired` (áttérés a terminálra korlátos újrapróbálkozások után — `EXPIRED_RETRY_MAX = 3` exponenciális visszalépéssel — így a tranziens OAuth hibák öngyógyulhatnak, mielőtt a fiók véglegesen deaktiválásra kerül)
 - `credits_exhausted`
 
@@ -158,7 +158,7 @@ A terminálállapotok (`banned`, `expired`, `credits_exhausted`, `deactivated`) 
 
 **Alacsonyabb prioritású sáv** (`lowPriorityMode`):
 
-- A 429-es falon a végrehajtó elfogadja az ajánlatot és azonnal újra próbálkozik** azonos** számla a `anthropic-usage-limit: slow`; a sáv a bejelentett `anthropic-ratelimit-unified-reset` (+ 60s grace) aktív marad, és ebben az ablakban minden kérés tartalmazza a fejlécet. Az elfogott 429 soha nem éri el `handleChatCore`, tehát a kapcsolat igen** nem** hűtőbe helyezzük, és nem forgatjuk el.
+- A 429-es falon a végrehajtó elfogadja az ajánlatot és azonnal újra próbálkozik** azonos** számla a `anthropic-usage-limit: slow`; a sáv a bejelentett `anthropic-ratelimit-unified-reset` (+ 60s grace) aktív marad, és ebben az ablakban minden kérés tartalmazza a fejlécet. Az elfogott 429 soha nem éri el `handleChatCore`, így a kapcsolat igen** nem** hűtőbe helyezzük, és nem forgatjuk el.
 - `anthropic-ratelimit-unified-slow-status` a későbbi válaszoknál: `active` / `not_needed` tartsa a sávot; `slot_busy` (429) vagy `529` várja meg a szerver `anthropic-ratelimit-unified-slow-retry-after` (alapértelmezett 20 mp, rögzítés — s, ± 30% jitter), és próbálkozzon újra, `anthropic-ratelimit-unified-slow-max-wait` határa (alapértelmezett 20 perc, rögzítés 1 perc – 6 óra). A várakozást ráadásul korlátozza a kérés saját felfelé irányuló indítási időkorlátja (`resolveFetchStartTimeout`, alapértelmezés szerint 10 perc) mínusz 5 másodperces határértéke: e korlát nélkül a 20 perces alapértelmezett maximális várakozási idő túlélné a kérést, és az alvás a várakozás közepén megszakadna, és egy `TimeoutError` jelenik meg a `max_wait` end- + helyett.
 - `weekly_limit` / `budget_exhausted` / `off` / `ineligible`, egy 5 órás ablakborítás vagy `ineligible` + `anthropic-ratelimit-unified-overage-in-use: true` (ami minden állapot esetén `extra_usage` -ként végződik, mivel a fizetett túllépés most már a falat takarja) fejezze be a sávot; a válasz ezután a normál lehűlési útvonalra áramlik. `budget_exhausted` a bejelentett költségkeret-visszaállításig (≤ 8 nap) emlékszik rá.
 - A falellenőrzés a végrehajtó saját, 400 vezérelt kísérleten belüli újrapróbálkozása után fut (kontextusszerkesztés, thinking/effort bilincsek, param auto-learn), így a 429-es falat, amely csak az egyik újrapróbálkozásra kerül felszínre, továbbra is elfogja, ahelyett, hogy elérné a lehűlési útvonalat.
@@ -167,7 +167,7 @@ A terminálállapotok (`banned`, `expired`, `credits_exhausted`, `deactivated`) 
 **Munkamenet-korlát visszaállítása** (`autoLimitReset`, a sáv előtt próbáltam, amikor mindkettő bekapcsolt):
 
 - `GET https://api.anthropic.com/api/oauth/usage?at_wall=1&skip_spend=1` → `juniper_tide` blokk; amikor `arm: "reset"` és `available: true`, `POST https://api.anthropic.com/api/organizations/{orgUUID}/reset_rate_limits` `{ "program": "juniper_tide" }` -vel ( `providerSpecificData.organizationUUID` szervezet UUID, bootstrap tartalék).
-- `result: reset|not_limited` → a kérést teljes sebességgel újrapróbálják (nincs lassú fejléc). `already_used` / `not_offered` memoise `next_available_at` (alapértelmezett egy hét); minden hiba 15 percet vesz igénybe. Az alaphelyzetbe állítás hetente egyszer történik, és még mindig beleszámít a heti limitbe.
+- `result: reset|not_limited` → a kérést teljes sebességgel újrapróbálja (nincs lassú fejléc). `already_used` / `not_offered` memoise `next_available_at` (alapértelmezett egy hét); minden hiba 15 percet vesz igénybe. Az alaphelyzetbe állítás hetente egyszer történik, és még mindig beleszámít a heti limitbe.
 
 Regressziós védők: `tests/unit/claude-low-priority-mode.test.ts`, `tests/unit/claude-limit-reset.test.ts`, `tests/unit/claude-low-priority-executor.test.ts`.
 
@@ -177,17 +177,17 @@ Regressziós védők: `tests/unit/claude-low-priority-mode.test.ts`, `tests/unit
 
 **Cél:** a banki visszaállításokat önmagukban költik el, amikor egy számla használati falhoz ér, ahelyett, hogy megvárnák, amíg a kezelő megnyomja a „Beváltás” gombot a Szolgáltatói limitek oldalon.
 
-| Hiteltípus (`creditTypes`) | Ami meg van váltva                                  | Ahol fut                                                                           |
-| -------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `codexCredits`             | Codex reset credits                                 | háttérmunka, 60 másodpercenként                                                    |
-| `claudeCredits`            | Claude banki támogatások (`GRANT` kreditek)         | háttérmunka, 60 másodpercenként                                                    |
-| `claudeSessionReset`       | Claude heti munkamenet-korlát visszaállítása (fent) | kérési útvonalat, ugyanazon a házirenden keresztül, mint a fiókonkénti kapcsolónál |
+| Hiteltípus (`creditTypes`) | Ami meg van váltva                                  | Ahol fut                                                        |
+| -------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
+| `codexCredits`             | Codex reset credits                                 | háttérmunka, 60 másodpercenként                                 |
+| `claudeCredits`            | Claude banki támogatások (`GRANT` kreditek)         | háttérmunka, 60 másodpercenként                                 |
+| `claudeSessionReset`       | Claude heti munkamenet-korlát visszaállítása (fent) | request path, through the same policy as the per-account toggle |
 
 **Végrehajtás:**
 
 - Tiszta döntés (egy szabálykészlet mindkét útra): `src/lib/usage/bankedResetPolicy.ts::decideBankedReset()`
 - Háttérmunka: `src/lib/services/bankedResetAutoApply.ts` ( `src/instrumentation-node.ts`-ben kezdődött)
-- Claude kérelem-útvonal kapu: `src/lib/usage/claudeSessionResetPolicy.ts`, `setClaudeLimitResetPolicy()` keresztül regisztrálva a `open-sse/services/claudeLimitReset.ts`
+- Claude request-path gate: `src/lib/usage/claudeSessionResetPolicy.ts`, registered through `setClaudeLimitResetPolicy()` in `open-sse/services/claudeLimitReset.ts`
 - Előzmények, sapkák és webhook: `src/lib/usage/bankedResetAudit.ts`
 - Előzmények API: `GET /api/settings/banked-reset-auto/history?limit=50` (menedzsment hitelesítés)
 
@@ -199,7 +199,7 @@ Regressziós védők: `tests/unit/claude-low-priority-mode.test.ts`, `tests/unit
 4. Trigger: befalazott `session` vagy `weekly` ablak (olvasható `getQuotaWindowStatus().reachedThreshold`-ből, nem `isAccountQuotaExhausted()`, amely csak egy számlát jelent minden eltöltött ablakkal), vagy egy `expiringCreditHours` (24)-en belül lejáró jóváírás egy olyan számlán, amely legalább `expiringCreditMinUsedPercent` (50) használt.
 5. Természetes visszaállítású védő: kihagyja, ha a falazott 5 órás ablak `sessionResetGuardMinutes` (90), vagy a falazott heti ablak `weeklyResetGuardHours` (12) belül áll vissza.
 6. Heti alsó szint: hagyja ki az 5 órás visszaállítást, ha a heti hátralévő idő `weeklyFloorPercent` (10) alatt van.
-7. `last-resort` mód: kihagyja, miközben ugyanazon szolgáltató egy másik hatókörébe tartozó fiókban legalább `poolHeadroomPercent` (10) maradt mindkét ablakban. A lejáró hitel kiváltója ezt megkerüli.
+7. `last-resort` mód: kihagyja, miközben ugyanazon szolgáltató egy másik hatókörébe tartozó fiókban legalább `poolHeadroomPercent` (10) maradt mindkét ablakban. A lejáró hitelkiváltók ezt megkerülik.
 8. `dry-run` egy sort rögzít, és semmit sem vált be; `last-resort` és `eager` beváltani.
 
 A hiányzó kvótaadatok soha nem nyitják meg a beváltást: az ismeretlen visszaállítási idő vagy a heti használat kimarad.
@@ -220,18 +220,18 @@ Regressziós védők: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/bank
 
 - TTL felbontás: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Új tűk: `fill-first`, `priority` és `cost-optimized` új munkamenetet rögzít az első jogosult fiókhoz prioritási sorrendben (a fiókok átugrása a párhuzamossági korlátnál), így az alacsonyabb prioritások csak feladatátvételre vonatkoznak. A többi fiókstratégia a legutóbb használt fiókhoz (`startsNewSessionsOnLru()`) rögzíti.
+- Új tűk: `fill-first`, `priority` és `cost-optimized` új munkamenetet rögzít az első jogosult fiókhoz prioritási sorrendben (a fiókok átugrása a párhuzamossági korlátnál), így az alacsonyabb prioritások csak feladatátvételre vonatkoznak. `expiry-first` `expiryFirstOrder: "deadline"` vel ahhoz a fiókhoz rögzíti, amelynek a kvótája először visszaáll. A többi fiókstratégia és `expiry-first` az alapértelmezett `rate` sorrendben a legutóbb használt fiókhoz (`startsNewSessionsOnLru()`) rögzíti.
 - Fejléc kinyerése (általános, bármilyen szolgáltató): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Megtartott tűs asztal: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Beállítás: `sessionAffinityTtlMs` (globális TTL ms-ben, `0` letilt) — `src/lib/db/settings.ts`. Átnevezték a csak Codex által használható `codexSessionAffinityTtlMs` ről `124_generic_session_affinity_ttl.sql` áttelepítéssel, amely minden korábban beállított Codex TTL átvesz új alapértelmezettként.
 
-#7274 előtt `resolveSessionAffinityTtlMs()` `codex` kivételével minden szolgáltatónál `0` -hez kapcsolódott, így a TTL beállításnak (és a munkamenet fejléceinek) sehol máshol nem volt hatása, annak ellenére, hogy a rögzítési mechanizmus és a fejléc kivonása már szolgáltató-agnosztikus volt. A javítás eltávolította ezt a korai visszatérést; a TTL mostantól egységesen vonatkozik minden szolgáltatóra, miután globálisan `0` fölé van állítva.
+#7274 előtt `resolveSessionAffinityTtlMs()` `codex` kivételével minden szolgáltatónál `0` -hez kapcsolódott, így a TTL beállításnak (és a munkamenet fejléceinek) sehol máshol nem volt hatása, annak ellenére, hogy a rögzítési mechanizmus és a fejléc kivonása már szolgáltató-agnosztikus volt. A javítás eltávolította ezt a korai visszatérést; a TTL mostantól egységesen vonatkozik minden szolgáltatóra, ha egyszer globálisan `0` fölé van állítva.
 
 A három munkamenet-affinitás fejlécet soha nem továbbítják az upstream — végrehajtóknak, ahelyett, hogy az ügyfélfejléceket továbbítanák, hanem a semmiből építik fel saját upstream fejléceiket, így ez csak belső korrelációs azonosító marad.
 
 ### Feladatátvétel visszavont hitelesítés után (`revokedCredentialFailover`)
 
-**Hatály:** egy ügyfélkérelem (a kombinált kérés minden célpontja megosztja azt). Feliratkozás; az absent vagy `any-account` megtartja az alapértelmezett feladatátvételt.
+**Hatály:** egy ügyfélkérés (a kombinált kérés minden célpontja megosztja azt). Feliratkozás; az absent vagy `any-account` megtartja az alapértelmezett feladatátvételt.
 
 **Cél:** Ha egy fiók 401-es visszavonási osztályú (`token_invalidated`, `token_revoked`, elutasított frissítési token, deaktivált fiók) válaszol, az alapértelmezett útválasztó újrajátssza a kérést a következő fiókban. OAuth ülések esetében, amelyek egy felsőbb munkaterületen osztoznak (például több ChatGPT Business/Team -ülésen), ez visszajátssza azt a beszélgetést, amely a visszavont ülésen kezdődött, ugyanazon munkaterület testvérülésén. Azok a kezelők, akik inkább a 401-et szeretnék előtérbe helyezni, korlátozhatják vagy kikapcsolhatják ezt a feladatátvételt.
 
@@ -241,7 +241,7 @@ A három munkamenet-affinitás fejlécet soha nem továbbítják az upstream —
 
 Regressziós őr: `tests/unit/revoked-credential-failover.test.ts`.
 
-### Exkluzív menedzselt munkamenet-kapcsolat bérleti szerződések
+### Exkluzív menedzselt munkamenet-kapcsolat bérletek
 
 **Hatály:** egy aktív felügyelt HTTP client/session rendelkezik egy jogosult OmniRoute kapcsolattal.
 
@@ -253,7 +253,7 @@ Az életciklus `POST /api/v1/session-leases` JSON műveletekkel `acquire`, `rene
 
 Ha a közönséges útválasztásnak vannak alkalmas felügyelt jelöltjei, de minden szabad jelöltet külföldi aktív bérlet foglal el, OmniRoute HTTP `429` értéket, a bérleti kapacitás elérhetetlen kódját, a kapacitásra váró állapotot és a legkorábbi releváns lejáratból származó korlátos `Retry-After` értéket adja vissza. A közönséges üres jogosultság nem bérleti vita, és megtartja a meglévő útválasztási hiba szemantikáját.
 
-A kapcsolódó mechanizmusok továbbra is különállóak:
+A kapcsolódó mechanizmusok különállóak maradnak:
 
 - OAuth munkamenet-foglaltság OAuth fiókok folyamat-helyi lágy elosztása.
 - A fiókszemaforok adják a kérés-egyidejűségi engedélyeket, és a kérés befejezésekor véget érnek.

@@ -4,7 +4,7 @@
 
 ---
 
-Popüler açık kaynaklı AI yönlendiricileriyle nesnel özellik karşılaştırması.
+Popüler açık kaynaklı AI yönlendiricileriyle objektif özellik karşılaştırması.
 
 > **Metodoloji** : Halka açık repolar denetlendi 2026-Q2. Sürümler listelendiği gibidir. Düzeltmeleri PR — aracılığıyla gönderin, bunun doğru olmasını istiyoruz.
 
@@ -19,7 +19,7 @@ Popüler açık kaynaklı AI yönlendiricileriyle nesnel özellik karşılaştı
 | **Katman 1/2/3 geri dönüşü (abonelik → ucuz → ücretsiz)** |                   ✅ + UI                    |    manuel     |        n/a        |  manuel   |
 | **Jeton sıkıştırması**                                    | 12 motorlu yığın (RTK + Caveman + LLMLingua) |    hiçbiri    |      hiçbiri      |  hiçbiri  |
 | **Çok modlu nesil (speech/music/video)**                  |                      ✅                      |      ❌       |       geçiş       |    ❌     |
-| **Yerleşik MCP sunucusu**                                 |            ✅ 110 araç, 33 kapsam            |      ❌       |        ❌         |    ❌     |
+| **Yerleşik MCP sunucusu**                                 |      Anahtar başına kapsamlara sahip ✅      |      ❌       |        ❌         |    ❌     |
 | **A2A protokolü**                                         |               ✅ 6 becerileri                |      ❌       |        ❌         |    ❌     |
 | **Bellek (FTS5 + vektörü)**                               |                      ✅                      |      ❌       |        ❌         |    ❌     |
 | **Korkuluklar (PII, enjeksiyon, görüş)**                  |                      ✅                      |     kısmi     |        ❌         | ✅ ödendi |

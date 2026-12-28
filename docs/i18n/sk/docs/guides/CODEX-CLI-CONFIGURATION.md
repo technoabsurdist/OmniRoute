@@ -275,46 +275,34 @@ codex -p chat     # cx/gpt-5.5, intenzita nie je nastavená (predvolené nastave
 
 ## Automatické generovanie profilov pomocou `omniroute setup-codex`
 
-Ak prevádzkujete OmniRoute na VPS, môžete automaticky generovať súbory profilov zo živého katalógu modelov:
+Ak spustíte OmniRoute na VPS, môžete automaticky generovať profilové súbory z katalógu živých modelov:
 
 ```bash
-# Z VPS (používa lokálny OmniRoute na porte 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Z ľubovoľného počítača — zadajte adresu svojho VPS
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Náhľad bez zapisovania súborov
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Generovať iba profily GLM a Kimi
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Zapísať do vlastného adresára
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Príkaz načíta `/v1/models`, použije vyladené profily pre známe modely, pri ostatných kompatibilných textových modeloch použije ako náhradné riešenie metadáta katalógu a pre každý z nich zapíše `~/.codex/<name>.config.toml`. Je idempotentný — možno ho bezpečne spúšťať opakovane.
+Príkaz načíta `/v1/models`, použije vyladené profily pre známe modely, vráti sa späť na metadáta katalógu pre iné kompatibilné textové modely a pre každý zapíše `~/.codex/<name>.config.toml`. Idempotentný — bezpečný na opätovné spustenie.
 
-Ak základný súbor `config.toml` neobsahuje definíciu `model_providers.omniroute`, explicitné
-spustenie `setup-codex` zahrnie túto definíciu do každého vygenerovaného prekrývajúceho
-súboru s použitím vybraného lokálneho alebo vzdialeného koncového bodu. Základný súbor
-ponechá nezmenený. Existujúca definícia poskytovateľa sa zdedí vrátane nastavení jej
-koncového bodu a autentifikácie. Neplatný základný súbor TOML zastaví generovanie ešte
-pred zápisom profilov.
+Ak základné `config.toml` nemá definíciu `model_providers.omniroute`, explicitné `setup-codex` zahŕňa túto definíciu v každom vygenerovanom prekrytí pomocou vybratého lokálneho alebo vzdialeného koncového bodu. Ponecháva základný súbor nezmenený. Existujúca definícia poskytovateľa sa zdedí, vrátane jeho koncového bodu a nastavení autentifikácie. Neplatné generovanie základných zastávok TOML pred zápisom profilov.
 
-Keď zadáte `--api-key` alebo `OMNIROUTE_API_KEY`, novovytvorená definícia poskytovateľa odkazuje na
-`env_key = "OMNIROUTE_API_KEY"`; samotný kľúč sa nikdy neuloží ani nevypíše v
-náhľade. Nastavte túto premennú v prostredí, v ktorom spúšťate Codex. Bez
-zadaného kľúča nová definícia nevyžaduje kľúč, čo je určené pre inštanciu OmniRoute
-nakonfigurovanú tak, aby prijímala neautentifikované požiadavky.
+Keď zadáte `--api-key` alebo `OMNIROUTE_API_KEY`, novo definovaný poskytovateľ sa vzťahuje na `env_key = "OMNIROUTE_API_KEY"`; samotný kľúč sa v náhľade nikdy neuloží ani nevytlačí. Nastavte túto premennú v prostredí, kde spustíte Codex. Bez dodaného kľúča nemá nová definícia žiadnu kľúčovú požiadavku pre inštanciu OmniRoute nakonfigurovanú na prijímanie neoverených požiadaviek.
 
-Voliteľná automatická synchronizácia katalógu opísaná nižšie zachová definície poskytovateľov, ktoré sa už
-nachádzajú v prekrývajúcom súbore, ale nezavádza nové nastavenia poskytovateľa; poskytovateľa
-najskôr nakonfigurujte explicitným nastavením alebo prostredníctvom ovládacieho panela. Existujúce nastavenia poskytovateľa sa
-v náhľadoch skúšobného spustenia vynechávajú, pretože môžu obsahovať prihlasovacie údaje spravované prevádzkovateľom.
+Automatická synchronizácia katalógu s prihlásením opísaná nižšie zachová definície poskytovateľa už v prekrytí, ale nezavedie nové nastavenia poskytovateľa; najprv nakonfigurujte poskytovateľa pomocou explicitného nastavenia alebo ovládacieho panela. Existujúce nastavenia poskytovateľa sú vynechané z ukážok na sucho, pretože môžu obsahovať poverenia spravované operátorom.
 
-OmniRoute môže tieto isté súbory profilov aj **automaticky synchronizovať** po tom, ako úspešné zisťovanie/import modelov poskytovateľa zmení živý katalóg. Táto funkcia je **voliteľná a predvolene vypnutá**: zapnite ju na **ovládacom paneli CLI Code** („Automatická synchronizácia profilov CLI“ → Codex) alebo nastavte `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (rešpektuje aj `CLI_ALLOW_CONFIG_WRITES`, ktoré je predvolene zapnuté). Keď je povolená, zapisuje iba samostatné súbory profilov `~/.codex/*.config.toml`; nikdy nemení aktívny/predvolený súbor `~/.codex/config.toml`, nastavenia Codex-lb, autentifikáciu ani výber poskytovateľa.
+OmniRoute môže tiež** automatická synchronizácia** tieto rovnaké profilové súbory po úspešnom modeli poskytovateľa discovery/import zmení živý katalóg. Toto je** predvolene aktivovať a deaktivovať** : prepnite ho z** Ovládací panel kódu CLI** ("automatická synchronizácia profilu CLI " → Codex), alebo nastavte `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (v predvolenom nastavení je zapnuté aj `CLI_ALLOW_CONFIG_WRITES`). Keď je povolený, zapisuje iba samostatné súbory profilu `~/.codex/*.config.toml` ; nikdy nezmení active/default `~/.codex/config.toml`, nastavenia Codex-lb, overenie alebo výber poskytovateľa.
 
 ---
 

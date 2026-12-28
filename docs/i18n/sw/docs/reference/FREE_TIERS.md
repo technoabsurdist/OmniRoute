@@ -230,13 +230,13 @@ Takwimu nyingi za "tokeni za bure kwa mwezi" katika nafasi hii ni jumla ya lebo 
 
 ## ToS meza ya tahadhari
 
-> **bendera ToS ni ya ushauri, sio lango la kuelekeza.** Watoa huduma walio na alama `tos` bado wamejumuishwa katika uelekezaji na combo/fallback kwa chaguo-msingi; bendera inaonekana tu kwenye `/dashboard/free-tiers` na `/api/free-tier/summary`. Kigezo cha hoja ya `excludeTosAvoid` huathiri mtazamo wa muhtasari pekee, sio uelekezaji wa kimataifa. Uamuzi huo unaishi katika `open-sse/config/freeTierCatalog.ts` (habari, sio kusoma na injini za uelekezaji).
+> **`avoid` pia huweka mtoa huduma nje ya njia za `auto`.** Kwa chaguo-msingi (`excludeTosAvoid`), uelekezaji kiotomatiki ruka watoa huduma walio alama `avoid`, hata ikiwa na akaunti iliyounganishwa; kuomba mfano moja kwa moja bado inafanya kazi. Ili kuzijumuisha, washa "Jumuisha watoa huduma walio alama ToS: epuka otomatiki" kwenye ukurasa wa Michanganyiko. Hukumu zingine ni za ushauri na ziko kwenye `/dashboard/free-tiers` na `/api/free-tier/summary` pekee. Kigezo cha hoja ya `excludeTosAvoid` cha mwisho huo huchuja muhtasari pekee, sio kuelekeza. Hukumu inaishi katika `open-sse/config/freeTierCatalog.ts`.
 
 > Usomaji wa haraka wa masharti ya kila mtoa huduma kwa seva mbadala ya kibinafsi inayojipangisha na ya mtumiaji mmoja. `caution` = matumizi ya kibinafsi au kifungu cha wakala kinachostahili kuangaliwa; `ambiguous` = haijulikani; `ok` = inaruhusiwa kwa uwazi. Taarifa, si ushauri wa kisheria — unaamua.
 
 ### ⚠️ Tahadhari — vifungu vya matumizi ya kibinafsi / wakala vinavyostahili kuangaliwa (16)
 
-> Ufikiaji wao wa bure ni halisi na OmniRoute inaweza kuwaelekeza; vifungu hapa chini vinafaa tu kujua. Zile za OAuth/keyless haziwezi kukadiriwa, kwa hivyo haziko kwenye nambari ya kichwa (sio kwa sababu hazitumiki).
+> Ufikiaji wao wa bure ni halisi na OmniRoute inaweza kuwaelekeza; vifungu vilivyo hapa chini vinafaa tu kujua. Zile za OAuth/keyless haziwezi kukadiriwa, kwa hivyo haziko kwenye nambari ya kichwa (sio kwa sababu hazitumiki).
 
 | Mtoa huduma      | Kumbuka                                                                                                                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -304,10 +304,10 @@ Takwimu nyingi za "tokeni za bure kwa mwezi" katika nafasi hii ni jumla ya lebo 
 | `openrouter`     | tahadhari   | ToS inakataza kwa uwazi kuuza tena ufikiaji API au kuunda huduma shindani; wakala wa kibinafsi anayejipangisha na mtumiaji mmoja...                                          |
 | `pollinations`   | tahadhari   | MIT Leseni iliyotajwa katika hati za API inapendekeza utumizi huria; hakuna katazo la wazi juu ya seva mbadala inayojipangisha iliyopatikana. Hata hivyo, u…                 |
 | `predibase`      | tahadhari   | Predibase imewekwa kama jukwaa la fine-tuning/serving la biashara; jaribio lisilolipishwa ni la uchunguzi na…                                                                |
-| `publicai`       | tahadhari   | ToS (publicai.co/tc) hutaja huduma kuwa "hasa kwa matumizi ya utafiti na elimu"; hakuna proksi wazi au mauzo tena p...                                                       |
+| `publicai`       | tahadhari   | ToS (publicai.co/tc) hutaja huduma kuwa "hasa kwa matumizi ya utafiti na elimu"; hakuna proksi dhahiri au mauzo tena p...                                                    |
 | `qoder`          | tahadhari   | ukurasa ToS haukurejesha maudhui yanayoweza kusomeka; Qoder ni mteja wa IDE wa kuweka kumbukumbu (sio API ya umma ), na vifuniko vya wakala wa mtu wa tatu ...               |
 | `reka`           | tahadhari   | Masharti ya Biashara yanakataza kutoa leseni ndogo au kusambaza ufikiaji kwa washirika wengine; proksi ya kibinafsi ya mtumiaji mmoja kuna uwezekano kuwa…                   |
-| `sambanova`      | tahadhari   | ToS Sehemu ya 1.5(c) inakataza kwa uwazi kuuza, kutoa leseni ndogo, au kutoa huduma kwa wahusika wengine; a se...                                                            |
+| `sambanova`      | tahadhari   | ToS Sehemu ya 1.5(c) inakataza kwa uwazi kuuza, kutoa leseni ndogo, au kutoa huduma hiyo kwa wahusika wengine; a se...                                                       |
 | `sensenova`      | tahadhari   | Hakuna proksi iliyo wazi au katazo la uuzaji upya lililopatikana katika ToS iliyokaguliwa , lakini kiwango cha bure ni beta ya matangazo isiyo na SLA, Sen...                |
 | `serper-search`  | tahadhari   | ToS inakataza kwa uwazi "kuakisi nyenzo kwenye seva nyingine yoyote kama-ilivyo bila kuongezwa-thamani" — njia rahisi ya kupitisha pr...                                     |
 | `siliconflow`    | tahadhari   | ToS (Kifungu cha 3.4(e)(f)(p)) kinakataza kwa uwazi kutoa huduma kwa wahusika wengine, reselling/sublicensing,…                                                              |
@@ -324,8 +324,8 @@ Takwimu nyingi za "tokeni za bure kwa mwezi" katika nafasi hii ni jumla ya lebo 
 | `chutes`         | haijulikani | ukurasa ToS upo chutes.ai/terms lakini maudhui hayakufikiwa kupitia kuleta; hakuna vifungu vya wazi proxy/resale vilivyopatikana katika ...                                  |
 | `freemodel-dev`  | haijulikani | Ukurasa wa Sheria na Masharti (freemodel.dev/terms) ulirejesha tu kichwa kisicho na maudhui yanayosomeka kupitia WebFetch; hakuna kifungu…                                   |
 | `gitlawb`        | haijulikani | Hakuna ToS au sera inayokubalika ya matumizi iliyopatikana; Vizuizi vya proxy/resale havijulikani — huchukua tahadhari kwa matumizi ya seva mbadala inayojipangisha yenyewe. |
-| `liquid`         | haijulikani | Hakuna API mwenyeji iliyopo kwa seva mbadala; utumiaji wa kibiashara wa mfumo huria ni bure kwa mashirika chini ya mapato ya kila mwaka ya $10M. Hakuna mwenyeji…            |
-| `yi`             | haijulikani | ToS haipatikani kwa umma bila kuingia; hakuna vifungu vya proxy/resale vinavyoweza kukaguliwa. Matumizi ya wakala wa kibinafsi anayejimilikisha mwenyewe st...               |
+| `liquid`         | haijulikani | Hakuna API mwenyeji iliyopo kwa seva mbadala; utumiaji wa kibiashara wa mfumo huria ni bure kwa mashirika chini ya mapato ya kila mwaka ya $10M. Hakuna mwenye nyumba...     |
+| `yi`             | haijulikani | ToS haipatikani kwa umma bila kuingia; hakuna vifungu vya proxy/resale vinaweza kukaguliwa. Matumizi ya wakala wa kibinafsi anayejipangisha mwenyewe st...                   |
 | `comfyui`        | sawa        | GPL-3.0 leseni ya chanzo huria inaruhusu kwa uwazi utumiaji wa seva mbadala ya mtu binafsi; Comfy Org ToS inathibitisha matumizi ya kibiashara ya…                           |
 | `scaleway`       | sawa        | Sheria na Masharti ya Jumla ya Scaleway ni makubaliano ya kawaida ya wingu ya kibiashara bila marufuku ya wazi ya kujihudumia…                                               |
 | `sdwebui`        | sawa        | AGPL-3.0 leseni: bila malipo ya kujipanga mwenyewe kwa matumizi ya kibinafsi bila vizuizi kwa kiasi cha matumizi; wakala wa kibinafsi anayetumia hii ...                     |

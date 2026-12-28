@@ -93,7 +93,7 @@ description: "إدارة اتصالات المزوّدين: إضافة بيان�
 | `/api/agent-skills/{id}`     | GET     | الحصول على البيانات الوصفية لمهارة واحدة                        | لا توجد  |
 | `/api/agent-skills/{id}/raw` | GET     | جلب SKILL.md بصيغة `text/markdown`                              | لا توجد  |
 | `/api/agent-skills/coverage` | GET     | إحصاءات التغطية (عدد ملفات SKILL.md الموجودة)                   | لا توجد  |
-| `/api/agent-skills/generate` | POST    | تشغيل المولّد (dryRun/prune/onlyIds)                            | إدارية   |
+| `/api/agent-skills/generate` | POST    | تشغيل المولّد (dryRun/prune/onlyIds)                             | إدارية   |
 
 مثال — عرض جميع مهارات API:
 
@@ -167,7 +167,7 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 | `omni-sync-cloud`      | sync-cloud                   | المزامنة السحابية                  |
 | `omni-db-backups`      | النسخ الاحتياطية ديسيبل      | النسخ الاحتياطية لقاعدة البيانات   |
 | `omni-webhooks`        | خطافات الويب                 | مرسل حدث Webhook                   |
-| `omni-mcp`             | mcp                          | خادم MCP (110 أدوات، 3 عمليات نقل) |
+| `omni-mcp`             | mcp                          | خادم MCP (stdio، SSE، HTTP تيار)   |
 | `omni-agents-a2a`      | agents-a2a                   | بروتوكول وكيل A2A                  |
 | `omni-version-manager` | مدير الإصدار                 | إدارة الإصدار والتحديث             |
 | `omni-inference`       | الاستدلال                    | الاستدلال المباشر / الإكمال        |

@@ -87,13 +87,13 @@ description: "ਪ੍ਰਦਾਤਾ ਕਨੈਕਸ਼ਨਾਂ ਦਾ ਪ੍ਰ
 
 ## REST API ਖੋਜ
 
-| ਐਂਡਪੌਇੰਟ                     | ਢੰਗ  | ਵੇਰਵਾ                                                                  | ਪ੍ਰਮਾਣੀਕਰਨ |
-| :--------------------------- | :--- | :--------------------------------------------------------------------- | :--------- |
-| `/api/agent-skills`          | GET  | ਕੈਟਾਲਾਗ ਸੂਚੀਬੱਧ ਕਰੋ (ਵਿਕਲਪਿਕ `?category=api\|cli\|config&area=<area>`) | ਕੋਈ ਨਹੀਂ   |
-| `/api/agent-skills/{id}`     | GET  | ਇੱਕ ਸਕਿੱਲ ਦਾ ਮੈਟਾਡਾਟਾ ਪ੍ਰਾਪਤ ਕਰੋ                                       | ਕੋਈ ਨਹੀਂ   |
-| `/api/agent-skills/{id}/raw` | GET  | SKILL.md ਨੂੰ `text/markdown` ਵਜੋਂ ਪ੍ਰਾਪਤ ਕਰੋ                           | ਕੋਈ ਨਹੀਂ   |
-| `/api/agent-skills/coverage` | GET  | ਕਵਰੇਜ ਅੰਕੜੇ (ਕਿੰਨੀਆਂ SKILL.md ਫ਼ਾਈਲਾਂ ਮੌਜੂਦ ਹਨ)                        | ਕੋਈ ਨਹੀਂ   |
-| `/api/agent-skills/generate` | POST | ਜਨਰੇਟਰ ਚਲਾਓ (dryRun/prune/onlyIds)                                     | ਪ੍ਰਬੰਧਨ    |
+| ਐਂਡਪੌਇੰਟ                        | ਢੰਗ   | ਵੇਰਵਾ                                                               | ਪ੍ਰਮਾਣੀਕਰਨ |
+| :--------------------------- | :--- | :----------------------------------------------------------------- | :-------- |
+| `/api/agent-skills`          | GET  | ਕੈਟਾਲਾਗ ਸੂਚੀਬੱਧ ਕਰੋ (ਵਿਕਲਪਿਕ `?category=api\|cli\|config&area=<area>`) | ਕੋਈ ਨਹੀਂ    |
+| `/api/agent-skills/{id}`     | GET  | ਇੱਕ ਸਕਿੱਲ ਦਾ ਮੈਟਾਡਾਟਾ ਪ੍ਰਾਪਤ ਕਰੋ                                        | ਕੋਈ ਨਹੀਂ    |
+| `/api/agent-skills/{id}/raw` | GET  | SKILL.md ਨੂੰ `text/markdown` ਵਜੋਂ ਪ੍ਰਾਪਤ ਕਰੋ                             | ਕੋਈ ਨਹੀਂ    |
+| `/api/agent-skills/coverage` | GET  | ਕਵਰੇਜ ਅੰਕੜੇ (ਕਿੰਨੀਆਂ SKILL.md ਫ਼ਾਈਲਾਂ ਮੌਜੂਦ ਹਨ)                             | ਕੋਈ ਨਹੀਂ    |
+| `/api/agent-skills/generate` | POST | ਜਨਰੇਟਰ ਚਲਾਓ (dryRun/prune/onlyIds)                                  | ਪ੍ਰਬੰਧਨ     |
 
 ਉਦਾਹਰਨ — ਸਾਰੀਆਂ API ਸਕਿੱਲਾਂ ਸੂਚੀਬੱਧ ਕਰੋ:
 
@@ -113,11 +113,11 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 
 `read:catalog` ਸਕੋਪ ਹੇਠ ਤਿੰਨ MCP ਟੂਲ ਰਜਿਸਟਰ ਕੀਤੇ ਗਏ ਹਨ:
 
-| ਟੂਲ                               | ਵੇਰਵਾ                                                   |
-| :-------------------------------- | :------------------------------------------------------ |
+| ਟੂਲ                                | ਵੇਰਵਾ                                               |
+| :-------------------------------- | :------------------------------------------------- |
 | `omniroute_agent_skills_list`     | ਸਕਿੱਲਾਂ ਸੂਚੀਬੱਧ ਕਰੋ (ਵਿਕਲਪਿਕ `category` / `area` ਫਿਲਟਰ) |
-| `omniroute_agent_skills_get`      | `id` ਰਾਹੀਂ ਇੱਕ ਸਕਿੱਲ ਲਈ ਮੈਟਾਡਾਟਾ + SKILL.md ਪ੍ਰਾਪਤ ਕਰੋ  |
-| `omniroute_agent_skills_coverage` | ਕਵਰੇਜ ਅੰਕੜੇ (API/CLI ਮੌਜੂਦ/ਕੁੱਲ)                        |
+| `omniroute_agent_skills_get`      | `id` ਰਾਹੀਂ ਇੱਕ ਸਕਿੱਲ ਲਈ ਮੈਟਾਡਾਟਾ + SKILL.md ਪ੍ਰਾਪਤ ਕਰੋ   |
+| `omniroute_agent_skills_coverage` | ਕਵਰੇਜ ਅੰਕੜੇ (API/CLI ਮੌਜੂਦ/ਕੁੱਲ)                          |
 
 ਸਕੋਪ ਵਾਇਰਿੰਗ ਅਤੇ ਪ੍ਰਮਾਣੀਕਰਨ ਲਈ [MCP-SERVER.md](./MCP-SERVER.md) ਵੇਖੋ।
 
@@ -147,61 +147,61 @@ A2A ਸਕਿੱਲ `list-capabilities` ਪੂਰਾ 45-ਸਕਿੱਲ ਕੈ�
 
 ### API ਹੁਨਰ (23)
 
-| ID                     | ਖੇਤਰ           | ਐਂਟਰੀ ਪੁਆਇੰਟ                     |
-| :--------------------- | :------------- | :------------------------------- |
-| `omni-auth`            | ਪ੍ਰਮਾਣਿਕਤਾ     | ਪ੍ਰਮਾਣਿਤ + ਸੈਸ਼ਨ ਪ੍ਰਬੰਧਨ         |
-| `omni-providers`       | ਪ੍ਰਦਾਤਾ        | ਪ੍ਰਦਾਤਾ ਕਨੈਕਸ਼ਨ ਪ੍ਰਬੰਧਨ          |
-| `omni-models`          | ਮਾਡਲ           | ਮਾਡਲ ਕੈਟਾਲਾਗ ਅਤੇ ਸਮਰੱਥਾਵਾਂ       |
-| `omni-combos-routing`  | ਕੰਬੋਜ਼-ਰੂਟਿੰਗ  | ਕੰਬੋ ਰੂਟਿੰਗ ਰਣਨੀਤੀਆਂ             |
-| `omni-api-keys`        | api-ਕੁੰਜੀਆਂ    | API ਕੁੰਜੀ ਪ੍ਰਬੰਧਨ                |
-| `omni-usage-logs`      | ਵਰਤੋਂ-ਲਾਗ      | ਵਰਤੋਂ ਅਤੇ ਲਾਗਤ ਲੌਗ               |
-| `omni-budget`          | ਬਜਟ            | ਬਜਟ ਗਾਰਡ                         |
-| `omni-settings`        | ਸੈਟਿੰਗਾਂ       | ਗਲੋਬਲ ਸੈਟਿੰਗ                     |
-| `omni-proxies`         | ਪ੍ਰੌਕਸੀ        | ਪ੍ਰੌਕਸੀ ਪੂਲ ਪ੍ਰਬੰਧਨ              |
-| `omni-cache`           | ਕੈਸ਼           | ਸਿਮੈਂਟਿਕ + ਪ੍ਰੋਂਪਟ ਕੈਸ਼          |
-| `omni-compression`     | ਸੰਕੁਚਨ         | ਸੰਦਰਭ ਕੰਪਰੈਸ਼ਨ ਇੰਜਣ              |
-| `omni-context-rtk`     | context-rtk    | RTK ਕੰਪਰੈਸ਼ਨ                     |
-| `omni-resilience`      | ਲਚਕੀਲਾਪਨ       | ਸਰਕਟ ਤੋੜਨ ਵਾਲੇ + cooldowns       |
-| `omni-cli-tools`       | cli-ਟੂਲ        | CLI ਟੂਲਸ REST ਪ੍ਰੌਕਸੀ            |
-| `omni-tunnels`         | ਸੁਰੰਗਾਂ        | ਸੁਰੰਗ ਪ੍ਰਬੰਧਨ                    |
-| `omni-sync-cloud`      | ਸਿੰਕ-ਕਲਾਊਡ     | ਕਲਾਊਡ ਸਮਕਾਲੀਕਰਨ                  |
-| `omni-db-backups`      | db-ਬੈਕਅੱਪ      | ਡਾਟਾਬੇਸ ਬੈਕਅੱਪ                   |
-| `omni-webhooks`        | ਵੈਬਹੁੱਕ        | ਵੈਬਹੁੱਕ ਇਵੈਂਟ ਡਿਸਪੈਚਰ            |
-| `omni-mcp`             | mcp            | MCP ਸਰਵਰ (110 ਟੂਲ, 3 ਟ੍ਰਾਂਸਪੋਰਟ) |
-| `omni-agents-a2a`      | agents-a2a     | A2A ਏਜੰਟ ਪ੍ਰੋਟੋਕੋਲ               |
-| `omni-version-manager` | ਸੰਸਕਰਣ-ਪ੍ਰਬੰਧਕ | ਸੰਸਕਰਣ ਅਤੇ ਅੱਪਡੇਟ ਪ੍ਰਬੰਧਨ        |
-| `omni-inference`       | ਅਨੁਮਾਨ         | ਸਿੱਧਾ ਅਨੁਮਾਨ / ਸੰਪੂਰਨਤਾਵਾਂ       |
+| ID                     | ਖੇਤਰ         | ਐਂਟਰੀ ਪੁਆਇੰਟ                         |
+| :--------------------- | :---------- | :-------------------------------- |
+| `omni-auth`            | ਪ੍ਰਮਾਣਿਕਤਾ   | ਪ੍ਰਮਾਣਿਤ + ਸੈਸ਼ਨ ਪ੍ਰਬੰਧਨ               |
+| `omni-providers`       | ਪ੍ਰਦਾਤਾ      | ਪ੍ਰਦਾਤਾ ਕਨੈਕਸ਼ਨ ਪ੍ਰਬੰਧਨ                |
+| `omni-models`          | ਮਾਡਲ        | ਮਾਡਲ ਕੈਟਾਲਾਗ ਅਤੇ ਸਮਰੱਥਾਵਾਂ            |
+| `omni-combos-routing`  | ਕੰਬੋਜ਼-ਰੂਟਿੰਗ    | ਕੰਬੋ ਰੂਟਿੰਗ ਰਣਨੀਤੀਆਂ                   |
+| `omni-api-keys`        | api-ਕੁੰਜੀਆਂ    | API ਕੁੰਜੀ ਪ੍ਰਬੰਧਨ                     |
+| `omni-usage-logs`      | ਵਰਤੋਂ-ਲਾਗ     | ਵਰਤੋਂ ਅਤੇ ਲਾਗਤ ਲੌਗ                    |
+| `omni-budget`          | ਬਜਟ         | ਬਜਟ ਗਾਰਡ                          |
+| `omni-settings`        | ਸੈਟਿੰਗਾਂ       | ਗਲੋਬਲ ਸੈਟਿੰਗ                         |
+| `omni-proxies`         | ਪ੍ਰੌਕਸੀ       | ਪ੍ਰੌਕਸੀ ਪੂਲ ਪ੍ਰਬੰਧਨ                    |
+| `omni-cache`           | ਕੈਸ਼          | ਸਿਮੈਂਟਿਕ + ਪ੍ਰੋਂਪਟ ਕੈਸ਼                  |
+| `omni-compression`     | ਸੰਕੁਚਨ        | ਸੰਦਰਭ ਕੰਪਰੈਸ਼ਨ ਇੰਜਣ                    |
+| `omni-context-rtk`     | context-rtk | RTK ਕੰਪਰੈਸ਼ਨ                         |
+| `omni-resilience`      | ਲਚਕੀਲਾਪਨ    | ਸਰਕਟ ਤੋੜਨ ਵਾਲੇ + cooldowns          |
+| `omni-cli-tools`       | cli-ਟੂਲ      | CLI ਟੂਲ REST ਪ੍ਰੌਕਸੀ                 |
+| `omni-tunnels`         | ਸੁਰੰਗਾਂ        | ਸੁਰੰਗ ਪ੍ਰਬੰਧਨ                         |
+| `omni-sync-cloud`      | ਸਿੰਕ-ਕਲਾਊਡ   | ਕਲਾਊਡ ਸਮਕਾਲੀਕਰਨ                   |
+| `omni-db-backups`      | db-ਬੈਕਅੱਪ     | ਡਾਟਾਬੇਸ ਬੈਕਅੱਪ                       |
+| `omni-webhooks`        | ਵੈਬਹੁੱਕ        | ਵੈਬਹੁੱਕ ਇਵੈਂਟ ਡਿਸਪੈਚਰ                   |
+| `omni-mcp`             | mcp         | MCP ਸਰਵਰ (stdio, SSE, HTTP ਸਟ੍ਰੀਮ) |
+| `omni-agents-a2a`      | agents-a2a  | A2A ਏਜੰਟ ਪ੍ਰੋਟੋਕੋਲ                     |
+| `omni-version-manager` | ਸੰਸਕਰਣ-ਪ੍ਰਬੰਧਕ | ਸੰਸਕਰਣ ਅਤੇ ਅੱਪਡੇਟ ਪ੍ਰਬੰਧਨ               |
+| `omni-inference`       | ਅਨੁਮਾਨ       | ਸਿੱਧਾ ਅਨੁਮਾਨ / ਸੰਪੂਰਨਤਾਵਾਂ             |
 
 ### CLI ਹੁਨਰ (21)
 
-| ID                    | ਖੇਤਰ             | CLI ਕਮਾਂਡ ਰੂਟ           |
-| :-------------------- | :--------------- | :---------------------- |
+| ID                    | ਖੇਤਰ             | CLI ਕਮਾਂਡ ਰੂਟ             |
+| :-------------------- | :-------------- | :---------------------- |
 | `cli-serve`           | cli-ਸੇਵਾ         | `omniroute serve`       |
-| `cli-health`          | cli-ਸਿਹਤ         | `omniroute health`      |
+| `cli-health`          | cli-ਸਿਹਤ        | `omniroute health`      |
 | `cli-providers`       | cli-ਪ੍ਰਦਾਤਾ      | `omniroute providers`   |
-| `cli-keys`            | cli-ਕੁੰਜੀਆਂ      | `omniroute keys`        |
-| `cli-models`          | cli-ਮਾਡਲ         | `omniroute models`      |
+| `cli-keys`            | cli-ਕੁੰਜੀਆਂ        | `omniroute keys`        |
+| `cli-models`          | cli-ਮਾਡਲ        | `omniroute models`      |
 | `cli-chat`            | cli-ਚੈਟ          | `omniroute chat`        |
-| `cli-routing`         | cli-ਰੂਟਿੰਗ       | `omniroute combo`       |
-| `cli-resilience`      | cli-ਲਚਕਤਾ        | `omniroute resilience`  |
-| `cli-compression`     | cli-ਕੰਪਰੈਸ਼ਨ     | `omniroute compression` |
-| `cli-contexts`        | cli-ਪ੍ਰਸੰਗ       | `omniroute contexts`    |
-| `cli-cost-usage`      | cli-ਲਾਗਤ-ਵਰਤੋਂ   | `omniroute cost`        |
-| `cli-mcp`             | cli-mcp          | `omniroute mcp`         |
-| `cli-a2a`             | cli-a2a          | `omniroute a2a`         |
-| `cli-tunnel`          | cli-ਸੁਰੰਗ        | `omniroute tunnel`      |
-| `cli-backup-sync`     | cli-ਬੈਕਅੱਪ-ਸਿੰਕ  | `omniroute backup`      |
-| `cli-policy-audit`    | cli-ਪਾਲਿਸੀ-ਆਡਿਟ  | `omniroute policy`      |
+| `cli-routing`         | cli-ਰੂਟਿੰਗ        | `omniroute combo`       |
+| `cli-resilience`      | cli-ਲਚਕਤਾ       | `omniroute resilience`  |
+| `cli-compression`     | cli-ਕੰਪਰੈਸ਼ਨ       | `omniroute compression` |
+| `cli-contexts`        | cli-ਪ੍ਰਸੰਗ        | `omniroute contexts`    |
+| `cli-cost-usage`      | cli-ਲਾਗਤ-ਵਰਤੋਂ    | `omniroute cost`        |
+| `cli-mcp`             | cli-mcp         | `omniroute mcp`         |
+| `cli-a2a`             | cli-a2a         | `omniroute a2a`         |
+| `cli-tunnel`          | cli-ਸੁਰੰਗ         | `omniroute tunnel`      |
+| `cli-backup-sync`     | cli-ਬੈਕਅੱਪ-ਸਿੰਕ    | `omniroute backup`      |
+| `cli-policy-audit`    | cli-ਪਾਲਿਸੀ-ਆਡਿਟ | `omniroute policy`      |
 | `cli-batches`         | cli-ਬੈਚ          | `omniroute batches`     |
-| `cli-eval`            | cli-eval         | `omniroute eval`        |
+| `cli-eval`            | cli-eval        | `omniroute eval`        |
 | `cli-plugins-skills`  | cli-plugins-ਹੁਨਰ | `omniroute plugin`      |
-| `cli-setup`           | cli-ਸੈੱਟਅੱਪ      | `omniroute setup`       |
-| `cli-skill-collector` | cli-ਸੈੱਟਅੱਪ      | `omniroute skills`      |
+| `cli-setup`           | cli-ਸੈੱਟਅੱਪ        | `omniroute setup`       |
+| `cli-skill-collector` | cli-ਸੈੱਟਅੱਪ        | `omniroute skills`      |
 
 ### ਕੌਂਫਿਗਰੇਸ਼ਨ ਵਰਕਫਲੋ (1)
 
-| ID                 | ਖੇਤਰ             | ਐਂਟਰੀ ਪੁਆਇੰਟ            |
-| :----------------- | :--------------- | :---------------------- |
+| ID                 | ਖੇਤਰ              | ਐਂਟਰੀ ਪੁਆਇੰਟ             |
+| :----------------- | :--------------- | :-------------------- |
 | `config-codex-cli` | config-codex-cli | Codex CLI ਸੰਰਚਨਾ ਵਰਕਫਲੋ |
 
 ---

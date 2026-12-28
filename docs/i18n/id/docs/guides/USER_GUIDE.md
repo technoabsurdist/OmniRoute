@@ -10,24 +10,24 @@ Panduan lengkap untuk mengonfigurasi penyedia, membuat combo, mengintegrasikan a
 
 ---
 
-## Daftar Isi
+## Daftar isi
 
-- [Sekilas Harga](#-pricing-at-a-glance)
+- [Sekilas tentang Harga](#-pricing-at-a-glance)
 - [Kasus Penggunaan](#-use-cases)
-- [Penyiapan Penyedia](#-provider-setup)
+- [Pengaturan Penyedia](#-provider-setup)
 - [Integrasi CLI](#-cli-integration)
-- [Deployment](#-deployment)
+- [Penyebaran](#-deployment)
 - [Model yang Tersedia](#-available-models)
 - [Fitur Lanjutan](#-advanced-features)
-- [Perutean Otomatis (Tanpa konfigurasi)](#-auto-routing-zero-config)
+- [Perutean Otomatis (Konfigurasi Nol)](#-auto-routing-zero-config)
 - [Integrasi MCP & A2A](#-mcp--a2a-integration)
-- [Sistem Skill](#-skills-system)
+- [Sistem Keterampilan](#-skills-system)
 - [Sistem Memori](#-memory-system)
 - [Webhook](#-webhooks)
-- [Agen Cloud](#-cloud-agents)
-- [Pengelolaan Terprogram](#-programmatic-management)
-- [CLI Internal](#-internal-cli)
-- [Aplikasi Desktop (Electron)](#-desktop-application-electron)
+- [Agen Awan](#️-cloud-agents)
+- [Manajemen Terprogram](#️-programmatic-management)
+- [CLI internal](#-internal-cli)
+- [Aplikasi Desktop (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -768,7 +768,7 @@ Kunci-kunci ini masuk ke `providerSpecificData` koneksi (misalnya melalui `PUT /
 
 - `toolNameMaxLength` (integer, 1–1024) — untuk koneksi yang kompatibel dengan format obrolan OpenAI yang gatewaynya menolak nama alat yang panjang. Nama yang lebih panjang dikirim sebagai alias pendek dan dikembalikan sebagai respons. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go dan Muse Code sudah memiliki nama alias lebih dari 64 karakter tanpa pengaturan. Nilai koneksi menggantikan default Azure OpenAI / Azure AI Foundry (koneksi Azure di belakang gateway yang lebih ketat) dan menetapkan batas untuk node kustom yang kompatibel; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go dan Muse Code menjaga batas registrinya dan mengabaikannya.
 - `quotaEndpoint` — titik akhir quota/credits gateway, baca untuk strip kuota dasbor dan perutean sadar kuota. Bekerja pada koneksi yang kompatibel dengan OpenAI dan Anthropic; bentuk lengkapnya didokumentasikan di `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: setel ke `"openai-format"` untuk menyimpan penanda `cache_control` klien dalam permintaan format OpenAI, untuk upstream yang menerimanya seperti LiteLLM atau proxy yang kompatibel dengan Anthropic. Ini dinonaktifkan secara default. Koneksi yang kompatibel dengan OpenAI juga memilikinya di dasbor** Melewati kontrol cache** dalam dialog Tambah dan Edit koneksi. Pilihan itu saja tidak cukup. Dengan** Kontrol Cache Klien** pada otomatis (default), penanda disimpan hanya untuk permintaan Kode Claude, dan hanya jika koneksi juga menyetel `cache.supportsPromptCaching` ke `true`, seperti pada contoh di bawah. Untuk menyimpannya untuk setiap klien, pilihlah** Selalu Pertahankan** alih-alih. `PUT` menggantikan seluruh objek `cache`, jadi kirimkan kedua kunci.
+- `cache.cacheControlPassthrough`: setel ke `"openai-format"` untuk menyimpan penanda `cache_control` klien dalam permintaan format OpenAI, untuk upstream yang menerimanya seperti LiteLLM atau proxy yang kompatibel dengan Anthropic. Ini dinonaktifkan secara default. Koneksi yang kompatibel dengan OpenAI juga memilikinya di dasbor** Melewati kontrol cache** dalam dialog Tambah dan Edit koneksi. Pilihan itu saja tidak cukup. Dengan** Kontrol Cache Klien** pada otomatis (default), penanda disimpan hanya untuk permintaan Kode Claude, dan hanya jika koneksi juga menyetel `cache.supportsPromptCaching` ke `true`, seperti pada contoh di bawah. Untuk menyimpannya untuk setiap klien, biarkan passthrough aktif dan atur** Kontrol Cache Klien** ke** Selalu Pertahankan** . `PUT` menggantikan seluruh objek `cache`, jadi kirimkan kedua kunci.
 
 ```json
 {
@@ -810,7 +810,7 @@ Peer chaining bukanlah replikasi database atau failover host. Setiap gateway men
 
 ### Rute Penyedia Khusus
 
-Merutekan permintaan langsung ke penyedia tertentu dengan validasi model:
+Rutekan permintaan langsung ke penyedia tertentu dengan validasi model:
 
 ```bash
 POST http://localhost:20128/v1/providers/openai/chat/completions
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` adalah rute Deepgram asli dan memerlukan kunci Deepgram API. Jika hanya OpenRouter yang dikonfigurasi, gunakan `openrouter/deepgram/nova-3`.
+Awalan memilih penyedia. Ketika penyedia tersebut tidak memiliki kunci, permintaan akan dikirim ke penyedia pertama yang terhubung dan mencantumkan model yang sama, sehingga `deepgram/nova-3` melewati OpenRouter jika hanya OpenRouter yang memiliki kunci.
 
 **Pidato-ke-Teks (transkripsi)** penyedia:
 
@@ -1247,19 +1247,19 @@ Router otomatis dijelaskan sepenuhnya di [AUTO-COMBO.md](../routing/AUTO-COMBO.m
 
 ---
 
-## 🔌 Integrasi MCP & A2A
+## 🔌 MCP & A2A Integrasi
 
-OmniRoute berfungsi sebagai **server MCP** (Model Context Protocol) sekaligus **server A2A** (Agent-to-Agent JSON-RPC 2.0). IDE atau host agen apa pun yang kompatibel dengan MCP dapat memanggil alat OmniRoute secara langsung — tanpa memerlukan pembungkus tambahan.
+OmniRoute keduanya merupakan** server MCP** (Protokol Konteks Model) dan** server A2A** (Agen-ke-Agen JSON-RPC 2.0). IDE atau host agen apa pun yang kompatibel dengan MCP dapat memanggil alat OmniRoute secara langsung — tanpa memerlukan pembungkus tambahan.
 
-### Transportasi MCP
+### transportasi MCP
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **HTTP yang dapat dialirkan**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (untuk plugin IDE yang lebih memilih stdio)
+- **HTTP yang dapat dialirkan** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (untuk plugin IDE yang lebih memilih stdio)
 
-### Menghubungkan Claude Desktop
+### Hubungkan Claude Desktop
 
-Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) atau file yang setara di Windows/Linux:
+Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) atau yang setara di Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1272,13 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) a
 }
 ```
 
-### Menghubungkan Cursor / Continue / VS Code MCP
+### Hubungkan Cursor / Lanjutkan / VS Kode MCP
 
-Gunakan URL SSE `http://localhost:20128/api/mcp/sse` dan kunci API Bearer yang dibuat di **Dasbor → API Keys**.
+Gunakan SSE URL `http://localhost:20128/api/mcp/sse` dan kunci Bearer API yang dihasilkan di** Dasbor → API Tombol** .
 
-### Cakupan
+### Lingkup
 
-MCP saat ini mendefinisikan 32 cakupan bernama. Setiap kunci Bearer dapat dibatasi untuk cakupan tertentu — lihat [MCP-SERVER.md](../frameworks/MCP-SERVER.md) untuk daftar cakupan dan alat yang menjadi acuan resmi, serta [A2A-SERVER.md](../frameworks/A2A-SERVER.md) untuk skema JSON-RPC.
+MCP mendefinisikan cakupan bernama. Setiap kunci Pembawa dapat dibatasi pada cakupan tertentu — lihat [MCP-SERVER.md](../frameworks/MCP-SERVER.md) untuk cakupan otoritatif dan inventaris alat dan [A2A-SERVER.md](../frameworks/A2A-SERVER.md) untuk skema JSON-RPC.
 
 ---
 

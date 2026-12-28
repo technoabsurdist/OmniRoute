@@ -45,26 +45,27 @@ Raqam taxminiy boʻlgani sababli:
 Xarajatlar [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts) dagi birlashtirilgan narxlar jadvalidan kelib chiqadi, bu ustuvorlik tartibida (** birinchi navbatda eng yuqori** ):
 
 1. **Foydalanuvchi bekor qiladi** — narxlari asboblar panelida yoki `PATCH /api/pricing` ( `pricing` nom maydoni) orqali o'rnatiladi.
-2. **models.dev sinxronlash** — narxi `https://models.dev/api.json` ( `models_dev_pricing` nom maydoni) dan olingan.
-3. **LiteLLM sinxronlash** — narxlari LiteLLM ning umumiy `model_prices_and_context_window.json` ( `pricing_synced` nom maydoni) dan olingan.
-4. **Qattiq kodlangan standart sozlamalar** — stavkalari [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) da yuboriladi.
+2. **Provayder katalogi** — provayder o'z modeli uchun `/v1/models` da e'lon qiladigan, import qilingan yoki sinxronlanganda modellar ro'yxati bilan birga saqlanadigan narx. Faqat ro'yxatga olish kitobi `catalogPricing` o'rnatgan provayderlar uchun, chunki kataloglar birlikka mos kelmaydi. Bugun bu FreeTheAi. Hisoblar model uchun turli narxlarni ko'rsa, har bir turdagi eng yuqori stavka qo'llaniladi.
+3. **models.dev sinxronlash** — narxi `https://models.dev/api.json` ( `models_dev_pricing` nom maydoni) dan olingan.
+4. **LiteLLM sinxronlash** — narxlari LiteLLM ning umumiy `model_prices_and_context_window.json` ( `pricing_synced` nom maydoni) dan olingan.
+5. **Qattiq kodlangan standart sozlamalar** — stavkalari [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) da yuboriladi.
 
-Xuddi shu provider/model uchun yuqoriroq qatlamlardagi qiymatlar pastki qatlamlardagi mos keladigan maydonlarning ustiga yoziladi; Yuqori qatlamda mavjud bo'lmagan maydonlar pastki qatlamdan ham paydo bo'lishi mumkin. Har ikkala mustaqil sinxronlash ishlari bir vaqtning o'zida bajarilganda ham tartib o'rnatiladi. `GET /api/pricing?includeSources=1` `pricing` va `sourceMap` ni qaytaradi, ularning har bir modeldagi teglari (`user`, `modelsDev`, `litellm`, `default`) ushbu modelni o‘z ichiga olgan eng yuqori ustuvor qatlamni aniqlaydi.
+Xuddi shu provider/model uchun yuqoriroq qatlamlardagi qiymatlar pastki qatlamlardagi mos keladigan maydonlarning ustiga yoziladi; Yuqori qatlamda mavjud bo'lmagan maydonlar pastki qatlamdan ham paydo bo'lishi mumkin. Har ikkala mustaqil sinxronlash ishlari bir vaqtning o'zida bajarilganda ham tartib o'rnatiladi. `GET /api/pricing?includeSources=1` `pricing` va `sourceMap` ni qaytaradi, ularning har bir modeldagi teglari (`user`, `catalog`, `modelsDev`, `litellm`, `default`) ushbu modelni o‘z ichiga olgan eng yuqori ustuvor qatlamni aniqlaydi.
 
-**LiteLLM sinxronlash** qo'shilgan, sukut bo'yicha o'chirilgan. Uning atrof-muhit o'zgaruvchilari (qarang: [`.env.example`](../../.env.example) ) :
+**LiteLLM sinxronlash** qo'shilgan, sukut bo'yicha o'chirilgan. Uning muhit o'zgaruvchilari (qarang: [`.env.example`](../../.env.example) ) :
 
-| Env var                 | Standart  | Maqsad                                                                                     |
-| ----------------------- | --------- | ------------------------------------------------------------------------------------------ |
-| `PRICING_SYNC_ENABLED`  | `false`   | Fon LiteLLM narxlari sinxronlashni yoqing.                                                 |
-| `PRICING_SYNC_INTERVAL` | `86400`   | Sinxronlash oralig'i soniyalarda (kunlik).                                                 |
-| `PRICING_SYNC_SOURCES`  | `litellm` | Faqat ushbu sinxronlash uchun manba tanlash; hozirda faqat `litellm` qo'llab-quvvatlanadi. |
+| Env var                 | Standart  | Maqsad                                                                                   |
+| ----------------------- | --------- | ---------------------------------------------------------------------------------------- |
+| `PRICING_SYNC_ENABLED`  | `false`   | Fon LiteLLM narxlari sinxronlashni yoqing.                                               |
+| `PRICING_SYNC_INTERVAL` | `86400`   | Sinxronlash oralig'i soniyalarda (kunlik).                                               |
+| `PRICING_SYNC_SOURCES`  | `litellm` | Faqat shu sinxronlash uchun manba tanlash; hozirda faqat `litellm` qo'llab-quvvatlanadi. |
 
 **models.dev sinxronlash** LiteLLM sinxronlashdan alohida va sukut bo'yicha ham o'chirilgan. Uni Sozlamalar (models.dev sync) orqali yoqing yoki quyidagi o‘zgaruvchilardan foydalaning:
 
-| Env var                    | Standart          | Maqsad                                                                                                                                                   |
-| -------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MODELS_DEV_SYNC_ENABLED`  | _(o'rnatilmagan)_ | Sozlamalarni oʻchirish tugmasi “Sozlamalar”ga oʻtadi; `1/true/on/yes` kuchlarini yoqadi va `0/false/off/no` o‘chiradi (hatto Sozlamalar buni yoqsa ham). |
-| `MODELS_DEV_SYNC_INTERVAL` | `86400`           | Standart models.dev sinxronlash oralig'i soniyalarda (kunlik).                                                                                           |
+| Env var                    | Standart          | Maqsad                                                                                                                                                     |
+| -------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MODELS_DEV_SYNC_ENABLED`  | _(o'rnatilmagan)_ | Sozlamalarni oʻchirish tugmasidan keyin bekor qilinadi; `1/true/on/yes` kuchlarini yoqadi va `0/false/off/no` o‘chiradi (hatto Sozlamalar buni yoqsa ham). |
+| `MODELS_DEV_SYNC_INTERVAL` | `86400`           | Standart models.dev sinxronlash oralig'i soniyalarda (kunlik).                                                                                             |
 
 `PRICING_SYNC_SOURCES` qiladi** emas** models.devni yoqish; u faqat LiteLLM sinxronlashni boshqaradi. Foydalanuvchining bekor qilinishini o'chirish sinxronlangan nom maydonini ham tozalamaydi; keyingi mavjud narxlash qatlami kuchga kiradi. Narxsiz model uchun qo'lda bekor qilishni qo'shishdan oldin sinxronlash sozlamalarini va `sourceMap` tekshiring.
 
@@ -73,8 +74,8 @@ Xuddi shu provider/model uchun yuqoriroq qatlamlardagi qiymatlar pastki qatlamla
 Xarajat so'rov bo'yicha tokenlar soni va [`src/lib/usage/costCalculator.ts`](../../src/lib/usage/costCalculator.ts) (`computeCostFromPricing` / `calculateCost`) dagi million token stavkalari bo'yicha hisoblanadi:
 
 - **Kirish belgilari** (minus kesh o'qishlari va kesh yaratish tokenlari) × `input` tezligi.
-- **Kesh-o'qish tokenlari** × `cached` tezligi (kiritish tezligiga qaytadi).
-- **Kesh yaratish tokenlari** × `cache_creation` tezligi (kiritish tezligiga qaytadi).
+- **Kesh-o'qish tokenlari** × `cached` tezligi (kirish tezligiga qaytadi).
+- **Kesh yaratish tokenlari** × `cache_creation` tezligi (kirish tezligiga qaytadi).
 - **Chiqish belgilari** × `output` darajasi.
 - **Fikrlash belgilari** × `reasoning` tezligi (chiqish tezligiga qaytadi).
 
@@ -92,76 +93,57 @@ Model nomlari avval normallashtiriladi ( `openai/` yoki `accounts/fireworks/mode
   | `OMNIROUTE_SPEND_FLUSH_INTERVAL_MS` | `60000`  | Yuvish oralig'i millisekundlarda.                |
   | `OMNIROUTE_SPEND_MAX_BUFFER_SIZE`   | `1000`   | Tozalashdan oldin maksimal buferlangan yozuvlar. |
 
-Xarajatlar provayder tomonidan bildirilgan aniq to‘lovni (`provider_cost_usd`), so‘ngra katalog bahosidagi so‘rov snapshotini (`calculated_cost_usd`), so‘ngra joriy katalogdan tokenlarni qayta baholashni afzal ko‘radi. Saqlangan xarajatlar tokenlar hisobi orqali qayta undirilmaydi. Katalog narxi o'zgarganda faqat eski token qatorlari o'zgaradi.
+Xarajatlar provayder tomonidan bildirilgan aniq to‘lovni (`provider_cost_usd`), so‘ng katalog bahosidagi so‘rov snapshotini (`calculated_cost_usd`), so‘ngra joriy katalogdan tokenni qayta baholashni afzal ko‘radi. Saqlangan xarajatlar tokenlar hisobi orqali qayta undirilmaydi. Katalog narxi o'zgarganda faqat eski token qatorlari o'zgaradi.
 
 ### OCR va o'rnatish
 
-- Muvaffaqiyatli `/v1/ocr` so'rovlari so'ralgan sahifa diapazoni yoki qaytarilgan sahifa ob'ektlari sonini emas, balki yuqori oqim `usage_info.pages_processed` foydalanadi. Taxminiy sahifalar × `ocr_cost_per_page` (mutlaq USD/page,** emas** USD/million).
+- Muvaffaqiyatli `/v1/ocr` so'rovlari so'ralgan sahifa diapazoni yoki qaytarilgan sahifa ob'ektlari sonini emas, balki yuqori oqim `usage_info.pages_processed` foydalanadi. Taxminan sahifalar × `ocr_cost_per_page` (mutlaq USD/page,** emas** USD/million).
 - Hujjat yoki cheklov qutisi izohli so'rovlar alohida `ocr_cost_per_annotated_page` tarifini talab qiladi. Busiz, xarajat noma'lum bo'lib qoladi; oddiy OCR tarifi jimgina almashtirilmaydi.
 - LiteLLM sync mutlaq USD/page qiymatini va faqat izohli yozuvlarni, shu jumladan aniq nolni saqlab, yuqori oqimdagi `annotation_cost_per_page` maydonini `ocr_cost_per_annotated_page` ga moslashtiradi. Ta'minlangan kanonik maydon ustunlik qiladi; noto'g'ri taxallus qiymatlari e'tiborga olinmaydi. Foydalanuvchi narxlarini bekor qilish odatdagi ustuvorligini saqlab qoladi. [LiteLLM ning OCR narxlash kalitlariga](https://docs.litellm.ai/docs/providers/mistral_batches#batch-ocr-cost-tracking) qarang.
 - OCR foydalanish sahifalar sonini, birlik narxini, hisoblangan USD narxini, API kalitini va tanlangan ulanishni saqlaydi. Sahifalar hech qachon token sifatida taqdim etilmaydi. Qo'ng'iroqlar jurnallarida URLs hujjati, PDF baytlari yoki ajratilgan matn emas, balki hisob-kitob metama'lumotlari mavjud.
-- Muvaffaqiyatli `/v1/embeddings` soʻrovlari har bir jismoniy partiya uchun bitta foydalanish qatorini, shu jumladan bir millisekundda yakunlangan alohida toʻplamlarni qayd qiladi. Provayder tomonidan bildirilgan to'lovlar token hisob-kitoblaridan ustun turadi; birlashgan o'ramlar to'lovni qo'shmaydi.
+- Muvaffaqiyatli `/v1/embeddings` soʻrovlari har bir jismoniy partiya uchun bitta foydalanish qatorini, shu jumladan bir millisekundda yakunlangan alohida toʻplamlarni qayd qiladi. Provayder tomonidan bildirilgan to'lovlar token hisob-kitoblaridan ustun turadi; kombinatsiyalangan o'ramlar to'lovni qo'shmaydi.
 - Foydalanish tarixi, Xarajatlar tahlili, provider/account windows, API-kalit sarf-xarajat cheklovlari, so'rovlar-xarajat kitobi va kundalik foydalanish to'plamlari ushbu to'lovlarni o'z ichiga oladi. Jurnalsiz kalitlar manba matnini saqlamasdan raqamli hisobni saqlaydi.
-- Foydalanish yoki tariflar etishmayotgan** noma'lum** , bepul emas: javob-xarajat sarlavhasi olib tashlandi va mavjud narxsiz foydalanish siyosati cheklangan API kalitlari uchun amal qiladi. Aniq sozlangan nol stavkalar nol xarajatli foydalanishda amal qiladi.
+- Foydalanish yoki tariflar etishmayotgan** noma'lum** , bepul emas: javob-xarajat sarlavhasi olib tashlandi va mavjud narxsiz foydalanish siyosati cheklangan API kalitlari uchun amal qiladi. Aniq sozlangan nol stavkalari nol xarajatli foydalanishda amal qiladi.
 
-Bu faqat oldinga qarab buxgalteriya hisobi. Foydalanish tarixini hech qachon yozmagan eski OCR/embedding qo'ng'iroqlarini bu migratsiyadan qayta tiklab bo'lmaydi. Katalog baholari hisob-faktura emas, USD hisob-kitoblari bo‘lib, valyuta konvertatsiyasi, soliq yoki chegirmalarni o‘z ichiga olmaydi.
+Bu faqat oldinga mo'ljallangan buxgalteriya hisobi. Foydalanish tarixini hech qachon yozmagan eski OCR/embedding qo'ng'iroqlarini bu migratsiyadan qayta tiklab bo'lmaydi. Katalog baholari hisob-faktura emas, USD hisob-kitoblari bo‘lib, valyuta konvertatsiyasi, soliq yoki chegirmalarni o‘z ichiga olmaydi.
 
 ### Nutq va tasvirlar
 
 - Muvaffaqiyatli `/v1/audio/transcriptions`, `/v1/audio/speech` va tasvir yaratish urinishlari raqamli hisobni almashadi. To'g'ridan-to'g'ri va kombinatsiyalangan qo'ng'iroqlar qo'ng'iroq qiluvchining API tugmachasini va tanlangan ulanishni olib yuradi; kombinatsiyalangan o'ram hech qachon ikkinchi debetni qo'shmaydi.
 - Provayder tomonidan bildirilgan USD aniq nol to‘lovni o‘z ichiga olgan katalog bahosi ustidan g‘alaba qozonadi. OpenRouter ning JSON `usage.cost` `cost_usd` ga normallashtiriladi. Aks holda, oʻlchangan tokenlar token narxlaridan, transkripsiya soniyalari soniyalik narxlardan, nutq matnida Unicode belgilar sonidan foydalaniladi va tekis narxdagi tasvirlar soʻralgan `n` emas, balki aslida qaytarilgan raqamdan foydalanadi.
 - Ikkilik OpenRouter TTS JSON foydalanish tanasiga ega emas. Ovoz tugallangandan yoki qo'ng'iroq qiluvchi bekor qilingandan so'ng, OmniRoute o'z avlodini ID -ga so'raydi.** bir xil** sozlangan OpenRouter kelib chiqishi. EU so'rovi hech qachon global kelib chiqishiga qaytmaydi. Bu cheklangan, faqat o'qish uchun qidiruv; sintez buxgalteriya hisobi uchun qayta urinilmaydi. Toʻlov yozuvlari audio tugagandan soʻng paydo boʻlishi mumkin: qayta qidirish urinishlari fonda taxminan 52 soniyagacha ishlaydi, shu jumladan tarmoq muddatlari.
-- Ushbu qidiruv paytida audio javobda `X-OmniRoute-Cost-Status: pending` mavjud va javob narxi sarlavhasi yo'q. Uning yakuniy to'lovi foydalanish tarixida, tahliliy ma'lumotlarda va yarashuvdan so'ng kalit kitobida ko'rinadi. Agar metadata mavjud bo'lmasa, sozlangan tarif surati ishlatiladi; aks holda xarajat noma'lum bo'lib qoladi.
+- Ushbu qidiruv paytida audio javobda `X-OmniRoute-Cost-Status: pending` mavjud va javob narxi sarlavhasi yo'q. Uning yakuniy to'lovi foydalanish tarixida, tahliliy ma'lumotlarda va yarashuvdan so'ng asosiy daftarda ko'rinadi. Agar metadata mavjud bo'lmasa, sozlangan tarif surati ishlatiladi; aks holda xarajat noma'lum bo'lib qoladi.
 - Soniyalar, belgilar va tasvirlar hisob-kitoblari alohida maydonlarga ega, hech qachon soxta tokenlar hisoblanmaydi. Buxgalteriya hisobi nutq matni, transkript yoki tasvir baytlarini emas, faqat raqamli foydalanishni saqlaydi. Mavjud narxsiz tasvir imtiyozlari o'zgarmaydi: haqiqatan ham etishmayotgan tasvir tarifi cheklangan kalitni yangidan bloklamaydi va javob qo'ng'iroqni bepul deb e'lon qilish o'rniga narx sarlavhasini o'tkazib yuboradi. Narxlar do'konidagi nosozlik hali ham muvaffaqiyatsiz yopilgan ijro uchun foydalanish dalillarini saqlab qoladi.
 
-Hech qanday tarixiy speech/image to'lovi ixtiro qilinmagan yoki to'ldirilmagan. Provayder hisob-kitobi hisob-fakturalar va toʻlovi haqida xabar berilmagan qoʻngʻiroqlar uchun maʼlumotnoma boʻlib qoladi.
+Hech qanday tarixiy speech/image to'lovi ixtiro qilinmaydi yoki to'ldirilmaydi. Provayder hisob-kitobi hisob-fakturalar va toʻlovi haqida xabar berilmagan qoʻngʻiroqlar uchun maʼlumotnoma boʻlib qoladi.
 
 ---
 
 ## Boshqaruv paneli: Xarajatlar sahifasi
 
-**Xarajatlar** sahifasi `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`) manzilida joylashgan.
-Uning asosiy ko‘rinishi **Xarajatlar sharhi** ichki sahifasi
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`) bo‘lib,
-barcha ma’lumotlarni `GET /api/usage/analytics` orqali yuklaydi.
+The** Xarajatlar** sahifa `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`) da yashaydi. Uning asosiy ko'rinishi - bu** Xarajatlarga umumiy nuqtai** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), bu `GET /api/usage/analytics` dan hamma narsani yuklaydi.
 
-Unda quyidagilar ko‘rsatiladi:
+U nimani ko'rsatadi:
 
-- **Xarajat kartochkalari** — _Bugun (1d)_, _7d_, _30d_ va tanlangan vaqt
-  oralig‘i uchun taxminiy xarajat. Oraliq selektori: `7d`, `30d`, `90d`, `all`.
-- **Asosiy ko‘rsatkichlar** — vaqt oralig‘idagi so‘rovlar, faol provayderlar, faol modellar,
-  har bir so‘rov uchun o‘rtacha xarajat.
-- **Xarajatlar tahlilchisi** — **provayder**, **model**, **API kaliti**,
-  **hisob**, yoki **xizmat darajasi** bo‘yicha guruhlangan, saralash va filtrlash mumkin bo‘lgan
-  jadval; unda xarajat, so‘rovlar, tokenlar, o‘rtacha xarajat/so‘rov va umumiy miqdordagi
-  ulush % ko‘rsatiladi.
-- **Tokenlardan foydalanish** — jami / kirish / chiqish tokenlari va kirish:chiqish nisbati.
-- **Marshrutlash samaradorligi** — zaxira yo‘nalishga o‘tishlar soni, zaxira yo‘nalishga
-  o‘tish darajasi va so‘ralgan modellar qamrovi.
-- **Oylik prognoz** — so‘nggi kunlik o‘rtacha qiymat asosida oy oxiridagi xarajatni
-  prognoz qiladi.
-- **Davrlarni taqqoslash** — vaqt oralig‘ining birinchi va ikkinchi yarmi o‘rtasidagi
-  % o‘zgarish.
-- **Diagrammalar** — kunlik xarajat tendensiyasi, provayderlar ulushi (doiraviy diagramma),
-  yetakchi provayderlar, yetakchi modellar, API kaliti bo‘yicha xarajat, hisob bo‘yicha
-  xarajat, haftalik foydalanish namunasi va faollik issiqlik xaritasi.
-- **Eksport** — joriy vaqt oralig‘ini **CSV** yoki **JSON** formatida yuklab olish
-  (tugmalar xarajat qiymati noldan katta bo‘lganda paydo bo‘ladi).
+- **Plitkalarni sarflang** — _Today (1k)_, _7d_, _30d_ va tanlangan oyna uchun taxminiy sarf. Diapazon selektori: `7d`, `30d`, `90d`, `all`.
+- **Sarlavha ko'rsatkichlari** oynadagi — so'rovlari, faol provayderlar, faol modellar, har bir so'rov uchun o'rtacha narx.
+- **Xarajat Explorer** tomonidan guruhlangan — a sortable/filterable jadvali** provayder** ,** model** ,**API kaliti** ,** hisob** , yoki** xizmat ko'rsatish darajasi** , xarajat, soʻrovlar, tokenlar, avg cost/request va umumiy ulush % bilan.
+- **Tokendan foydalanish** — jami / kirish / chiqish tokenlari va kirish: chiqish nisbati.
+- **Marshrutlash samaradorligi** — qaytarilish soni, qaytarilish darajasi va talab qilingan model qamrovi.
+- **Oylik prognoz** — shu oyning hozirgacha sarflagan miqdori va oyda qolgan har bir kun uchun oxirgi kunlik o'rtacha.
+- **Davrni taqqoslash** oynaning birinchi va ikkinchi yarmi o'rtasidagi — % o'zgarishi.
+- **Grafiklar** — kunlik xarajat tendentsiyasi, provayder ulushi (pirojnoe), eng yaxshi provayderlar, top modellar, API kaliti bo‘yicha xarajat, hisob bo‘yicha xarajat, haftalik foydalanish sxemasi va faoliyat issiqlik xaritasi.
+- **Eksport** — sifatida joriy oynani yuklab oling**CSV** yoki**JSON** (tugmalar nol bo'lmagan xarajat ma'lumotlari mavjud bo'lganda paydo bo'ladi).
 
-Tariflangan trafik mavjud bo‘lmaganda, tejamkorlikni kuzatish modelini aks ettirish uchun
-qatorlarda `$0` o‘rniga "Eski / Bepul" yorlig‘i ko‘rsatiladi.
+Narxli trafik bo'lmasa, qatorlar `$0` o'rniga "Eski / Bepul" yorlig'i sifatida ko'rsatiladi, bu tejash kuzatuvchisi modelini aks ettiradi.
 
-### Xarajatlarga oid ichki sahifalar
+### Tegishli xarajatlar pastki sahifalari
 
-Xarajatlar bo‘limida quyidagi sahifalar ham mavjud (barchasi `/dashboard/costs/` ostida):
+Xarajatlar maydonida ham mezbonlar (barchasi `/dashboard/costs/` ostida):
 
-- **Narxlash** (`/dashboard/costs/pricing`) — har bir model uchun narxlarni ko‘rish va
-  qayta belgilash (umumiy Narxlash ichki sahifasini ko‘rsatadi).
-- **Budjet** (`/dashboard/costs/budget`) — har bir qamrov uchun xarajat limitlarini
-  belgilash (umumiy Budjet ichki sahifasini ko‘rsatadi).
-- **Kvotani ulashish** (`/dashboard/costs/quota-share`) — umumiy kvota havzalari va
-  sarflanish tezligi ko‘rinishlari.
+- **Narxlash** (`/dashboard/costs/pricing`) — har bir model narxlarini ko'rish va bekor qilish (birgalikda Narxlar yorlig'ini ko'rsatadi).
+- **Byudjet** (`/dashboard/costs/budget`) — har bir soha boʻyicha xarajat chegaralarini oʻrnatadi (umumiy Budjet yorligʻini koʻrsatadi).
+- **Kvota ulushi** (`/dashboard/costs/quota-share`) — umumiy kvotali hovuzlar va koʻrish tezligi.
 
 ---
 
@@ -194,7 +176,7 @@ Bularning barchasi, agar qayd qilinmasa, boshqaruv authini (loopback/JWT, `requi
 
 | Usul     | Yakuniy nuqta           | Maqsad                                                                                                                                                                                                     |
 | -------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | Birlashtirilgan to'rt qavatli narxlash (foydalanuvchi, models.dev, LiteLLM, sukut bo'yicha). `?includeSources=1` `pricing` + `sourceMap` qaytaradi.                                                        |
+| `GET`    | `/api/pricing`          | Birlashtirilgan besh qavatli narxlash (foydalanuvchi, provayderlar katalogi, models.dev, LiteLLM, sukut bo'yicha). `?includeSources=1` `pricing` + `sourceMap` qaytaradi.                                  |
 | `PATCH`  | `/api/pricing`          | `{ provider: { model: { input, output, cached, … } } }` uchun narxlarni bekor qilish.                                                                                                                      |
 | `DELETE` | `/api/pricing`          | Foydalanuvchi narxini bekor qilishni olib tashlash (ixtiyoriy ravishda `?provider=&model=` tomonidan qamrab olingan); sinxronlangan stavkalar yoki o'rnatilgan standart sozlamalar zaxira sifatida qoladi. |
 | `GET`    | `/api/pricing/defaults` | Standart per-1M qaytarilish stavkalarini ko‘rsatish.                                                                                                                                                       |
@@ -225,30 +207,30 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
-Ustunlar: guruh, so'rovlar, tokenlar in/out, xarajat (USD) va jami %. Oxirida umumiy chiziq bosiladi ( `--quiet` yoki `--output json` bilan bosiladi).
+Ustunlar: guruh, so'rovlar, tokenlar in/out, narx (USD) va jami %. Oxirida umumiy chiziq bosiladi ( `--quiet` yoki `--output json` bilan bosiladi).
 
 ### `omniroute usage`
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
-Antigravity CLI ga kirgan mashinada `omniroute usage agy` ishga tushiring. U `agy usage` dan [mahalliy kvota hisobotini](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) uzatadi. `--json` ham, `--output json` mahalliy JSON javobini qaytaradi. Hisobot ushbu mahalliy CLI kirgan hisobga tegishli. Xarid qilingan kredit qoldiqlari uchun mahalliy [`/credits` panelini](https://antigravity.google/docs/cli/commands/credits/) oching. Kreditdan foydalanishga ruxsat beriladi. Reja kvotasi tugaganidan keyin kreditlarni sarflash uchun mos shaxsiy hisob uchun Antigravity CLI sozlamalarida [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) funksiyasini yoqing.
+Antigravity CLI ga kirgan mashinada `omniroute usage agy` ishga tushiring. U `agy usage` dan [mahalliy kvota hisobotini](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) uzatadi. `--json` ham, `--output json` mahalliy JSON javobini qaytaradi. Hisobot ushbu mahalliy CLI kirgan hisobga tegishli. Xarid qilingan kredit qoldiqlari uchun mahalliy [`/credits` panelini](https://antigravity.google/docs/cli/commands/credits/) oching. Kreditdan foydalanishga ruxsat beriladi. Reja kvotasi tugaganidan keyin kredit sarflash uchun mos shaxsiy hisob uchun Antigravity CLI sozlamalarida [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) funksiyasini yoqing.
 
 ### `omniroute pricing`
 
@@ -258,7 +240,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` `GET /api/pricing/defaults` ni o'qiydi. Buning o'rniga individual model narxlarini tahrirlash uchun foydalaning** Narxlash** asboblar paneli sahifasi yoki `PATCH /api/pricing`.

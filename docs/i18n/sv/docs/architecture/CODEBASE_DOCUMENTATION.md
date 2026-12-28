@@ -272,7 +272,7 @@ Importera alltid data, synkronisering, OAuth, skicklighet, minne etc. genom dess
 | `jobs/`           | Bakgrundsjobb (`autoUpdate.ts`, …)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `memory/`         | Beständigt minne: `store.ts`, `cache.ts`, `retrieval.ts`, `summarization.ts`, `extraction.ts`, `injection.ts`, `qdrant.ts`, `settings.ts`, `verify.ts`, `schemas.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `monitoring/`     | `observability.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `oauth/`          | OAuth/import -leverantörsmoduler (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex`, `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder`, `trae` `xai-oauth`, `zed-hosted`, `zed`, plus `services/`, `utils/` och `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                                        |
+| `oauth/`          | OAuth/import provider modules (22): `agy`, `antigravity`, `claude`, `cline`, `codebuddy-cn`, `codex`, `cursor`, `devin-desktop`, `ghe-copilot`, `github`, `gitlab-duo`, `grok-cli-oauth`, `grok-cli`, `kilocode`, `kimi-coding`, `kiro`, `openference`, `qoder`, `trae`, `xai-oauth`, `zed-hosted`, `zed`, plus `services/`, `utils/`, and `constants/oauth.ts`                                                                                                                                                                                                                                                                                                                                         |
 | `plugins/`        | Plugin loader (`index.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `promptCache/`    | `prefixAnalyzer.ts`, `index.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `providerModels/` | Hanterad modelllivscykel: `modelDiscovery.ts`, `managedModelImport.ts`, `managedAvailableModels.ts`, `cursorAgent.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -318,9 +318,9 @@ Domain modules (each owns one or more tables): `apiKeys.ts`, `backup.ts`, `batch
 
 `migrations/` innehåller 281 versioner av `.sql` filer (idempotenta, transaktionella) och exekveras av `migrationRunner.ts` vid uppstart.
 
-Tabeller skapade över migreringarna (123 totalt):
+Några av tabellerna som migreringarna skapar:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
 
 ### 3.3 `src/domain/` — Domänlager
 
@@ -330,7 +330,7 @@ Livepolicyytorna är `src/shared/utils/apiKeyPolicy.ts` och `src/sse/handlers/ch
 
 | Fil                                        | Ändamål                                         |
 | ------------------------------------------ | ----------------------------------------------- |
-| `policyEngine.ts`                          | Reserverat avtal om policyutvärdering           |
+| `policyEngine.ts`                          | Reservat avtal om policyutvärdering             |
 | `fallbackPolicy.ts`                        | Reservbeslutsträd                               |
 | `costRules.ts`                             | Regler för kostnadsberäkning                    |
 | `lockoutPolicy.ts`                         | Modell lockout beslut                           |
@@ -532,28 +532,28 @@ Två binärfiler exponeras i `package.json` → `bin`:
 
 ## 7. `tests/`
 
-| Katalog                                              | Typ                                                                                                      |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Enhetstester via Nodes inbyggda testkörare (1821 filer, plus underkatalogerna `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Tester över flera moduler samt tester av databastillstånd                                                |
-| `tests/e2e/`                                         | Playwright-UI-tester                                                                                     |
-| `tests/e2e/protocol-clients.test.ts`                 | E2E-tester för MCP/A2A-protokoll                                                                         |
-| `tests/translator/`                                  | Översättarspecifika tester                                                                               |
-| `tests/security/`                                    | Säkerhetsregressioner                                                                                    |
-| `tests/load/`                                        | Belastnings-/stresstester                                                                                |
-| `tests/golden-set/`                                  | Referensutdata för översättningsregressioner                                                             |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Stöd                                                                                                     |
+| Katalog                                              | Typ                                                                                         |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Enhetstest via Node native test runner (1821 filer, plus `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | Cross-modul + DB-state tester                                                               |
+| `tests/e2e/`                                         | Playwright UI tester                                                                        |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protokoll e2e                                                                       |
+| `tests/translator/`                                  | Översättarspecifika tester                                                                  |
+| `tests/security/`                                    | Säkerhetsregressioner                                                                       |
+| `tests/load/`                                        | Belastnings-/stresstester                                                                   |
+| `tests/golden-set/`                                  | Referensutgångar för översättarregressioner                                                 |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Stöd                                                                                        |
 
 Vanliga kommandon:
 
-| Kommando                                                 | Vad det kör                                                       |
-| -------------------------------------------------------- | ----------------------------------------------------------------- |
-| `npm run test:unit`                                      | Alla `tests/unit/*.test.ts` via Nodes testkörare (samtidighet 10) |
-| `npm run test:vitest`                                    | Vitest-sviten (MCP, autoCombo, cache)                             |
-| `npm run test:e2e`                                       | Playwright-UI-sviten                                              |
-| `npm run test:protocols:e2e`                             | E2E-tester för MCP- och A2A-protokollen                           |
-| `npm run test:coverage`                                  | Täckningsgräns (≥60 % rader/satser/funktioner/grenar)             |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Körning av en enskild fil                                         |
+| Kommando                                                                                                                                      | Vad den kör                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Alla `tests/unit/*.test.ts` via Node testlöpare (samtidighet 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest -svit (MCP, autoCombo, cache)                             |
+| `npm run test:e2e`                                                                                                                            | Playwright UI svit                                               |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A protokoll e2e                                          |
+| `npm run test:coverage`                                                                                                                       | Täckningsgrind (≥ 60 % lines/statements/functions/branches)      |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Kör en enda fil                                                  |
 
 ---
 

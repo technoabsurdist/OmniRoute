@@ -147,56 +147,56 @@ Protokol ayrıntıları için [A2A-SERVER.md](./A2A-SERVER.md) belgesine bakın.
 
 ### API Becerileri (23)
 
-| ID                     | Alan                    | Giriş Noktası                      |
-| :--------------------- | :---------------------- | :--------------------------------- |
-| `omni-auth`            | yetki                   | Auth + oturum yönetimi             |
-| `omni-providers`       | sağlayıcılar            | Sağlayıcı bağlantı yönetimi        |
-| `omni-models`          | modeller                | Model kataloğu ve yetenekleri      |
-| `omni-combos-routing`  | kombinasyon yönlendirme | Birleşik yönlendirme stratejileri  |
-| `omni-api-keys`        | API anahtarları         | API anahtar yönetimi               |
-| `omni-usage-logs`      | kullanım günlükleri     | Kullanım ve maliyet günlükleri     |
-| `omni-budget`          | bütçe                   | Bütçe muhafızları                  |
-| `omni-settings`        | ayarlar                 | Genel ayarlar                      |
-| `omni-proxies`         | vekiller                | Proxy havuzu yönetimi              |
-| `omni-cache`           | önbellek                | Anlamsal + bilgi istemi önbelleği  |
-| `omni-compression`     | sıkıştırma              | Bağlam sıkıştırma motorları        |
-| `omni-context-rtk`     | bağlam-rtk              | RTK sıkıştırma                     |
-| `omni-resilience`      | dayanıklılık            | Devre kesiciler + bekleme süreleri |
-| `omni-cli-tools`       | klima araçları          | CLI araçları REST proxy            |
-| `omni-tunnels`         | tüneller                | Tünel yönetimi                     |
-| `omni-sync-cloud`      | senkronizasyon bulutu   | Bulut senkronizasyonu              |
-| `omni-db-backups`      | db yedeklemeleri        | Veritabanı yedeklemeleri           |
-| `omni-webhooks`        | web kancaları           | Webhook olay dağıtıcısı            |
-| `omni-mcp`             | mcp                     | MCP sunucusu (110 araç, 3 aktarım) |
-| `omni-agents-a2a`      | agents-a2a              | A2A aracı protokolü                |
-| `omni-version-manager` | sürüm yöneticisi        | Sürüm ve güncelleme yönetimi       |
-| `omni-inference`       | çıkarım                 | Doğrudan çıkarım / tamamlamalar    |
+| ID                     | Alan                    | Giriş Noktası                         |
+| :--------------------- | :---------------------- | :------------------------------------ |
+| `omni-auth`            | yetki                   | Auth + oturum yönetimi                |
+| `omni-providers`       | sağlayıcılar            | Sağlayıcı bağlantı yönetimi           |
+| `omni-models`          | modeller                | Model kataloğu ve yetenekleri         |
+| `omni-combos-routing`  | kombinasyon yönlendirme | Birleşik yönlendirme stratejileri     |
+| `omni-api-keys`        | API anahtarları         | API anahtar yönetimi                  |
+| `omni-usage-logs`      | kullanım günlükleri     | Kullanım ve maliyet günlükleri        |
+| `omni-budget`          | bütçe                   | Bütçe muhafızları                     |
+| `omni-settings`        | ayarlar                 | Genel ayarlar                         |
+| `omni-proxies`         | vekiller                | Proxy havuzu yönetimi                 |
+| `omni-cache`           | önbellek                | Anlamsal + bilgi istemi önbelleği     |
+| `omni-compression`     | sıkıştırma              | Bağlam sıkıştırma motorları           |
+| `omni-context-rtk`     | bağlam-rtk              | RTK sıkıştırma                        |
+| `omni-resilience`      | dayanıklılık            | Devre kesiciler + bekleme süreleri    |
+| `omni-cli-tools`       | klima araçları          | CLI araçları REST proxy               |
+| `omni-tunnels`         | tüneller                | Tünel yönetimi                        |
+| `omni-sync-cloud`      | senkronizasyon bulutu   | Bulut senkronizasyonu                 |
+| `omni-db-backups`      | db yedeklemeleri        | Veritabanı yedeklemeleri              |
+| `omni-webhooks`        | web kancaları           | Webhook olay dağıtıcısı               |
+| `omni-mcp`             | mcp                     | MCP sunucusu (stdio, SSE, HTTP akışı) |
+| `omni-agents-a2a`      | agents-a2a              | A2A aracı protokolü                   |
+| `omni-version-manager` | sürüm yöneticisi        | Sürüm ve güncelleme yönetimi          |
+| `omni-inference`       | çıkarım                 | Doğrudan çıkarım / tamamlamalar       |
 
 ### CLI Becerileri (21)
 
-| ID                    | Alan                       | CLI Komut Kökü          |
-| :-------------------- | :------------------------- | :---------------------- |
-| `cli-serve`           | Cli-servis                 | `omniroute serve`       |
-| `cli-health`          | iklim-sağlık               | `omniroute health`      |
-| `cli-providers`       | klip sağlayıcıları         | `omniroute providers`   |
-| `cli-keys`            | kli-tuşlar                 | `omniroute keys`        |
-| `cli-models`          | iklim modelleri            | `omniroute models`      |
-| `cli-chat`            | anlık sohbet               | `omniroute chat`        |
-| `cli-routing`         | kli-yönlendirme            | `omniroute combo`       |
-| `cli-resilience`      | iklim esnekliği            | `omniroute resilience`  |
-| `cli-compression`     | cli-sıkıştırma             | `omniroute compression` |
-| `cli-contexts`        | iklim bağlamları           | `omniroute contexts`    |
-| `cli-cost-usage`      | cli-maliyet-kullanımı      | `omniroute cost`        |
-| `cli-mcp`             | cli-mcp                    | `omniroute mcp`         |
-| `cli-a2a`             | cli-a2a                    | `omniroute a2a`         |
-| `cli-tunnel`          | iklim tüneli               | `omniroute tunnel`      |
-| `cli-backup-sync`     | cli-yedek-senkronizasyon   | `omniroute backup`      |
-| `cli-policy-audit`    | cli-politika-denetim       | `omniroute policy`      |
-| `cli-batches`         | kli gruplar                | `omniroute batches`     |
-| `cli-eval`            | iklim değişikliği          | `omniroute eval`        |
-| `cli-plugins-skills`  | cli-eklentileri-becerileri | `omniroute plugin`      |
-| `cli-setup`           | klima kurulumu             | `omniroute setup`       |
-| `cli-skill-collector` | klima kurulumu             | `omniroute skills`      |
+| ID                    | Alan                          | CLI Komut Kökü          |
+| :-------------------- | :---------------------------- | :---------------------- |
+| `cli-serve`           | Cli-servis                    | `omniroute serve`       |
+| `cli-health`          | iklim-sağlık                  | `omniroute health`      |
+| `cli-providers`       | klip sağlayıcıları            | `omniroute providers`   |
+| `cli-keys`            | kli-tuşlar                    | `omniroute keys`        |
+| `cli-models`          | iklim modelleri               | `omniroute models`      |
+| `cli-chat`            | anlık sohbet                  | `omniroute chat`        |
+| `cli-routing`         | kli-yönlendirme               | `omniroute combo`       |
+| `cli-resilience`      | iklim esnekliği               | `omniroute resilience`  |
+| `cli-compression`     | cli-sıkıştırma                | `omniroute compression` |
+| `cli-contexts`        | iklim bağlamları              | `omniroute contexts`    |
+| `cli-cost-usage`      | cli-maliyet-kullanımı         | `omniroute cost`        |
+| `cli-mcp`             | cli-mcp                       | `omniroute mcp`         |
+| `cli-a2a`             | cli-a2a                       | `omniroute a2a`         |
+| `cli-tunnel`          | iklim tüneli                  | `omniroute tunnel`      |
+| `cli-backup-sync`     | cli-yedekleme-senkronizasyonu | `omniroute backup`      |
+| `cli-policy-audit`    | cli-politika-denetim          | `omniroute policy`      |
+| `cli-batches`         | kli gruplar                   | `omniroute batches`     |
+| `cli-eval`            | iklim değişikliği             | `omniroute eval`        |
+| `cli-plugins-skills`  | cli-eklentileri-becerileri    | `omniroute plugin`      |
+| `cli-setup`           | klima kurulumu                | `omniroute setup`       |
+| `cli-skill-collector` | klima kurulumu                | `omniroute skills`      |
 
 ### Yapılandırma iş akışı (1)
 

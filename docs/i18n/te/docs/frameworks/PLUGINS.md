@@ -75,18 +75,20 @@ export function register(program, ctx) {
 }
 ```
 
+`--base-url`, `--context` మరియు `--api-key` `omniroute` యొక్క ఎంపికలు. వాటిని మీ ఆదేశంలో మళ్లీ ప్రకటించవద్దు: పైన పేర్కొన్న విధంగా `cmd.optsWithGlobals()` నుండి వాటిని చదవండి.
+
 ## ప్లగిన్ కాంటెక్స్ట్ API
 
 `register(program, ctx)`కు పంపబడే `ctx` ఆబ్జెక్ట్:
 
-| ప్రాపర్టీ                    | రకం              | వివరణ                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------- |
+| ప్రాపర్టీ                        | రకం              | వివరణ                                               |
+| ---------------------------- | ---------------- | -------------------------------------------------- |
 | `ctx.apiFetch(path, opts)`   | `async function` | OmniRoute సర్వర్కు ప్రామాణీకరించిన fetch                   |
 | `ctx.emit(data, opts)`       | `function`       | `--output` ఫ్లాగ్ ప్రకారం table/json/jsonl/csvలో అవుట్పుట్ |
-| `ctx.t(key)`                 | `async function` | i18n అనువాద శోధన                                           |
-| `ctx.withSpinner(label, fn)` | `async function` | async fnను ora spinnerతో ర్యాప్ చేస్తుంది                  |
-| `ctx.baseUrl`                | `string`         | పరిష్కరించబడిన బేస్ URL                                    |
-| `ctx.apiKey`                 | `string \| null` | అందించబడి ఉంటే API కీ                                      |
+| `ctx.t(key)`                 | `async function` | i18n అనువాద శోధన                                     |
+| `ctx.withSpinner(label, fn)` | `async function` | async fnను ora spinnerతో ర్యాప్ చేస్తుంది                 |
+| `ctx.baseUrl`                | `string`         | పరిష్కరించబడిన బేస్ URL                                  |
+| `ctx.apiKey`                 | `string \| null` | అందించబడి ఉంటే API కీ                                  |
 
 ## ఆవిష్కరణ
 

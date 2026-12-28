@@ -318,9 +318,9 @@ Domain modules (each owns one or more tables): `apiKeys.ts`, `backup.ts`, `batch
 
 `migrations/` memegang 281 fail `.sql` versi (idempoten, transaksi) dan dilaksanakan oleh `migrationRunner.ts` semasa but.
 
-Jadual yang dibuat merentas migrasi (jumlah 123):
+Beberapa jadual yang dibuat oleh migrasi:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites` `key_value`, `files`, `hourly_usage_summary`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache` `request_detail_logs` `registered_keys`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills` `provider_nodes` `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history` `webhooks` `version_manager` tambah jadual maya FTS5 untuk carian memori).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files` `mcp_tool_audit`, `hourly_usage_summary`, `key_value`, `memories`, `model_combo_mappings`, `provider_key_limits`, `provider_nodes` `webhooks` `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys` `routing_decisions` `request_detail_logs`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`(tambah jadual `provider_connections` FTS5 untuk carian memori).
 
 ### 3.3 `src/domain/` — Lapisan domain
 
@@ -532,28 +532,28 @@ Dua perduaan didedahkan dalam `package.json` → `bin`:
 
 ## 7. `tests/`
 
-| Direktori                                            | Jenis                                                                                                   |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Ujian unit melalui pelaksana ujian natif Node (1821 fail, serta subdirektori `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Ujian rentas modul + keadaan DB                                                                         |
-| `tests/e2e/`                                         | Ujian UI Playwright                                                                                     |
-| `tests/e2e/protocol-clients.test.ts`                 | E2E protokol MCP/A2A                                                                                    |
-| `tests/translator/`                                  | Ujian khusus penterjemah                                                                                |
-| `tests/security/`                                    | Regresi keselamatan                                                                                     |
-| `tests/load/`                                        | Ujian beban / tekanan                                                                                   |
-| `tests/golden-set/`                                  | Output rujukan untuk regresi penterjemah                                                                |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Sokongan                                                                                                |
+| Direktori                                            | taip                                                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Ujian unit melalui pelari ujian asli Node (1821 fail, serta subdir `api/`, `auth/`, `authz/` ) |
+| `tests/integration/`                                 | Ujian keadaan DB + modul silang                                                                |
+| `tests/e2e/`                                         | ujian Playwright UI                                                                            |
+| `tests/e2e/protocol-clients.test.ts`                 | protokol MCP/A2A e2e                                                                           |
+| `tests/translator/`                                  | Ujian khusus penterjemah                                                                       |
+| `tests/security/`                                    | Regresi keselamatan                                                                            |
+| `tests/load/`                                        | Ujian beban / tekanan                                                                          |
+| `tests/golden-set/`                                  | Output rujukan untuk regresi penterjemah                                                       |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Sokongan                                                                                       |
 
-Perintah lazim:
+Perintah biasa:
 
-| Perintah                                                 | Perkara yang dijalankan                                                     |
-| -------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Semua `tests/unit/*.test.ts` melalui pelaksana ujian Node (keserentakan 10) |
-| `npm run test:vitest`                                    | Suit Vitest (MCP, autoCombo, cache)                                         |
-| `npm run test:e2e`                                       | Suit UI Playwright                                                          |
-| `npm run test:protocols:e2e`                             | E2E protokol MCP + A2A                                                      |
-| `npm run test:coverage`                                  | Ambang liputan (≥60% baris/pernyataan/fungsi/cabang)                        |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Pelaksanaan satu fail                                                       |
+| Perintah                                                                                                                                      | Apa yang dijalankan                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Semua `tests/unit/*.test.ts` melalui pelari ujian Nod (concurrency 10) |
+| `npm run test:vitest`                                                                                                                         | suite Vitest (MCP, autoCombo, cache)                                   |
+| `npm run test:e2e`                                                                                                                            | Playwright UI suite                                                    |
+| `npm run test:protocols:e2e`                                                                                                                  | protokol MCP + A2A e2e                                                 |
+| `npm run test:coverage`                                                                                                                       | Pintu liputan (≥ 60% lines/statements/functions/branches)              |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Fail tunggal dijalankan                                                |
 
 ---
 

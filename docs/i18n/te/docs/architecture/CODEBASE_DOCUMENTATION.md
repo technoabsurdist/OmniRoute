@@ -245,7 +245,7 @@ Route → CORS preflight → Zod body validation → optional auth
       → API key policy enforcement → handler delegation (open-sse)
 ```
 
-`v1beta/` అనేది జెమిని-శైలి కంపాట్ ఉపరితలం (ఒక సన్నని రేపర్, అదే `open-sse/handlers/` పైప్లైన్గా అనువదిస్తుంది).
+`v1beta/` అనేది జెమిని-శైలి కంపాట్ ఉపరితలం (ఒక సన్నని రేపర్, అదే `open-sse/handlers/` పైప్లైన్లోకి అనువదిస్తుంది).
 
 ### 3.2 `src/lib/` — కోర్ లైబ్రరీలు
 
@@ -318,9 +318,9 @@ Route → CORS preflight → Zod body validation → optional auth
 
 `migrations/` 281 వెర్షన్డ్ `.sql` ఫైల్లను కలిగి ఉంది (ఐడెమ్పోటెంట్, లావాదేవీలు) మరియు బూట్లో `migrationRunner.ts` ద్వారా అమలు చేయబడుతుంది.
 
-వలసల అంతటా సృష్టించబడిన పట్టికలు (మొత్తం 123):
+వలసలు సృష్టించే కొన్ని పట్టికలు:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs` `mcp_tool_audit` `eval_suites` `files`, `hourly_usage_summary`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs` `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history` `key_value` `version_manager`(ప్లస్ `request_detail_logs` `webhooks` FTS5 కోసం `routing_decisions`
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `memories`, `provider_connections`, `provider_key_limits`, `provider_nodes` `model_combo_mappings` `proxy_assignments`, `proxy_logs`, `proxy_registry` `routing_decisions` `quota_snapshots` `reasoning_cache` `registered_keys` `request_detail_logs`, `session_account_affinity`, `skill_executions`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager` FTS5 `semantic_cache` `mcp_tool_audit` `webhooks` `skills`
 
 ### 3.3 `src/domain/` — డొమైన్ లేయర్
 
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| డైరెక్టరీ                                                | రకం                                                                                       |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Node స్థానిక టెస్ట్ రన్నర్ ద్వారా యూనిట్ పరీక్షలు (1821 ఫైళ్లు, అదనంగా `api/`, `auth/`, `authz/` ఉపడైరెక్టరీలు) |
-| `tests/integration/`                                 | క్రాస్-మాడ్యూల్ + DB-స్టేట్ పరీక్షలు                                                                 |
-| `tests/e2e/`                                         | Playwright UI పరీక్షలు                                                                      |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A ప్రోటోకాల్ e2e                                                                         |
-| `tests/translator/`                                  | ట్రాన్స్లేటర్-నిర్దిష్ట పరీక్షలు                                                                      |
-| `tests/security/`                                    | భద్రతా రిగ్రెషన్లు                                                                              |
-| `tests/load/`                                        | లోడ్ / స్ట్రెస్ పరీక్షలు                                                                          |
-| `tests/golden-set/`                                  | ట్రాన్స్లేటర్ రిగ్రెషన్ల కోసం రిఫరెన్స్ అవుట్పుట్లు                                                        |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | మద్దతు                                                                                     |
+| డైరెక్టరీ                                                | టైప్ చేయండి                                                                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | నోడ్ స్థానిక టెస్ట్ రన్నర్ ద్వారా యూనిట్ పరీక్షలు (1821 ఫైల్లు, ప్లస్ `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | క్రాస్-మాడ్యూల్ + DB-స్టేట్ పరీక్షలు                                                           |
+| `tests/e2e/`                                         | Playwright UI పరీక్షలు                                                                |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A ప్రోటోకాల్ e2e                                                                   |
+| `tests/translator/`                                  | అనువాదకుని-నిర్దిష్ట పరీక్షలు                                                               |
+| `tests/security/`                                    | భద్రతా తిరోగమనాలు                                                                        |
+| `tests/load/`                                        | లోడ్ / ఒత్తిడి పరీక్షలు                                                                    |
+| `tests/golden-set/`                                  | అనువాదకుల రిగ్రెషన్ల కోసం సూచన అవుట్పుట్లు                                                  |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | మద్దతు                                                                               |
 
-సాధారణ కమాండ్లు:
+సాధారణ ఆదేశాలు:
 
-| కమాండ్                                                     | ఇది అమలు చేసేది                                                     |
-| -------------------------------------------------------- | --------------------------------------------------------------- |
-| `npm run test:unit`                                      | Node టెస్ట్ రన్నర్ ద్వారా అన్ని `tests/unit/*.test.ts` పరీక్షలు (కంకరెన్సీ 10) |
-| `npm run test:vitest`                                    | Vitest సూట్ (MCP, autoCombo, cache)                              |
-| `npm run test:e2e`                                       | Playwright UI సూట్                                               |
-| `npm run test:protocols:e2e`                             | MCP + A2A ప్రోటోకాల్ e2e                                             |
-| `npm run test:coverage`                                  | కవరేజ్ గేట్ (లైన్లు/స్టేట్మెంట్లు/ఫంక్షన్లు/బ్రాంచ్లు ≥60%)                     |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | ఒకే ఫైల్ను అమలు చేయడం                                               |
+| ఆదేశం                                                                                                                                          | అది ఏమి నడుస్తుంది                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | నోడ్ టెస్ట్ రన్నర్ ద్వారా అన్ని `tests/unit/*.test.ts` (కరెన్సీ 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest సూట్ (MCP, autoCombo, కాష్)                      |
+| `npm run test:e2e`                                                                                                                            | Playwright UI సూట్                                    |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A ప్రోటోకాల్ e2e                                  |
+| `npm run test:coverage`                                                                                                                       | కవరేజ్ గేట్ (≥ 60% lines/statements/functions/branches)  |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | సింగిల్ ఫైల్ రన్                                           |
 
 ---
 

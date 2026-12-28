@@ -84,7 +84,7 @@ OmniRoute有三種不同但相關的彈性機制。每個都有不同的範圍�
 
 - OAuth基礎：5s
 - API 金鑰基礎：3s
-- API-key 429：偏好上游`Retry-After`/reset headers/parseable重置文本
+- API-key 429：偏好上游`Retry-After` /reset headers/parseable重置文本
 - 退避： `baseCooldownMs * 2 ** failureIndex`
 
 **每個提供者的重試延遲。**提供者詳細資訊頁面有一個**重試延遲**選擇（自動，15 秒至 1 小時）。它保存`resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` （1–21600，到`PATCH /api/resilience`）。當速率限制錯誤不攜帶上游重試提示時，該值將替換提供者的縮放後退並將`backoffLevel`重設為 0 (`open-sse/services/rotationConfig.ts::overrideFor`)。速率限制錯誤的優先級，最高優先級：上游重試提示，然後是每個連接`providerSpecificData.rotationOverrides.rateLimitResetSeconds`，然後是每個提供者重試延遲，然後是 env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`，然後是縮放後的退避。自動刪除該欄位。它只影響速率限制原因，從不影響終端狀態。
@@ -111,7 +111,7 @@ Kiro的具有非空簽章的二進位`reasoningContentEvent`幀透過致動器�
 
 **終端狀態（NOT冷卻時間）：**
 
-- `banned` —由禁止關鍵字/帳號禁止偵測設定（請參閱[BAN_DETECTION](../security/BAN_DETECTION.md) ）。上游每個請求拒絕（`request_rejected`，例如Anthropic OAuth 403「不允許請求」）從不設定它：它們按連接和模型進行計數，並以`REQUEST_REJECTED_MAX_COOLDOWN_MS` （1 小時）為上限的不斷增長的冷卻時間使該模型停止旋轉，或者在沒有已知模型時冷卻連接— `open-sse/services/requestRejectedStreak.ts`
+- `banned` —透過禁止關鍵字/帳戶禁止偵測設定（請參閱[BAN_DETECTION](../security/BAN_DETECTION.md) ）。上游每個請求拒絕（`request_rejected`，例如Anthropic OAuth 403「不允許請求」）從不設定它：它們按連接和模型進行計數，並以`REQUEST_REJECTED_MAX_COOLDOWN_MS` （1 小時）為上限的不斷增長的冷卻時間使該模型停止旋轉，或者在沒有已知模型時冷卻連接— `open-sse/services/requestRejectedStreak.ts`
 - `expired` （在有界重試— `EXPIRED_RETRY_MAX = 3`和指數退避—後轉換到終端，因此瞬態OAuth錯誤可以在帳戶永久停用之前自我修復）
 - `credits_exhausted`
 
@@ -188,7 +188,7 @@ Kiro的具有非空簽章的二進位`reasoningContentEvent`幀透過致動器�
 7. `last-resort`模式：當同一提供者的另一個範圍內帳戶在兩個視窗中至少有`poolHeadroomPercent` (10) 時跳過。到期信用觸發器繞過了這個。
 8. `dry-run`記錄了一行並且沒有贖回任何東西； `last-resort`和`eager`兌換。
 
-遺失配額資料永遠無法解鎖兌換：未知的重置時間或每週使用量跳過。
+Missing quota data never unlocks a redemption: an unknown reset time or weekly usage skips.
 
 **Claude會話重置：**關閉該功能或關閉`claudeSessionReset`後，每個帳戶的`autoLimitReset`切換將完全按照以前的方式進行決定。啟用兩者後，此功能將取代每個帳戶的切換：範圍內的帳戶僅在策略允許時才可以提出索賠，並且在`dry-run`模式下不會提出索賠。
 
@@ -206,7 +206,7 @@ Kiro的具有非空簽章的二進位`reasoningContentEvent`幀透過致動器�
 
 - TTL解析度： `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - 引腳selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- 新固定： `fill-first`、 `priority`和`cost-optimized`將新會話按優先順序固定到第一個符合條件的帳戶（在並發上限時跳過帳戶），因此較低優先順序保持僅故障轉移。其他帳戶策略將其固定到最近最少使用的帳戶（`startsNewSessionsOnLru()`）。
+- 新固定： `fill-first`、 `priority`和`cost-optimized`將新會話按優先順序固定到第一個符合條件的帳戶（在並發上限時跳過帳戶），因此較低優先順序保持僅故障轉移。 `expiry-first`和`expiryFirstOrder: "deadline"`將其固定到首先重置配額的帳戶。其他帳戶策略以及`expiry-first`的預設`rate`順序將其固定到最近最少使用的帳戶 (`startsNewSessionsOnLru()`)。
 - 標頭提取（通用，任何提供者）： `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - 持久化引腳表： `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - 設定： `sessionAffinityTtlMs` （全域TTL以毫秒為單位， `0`停用） — `src/lib/db/settings.ts`。透過遷移`124_generic_session_affinity_ttl.sql`從 Codex-only `codexSessionAffinityTtlMs`重命名，它將繼承任何先前配置的Codex TTL作為新的預設值。

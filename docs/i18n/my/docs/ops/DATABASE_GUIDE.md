@@ -4,16 +4,16 @@
 
 ---
 
-> **TL;DR**: OmniRoute သည် ၎င်း၏ အဓိကဒေတာသိုလှောင်မှုအဖြစ် **WAL journaling ပါဝင်သော SQLite** ကို အသုံးပြုပြီး အရေးကြီးသော field များကို သိမ်းဆည်းထားစဉ် **AES-256-GCM** ဖြင့် encryption ပြုလုပ်ထားသည်။ ဤလမ်းညွှန်တွင် schema၊ migration များ၊ backup/recovery နှင့် လုပ်ငန်းလည်ပတ်မှုဆိုင်ရာ runbook များကို ဖော်ပြထားသည်။
+> **TL;DR** : OmniRoute အသုံးပြုသည်။**SQLite နှင့် WAL ဂျာနယ်** ၎င်း၏အဓိကစတိုးဆိုင်အဖြစ်, နှင့်အတူ**AES-256-GCM** ထိလွယ်ရှလွယ် အကွက်များအတွက် ကျန်ရှိ ကုဒ်ဝှက်ခြင်း။ ဤလမ်းညွှန်တွင် schema၊ ရွှေ့ပြောင်းမှုများ၊ backup/recovery နှင့် လုပ်ငန်းလည်ပတ်မှုဆိုင်ရာ စာအုပ်များ ပါဝင်သည်။
 
-**ရင်းမြစ်များ:**
+**အရင်းအမြစ်များ**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (အခြေခံ table 17 ခု)
-- `src/lib/db/migrationRunner.ts` — version အလိုက် migration များ
-- `src/lib/db/migrations/` — version အလိုက် SQL file 167 ခု
-- `src/lib/db/encryption.ts` — encryption အကူ function များ
-- `src/lib/db/backup.ts` — backup export/import
-- `src/lib/db/healthCheck.ts` — စနစ်အခြေအနေ စစ်ဆေးရှာဖွေခြင်း
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (အခြေခံဇယားများ)
+- `src/lib/db/migrationRunner.ts` — ဗားရှင်းဖြင့် ပြောင်းရွှေ့မှုများ
+- `src/lib/db/migrations/` — ဗားရှင်းဖြင့် SQL ဖိုင်များ
+- `src/lib/db/encryption.ts` — ကုဒ်ဝှက်ခြင်းအကူအညီများ
+- `src/lib/db/backup.ts` — အရံ export/import
+- `src/lib/db/healthCheck.ts` — ကျန်းမာရေးရောဂါရှာဖွေရေး
 
 ---
 
@@ -21,14 +21,14 @@
 
 OmniRoute သည် အောက်ပါအကြောင်းရင်းများကြောင့် PostgreSQL/MySQL အစား SQLite ကို ရွေးချယ်ထားသည်-
 
-| အချက်                        | SQLite                                                       | PostgreSQL                                                             |
-| ---------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| **Deployment**               | တစ်ပါတည်းထည့်သွင်းထားသည် — သီးခြား server မလိုအပ်ပါ          | Server တည်ဆောက်သတ်မှတ်ရန် လိုအပ်သည်                                    |
-| **Encryption**               | Application အလွှာ (AES-256-GCM)                              | ထည့်သွင်းပါရှိသော TDE                                                  |
-| **စွမ်းဆောင်ရည်**            | အသေးစား/အလတ်စား workload များအတွက် ပိုမြန်သည်                | အလွန်များပြားသော တစ်ပြိုင်နက် write လုပ်ဆောင်မှုများအတွက် ပိုကောင်းသည် |
-| **တစ်ပြိုင်နက်လုပ်ဆောင်မှု** | WAL mode က တစ်ပြိုင်နက် read လုပ်ဆောင်မှုများကို ခွင့်ပြုသည် | MVCC အပြည့်အစုံ                                                        |
-| **Backup**                   | File တစ်ခုတည်းကို ကူးယူနိုင်သည်                              | `pg_dump` သို့မဟုတ် filesystem snapshot                                |
-| **အသုံးပြုမှုအခြေအနေ**       | အသုံးပြုသူတစ်ဦးချင်းစီ၏ install၊ embedded                    | Multi-tenant SaaS                                                      |
+| အချက်               | SQLite                                      | PostgreSQL                                           |
+| ------------------ | ------------------------------------------- | ---------------------------------------------------- |
+| **Deployment**     | တစ်ပါတည်းထည့်သွင်းထားသည် — သီးခြား server မလိုအပ်ပါ    | Server တည်ဆောက်သတ်မှတ်ရန် လိုအပ်သည်                            |
+| **Encryption**     | Application အလွှာ (AES-256-GCM)               | ထည့်သွင်းပါရှိသော TDE                                      |
+| **စွမ်းဆောင်ရည်**      | အသေးစား/အလတ်စား workload များအတွက် ပိုမြန်သည်      | အလွန်များပြားသော တစ်ပြိုင်နက် write လုပ်ဆောင်မှုများအတွက် ပိုကောင်းသည် |
+| **တစ်ပြိုင်နက်လုပ်ဆောင်မှု** | WAL mode က တစ်ပြိုင်နက် read လုပ်ဆောင်မှုများကို ခွင့်ပြုသည် | MVCC အပြည့်အစုံ                                          |
+| **Backup**         | File တစ်ခုတည်းကို ကူးယူနိုင်သည်                        | `pg_dump` သို့မဟုတ် filesystem snapshot                   |
+| **အသုံးပြုမှုအခြေအနေ**  | အသုံးပြုသူတစ်ဦးချင်းစီ၏ install၊ embedded          | Multi-tenant SaaS                                    |
 
 **အသုံးပြုသူတစ်ဦး၊ instance တစ်ခုတည်း** ဖြင့် deployment လုပ်ခြင်းများ (OmniRoute ၏ အဓိကအသုံးပြုမှုအခြေအနေ) အတွက် SQLite သည် ပိုမိုရိုးရှင်းပြီး မြန်ဆန်သည်။
 
@@ -58,11 +58,11 @@ OmniRoute စတင်ချိန်တွင် သိမ်းဆည်းထ
 
 SQLite file ကို အောက်ပါနေရာတွင် သိမ်းဆည်းထားသည်-
 
-| OS      | လမ်းကြောင်း                                                              |
-| ------- | ------------------------------------------------------------------------ |
-| Linux   | `~/.omniroute/storage.sqlite`                                            |
-| macOS   | `~/.omniroute/storage.sqlite`                                            |
-| Windows | `%USERPROFILE%\.omniroute\storage.sqlite`                                |
+| OS      | လမ်းကြောင်း                                                   |
+| ------- | ----------------------------------------------------------- |
+| Linux   | `~/.omniroute/storage.sqlite`                               |
+| macOS   | `~/.omniroute/storage.sqlite`                               |
+| Windows | `%USERPROFILE%\.omniroute\storage.sqlite`                   |
 | Docker  | `/app/data/storage.sqlite` (`DATA_DIR` မှတစ်ဆင့် ပြင်ဆင်သတ်မှတ်နိုင်သည်) |
 
 ဆက်စပ် file များ-
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Domain Module တည်ဆောက်ပုံ
+## Domain Module Architecture
 
-OmniRoute ၏ database တွင် `src/lib/db/` အတွင်း၌ **ထိပ်တန်းအဆင့် TypeScript module 110 ခု** ရှိသည်။ Domain module တစ်ခုစီသည်-
+OmniRoute၏ ဒေတာဘေ့စ်ကုဒ်သည် `src/lib/db/` ရှိ ထိပ်တန်းအဆင့် TypeScript module များတွင် နေထိုင်ပါသည်။ ဒိုမိန်း module တစ်ခုစီ-
 
-- သတ်မှတ်ထားသော table တစ်ခု သို့မဟုတ် တစ်ခုထက်ပို၍ ပိုင်ဆိုင်သည်
-- Type ပါဝင်သော CRUD function များကို export လုပ်သည်
-- အခြား module ၏ table များကို မည်သည့်အခါမျှ တိုက်ရိုက်မကိုင်တွယ်ပါ
-- DB ကို အသုံးပြုရန် `core.ts` မှ `getDbInstance()` ကို အသုံးပြုသည်
+- တစ်ခု သို့မဟုတ် တစ်ခုထက်ပိုသော သီးခြားဇယားများကို ပိုင်ဆိုင်သည်။
+- CRUD လုပ်ဆောင်ချက်များကို ရိုက်ထည့်သည်။
+- အခြား module များ၏ဇယားများကိုဘယ်တော့မှမထိပါ။
+- DB ဝင်ရောက်ရန် `core.ts` မှ `getDbInstance()` အသုံးပြုသည်။
 
-### ထိပ်တန်းအဆင့် DB Module 110 ခု
+### ထိပ်တန်းအဆင့် DB မော်ဂျူးများ
 
-OmniRoute တွင် `src/lib/db/` အတွင်း၌ **ထိပ်တန်းအဆင့် TypeScript file 110 ခု** ရှိသည်။ အောက်တွင် အဓိက module အချို့ကို နမူနာအဖြစ် ဖော်ပြထားသည်။ စာရင်းအပြည့်အစုံအတွက် directory စာရင်းကို ကြည့်ပါ-
+အောက်တွင် core module များ၏နမူနာတစ်ခုဖြစ်သည်။ စာရင်းအပြည့်အစုံအတွက် `src/lib/db/` လမ်းညွှန်ကို ကြည့်ပါ။
 
-| Module                  | Table များ                                                     | တာဝန်                                                                                                |
-| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | OAuth/API key provider မှတ်ပုံတင်ခြင်းနှင့် အထောက်အထားများ                                           |
-| `models.ts`             | `key_value` (model data)                                       | Model သတ်မှတ်ချက်များ၊ စွမ်းဆောင်ရည်များနှင့် ဈေးနှုန်းသတ်မှတ်ခြင်း                                  |
-| `combos.ts`             | `combos`                                                       | Combo routing config များနှင့် အစီအစဉ်သတ်မှတ်ခြင်း                                                   |
-| `apiKeys.ts`            | `api_keys`                                                     | API key သက်တမ်းစက်ဝန်း၊ scope များနှင့် quota ခြေရာခံခြင်း                                           |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | System configuration နှင့် မျှဝေထားသော KV store                                                      |
-| `backup.ts`             | —                                                              | Backup export/import လုပ်ဆောင်ချက်များ                                                               |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxy config များနှင့် routing rule များ                                                             |
-| `prompts.ts`            | `prompt_templates`                                             | ပြန်လည်အသုံးပြုနိုင်သော prompt template များနှင့် version ထိန်းချုပ်ခြင်း                            |
-| `webhooks.ts`           | `webhooks`                                                     | Event-driven webhook subscription များနှင့် log များ                                                 |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Request တစ်ခုချင်းစီအလိုက် audit logging ပြုလုပ်ခြင်း (ရွေးချယ်နိုင်ပြီး ပမာဏများနိုင်သည်)           |
-| `domainState.ts`        | `domain_*` (table 5 ခု)                                        | Domain budget များ၊ circuit breaker များ၊ lockout များ၊ fallback chain များနှင့် ကုန်ကျစရိတ်မှတ်တမ်း |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A အတွက် ခွင့်ပြုစာရင်းသွင်းထားသော API key များ                                                 |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | ယခင် quota အသုံးပြုမှုမှတ်တမ်း                                                                       |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Model များကို မူလ combo များနှင့် mapping လုပ်ခြင်း                                                  |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI အတွက် သီးသန့် သိမ်းဆည်းထားသော အခြေအနေ                                                            |
-| `encryption.ts`         | —                                                              | Field များကို encrypt/decrypt လုပ်ရန် helper များ                                                    |
-| `readCache.ts`          | —                                                              | Read operation များသော လုပ်ဆောင်ချက်များအတွက် in-memory cache                                        |
-| `secrets.ts`            | `key_value` (encrypted entries)                                | Encrypt လုပ်ထားသော secret များကို သိမ်းဆည်းခြင်း                                                     |
-| `stateReset.ts`         | —                                                              | စမ်းသပ်မှုအတွက် DB state ကို ရှင်းလင်းခြင်း/reset လုပ်ခြင်း                                          |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Agent handoff အတွက် session context                                                                  |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | အသုံးပြုမှု ခြေရာခံခြင်း                                                                             |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Compression config                                                                                   |
+| မော်ဂျူး                  | စားပွဲများ                                                       | တာဝန်ရှိတယ်။                                                                   |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API သော့ပေးသူ မှတ်ပုံတင်ခြင်းနှင့် အထောက်အထားများ                                |
+| `models.ts`             | `key_value` (မော်ဒယ်ဒေတာ)                                        | မော်ဒယ်၏ အဓိပ္ပါယ်ဖွင့်ဆိုချက်များ၊ စွမ်းဆောင်ရည်၊ ဈေးနှုန်း                                 |
+| `combos.ts`             | `combos`                                                       | ပေါင်းစပ်လမ်းကြောင်းသတ်မှတ်ခြင်းနှင့် မှာယူခြင်း                                         |
+| `apiKeys.ts`            | `api_keys`                                                     | API သော့ဘဝသံသရာ၊ နယ်ပယ်များ၊ ခွဲတမ်းခြေရာခံခြင်း။                                   |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | စနစ်ဖွဲ့စည်းပုံနှင့် မျှဝေထားသော KV စတိုး                                               |
+| `backup.ts`             | —                                                              | export/import လုပ်ဆောင်ချက်များကို အရန်သိမ်းပါ။                                     |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxy configs နှင့် routing စည်းမျဉ်းများ                                       |
+| `prompts.ts`            | `prompt_templates`                                             | ပြန်သုံးနိုင်သော အချက်ပြပုံစံများ၊ ဗားရှင်းပြုလုပ်ခြင်း။                                   |
+| `webhooks.ts`           | `webhooks`                                                     | Event-driven webhook စာရင်းသွင်းမှုများနှင့် မှတ်တမ်းများ                             |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | တောင်းဆိုချက်တိုင်းတွင် စာရင်းစစ်မှတ်တမ်းသွင်းခြင်း (ချန်လှပ်ထားနိုင်သည်၊ အသံအတိုးအကျယ်)               |
+| `domainState.ts`        | `domain_*`                                                     | ဒိုမိန်းဘတ်ဂျက်များ၊ ဆားကစ်ဖြတ်ပိုင်းများ၊ လော့ခ်ချမှုများ၊ နောက်ပြန်ဆွဲကြိုးများ၊ ကုန်ကျစရိတ်မှတ်တမ်း |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A အတွက် အဖြူရောင်စာရင်းဝင် API သော့များ                                     |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | သမိုင်းဝင်ခွဲတမ်းအသုံးပြုမှု                                                           |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | ပေါင်းစပ်ပုံသေများအတွက် မော်ဒယ်များကို မြေပုံဆွဲပါ။                                      |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI ၏ သီးခြားတည်မြဲသောအခြေအနေ                                                 |
+| `encryption.ts`         | —                                                              | encrypting/decrypting နယ်ပယ်များအတွက် အထောက်အကူများ                              |
+| `readCache.ts`          | —                                                              | ဖတ်ရှုမှုပြင်းထန်သော ops အတွက် မမ်မိုရီအတွင်းကက်ရှ်                                          |
+| `secrets.ts`            | `key_value` (ကုဒ်ဝှက်ထားသည့်အရာများ)                                 | ကုဒ်ဝှက်ထားသော လျှို့ဝှက်သိုလှောင်မှု                                                      |
+| `stateReset.ts`         | —                                                              | စမ်းသပ်ရန်အတွက်Wipe/reset DB ပြည်နယ်                                              |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | အေးဂျင့်လက်လွှဲမှုအတွက် ဆက်ရှင်အကြောင်းအရာ                                               |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | အသုံးပြုမှု ခြေရာခံခြင်း။                                                         |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Compression config                                                         |
 
 ### Module နယ်နိမိတ်များ
 
-အဓိက တည်ဆောက်ပုံဆိုင်ရာ စည်းမျဉ်းတစ်ခုမှာ- **module များသည် အခြား module များ၏ table များကို တိုက်ရိုက် အသုံးမပြုရပါ**။ အခြား module တစ်ခု၏ data နှင့် အလုပ်လုပ်ရန် ထို module မှ function ကို import လုပ်ပါ။
+ပင်မဗိသုကာစည်းမျဉ်းတစ်ခု-** မော်ဂျူးများသည် တစ်ခုနှင့်တစ်ခု၏ ဇယားများကို တိုက်ရိုက်ဝင်ရောက်ခွင့်မရှိပါ။** . အခြား module ၏ဒေတာနှင့်အလုပ်လုပ်ရန်၊ ထို module မှလုပ်ဆောင်ချက်ကိုတင်သွင်းပါ။
 
 ```ts
-// ❌ မှားသည်- အခြား module မှ SQL ကို တိုက်ရိုက်အသုံးပြုခြင်း
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ မှန်သည်- providers module ၏ function ကို အသုံးပြုခြင်း
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-ဤစည်းမျဉ်းကို code review ဖြင့် လိုက်နာစေသည်—static check မရှိသော်လည်း ချိုးဖောက်မှုများကို မှတ်သားသတိပေးမည်ဖြစ်သည်။
+ဤစည်းမျဉ်းကို ကုဒ်ပြန်လည်သုံးသပ်ခြင်း — တည်ငြိမ်စစ်ဆေးခြင်းမရှိသော်လည်း ချိုးဖောက်မှုများကို အလံပြထားသည်။
 
 ---
 
-## အခြေခံ Schema (ဇယား 17 ခု)
+## Base Schema
 
-`core.ts` သည် `SCHEMA_SQL` ထဲရှိ အခြေခံဇယား 17 ခုကို သတ်မှတ်ပေးသည်။ ၎င်းတို့ကို migration `001_initial_schema.sql` က ဖန်တီးပြီး ပင်မ schema ကို ဖွဲ့စည်းထားသည်။
+`core.ts` `SCHEMA_SQL` ရှိ အခြေခံဇယားများကို သတ်မှတ်ပြီး ရွှေ့ပြောင်းခြင်းမလုပ်ဆောင်မီ ဒေတာဘေ့စ်ကိုဖွင့်သည့်အခါ ၎င်းတို့ကို ဖန်တီးသည်။ ထို့ကြောင့် ရွှေ့ပြောင်းခြင်း `001_initial_schema.sql` ကို အသုံးပြုထားပြီးသားအဖြစ် မှတ်တမ်းတင်ထားသည်။
 
-### ပင်မဇယားများ (ကနဦး migration တွင် ဖန်တီးထားသည်)
+### အဓိကဇယားများ
 
-| ဇယား                       | ရည်ရွယ်ချက်                                      | အဓိက column များ                                                        |
-| -------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `provider_connections`     | Provider အထောက်အထားများ (ကုဒ်ဝှက်ထားသည်)         | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Provider node လမ်းကြောင်းဆိုင်ရာ အချက်အလက်       | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | ယေဘုယျ KV သိမ်းဆည်းရာ                            | `namespace`, `key`, `value`                                             |
-| `combos`                   | လမ်းကြောင်း combo သတ်မှတ်ချက်များ                | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Gateway အတွက် API key များ                       | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | ဒေတာဘေ့စ် metadata                               | `key`, `value`                                                          |
-| `usage_history`            | တောင်းဆိုမှု အသုံးပြုမှုမှတ်တမ်းများ             | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | တောင်းဆိုမှု payload များနှင့် တုံ့ပြန်ချက်များ  | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Proxy တောင်းဆိုမှု မှတ်တမ်းများ                  | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Model မှ provider သို့ chain များ                | `model`, `chain`                                                        |
-| `domain_budgets`           | Domain တစ်ခုချင်းအလိုက် သုံးစွဲငွေ ဘတ်ဂျက်များ   | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | ဘတ်ဂျက် ပြန်လည်သတ်မှတ်မှု မှတ်တမ်း               | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Domain တစ်ခုချင်းအလိုက် ကုန်ကျစရိတ် ခြေရာခံခြင်း | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Domain rate-limit အခြေအနေ                        | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Domain တစ်ခုချင်းအလိုက် circuit breaker အခြေအနေ  | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM တုံ့ပြန်ချက် cache                           | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | ယခင် quota snapshot များ                         | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| စားပွဲ                       | ရည်ရွယ်ချက်                            | သော့ကော်လံများ                                                             |
+| -------------------------- | ---------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | ပံ့ပိုးသူအထောက်အထားများ (ကုဒ်ဝှက်ထားသည်)      | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | ပံ့ပိုးသူ node လမ်းကြောင်းဆိုင်ရာ အချက်အလက်    | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | အထွေထွေ KV စတိုး                       | `namespace`, `key`, `value`                                             |
+| `combos`                   | Routing combo အဓိပ္ပါယ်များ           | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | တံခါးပေါက်အတွက်API သော့များ             | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | ဒေတာဘေ့စ် မက်တာဒေတာ                   | `key`, `value`                                                          |
+| `usage_history`            | အသုံးပြုမှုမှတ်တမ်းများကို တောင်းဆိုပါ။         | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | ပေးချေမှုများနှင့် တုံ့ပြန်မှုများကို တောင်းဆိုပါ။ | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | ပရောက်စီတောင်းဆိုမှုမှတ်တမ်းများ             | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | မော်ဒယ်မှ ပံ့ပိုးပေးသူ ကွင်းဆက်များ           | `model`, `chain`                                                        |
+| `domain_budgets`           | ဒိုမိန်းအလိုက် ဘတ်ဂျက်များကို သုံးစွဲသည်။          | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | ဘတ်ဂျက်ပြန်လည်သတ်မှတ်မှုမှတ်တမ်း               | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | ဒိုမိန်းအလိုက် ကုန်ကျစရိတ် ခြေရာခံခြင်း။        | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | ဒိုမိန်းနှုန်း-ကန့်သတ်အခြေအနေ                | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | ဒိုမိန်းအလိုက် circuit breaker အခြေအနေ    | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM တုံ့ပြန်မှု cache                    | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | သမိုင်းဝင် ခွဲတမ်းဓာတ်ပုံများ                | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API သော့ပုံစံများ                      | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### ထပ်ဆောင်းဇယားများ (နောက်ပိုင်း migration များမှ ထည့်သွင်းထားသည်)
+### အပိုဇယားများ (နောက်ပိုင်းတွင် ရွှေ့ပြောင်းမှုများဖြင့် ထည့်သည်)
 
-နောက်ဆက်တွဲ migration များက အောက်ပါဇယားများကို ထည့်သွင်းပေးသည်-
+နောက်ဆက်တွဲ ရွှေ့ပြောင်းမှုများတွင် အောက်ပါကဲ့သို့သော ဇယားများကို ပေါင်းထည့်သည်-
 
 - `cli_tool_state` (migration 011) — CLI tool အခြေအနေ
-- `mcp_*` ဇယားများ — MCP server စစ်ဆေးမှုမှတ်တမ်း
-- `a2a_*` ဇယားများ — A2A လုပ်ငန်းဆောင်တာ အခြေအနေ
-- `usage_*` ဇယားများ — အသုံးပြုမှု ခြေရာခံခြင်း
-- `plugin_*` ဇယားများ — plugin စနစ်
-- `skill_executions` — skill လုပ်ဆောင်မှုမှတ်တမ်း
-- `memory_*` ဇယားများ — memory စနစ်
-- `compression_*` ဇယားများ — compression စနစ်
+- `mcp_*` ဇယားများ — MCP ဆာဗာစာရင်းစစ်
+- `a2a_*` ဇယားများ — A2A အလုပ်အခြေအနေ
+- `usage_*` ဇယားများ — အသုံးပြုမှု ခြေရာခံခြင်း။
+- `plugin_*` tables — plugin စနစ်
+- `skill_executions` — ကျွမ်းကျင်မှု အကောင်အထည်ဖော်မှုမှတ်တမ်း
+- `memory_*` ဇယားများ — မှတ်ဉာဏ်စနစ်
+- `compression_*` ဇယားများ — ချုံ့စနစ်
 - `webhook_*` ဇယားများ — webhook ပေးပို့မှုမှတ်တမ်း
-- `acp_*` ဇယားများ — Agent Client Protocol
-- `oneproxy_*` ဇယားများ — 1proxy marketplace
-- `proxy_assignments` — proxy scope ချိတ်ဆက်မှုများ
-- `detailed_call_artifacts` — call log artifact metadata
-- `quota_alert_history` — quota သတိပေးချက် စစ်ဆေးမှုမှတ်တမ်း
-- `command_code_auth_sessions` — Command Code OAuth session များ
+- `acp_*` tables — Agent Client Protocol
+- `oneproxy_*` tables — 1proxy စျေးကွက်
+- `proxy_assignments` — ပရောက်စီနယ်ပယ် စည်းနှောင်မှု
+- `detailed_call_artifacts` — ခေါ်ဆိုမှုမှတ်တမ်း ရှေးဟောင်းပစ္စည်းများ မက်တာဒေတာ
+- `quota_alert_history` — ခွဲတမ်းသတိပေးချက်စာရင်းစစ်
+- `command_code_auth_sessions` — Command Code OAuth ဆက်ရှင်များ
 
-ဇယား ~30+ ခု၏ စာရင်းအပြည့်အစုံကို `src/lib/db/migrations/` တွင် တွေ့နိုင်သည်။
+ဇယားများ၏စာရင်းအပြည့်အစုံမှာ `src/lib/db/migrations/` တွင်ဖြစ်သည်။
 
 ---
 
@@ -190,10 +191,10 @@ OmniRoute သည် `src/lib/db/migrations/` အတွင်းရှိ **ဗ�
 
 ### Migration Naming
 
-| Format                                            | Example                              | Used for                                                                                                                                                                                                      |
-| ------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Format                                            | Example                              | Used for                                                                                                                                             |
+| ------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NNN_description.sql` (exactly 3 digits)          | `241_seen_models.sql`                | အဟောင်းစီးရီး `001`–`241` အတွက်။ Timestamp ပုံစံ စတင်အသုံးပြုချိန်တွင် ရပ်တန့်ထားသည် (`240` နှင့် `241` ကို ထိုအချိန်မတိုင်မီ မကြာမီက merge လုပ်ခဲ့သည်) — ထို့ကြောင့် အစဉ်လိုက်နံပါတ်အသစ်ဖြင့် ဖိုင်အသစ်မရပါ။ |
-| `YYYYMMDDHHMMSS_description.sql` (14 digits, UTC) | `20261113120000_add_usage_index.sql` | 2026-11-13 မှစ၍ ဖန်တီးသည့် migration အားလုံးအတွက်။                                                                                                                                                            |
+| `YYYYMMDDHHMMSS_description.sql` (14 digits, UTC) | `20261113120000_add_usage_index.sql` | 2026-11-13 မှစ၍ ဖန်တီးသည့် migration အားလုံးအတွက်။                                                                                                            |
 
 ပြောင်းလဲရသည့်အကြောင်းရင်းမှာ — အစဉ်လိုက်နံပါတ်များကို အသုံးပြုသောအခါ parallel PR များက နောက်နံပါတ်တူကို ရွေးမိကြပြီး merge မလုပ်မီ တစ်ခုမှအပ အားလုံးကို နံပါတ်ပြန်ပေးရသည်။ UTC timestamp သည် PR တစ်ခုစီအတွက် ကိုယ်ပိုင်ဗားရှင်းတစ်ခုကို ပေးသည်။
 
@@ -230,15 +231,15 @@ Pull request နှင့် merge-queue run များတွင် `npm run c
 
 `--base-latest-tag` သည် `HEAD` ၏ history ထဲတွင် ပါရှိသော နောက်ဆုံး release tag (`vX.Y.Z` ကို semver အစီအစဉ်ဖြင့် သတ်မှတ်သည်၊ nightlies ကဲ့သို့ suffix ပါသော tag များကို ထည့်သွင်းမတွက်ပါ) နှင့် နှိုင်းယှဉ်ပြီး `--base` နှင့် တူညီသော စည်းမျဉ်းများကို အသုံးပြုသည်။ Release-Green (`scripts/quality/validate-release-green.mjs`) သည် ဤနည်းလမ်းဖြင့် gate ကို run လုပ်သည်၊ အကြောင်းမှာ push နှင့် scheduled run များတွင် pull request base မရှိနိုင်သကဲ့သို့ merge တစ်ခုသည် CI run အသစ်မရှိဘဲလည်း ဝင်ရောက်နိုင်သောကြောင့် ဖြစ်သည်။ History ထဲတွင် release tag မရှိပါက gate သည် မအောင်မြင်ပါ။ `git fetch --tags` ကို run လုပ်ပါ (CI တွင် `actions/checkout` ကို `fetch-depth: 0` ဖြင့် အသုံးပြုပါက tag များကို ရရှိစေသည်)။
 
-| pull request တွင် ပြောင်းလဲမှု                                                                                                                    | ရလဒ်                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| base တွင်ရှိပြီးသား ဖိုင်ကို `RENAMED_MIGRATION_COMPATIBILITY` entry ဖြင့် အမည်ပြောင်းခြင်း                                                       | အကြောင်းအရာတူညီပါက **သတိပေးချက်** ပြမည်ဖြစ်ပြီး timestamp အသစ် မည်သို့ပင်ဖြစ်စေ commutation စစ်ဆေးမှုကို လုပ်ဆောင်မည်။ timestamp အသစ်ကြောင့် အဆုံးသတ် schema ပြောင်းလဲသွားပါက (အမည်ပြောင်းခြင်းကို ပြန်ဖျက်ပါ၊ သို့မဟုတ် commutation ဖြစ်စေမည့် အခြား timestamp အသစ်တစ်ခုကို ရွေးပါ) သို့မဟုတ် အဆင့်မြှင့်ထားသော database တွင် runner က အမည်ပြောင်းထားသည့်ဖိုင်ကို ထပ်မံအသုံးချမည်ဆိုပါက စစ်ဆေးမှု မအောင်မြင်ပါ။ အကြောင်းအရာပြောင်းလဲထားပါက **မအောင်မြင်ပါ**။ |
-| base တွင်ရှိပြီးသား ဖိုင်ကို timestamp မပြောင်းဘဲ အမည်ပြောင်းခြင်း (ဖော်ပြချက်သာ ပြောင်းလဲခြင်း)                                                  | entry ပါသည်ဖြစ်စေ၊ မပါသည်ဖြစ်စေ **မအောင်မြင်ပါ**။ entry ပါပါက runner က ၎င်းကို ထပ်မံအသုံးချမည်ဖြစ်ပြီး၊ entry မပါပါက version အရ ကျော်သွားမည်ဖြစ်သည်။ အခြား timestamp တစ်ခုနှင့် compatibility entry ကို အသုံးပြုပါ၊ သို့မဟုတ် အမည်ကို မပြောင်းပါနှင့်။                                                                                                                                                                                                        |
-| base တွင်ရှိပြီးသား ဖိုင်ကို ဖျက်ခြင်း သို့မဟုတ် entry မပါဘဲ အမည်ပြောင်းခြင်း                                                                     | ဖိုင်သည် release tag ထဲတွင် ရှိသည်ဖြစ်စေ၊ မရှိသည်ဖြစ်စေ **မအောင်မြင်ပါ**။ ၎င်းကို ပြန်လည်ရယူရန် `git checkout <base> -- src/lib/db/migrations/<file>` ကို အသုံးပြုပါ။ ၎င်း၏ schema ကို ပြန်ပြောင်းရန် `DROP ... IF EXISTS` ပါဝင်သည့် migration အသစ်တစ်ခုကို ထည့်ပါ။                                                                                                                                                                                           |
-| base တွင်ရှိပြီးသား ဖိုင်၏ အကြောင်းအရာ ကွဲပြားခြင်း                                                                                               | **သတိပေးချက်** (GitHub Actions တွင် `::warning` annotation) ပြမည်ဖြစ်ပြီး commutation စစ်ဆေးမှုကို လုပ်ဆောင်မည်။ ပြင်ဆင်မှုကြောင့် အဆုံးသတ် schema ပြောင်းလဲသွားပါက စစ်ဆေးမှု မအောင်မြင်ပါ၊ အကြောင်းမှာ အဆင့်မြှင့်ထားသော database များတွင် ပြင်ဆင်ထားသည့်ဖိုင်ကို ထပ်မံအသုံးချမည်မဟုတ်သောကြောင့် ဖြစ်သည်။ ပြောင်းလဲမှုကို migration အသစ်တစ်ခုတွင် ထည့်ပါ။ အန္တရာယ်မရှိသော ပြင်ဆင်မှု (မှတ်ချက်တစ်ခု၊ `IF NOT EXISTS`) သည် သတိပေးချက်သာ ပြမည်။                |
-| timestamp ပါသော ဖိုင်ကို base ၏ နောက်ဆုံး timestamp ထက် မအသစ်သော timestamp ဖြင့် ထည့်ခြင်း                                                        | အောက်တွင် ဖော်ပြထားသည့် commutation စစ်ဆေးမှုကို လုပ်ဆောင်မည်။                                                                                                                                                                                                                                                                                                                                                                                                |
-| အဟောင်းပုံစံ `NNN_` ဖိုင်ကို base ၏ နောက်ဆုံး အဟောင်းပုံစံဖိုင်ထက် နံပါတ်ငယ်သော နံပါတ်ဖြင့် ထည့်ခြင်း                                             | `KNOWN_GAPS` ကို pull request တစ်ခုတည်းတွင် ပြင်ဆင်ထားလျှင်ပင် **မအောင်မြင်ပါ**။ အဟောင်းစီးရီးကို မပြောင်းလဲတော့သဖြင့် migration ကို `npm run db:new-migration` ဖြင့် ဖန်တီးပါ။ base ၏ နောက်ဆုံးအဟောင်းပုံစံဖိုင်ထက် နံပါတ်ကြီးသော အဟောင်းပုံစံဖိုင်များကို (`release/v*` မှ `main` သို့ pull request) လက်ခံမည်။                                                                                                                                              |
-| အစဉ်မတကျဖြစ်နေသော၊ ပြင်ဆင်ထားသော သို့မဟုတ် အမည်ပြောင်းထားသော ဖိုင်တွင် `INSERT`, `UPDATE`, `DELETE` သို့မဟုတ် `REPLACE` statement များ ပါဝင်ခြင်း | **သတိပေးချက်**။ commutation စစ်ဆေးမှုသည် data ကို နှိုင်းယှဉ်ခြင်းမပြုသောကြောင့် အဆင့်မြှင့်ထားသော database နှင့် အသစ်စက်စက် database တို့တွင် ၎င်းကို အသုံးချသည့် အစဉ်အတိုင်းက ရလဒ်ကို ပြောင်းလဲစေခြင်း ရှိ၊ မရှိ စစ်ဆေးပါ။                                                                                                                                                                                                                                  |
+| pull request တွင် ပြောင်းလဲမှု                                                                                                   | ရလဒ်                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| base တွင်ရှိပြီးသား ဖိုင်ကို `RENAMED_MIGRATION_COMPATIBILITY` entry ဖြင့် အမည်ပြောင်းခြင်း                                               | အကြောင်းအရာတူညီပါက **သတိပေးချက်** ပြမည်ဖြစ်ပြီး timestamp အသစ် မည်သို့ပင်ဖြစ်စေ commutation စစ်ဆေးမှုကို လုပ်ဆောင်မည်။ timestamp အသစ်ကြောင့် အဆုံးသတ် schema ပြောင်းလဲသွားပါက (အမည်ပြောင်းခြင်းကို ပြန်ဖျက်ပါ၊ သို့မဟုတ် commutation ဖြစ်စေမည့် အခြား timestamp အသစ်တစ်ခုကို ရွေးပါ) သို့မဟုတ် အဆင့်မြှင့်ထားသော database တွင် runner က အမည်ပြောင်းထားသည့်ဖိုင်ကို ထပ်မံအသုံးချမည်ဆိုပါက စစ်ဆေးမှု မအောင်မြင်ပါ။ အကြောင်းအရာပြောင်းလဲထားပါက **မအောင်မြင်ပါ**။ |
+| base တွင်ရှိပြီးသား ဖိုင်ကို timestamp မပြောင်းဘဲ အမည်ပြောင်းခြင်း (ဖော်ပြချက်သာ ပြောင်းလဲခြင်း)                                               | entry ပါသည်ဖြစ်စေ၊ မပါသည်ဖြစ်စေ **မအောင်မြင်ပါ**။ entry ပါပါက runner က ၎င်းကို ထပ်မံအသုံးချမည်ဖြစ်ပြီး၊ entry မပါပါက version အရ ကျော်သွားမည်ဖြစ်သည်။ အခြား timestamp တစ်ခုနှင့် compatibility entry ကို အသုံးပြုပါ၊ သို့မဟုတ် အမည်ကို မပြောင်းပါနှင့်။                                                                                                                                                       |
+| base တွင်ရှိပြီးသား ဖိုင်ကို ဖျက်ခြင်း သို့မဟုတ် entry မပါဘဲ အမည်ပြောင်းခြင်း                                                                   | ဖိုင်သည် release tag ထဲတွင် ရှိသည်ဖြစ်စေ၊ မရှိသည်ဖြစ်စေ **မအောင်မြင်ပါ**။ ၎င်းကို ပြန်လည်ရယူရန် `git checkout <base> -- src/lib/db/migrations/<file>` ကို အသုံးပြုပါ။ ၎င်း၏ schema ကို ပြန်ပြောင်းရန် `DROP ... IF EXISTS` ပါဝင်သည့် migration အသစ်တစ်ခုကို ထည့်ပါ။                                                                                                                                            |
+| base တွင်ရှိပြီးသား ဖိုင်၏ အကြောင်းအရာ ကွဲပြားခြင်း                                                                                    | **သတိပေးချက်** (GitHub Actions တွင် `::warning` annotation) ပြမည်ဖြစ်ပြီး commutation စစ်ဆေးမှုကို လုပ်ဆောင်မည်။ ပြင်ဆင်မှုကြောင့် အဆုံးသတ် schema ပြောင်းလဲသွားပါက စစ်ဆေးမှု မအောင်မြင်ပါ၊ အကြောင်းမှာ အဆင့်မြှင့်ထားသော database များတွင် ပြင်ဆင်ထားသည့်ဖိုင်ကို ထပ်မံအသုံးချမည်မဟုတ်သောကြောင့် ဖြစ်သည်။ ပြောင်းလဲမှုကို migration အသစ်တစ်ခုတွင် ထည့်ပါ။ အန္တရာယ်မရှိသော ပြင်ဆင်မှု (မှတ်ချက်တစ်ခု၊ `IF NOT EXISTS`) သည် သတိပေးချက်သာ ပြမည်။                |
+| timestamp ပါသော ဖိုင်ကို base ၏ နောက်ဆုံး timestamp ထက် မအသစ်သော timestamp ဖြင့် ထည့်ခြင်း                                                | အောက်တွင် ဖော်ပြထားသည့် commutation စစ်ဆေးမှုကို လုပ်ဆောင်မည်။                                                                                                                                                                                                                                                                                                                   |
+| အဟောင်းပုံစံ `NNN_` ဖိုင်ကို base ၏ နောက်ဆုံး အဟောင်းပုံစံဖိုင်ထက် နံပါတ်ငယ်သော နံပါတ်ဖြင့် ထည့်ခြင်း                                                    | `KNOWN_GAPS` ကို pull request တစ်ခုတည်းတွင် ပြင်ဆင်ထားလျှင်ပင် **မအောင်မြင်ပါ**။ အဟောင်းစီးရီးကို မပြောင်းလဲတော့သဖြင့် migration ကို `npm run db:new-migration` ဖြင့် ဖန်တီးပါ။ base ၏ နောက်ဆုံးအဟောင်းပုံစံဖိုင်ထက် နံပါတ်ကြီးသော အဟောင်းပုံစံဖိုင်များကို (`release/v*` မှ `main` သို့ pull request) လက်ခံမည်။                                                                                                              |
+| အစဉ်မတကျဖြစ်နေသော၊ ပြင်ဆင်ထားသော သို့မဟုတ် အမည်ပြောင်းထားသော ဖိုင်တွင် `INSERT`, `UPDATE`, `DELETE` သို့မဟုတ် `REPLACE` statement များ ပါဝင်ခြင်း | **သတိပေးချက်**။ commutation စစ်ဆေးမှုသည် data ကို နှိုင်းယှဉ်ခြင်းမပြုသောကြောင့် အဆင့်မြှင့်ထားသော database နှင့် အသစ်စက်စက် database တို့တွင် ၎င်းကို အသုံးချသည့် အစဉ်အတိုင်းက ရလဒ်ကို ပြောင်းလဲစေခြင်း ရှိ၊ မရှိ စစ်ဆေးပါ။                                                                                                                                                                                              |
 
 commutation စစ်ဆေးမှုကို တစ်ကြိမ်လုပ်ဆောင်ခြင်းဖြင့် အစဉ်မတကျဖြစ်နေသော၊ ပြင်ဆင်ထားသော နှင့် အမည်ပြောင်းထားသော ဖိုင်များအားလုံးကို အတူတကွ စစ်ဆေးပေးသည်။
 
@@ -396,12 +397,12 @@ const providers = await getCachedProviders(); // မြန်ဆန်ပြီ�
 const fresh = await listProviders(); // နှေးကွေးပြီး DB ကို တိုက်ရိုက်အသုံးပြုသည်
 ```
 
-| Cache လုပ်ထားသော entity | Cache key      | TTL                 |
-| ----------------------- | -------------- | ------------------- |
-| `models`                | `models:v1`    | ရေးသားသည့်အချိန်အထိ |
-| `provider_connections`  | `providers:v1` | ရေးသားသည့်အချိန်အထိ |
-| `settings`              | `settings:v1`  | ရေးသားသည့်အချိန်အထိ |
-| `combos`                | `combos:v1`    | ရေးသားသည့်အချိန်အထိ |
+| Cache လုပ်ထားသော entity  | Cache key      | TTL            |
+| ---------------------- | -------------- | -------------- |
+| `models`               | `models:v1`    | ရေးသားသည့်အချိန်အထိ |
+| `provider_connections` | `providers:v1` | ရေးသားသည့်အချိန်အထိ |
+| `settings`             | `settings:v1`  | ရေးသားသည့်အချိန်အထိ |
+| `combos`               | `combos:v1`    | ရေးသားသည့်အချိန်အထိ |
 
 သက်ဆိုင်ရာ table သို့ ရေးသားမှုတိုင်းတွင် cache ကို invalid ဖြစ်စေသည်။
 
@@ -453,8 +454,8 @@ omniroute backup auto enable --cron "0 2 * * *" --retention 7
 
 အချိန်ဇယားကို စက္ကန့် 30 တိုင်း (ပုံသေ) အလုပ်လုပ်သည့် နောက်ခံ job တစ်ခုက server ဘက်တွင် လုပ်ဆောင်ပြီး cron expression ကို server ၏ ဒေသစံတော်ချိန်နှင့် တိုက်ဆိုင်စစ်ဆေးသည်။
 
-| Variable                                    | ပုံသေ   | ဖော်ပြချက်                                                                                                                                 |
-| ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Variable                                    | ပုံသေ     | ဖော်ပြချက်                                                                                              |
+| ------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------- |
 | `OMNIROUTE_BACKUP_SCHEDULE_JOB_INTERVAL_MS` | `30000` | Tick interval ကို ms ဖြင့် သတ်မှတ်သည် (အနည်းဆုံး `5000`)။ ကိုက်ညီသော cron မိနစ်အတွင်း ယုံကြည်စိတ်ချစွာ အလုပ်လုပ်နိုင်ရန် 60 s ထက် တိုရမည်။ |
 
 ### SQLite Hot Backup
@@ -553,14 +554,14 @@ POST /api/db/health   # ရောဂါရှာဖွေစစ်ဆေးရ�
 }
 ```
 
-| Field             | အဓိပ္ပာယ်                                                                                                                                                                          |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `isHealthy`       | `issues` သည် ဗလာဖြစ်သည့်အခါ `true` ဖြစ်သည်။ `driver` သည် ၎င်းအပေါ် မည်သည့်အခါမျှ သက်ရောက်မှုမရှိပါ။                                                                                |
-| `issues[].type`   | `integrity_check_failed`, `broken_reference`, `stale_snapshot`, `invalid_state` တို့အနက် တစ်ခုဖြစ်သည်။                                                                             |
-| `repairedCount`   | ယခုလုပ်ဆောင်မှုအတွင်း ပြုပြင်ခဲ့သော row အရေအတွက်ဖြစ်ပြီး၊ `autoRepair` သည် false ဖြစ်သည့်အခါ အမြဲတမ်း `0` ဖြစ်သည်။                                                                 |
-| `backupCreated`   | မပြုပြင်မီ backup ပြုလုပ်ခဲ့ခြင်း ရှိ၊ မရှိ။                                                                                                                                       |
-| `checkedAt`       | လုပ်ဆောင်မှုနှင့် ၎င်းက ရေးသားသော repair note တို့တွင် တူညီစွာ အသုံးပြုထားသော ISO timestamp။                                                                                       |
-| `driver.name`     | စစ်ဆေးထားသော database ကို ဝန်ဆောင်မှုပေးနေသည့် SQLite driver။                                                                                                                      |
+| Field             | အဓိပ္ပာယ်                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `isHealthy`       | `issues` သည် ဗလာဖြစ်သည့်အခါ `true` ဖြစ်သည်။ `driver` သည် ၎င်းအပေါ် မည်သည့်အခါမျှ သက်ရောက်မှုမရှိပါ။                                                                 |
+| `issues[].type`   | `integrity_check_failed`, `broken_reference`, `stale_snapshot`, `invalid_state` တို့အနက် တစ်ခုဖြစ်သည်။                                                   |
+| `repairedCount`   | ယခုလုပ်ဆောင်မှုအတွင်း ပြုပြင်ခဲ့သော row အရေအတွက်ဖြစ်ပြီး၊ `autoRepair` သည် false ဖြစ်သည့်အခါ အမြဲတမ်း `0` ဖြစ်သည်။                                                       |
+| `backupCreated`   | မပြုပြင်မီ backup ပြုလုပ်ခဲ့ခြင်း ရှိ၊ မရှိ။                                                                                                                  |
+| `checkedAt`       | လုပ်ဆောင်မှုနှင့် ၎င်းက ရေးသားသော repair note တို့တွင် တူညီစွာ အသုံးပြုထားသော ISO timestamp။                                                                         |
+| `driver.name`     | စစ်ဆေးထားသော database ကို ဝန်ဆောင်မှုပေးနေသည့် SQLite driver။                                                                                             |
 | `driver.degraded` | ရေးသားမှုများကို database file က တာရှည်ခံစွာ သိမ်းဆည်းမထားနိုင်သည့်အခါ `true` ဖြစ်သည် — `sql.js` WASM fallback (file တစ်ခုလုံး သိမ်းဆည်းမှု) သို့မဟုတ် in-memory database ဖြစ်သည်။ |
 
 အလားတူ payload ကို `omniroute_db_health_check` MCP tool ကလည်း ပြန်ပေးသည်။
@@ -576,18 +577,18 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ---
 
-## ဘေးအန္တရာယ်မှ ပြန်လည်ထူထောင်ခြင်း
+## ဘေးအန္တရာယ်ပြန်လည်ထူထောင်ရေး
 
-### အခြေအနေ 1: WAL ဖိုင် ပျောက်ဆုံးခြင်း
+### ဇာတ်လမ်း 1- WAL ဖိုင် ပျောက်ဆုံးသွားသည်
 
-`-wal` ဖိုင် ပျောက်ဆုံးနေသော်လည်း `-shm` နှင့် ပင်မ DB သည် မပျက်မစီး ရှိနေသည်-
+`-wal` ဖိုင်ပျောက်ဆုံးနေသော်လည်း `-shm` နှင့် main DB သည် နဂိုအတိုင်းဖြစ်သည်-
 
 ```bash
-# နောက်တစ်ကြိမ် ဖွင့်သည့်အခါ အလိုအလျောက် ပြန်လည်ရယူသည်
+# Recovers automatically on next open
 omniroute
 ```
 
-SQLite က အလိုအလျောက် ပြန်လည်ရယူ၍ မရပါက-
+SQLite အလိုအလျောက်ပြန်လည်ရယူ၍မရပါက၊
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -595,29 +596,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### အခြေအနေ 2: ပင်မ DB ဖိုင် ပျက်စီးခြင်း
+### ဇာတ်လမ်း 2- ပင်မ DB ဖိုင် ပျက်စီးနေသည်။
 
-အရန်သိမ်းဆည်းမှုမှ ပြန်လည်ရယူပါ-
+အရန်သိမ်းခြင်းမှ ပြန်လည်ရယူပါ-
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` သည် လည်ပတ်နေသော ဆာဗာမှ `.tar.gz` archive အပြည့်အစုံကိုသာ ဒေါင်းလုဒ်လုပ်သည်
-(`GET /api/db-backups/exportAll`၊ operator အထောက်အထား လိုအပ်သည်)။ မည်သည့်အရာကိုမျှ ပြန်လည်ရယူပေးခြင်း မရှိပါ။
+`omniroute sync pull [outPath]` လည်ပတ်နေသောဆာဗာမှ `.tar.gz` အပြည့်အစုံကိုသာဒေါင်းလုဒ်လုပ်သည် (`GET /api/db-backups/exportAll`၊ အော်ပရေတာအထောက်အထားလိုအပ်သည် ) ဘာကိုမှ ပြန်မပေးဘူး။
 
-### အခြေအနေ 3: Encryption Key ပျောက်ဆုံးခြင်း
+### ဇာတ်လမ်း 3- ကုဒ်ဝှက်ခြင်းသော့ ပျောက်ဆုံးသွားသည်။
 
-Key မရှိပါက **ပြန်လည်ရယူရန် မဖြစ်နိုင်ပါ**။ Encrypt လုပ်ထားသော field များကို ဖတ်၍မရပါ။ Provider အားလုံးကို credential အသစ်များဖြင့် ကိုယ်တိုင် ပြန်လည်ထည့်သွင်းပါ။
+**ပြန်လည်ထူထောင်ရေး မဖြစ်နိုင်ပါ။** သော့မပါဘဲ ကုဒ်ဝှက်ထားသော အကွက်များသည် ဖတ်၍မရပါ။ အထောက်အထားအသစ်များဖြင့် ပံ့ပိုးပေးသူအားလုံးကို ကိုယ်တိုင်ပြန်ထည့်ပါ။
 
-> **ကြိုတင်ကာကွယ်မှု**: Encryption key ကို သီးခြား အမြဲအရန်သိမ်းဆည်းထားပါ။ ဖြစ်နိုင်ပါက password manager သို့မဟုတ် KMS တွင် သိမ်းဆည်းပါ။
+> **လျော့ပါးစေခြင်း။** : စကားဝှက်မန်နေဂျာ သို့မဟုတ် KMS တွင် သီးခြားစီ ကုဒ်ဝှက်ခြင်းကီးကို အမြဲတမ်း အရန်ကူးပါ။
 
-### အခြေအနေ 4: Disk ပြည့်သွားခြင်း
+### ဇာတ်လမ်း 4- Disk အပြည့်
 
-SQLite သည် `SQLITE_FULL` error များကို ပြန်ပေးပါမည်။ Disk နေရာလွတ်ကို ရှင်းလင်းပြီးနောက် အောက်ပါအတိုင်း လုပ်ဆောင်ပါ-
+SQLite `SQLITE_FULL` အမှားများကို ပြန်ပေးလိမ့်မည်။ အခမဲ့ဒစ်ခ်နေရာလွတ်၊ ထို့နောက်-
 
 ```bash
-# နေရာလွတ် ရရှိစေရန် WAL ကို checkpoint လုပ်ပါ
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -719,9 +719,9 @@ Migration ကို transaction တစ်ခုအတွင်း လုပ်�
 
 ---
 
-## ဆက်လက်ကြည့်ရှုရန်
+## ဒါကိုလည်းကြည့်ပါ။
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — အသုံးပြုမှုဇယားများ
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — စနစ်အခြေအနေ စောင့်ကြည့်ခြင်း
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — ဖြန့်ချိမှုလုပ်ငန်းစဉ်
-- ရင်းမြစ်- `src/lib/db/` (ဖိုင် 80 ကျော်၊ LOC ~25K)
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — ကျန်းမာရေး စောင့်ကြည့်ခြင်း။
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — စီးဆင်းမှု
+- အရင်းအမြစ်: `src/lib/db/`

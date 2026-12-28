@@ -171,7 +171,7 @@ Zakresy (v3.8): `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `ci`,
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -229,7 +229,7 @@ Uwagi dotyczące zasięgu:
 
 Przed otwarciem PR użyj [Złotej Ścieżki Wkładu](docs/ops/CONTRIBUTION_GOLDEN_PATH.md), aby uruchomić skupioną pętlę dla tego, co zmieniłeś. Pełny zestaw jednostek (podzielony w CI, patrz [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ), Vitest, poziom pokrycia i mechanizm zapadkowy (patrz „Uwagi dotyczące zakresu” powyżej) oraz kompilacja produkcyjna są w gestii CI— uruchamianie ich lokalnie nie dodaje żadnego sygnału, którego kontrole PR już ci nie dadzą, a na mniejszych maszynach może nasycić hosta (#8084):
 
-- Uruchom pliki testowe obejmujące Twoją zmianę: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- Uruchom pliki testowe obejmujące Twoją zmianę: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - Uruchom `npm run lint`
 - Dołącz lub aktualizuj testy automatyczne w tym samym PR za każdym razem, gdy zmienia się kod produkcyjny
 - W plikach `node:test` umieść każdy `await` najwyższego poziomu (taki jak `await import(...)`) przed pierwszym `test()` / `describe()`: pod `--test-force-exit`, testy zarejestrowane po tym, jak nigdy nie będą mogły działać po cichu (#18045; wymuszane przez `npm run check:test-tla-order`)
@@ -241,7 +241,7 @@ Aktualny stan testu:** 122 pliki testów jednostkowych** pokrycie:
 - Dostawca tłumaczeń i konwersji formatów
 - Ograniczanie szybkości, wyłącznik automatyczny i odporność
 - Semantyczna pamięć podręczna, idempotencja, śledzenie postępu
-- Operacje i schemat bazy danych (21 modułów DB )
+- Operacje i schemat bazy danych
 - przepływy OAuth i uwierzytelnianie
 - Walidacja punktu końcowego API (Zod v4)
 - narzędzia serwerowe MCP i egzekwowanie zakresu
@@ -298,7 +298,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -316,7 +316,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -408,7 +408,7 @@ Napisz testy jednostkowe w `tests/unit/`, obejmujące co najmniej:
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. Otwórz PR i dodaj `Closes #<issue>` do jego opisu.

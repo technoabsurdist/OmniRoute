@@ -74,7 +74,7 @@ Alle fejllegemer er formet af `createErrorResponse()` → `{ error: { message, t
 
 ## Akse B — relæ routing backend (forsendelsesside)
 
-Kun relæproxystien `/api/v1/relay/chat/completions` vælger en afsendelsesbackend; `/api/v1/chat/completions` overfladen konsulterer aldrig `routingBackend.ts`.
+Relæproxystien `/api/v1/relay/chat/completions` vælger en afsendelsesbackend. `/v1/chat/completions` og `/v1/messages` læser den samme indstilling gennem `src/shared/services/bifrost/bifrostRouting.ts` og beholder nogle anmodninger på den oprindelige pipeline: se [Bifrost-endepunkter](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **Udvælgelse** (`resolveRelayRoutingBackend`): en enkelt global env-skift — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Hvis ikke, `auto` når Bifrost er konfigureret + aktiveret, ellers `ts`.
 - **Opførsel:**

@@ -230,13 +230,13 @@ De flesta "gratis tokens per månad" siffror i detta utrymme är summor av etike
 
 ## ToS uppmärksamhetsbord
 
-> **ToS flaggan är rådgivande, inte en routinggate.** Leverantörer märkta `tos` är fortfarande inkluderade i routing och combo/fallback som standard; flaggan dyker bara upp på `/dashboard/free-tiers` och `/api/free-tier/summary`. Frågeparametern `excludeTosAvoid` påverkar endast sammanfattningsvyn, inte global routing. Domen lever i `open-sse/config/freeTierCatalog.ts` (information, inte läst av routingmotorer).
+> **`avoid` håller också en leverantör borta från `auto` -rutter.** Som standard (`excludeTosAvoid`), hoppar automatisk routing över leverantörer märkta `avoid`, även med ett konto anslutet; att begära modellen direkt fungerar fortfarande. För att inkludera dem, aktivera "Inkludera leverantörer markerade ToS: undvika i auto" på Combos-sidan. De andra domarna är rådgivande och vänder sig endast till `/dashboard/free-tiers` och `/api/free-tier/summary`. Frågeparametern `excludeTosAvoid` för den slutpunkten filtrerar endast sammanfattningen, inte routing. Domen lever i `open-sse/config/freeTierCatalog.ts`.
 
-> En snabb läsning om varje leverantörs villkor för en självvärd, personlig proxy för en användare. `caution` = en klausul för personligt bruk eller proxy värd att kontrollera; `ambiguous` = oklart; `ok` = uttryckligen tillåtet. Informativ, inte juridisk rådgivning — du bestämmer.
+> En snabb läsning om varje leverantörs villkor för en självvärd, enanvändares personlig proxy. `caution` = en klausul för personligt bruk eller proxy värd att kontrollera; `ambiguous` = oklart; `ok` = uttryckligen tillåtet. Informativ, inte juridisk rådgivning — du bestämmer.
 
 ### ⚠️ Varning — klausuler för personligt bruk / proxy värda att kontrollera (16)
 
-> Deras fria åtkomst är verklig och OmniRoute kan ta sig till dem; klausulerna nedan är bara värda att veta. OAuth/keyless är inte kvantifierbara med token, så de finns inte i rubriknumret (inte för att de är oanvändbara).
+> Deras fria åtkomst är verklig och OmniRoute kan väga till dem; klausulerna nedan är bara värda att veta. OAuth/keyless är inte kvantifierbara med token, så de finns inte i rubriknumret (inte för att de är oanvändbara).
 
 | Leverantör       | Notera                                                                                                                                                                                        |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -246,7 +246,7 @@ De flesta "gratis tokens per månad" siffror i detta utrymme är summor av etike
 | `blackbox`       | ToS förbjuder uttryckligen att underlicensiera, återförsälja, göra tjänsten tillgänglig för tredje part och att bygga härledda tjänster — som är värd för egen värd...                        |
 | `coze`           | Coze ToS begränsar uttryckligen användningen till "personlig och icke-kommersiell användning" och förbjuder uthyrning, distribution, underlicensiering eller återförsäljning av tjänsten; en… |
 | `duckduckgo-web` | Duck.ai ToS (duckduckgo.com/duckai/privacy-terms) förbjuder uttryckligen "automatiserad fråga och utveckla eller erbjuda AI -tjänster" och kringgå ...                                        |
-| `featherless-ai` | Individuella planer uttryckligen begränsade till "interaktiv användning eller prototypning och experiment av köparen" — slutsats återförsäljning och proxy användning kräver...               |
+| `featherless-ai` | Individuella planer uttryckligen begränsade till "interaktiv användning eller prototypning och experiment av köparen" — slutsats återförsäljning och proxyanvändning kräver...                |
 | `fireworks`      | ToS förbjuder uttryckligen proxy/intermediary användning, API nyckelöverföringar och underlicensiering (avsnitt 2.1 och 2.2(i)(j)); personliga fullmaktsgivare är n...                        |
 | `friendliai`     | ToS Avsnitt 8(e) och 8(f) förbjuder uttryckligen användning av FriendliAI som proxy eller tillåtelse av tredje parts åtkomst på fristående basis, och förbjuder återförsäljning/...           |
 | `iflytek`        | Avsnitt 2.4(3) i iFlytek Spark LLM -tjänstavtalet förbjuder uttryckligen att "använda automatiserade eller programmatiska metoder för att extrahera data eller utdata...                      |
@@ -254,7 +254,7 @@ De flesta "gratis tokens per månad" siffror i detta utrymme är summor av etike
 | `modal`          | ToS Avsnitt 1.3 förbjuder uttryckligen "hyra, återförsälja eller på annat sätt tillåta tredje part direkt tillgång till eller användning av tjänsten" — bygger en egen värd...                |
 | `muse-spark-web` | Meta ToS förbjuder uttryckligen automatiserad åtkomst utan föregående tillstånd, reverse engineering utan skriftligt tillstånd och kringgående av teknologi...                                |
 | `nlpcloud`       | ToS förbjuder uttryckligen "att ställa in en proxy eller annan enhet som tillåter andra att komma åt Tjänsten genom den" och beviljar endast en icke-överförbar,...                           |
-| `t3-web`         | ToS begränsar uttryckligen konton till endast personligt bruk, förbjuder delning av autentiseringsuppgifter med tredje part och förbjuder automated/bot/scraping -åtkomst — som...            |
+| `t3-web`         | ToS begränsar uttryckligen konton till enbart personligt bruk, förbjuder delning av autentiseringsuppgifter med tredje part och förbjuder automated/bot/scraping -åtkomst — som...            |
 
 ### ✅ Generellt tillåtande — försiktighet / tvetydig / ok (resten)
 
@@ -327,7 +327,7 @@ De flesta "gratis tokens per månad" siffror i detta utrymme är summor av etike
 | `liquid`         | okänd        | Ingen värd API finns till proxy; kommersiell användning av öppen källkodsmodell är gratis för organisationer under $10 miljoner årliga intäkter. Ingen självhushållning... |
 | `yi`             | okänd        | ToS inte offentligt tillgänglig utan inloggning; inga proxy/resale klausuler kunde granskas. Egen värd personlig proxy använder st...                                      |
 | `comfyui`        | ok           | GPL-3.0 öppen källkodslicens tillåter uttryckligen personlig proxyanvändning med egen värd; Comfy Org ToS bekräftar kommersiell användning av...                           |
-| `scaleway`       | ok           | Scaleways allmänna tjänstevillkor är ett standardiserat kommersiellt molnavtal utan något uttryckligt förbud mot att...                                                    |
+| `scaleway`       | ok           | Scaleways allmänna tjänstevillkor är ett standardiserat kommersiellt molnavtal utan något uttryckligt förbud mot självhushåll...                                           |
 | `sdwebui`        | ok           | AGPL-3.0-licens: gratis för egen värd för personligt bruk utan begränsningar för användningsvolym; en personlig proxy som använder denna ...                               |
 | `searxng-search` | ok           | AGPL-3.0 öppen källkodslicens tillåter uttryckligen personlig proxyanvändning med egen värd utan begränsningar för användningstyp, återförsäljning...                      |
 

@@ -87,13 +87,13 @@ description: "प्रदात्यांची कनेक्शन्स �
 
 ## REST API शोध
 
-| एंडपॉइंट                     | पद्धत | वर्णन                                                            | प्रमाणीकरण |
-| :--------------------------- | :---- | :--------------------------------------------------------------- | :--------- |
-| `/api/agent-skills`          | GET   | कॅटलॉगची सूची (`?category=api\|cli\|config&area=<area>` पर्यायी) | नाही       |
-| `/api/agent-skills/{id}`     | GET   | एका कौशल्याचा मेटाडेटा मिळवा                                     | नाही       |
-| `/api/agent-skills/{id}/raw` | GET   | SKILL.md हे `text/markdown` म्हणून मिळवा                         | नाही       |
-| `/api/agent-skills/coverage` | GET   | व्याप्तीची आकडेवारी (किती SKILL.md फाइल्स अस्तित्वात आहेत)       | नाही       |
-| `/api/agent-skills/generate` | POST  | जनरेटर ट्रिगर करा (dryRun/prune/onlyIds)                         | व्यवस्थापन |
+| एंडपॉइंट                       | पद्धत | वर्णन                                                          | प्रमाणीकरण |
+| :--------------------------- | :--- | :------------------------------------------------------------ | :-------- |
+| `/api/agent-skills`          | GET  | कॅटलॉगची सूची (`?category=api\|cli\|config&area=<area>` पर्यायी) | नाही      |
+| `/api/agent-skills/{id}`     | GET  | एका कौशल्याचा मेटाडेटा मिळवा                                     | नाही      |
+| `/api/agent-skills/{id}/raw` | GET  | SKILL.md हे `text/markdown` म्हणून मिळवा                         | नाही      |
+| `/api/agent-skills/coverage` | GET  | व्याप्तीची आकडेवारी (किती SKILL.md फाइल्स अस्तित्वात आहेत)           | नाही      |
+| `/api/agent-skills/generate` | POST | जनरेटर ट्रिगर करा (dryRun/prune/onlyIds)                        | व्यवस्थापन  |
 
 उदाहरण — सर्व API कौशल्यांची सूची:
 
@@ -113,11 +113,11 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 
 `read:catalog` व्याप्तीअंतर्गत तीन MCP साधने नोंदणीकृत आहेत:
 
-| साधन                              | वर्णन                                                  |
-| :-------------------------------- | :----------------------------------------------------- |
+| साधन                              | वर्णन                                             |
+| :-------------------------------- | :----------------------------------------------- |
 | `omniroute_agent_skills_list`     | कौशल्यांची सूची (`category` / `area` फिल्टर्स पर्यायी) |
-| `omniroute_agent_skills_get`      | `id` द्वारे एका कौशल्याचा मेटाडेटा + SKILL.md मिळवा    |
-| `omniroute_agent_skills_coverage` | व्याप्तीची आकडेवारी (API/CLI उपलब्ध/एकूण)              |
+| `omniroute_agent_skills_get`      | `id` द्वारे एका कौशल्याचा मेटाडेटा + SKILL.md मिळवा   |
+| `omniroute_agent_skills_coverage` | व्याप्तीची आकडेवारी (API/CLI उपलब्ध/एकूण)             |
 
 व्याप्तीची जोडणी आणि प्रमाणीकरणासाठी [MCP-SERVER.md](./MCP-SERVER.md) पहा.
 
@@ -147,61 +147,61 @@ A2A कौशल्य `list-capabilities` संपूर्ण 45-कौशल
 
 ### API कौशल्य (23)
 
-| ID                     | क्षेत्रफळ          | एंट्री पॉइंट                      |
-| :--------------------- | :----------------- | :-------------------------------- |
-| `omni-auth`            | प्रमाणीकरण         | + सत्र व्यवस्थापन                 |
-| `omni-providers`       | प्रदाता            | प्रदाता कनेक्शन व्यवस्थापन        |
-| `omni-models`          | मॉडेल              | मॉडेल कॅटलॉग आणि क्षमता           |
-| `omni-combos-routing`  | कॉम्बो-राउटिंग     | कॉम्बो राउटिंग धोरणे              |
-| `omni-api-keys`        | api-की             | API की व्यवस्थापन                 |
-| `omni-usage-logs`      | वापर नोंदी         | वापर आणि खर्च नोंदी               |
-| `omni-budget`          | बजेट               | बजेट रक्षक                        |
-| `omni-settings`        | सेटिंग्ज           | जागतिक सेटिंग्ज                   |
-| `omni-proxies`         | प्रॉक्सी           | प्रॉक्सी पूल व्यवस्थापन           |
-| `omni-cache`           | कॅशे               | सिमेंटिक + प्रॉम्प्ट कॅशे         |
-| `omni-compression`     | संक्षेप            | संदर्भ कॉम्प्रेशन इंजिन           |
-| `omni-context-rtk`     | संदर्भ-rtk         | RTK कॉम्प्रेशन                    |
-| `omni-resilience`      | लवचिकता            | सर्किट ब्रेकर्स + cooldowns       |
-| `omni-cli-tools`       | cli-साधने          | CLI साधने REST प्रॉक्सी           |
-| `omni-tunnels`         | बोगदे              | बोगदा व्यवस्थापन                  |
-| `omni-sync-cloud`      | सिंक-क्लाउड        | मेघ समक्रमण                       |
-| `omni-db-backups`      | db-बॅकअप           | डेटाबेस बॅकअप                     |
-| `omni-webhooks`        | वेबहुक             | वेबहुक इव्हेंट डिस्पॅचर           |
-| `omni-mcp`             | mcp                | MCP सर्व्हर (110 साधने, 3 वाहतूक) |
-| `omni-agents-a2a`      | agents-a2a         | A2A एजंट प्रोटोकॉल                |
-| `omni-version-manager` | आवृत्ती व्यवस्थापक | आवृत्ती आणि अद्यतन व्यवस्थापन     |
-| `omni-inference`       | अनुमान             | थेट अनुमान / पूर्णता              |
+| ID                     | क्षेत्रफळ         | एंट्री पॉइंट                          |
+| :--------------------- | :------------- | :--------------------------------- |
+| `omni-auth`            | प्रमाणीकरण      | + सत्र व्यवस्थापन                     |
+| `omni-providers`       | प्रदाता         | प्रदाता कनेक्शन व्यवस्थापन              |
+| `omni-models`          | मॉडेल           | मॉडेल कॅटलॉग आणि क्षमता               |
+| `omni-combos-routing`  | कॉम्बो-राउटिंग   | कॉम्बो राउटिंग धोरणे                  |
+| `omni-api-keys`        | api-की         | API की व्यवस्थापन                    |
+| `omni-usage-logs`      | वापर नोंदी      | वापर आणि खर्च नोंदी                  |
+| `omni-budget`          | बजेट            | बजेट रक्षक                           |
+| `omni-settings`        | सेटिंग्ज          | जागतिक सेटिंग्ज                       |
+| `omni-proxies`         | प्रॉक्सी         | प्रॉक्सी पूल व्यवस्थापन                 |
+| `omni-cache`           | कॅशे             | सिमेंटिक + प्रॉम्प्ट कॅशे                 |
+| `omni-compression`     | संक्षेप           | संदर्भ कॉम्प्रेशन इंजिन                  |
+| `omni-context-rtk`     | संदर्भ-rtk       | RTK कॉम्प्रेशन                        |
+| `omni-resilience`      | लवचिकता        | सर्किट ब्रेकर्स + cooldowns            |
+| `omni-cli-tools`       | cli-साधने       | CLI साधने REST प्रॉक्सी               |
+| `omni-tunnels`         | बोगदे           | बोगदा व्यवस्थापन                     |
+| `omni-sync-cloud`      | सिंक-क्लाउड      | मेघ समक्रमण                          |
+| `omni-db-backups`      | db-बॅकअप        | डेटाबेस बॅकअप                         |
+| `omni-webhooks`        | वेबहुक           | वेबहुक इव्हेंट डिस्पॅचर                   |
+| `omni-mcp`             | mcp            | MCP सर्व्हर (stdio, SSE, HTTP प्रवाह) |
+| `omni-agents-a2a`      | agents-a2a     | A2A एजंट प्रोटोकॉल                   |
+| `omni-version-manager` | आवृत्ती व्यवस्थापक | आवृत्ती आणि अद्यतन व्यवस्थापन           |
+| `omni-inference`       | अनुमान          | थेट अनुमान / पूर्णता                   |
 
 ### CLI कौशल्य (21)
 
-| ID                    | क्षेत्रफळ          | CLI कमांड रूट           |
-| :-------------------- | :----------------- | :---------------------- |
-| `cli-serve`           | cli-सर्व्ह         | `omniroute serve`       |
+| ID                    | क्षेत्रफळ            | CLI कमांड रूट             |
+| :-------------------- | :---------------- | :---------------------- |
+| `cli-serve`           | cli-सर्व्ह          | `omniroute serve`       |
 | `cli-health`          | cli-आरोग्य         | `omniroute health`      |
-| `cli-providers`       | cli-प्रदाते        | `omniroute providers`   |
-| `cli-keys`            | cli-की             | `omniroute keys`        |
-| `cli-models`          | cli-मॉडेल्स        | `omniroute models`      |
+| `cli-providers`       | cli-प्रदाते         | `omniroute providers`   |
+| `cli-keys`            | cli-की            | `omniroute keys`        |
+| `cli-models`          | cli-मॉडेल्स         | `omniroute models`      |
 | `cli-chat`            | cli-चॅट            | `omniroute chat`        |
-| `cli-routing`         | क्लाइ-राउटिंग      | `omniroute combo`       |
-| `cli-resilience`      | cli-लवचिकता        | `omniroute resilience`  |
-| `cli-compression`     | cli-संक्षेप        | `omniroute compression` |
-| `cli-contexts`        | cli- संदर्भ        | `omniroute contexts`    |
+| `cli-routing`         | क्लाइ-राउटिंग       | `omniroute combo`       |
+| `cli-resilience`      | cli-लवचिकता       | `omniroute resilience`  |
+| `cli-compression`     | cli-संक्षेप          | `omniroute compression` |
+| `cli-contexts`        | cli- संदर्भ         | `omniroute contexts`    |
 | `cli-cost-usage`      | cli-खर्च-वापर      | `omniroute cost`        |
-| `cli-mcp`             | cli-mcp            | `omniroute mcp`         |
-| `cli-a2a`             | cli-a2a            | `omniroute a2a`         |
-| `cli-tunnel`          | cli-बोगदा          | `omniroute tunnel`      |
-| `cli-backup-sync`     | cli-बॅकअप-सिंक     | `omniroute backup`      |
-| `cli-policy-audit`    | cli-policy-audit   | `omniroute policy`      |
-| `cli-batches`         | cli-बॅचेस          | `omniroute batches`     |
-| `cli-eval`            | cli-eval           | `omniroute eval`        |
+| `cli-mcp`             | cli-mcp           | `omniroute mcp`         |
+| `cli-a2a`             | cli-a2a           | `omniroute a2a`         |
+| `cli-tunnel`          | cli-बोगदा         | `omniroute tunnel`      |
+| `cli-backup-sync`     | cli-बॅकअप-सिंक      | `omniroute backup`      |
+| `cli-policy-audit`    | cli-policy-audit  | `omniroute policy`      |
+| `cli-batches`         | cli-बॅचेस           | `omniroute batches`     |
+| `cli-eval`            | cli-eval          | `omniroute eval`        |
 | `cli-plugins-skills`  | cli-plugins-कौशल्य | `omniroute plugin`      |
 | `cli-setup`           | cli-सेटअप          | `omniroute setup`       |
 | `cli-skill-collector` | cli-सेटअप          | `omniroute skills`      |
 
 ### कॉन्फिगरेशन वर्कफ्लो (1)
 
-| ID                 | क्षेत्रफळ        | एंट्री पॉइंट                   |
-| :----------------- | :--------------- | :----------------------------- |
+| ID                 | क्षेत्रफळ           | एंट्री पॉइंट                  |
+| :----------------- | :--------------- | :------------------------- |
 | `config-codex-cli` | config-codex-cli | Codex CLI कॉन्फिगरेशन वर्कफ्लो |
 
 ---

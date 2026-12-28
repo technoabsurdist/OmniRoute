@@ -68,7 +68,11 @@ Ve výchozím nastavení export obsahuje pouze souhrnná pole Protokoly** seznam
 | `pipeline_error`                 | Podrobnosti o chybě na úrovni kanálu pro neúspěšné volání                 |
 | `bodies_truncated`               | Pravda, když kterékoli pole nad ní zasáhne `maxBodyBytes`                 |
 
-Toto je rychlý obsah, tak to je** ve výchozím nastavení vypnuto** a záměrně výběr podle destinace. Co se dodává, je to, co ukazuje řídicí panel, protože export a `getCallLogById` sdílejí rozlišení podrobností: užitečné zatížení je již při psaní dezinfikováno a revidováno tajně a volání provedené pomocí klíče `noLog` API neuloží vůbec žádné užitečné zatížení, takže není co exportovat.
+Toto je rychlý obsah, tak to je** ve výchozím nastavení vypnuto** a záměrně výběr podle destinace. Co se dodává, je to, co ukazuje řídicí panel, protože export a `getCallLogById` sdílejí rozlišení detailů. K úpravě dojde při zaprotokolování hovoru, nikoli při jeho exportu:
+
+- **přihlašovací údaje:** pole jako `api_key`, `authorization` a `password` jsou uložena jako `[REDACTED]`. Klíč vložený do výzvy je text, nikoli pole, takže je uložen tak, jak byl napsán.
+- **Osobní údaje:** ve výchozím nastavení uloženy jako přijaté. Se zapnutým `PII_RESPONSE_SANITIZATION`, v `redact` (výchozí režim) nebo `block`, druhy vybrané v** Nastavení řídicího panelu → → Zabezpečení → PII maskování** jsou maskovány v požadavcích a odpovědích. Samotné `PII_REDACTION_ENABLED` nestačí: maskuje požadavek odeslaný poskytovateli, zatímco požadavek tak, jak jej klient odeslal, a odpovědi jsou uloženy jako přijaté. Zapnutím příznaku se nezmění volání, která jsou již zaznamenána.
+- **Klíče bez protokolu:** volání provedené pomocí klíče `noLog` API neukládá vůbec žádné užitečné zatížení, takže není co exportovat.
 
 Užitná zatížení jsou čtena po řádku z artefaktu souborového systému, takže hydratace běží pouze pro cíle, které o to požádaly. Chybějící nebo poškozený artefakt exportuje své shrnutí s nulovými daty místo toho, aby selhala dávka a uvázl kurzor.
 

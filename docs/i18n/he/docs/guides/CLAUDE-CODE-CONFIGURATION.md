@@ -29,7 +29,7 @@ omniroute launch --profile glm52  # Claude Code באמצעות glm/glm-5.2 דר�
 
 קוד Claude מדבר על**Anthropic הודעות API** והוא מצביע על נקודת קצה מותאמת אישית עם משתני סביבה (אין לו דגל `--base-url` ):
 
-| מִשְׁתַנֶה                                   | מַטָרָה                                                                         |
+| מִשְׁתַנֶה                                        | מַטָרָה                                                                            |
 | -------------------------------------------- | ------------------------------------------------------------------------------- |
 | `ANTHROPIC_BASE_URL`                         | שורש השער URL (קוד Claude מוסיף `/v1/messages`).** אין סיומת `/v1`.**           |
 | `ANTHROPIC_AUTH_TOKEN`                       | נשלח כ- `Authorization: Bearer …` — השתמש ב- OmniRoute קוד הגישה / מפתח API     |
@@ -55,11 +55,11 @@ OmniRoute מקבץ את הבקשות של כל מפתח API לתוך** מפגש�
 
 מה מוקלט ללא כל הגדרת לקוח:
 
-| שָׂדֶה    | מָקוֹר                                                                                                                       |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| שָׂדֶה    | מָקוֹר                                                                                                                         |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | מוֹשָׁב   | כותרת `x-claude-code-session-id` (ערך זהה לזה של `metadata.user_id.session_id`), יציבה לכל הפעלה                             |
 | פּרוֹיֶקט | קו `Primary working directory:` Claude Code שולח הודעה בסביבה שלו; תיקיות worktree תחת `.claude/worktrees/` נפתרות לשם המאגר |
-| עָנָף     | `Current branch:` מהסטטוס git Claude Code שולח עם ההודעה הראשונה                                                             |
+| עָנָף    | `Current branch:` מהסטטוס git Claude Code שולח עם ההודעה הראשונה                                                             |
 | לָקוּחַ   | `user-agent` (`claude-cli/<version>`)                                                                                        |
 
 Codex (`<environment_context><cwd>`) ו- OpenCode (`x-opencode-session`) מזוהים באותו אופן. מפתחות עם** ללא יומן** מופעל לשמור רק את מזהה ההפעלה ואת שדות הפרויקט שסופקו בכותרת; שום דבר שנקרא מההנחיה (נתיב, ענף) לא מאוחסן.
@@ -68,7 +68,7 @@ Codex (`<environment_context><cwd>`) ו- OpenCode (`x-opencode-session`) מזו�
 
 ספריית העבודה שונה בין מחשבים, כך שאותו מאגר יכול להופיע תחת נתיבים שונים. שלח את הפרויקט במפורש במקום זאת: Claude Code מוסיף את כל הכותרות הרשומות ב- `ANTHROPIC_CUSTOM_HEADERS` לכל בקשת דגם, ו- OmniRoute קורא שתיים מהן:
 
-| כּוֹתֶרֶת                  | עֵרֶך                                                     |
+| כּוֹתֶרֶת                      | עֵרֶך                                                       |
 | -------------------------- | --------------------------------------------------------- |
 | `x-omniroute-project`      | שם הפרויקט, למשל `omniroute`                              |
 | `x-omniroute-project-repo` | שלט מנורמל, למשל `github.com/cheaper-inference/OmniRoute` |
@@ -186,13 +186,9 @@ OAuth האמיתי) תמיד נותר ללא שינוי.
 
 ## פרופילים (`CLAUDE_CONFIG_DIR`)
 
-ל-Claude Code **אין קובצי פרופיל מובנים** (בניגוד ל-`~/.codex/<name>.config.toml` של Codex).
-המנגנון המקובל הוא `CLAUDE_CONFIG_DIR` — ספריית תצורה נפרדת לכל
-פרופיל, כאשר לכל אחת `settings.json`, פרטי אימות, היסטוריה ומטמון משלה.
+Claude Code יש** אין קבצי פרופיל מקוריים** (בניגוד Codex של `~/.codex/<name>.config.toml`). המנגנון האידיומטי הוא `CLAUDE_CONFIG_DIR` — ספריית הגדרות נפרדת לכל פרופיל, כל אחד עם `settings.json` משלו, אישורים, היסטוריה ומטמון משלו.
 
-`omniroute setup-claude` מאחזרת את קטלוג `/v1/models` העדכני וכותבת
-פרופיל אחד לכל מודל ב-`~/.claude/profiles/<name>/settings.json`, תוך שימוש חוזר
-**באותם שמות כמו `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
+`omniroute setup-claude` מביאה את קטלוג `/v1/models` החי וכותבת פרופיל אחד לכל דגם ב- `~/.claude/profiles/<name>/settings.json`, תוך שימוש חוזר ב-** אותם שמות כמו `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -209,38 +205,30 @@ OAuth האמיתי) תמיד נותר ללא שינוי.
 }
 ```
 
-> **אסימון האימות לעולם אינו נכתב לפרופיל.** הפעילו באמצעות
-> `omniroute launch --profile <name>` (הפקודה מזריקה את `ANTHROPIC_AUTH_TOKEN` מההקשר
-> הפעיל), או יצאו את `ANTHROPIC_AUTH_TOKEN` בעצמכם והריצו
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
+> **אסימון האישור לעולם לא נכתב לפרופיל.** הפעל עם `omniroute launch --profile <name>` (זה מזריק `ANTHROPIC_AUTH_TOKEN` מההקשר הפעיל), או ייצא `ANTHROPIC_AUTH_TOKEN` בעצמך והפעל `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`.
 
-**סנכרון אוטומטי לאחר גילוי מודלים (בהצטרפות יזומה).** OmniRoute יכולה ליצור מחדש את אותם
-קובצי `~/.claude/profiles/<name>/settings.json` באופן אוטומטי בכל פעם שסנכרון מודלים של ספק
-משנה את הקטלוג העדכני — כך שמודלים חדשים או מודלים ששמם השתנה יקבלו פרופילים ללא צורך בהרצה חוזרת של
-הפקודה. האפשרות **כבויה כברירת מחדל**: הפעילו או השביתו אותה מלוח הבקרה של **CLI Code** ("סנכרון אוטומטי של פרופילי CLI" → Claude Code), או הגדירו `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (היא גם מכבדת
-את `CLI_ALLOW_CONFIG_WRITES`, שמופעל כברירת מחדל). כאשר היא מופעלת, היא כותבת רק קובצי פרופיל; היא לעולם אינה
-משנה את תצורת Claude הפעילה או המוגדרת כברירת מחדל, את האימות או את `~/.claude/settings.json`.
+**סנכרון אוטומטי לאחר גילוי הדגם (הצטרפות).** OmniRoute יכול ליצור מחדש את אותם קבצי `~/.claude/profiles/<name>/settings.json` באופן אוטומטי בכל פעם שסנכרון מודל ספק משנה את הקטלוג החי — כך שדגמי new/renamed מקבלים פרופילים מבלי להפעיל מחדש את הפקודה. זה כן** כבוי כברירת מחדל** : החלף אותו מה-** לוח המחוונים של קוד CLI** ("סנכרון אוטומטי של פרופיל CLI " → Claude Code), או הגדר את `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (זה גם מכבד את `CLI_ALLOW_CONFIG_WRITES`, מופעל כברירת מחדל). כאשר מופעל זה כותב רק קובצי פרופיל; זה אף פעם לא משנה את תצורת Claude active/default, auth, או את `~/.claude/settings.json`.
 
-### יצירת פרופילים ושימוש בהם
+### יצירת + באמצעות פרופילים
 
 ```bash
-# OmniRoute מקומי
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS מרוחק (מטמיע את כתובת ה-URL של ה-VPS בכל פרופיל)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# רק ספקים מסוימים
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# כתיבת פרופילים גם עבור ספקי CLI מקומיים (zcode, auggie, devin-cli-agentic,
-# codex-app-server) שלא זוהו במארח זה (מדולגים כברירת מחדל עבור יעד מקומי)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# תצוגה מקדימה ללא כתיבה
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# הפעלת פרופיל
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

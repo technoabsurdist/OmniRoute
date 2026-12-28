@@ -153,7 +153,7 @@ For modeller uten prisdata bruker OmniRoute **estimert kostnad** basert på inte
 
 ## Samling av datoperiode
 
-`usageAnalytics.ts` modulen beregner dashbord-widgeter fra rå bruksdata. Den støtter 7 tidsintervaller:
+`usageAnalytics.ts` modulen beregner dashbord-widgets fra rå bruksdata. Den støtter 7 tidsintervaller:
 
 | Spekter  | Vindu                          | Bruk case                    |
 | -------- | ------------------------------ | ---------------------------- |
@@ -251,11 +251,11 @@ Request ──▶ quotaCheck()
 
 ## SenseNova Token Plan-kvote
 
-SenseNova Token Plan-balansen blir bare eksponert av SenseNova konsollen, som avviser inferensen API -nøkkelen. For å lese den trenger OmniRoute et oppdateringstoken fra konsollpåloggingen (`signin.sensecore.cn`) som er lagret på tilkoblingen. Uten en, vises ingen kvote for forbindelsen.
+SenseNova Token Plan-balansen blir bare eksponert av SenseNova konsollen, som avviser slutningen API -nøkkelen. For å lese den trenger OmniRoute et oppdateringstoken fra konsollpåloggingen (`signin.sensecore.cn`) som er lagret på tilkoblingen. Uten en, vises ingen kvote for forbindelsen.
 
 **Hvilke tilkoblinger:** den innebygde `sensenova` leverandøren, og OpenAI- eller Anthropic-kompatible tilpassede tilkoblinger hvis `providerSpecificData.baseUrl` vert er `token.sensenova.cn` (`open-sse/services/usage/sensenovaTokenPlan.ts`).
 
-**Lagring av token:** det er ikke noe dashbordfelt for det. Skriv den gjennom leverandørforbindelsen API, som krever administrasjonsautorisasjon ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) og slår sammen `providerSpecificData` med nøklene som allerede er lagret:
+**Lagring av token:** det er ikke noe dashbordfelt for det. Skriv det gjennom leverandørforbindelsen API, som krever administrasjonsautorisasjon ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) og slår sammen `providerSpecificData` med nøklene som allerede er lagret:
 
 ```bash
 curl -X PUT http://localhost:20128/api/providers/<connection-id> \
@@ -268,7 +268,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 **Hva skjer videre** (`open-sse/services/sensenovaQuotaFetcher.ts`):
 
-- Kvoteleseren bytter ut oppdateringstokenet ved `https://signin.sensecore.cn/oauth2/token` mot et konsolltilgangstoken (ca. 3 timer, eller `expires_in` -en konsollen returnerer) og skriver de roterte `sensenovaRefreshToken`, `sensenovaAccessToken` og `sensenovaAccessTokenExpiresAt` tilbake til tilkoblingen.
+- Kvoteleseren bytter ut oppdateringstokenet ved `https://signin.sensecore.cn/oauth2/token` med et konsolltilgangstoken (ca. 3 timer, eller `expires_in` -en konsollen returnerer) og skriver de roterte `sensenovaRefreshToken`, `sensenovaAccessToken` og `sensenovaAccessTokenExpiresAt` tilbake til tilkoblingen.
 - Konsollen roterer oppdateringstokenet på hver utveksling og ugyldiggjør den forrige, så ikke lagre det samme tokenet på to tilkoblinger eller to OmniRoute forekomster.
 - Balansen kommer fra `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; kontoens standardpool rapporteres som to vinduer, `5h` og `7d`.
 
@@ -276,7 +276,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 ## OpenAdapter plan kvote
 
-OpenAdapter -tilkoblinger viser plankvoten deres** Bruk → leverandørgrenser** , les fra `https://api.openadapter.in/v1/usage` med samme API nøkkel som chat (`open-sse/services/usage/openadapter.ts`). OpenAdapter rapporterer prosenter, ikke antall forespørsler, for fire vinduer: 5-timers, daglig, ukentlig og månedlig. Det daglige vinduet vises kun og tar aldri en konto ut av ruting. En tilkobling med en egendefinert base URL på en annen vert viser ingen kvote, fordi nøkkelen aldri sendes til OpenAdapter.
+OpenAdapter -tilkoblinger viser plankvoten deres** Bruksgrenser for → leverandører** , les fra `https://api.openadapter.in/v1/usage` med samme API nøkkel som chat (`open-sse/services/usage/openadapter.ts`). OpenAdapter rapporterer prosenter, ikke antall forespørsler, for fire vinduer: 5-timers, daglig, ukentlig og månedlig. Det daglige vinduet vises kun og tar aldri en konto ut av ruting. En tilkobling med en egendefinert base URL på en annen vert viser ingen kvote, fordi nøkkelen aldri sendes til OpenAdapter.
 
 ---
 
@@ -382,7 +382,7 @@ Oppbevaring av brukshistorikk konfigureres via databaseinnstillingene i UI eller
 
 Som standard beholdes brukshistorikk for** 90 dager** .
 
-Øyeblikksbilder av leverandørkvoter sveipes separat, med en innebygd cut-off på 90 dager. En lagret verdi erstatter den:** Kvoteøyeblikksbilder (dager)** i Databaseinnstillinger godtar 1 til 365, og `retention.quotaSnapshots` i API godtar 1 til 3650. Enhver lagring på den dashbordsiden lagrer også verdien som vises i feltet.
+Øyeblikksbilder av leverandørkvoter sveipes separat, med en innebygd cut-off på 90 dager. En lagret verdi erstatter den:** Kvoteøyeblikksbilder (dager)** i Databaseinnstillinger godtar 1 til 365, og `retention.quotaSnapshots` i API godtar 1 til 3650. Lagring av Databaseinnstillinger i dashbordet lagrer også verdien som vises i det feltet.
 
 ### Opprydding
 
@@ -435,7 +435,7 @@ const response = await openai.chat({
 
 ### 3. Bruk kompresjon
 
-RTK + Caveman-komprimering sparer** 15-95 % på verktøytunge økter** :
+RTK + Caveman komprimering sparer** 15-95 % på verktøytunge økter** :
 
 ```ts
 const config = {

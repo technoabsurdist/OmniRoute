@@ -91,16 +91,16 @@ i 17). Dostęp przez publiczny tunnel to `403` z założenia.
 
 ## Zaplecze routingu przekaźników Osi B — (strona wysyłkowa)
 
-Tylko ścieżka proxy przekaźnika `/api/v1/relay/chat/completions` wybiera backend wysyłki; główna powierzchnia `/api/v1/chat/completions` nigdy nie konsultuje się `routingBackend.ts`.
+Ścieżka proxy przekaźnika `/api/v1/relay/chat/completions` wybiera backend wysyłki. `/v1/chat/completions` i `/v1/messages` odczytują te same ustawienia przez `src/shared/services/bifrost/bifrostRouting.ts` i przechowują niektóre żądania w natywnym potoku: zobacz [Punkty końcowe Bifrost](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **Wybór** (`resolveRelayRoutingBackend`): pojedynczy globalny przełącznik środowiska — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Jeśli nieustawione, `auto` gdy Bifrost jest skonfigurowany + włączone, w przeciwnym razie `ts`.
 - **Zachowanie:**
   - `bifrost` (wymuszone): Awaria Bifrost → hard `502`, brak powrotu.
-  - `auto`: wypróbuj Bifrost, na failure/cooldown po cichu przejdź do natywnego.
+  - `auto`: spróbuj Bifrost, na failure/cooldown po cichu przejdź do natywnego.
   - `ts` / post-fallback: natywny potok `open-sse` translator/executor.
 - **Czas odnowienia:** per-`baseUrl` czas odnowienia awarii w `bifrostCooldown.ts`.
 
-Wybór jest** Dziś na poziomie sztafety wszystko albo nic** — na `release/v3.8.43` nie ma możliwości zamiany silnika na dostawcę ani na żądanie. Bramka na żądanie jest dodawana przez pracę manifestu bocznego ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) manifest + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`), która pozwala `auto` kierować przez Bifrost tylko dostawców kwalifikujących się do manifestu.
+Wybór jest** Dziś na poziomie sztafety wszystko albo nic** — nie ma możliwości zamiany silnika na dostawcę lub na żądanie w `release/v3.8.43`. Bramka na żądanie jest dodawana przez pracę manifestu bocznego ( [#5869](https://github.com/cheaper-inference/OmniRoute/pull/5869) manifest + [#5870](https://github.com/cheaper-inference/OmniRoute/pull/5870) `shouldTryBifrostForRequest`), która pozwala `auto` kierować tylko dostawców spełniających kryteria manifestu przez Bifrost.
 
 ## Integracja z dashboardem
 

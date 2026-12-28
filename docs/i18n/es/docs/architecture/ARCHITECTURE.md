@@ -53,7 +53,7 @@ Capacidades principales:
 - Registro de auditoría de cumplimiento con exclusión voluntaria por clave API
 - Marco de evaluación para el aseguramiento de la calidad LLM
 - Panel de control de salud con estado del disyuntor del proveedor en tiempo real
-- Servidor MCP (110 herramientas) con 3 transportes (stdio/SSE/Streamable HTTP)
+- Servidor MCP con 3 transportes (stdio/SSE/Streamable HTTP)
 - Servidor A2A (JSON-RPC 2.0 + SSE) con habilidades y ciclo de vida de tareas
 - Sistema de memoria (extracción, inyección, recuperación, resumen)
 - Sistema de habilidades (registro, ejecutor, sandbox, habilidades integradas)
@@ -111,51 +111,46 @@ el resto está enlazado desde sus guías específicas de dominio.
 - SLA/plano de control del proveedor fuera del proceso local
 - Los propios binarios de CLI externos (Claude CLI, Codex CLI, etc.)
 
-## Superficie del dashboard (actual)
+## Superficie del tablero (actual)
 
-Páginas principales en `src/app/(dashboard)/dashboard/`:
+Páginas principales bajo `src/app/(dashboard)/dashboard/`:
 
-- `/dashboard` — inicio rápido + descripción general de proveedores
-- `/dashboard/endpoint` — proxy de endpoints + pestañas de endpoints MCP + A2A + API
-- `/dashboard/providers` — conexiones y credenciales de proveedores
-- `/dashboard/combos` — estrategias de combos, plantillas, constructor basado en pasos, reglas de enrutamiento de modelos, orden manual persistente
-- `/dashboard/auto-combo` — Auto Combo Engine: ponderaciones de puntuación, paquetes de modos, preajustes de fábrica virtual, telemetría
-- `/dashboard/costs` — agregación de costes y visibilidad de precios
-- `/dashboard/analytics` — analíticas de uso, evaluaciones, estado de los destinos de combos
-- `/dashboard/limits` — controles de cuotas y límites de frecuencia
-- `/dashboard/cli-tools` — incorporación a la CLI, detección del entorno de ejecución, generación de configuración
-- `/dashboard/agents` — agentes ACP detectados + registro de agentes personalizados
-- `/dashboard/cloud-agents` — tareas de agentes alojados en la nube (Codex Cloud, Devin, Jules) y ciclo de vida de las tareas
-- `/dashboard/skills` — registro de habilidades A2A, ejecución en sandbox, catálogo de habilidades integradas
+- `/dashboard` — inicio rápido descripción general del proveedor +
+- `/dashboard/endpoint` — proxy de punto final + MCP + A2A + API de punto final
+- conexiones y credenciales del proveedor `/dashboard/providers` —
+- Estrategias combinadas de `/dashboard/combos` —, plantillas, generador basado en pasos, reglas de enrutamiento de modelos, pedidos persistentes manuales
+- `/dashboard/auto-combo` — Auto Combo Engine: puntuación de pesos, paquetes de modos, ajustes preestablecidos de fábrica virtuales, telemetría
+- `/dashboard/costs` — agregación de costos y visibilidad de precios
+- análisis de uso de `/dashboard/analytics` —, evaluaciones, salud del objetivo combinado
+- controles `/dashboard/limits` — quota/rate
+- Incorporación `/dashboard/cli-tools` — CLI, detección de tiempo de ejecución, generación de configuración
+- `/dashboard/agents` — detectó agentes ACP + registro de agente personalizado
+- Tareas del agente alojado en la nube de `/dashboard/cloud-agents` — Codex Cloud, Devin, Jules) y ciclo de vida de la tarea.
+- `/dashboard/skills` — A2A registro de habilidades, ejecución en sandbox, catálogo de habilidades integrado
 - `/dashboard/memory` — inspección y recuperación de memoria conversacional persistente
-- `/dashboard/webhooks` — suscripciones a webhooks salientes, rotación de secretos, estadísticas de reintentos
-- `/dashboard/batch` — envío de trabajos por lotes y progreso
-- `/dashboard/cache` — estadísticas de caché de lectura directa y razonamiento, controles de expulsión
-- `/dashboard/playground` — entorno interactivo de chat con cualquier combo/modelo configurado
-- `/dashboard/changelog` — visor del registro de cambios dentro de la aplicación (renderiza `CHANGELOG.md`)
-- `/dashboard/system` — diagnósticos del entorno de ejecución, información de versión, superficie de validación del entorno
-- `/dashboard/onboarding` — asistente de configuración inicial para nuevas instalaciones
-- `/dashboard/media` — entorno de pruebas de imágenes/vídeos/música
-- `/dashboard/search-tools` — pruebas e historial de proveedores de búsqueda
-- `/dashboard/health` — tiempo de actividad, disyuntores, límites de frecuencia, sesiones con cuotas supervisadas
-- `/dashboard/logs` — registros de solicitudes/proxy/auditoría/consola
-- `/dashboard/settings` — pestañas de configuración del sistema (general, enrutamiento, valores predeterminados de combos, etc.)
-- `/dashboard/context/caveman` — reglas de compresión de Caveman, paquetes de idiomas, vista previa y modo de salida
-- `/dashboard/context/rtk` — filtros de salida de comandos RTK, vista previa y configuración de seguridad del entorno de ejecución
-- `/dashboard/context/combos` — canalizaciones de compresión con nombre asignadas a combos de enrutamiento
-- `/dashboard/translator` — inspección del traductor y vista previa de la conversión del formato de solicitudes
-- `/dashboard/audit` — navegador de registros de auditoría de cumplimiento con paginación y metadatos estructurados
+- `/dashboard/webhooks` — suscripciones de webhook salientes, rotación secreta, estadísticas de reintento
+- Envío y progreso del trabajo por lotes `/dashboard/batch` —
+- `/dashboard/cache` — lectura directa y estadísticas de caché de razonamiento, controles de desalojo
+- `/dashboard/playground` — área de juegos de chat interactivo contra cualquier combo/model configurado
+- Visor de registro de cambios en la aplicación `/dashboard/changelog` — (representa `CHANGELOG.md`)
+- Disyuntores en vivo `/dashboard/runtime` —, tiempos de reutilización, bloqueos de modelos, sesiones y alertas de cuotas
+- Configuración del proxy ascendente `/dashboard/system/proxy` — para conexiones de proveedores salientes
+- Asistente de configuración de primera ejecución `/dashboard/onboarding` — para nuevas instalaciones
+- Proveedores de `/dashboard/media-providers` — agrupados por tipo de medio, como imágenes, vídeos, música y voz.
+- Pruebas e historial del proveedor de búsqueda `/dashboard/search-tools` —
+- tiempo de actividad `/dashboard/health` —, disyuntores, límites de velocidad, sesiones supervisadas por cuotas
+- registros `/dashboard/logs` — request/proxy/audit/console
+- Pestañas de configuración del sistema `/dashboard/settings` — (general, enrutamiento, valores predeterminados combinados, etc.)
+- `/dashboard/context/caveman` — Reglas de compresión, paquetes de idiomas, vista previa y modo de salida de Caveman
+- `/dashboard/context/rtk` — RTK filtros de salida de comandos, vista previa y configuración de seguridad en tiempo de ejecución
+- `/dashboard/context/combos` — canalizaciones de compresión con nombre asignadas a combinaciones de enrutamiento
+- Inspección del traductor `/dashboard/translator` — y vista previa de conversión de formato de solicitud
+- Explorador de registros de auditoría de cumplimiento `/dashboard/audit` — con paginación y metadatos estructurados
 - `/dashboard/usage` — navegador de uso por solicitud vinculado a `usage_history`
-- `/dashboard/compression` — analíticas y estadísticas de compresión, y asignación de canalizaciones
-- `/dashboard/api-manager` — ciclo de vida de claves de API y permisos de modelos
+- análisis de compresión, estadísticas y asignación de canalizaciones — `/dashboard/compression`
+- `/dashboard/api-manager` — API ciclo de vida clave y permisos de modelo
 
-Capa de interfaz de usuario: cada página se renderiza dentro de un único shell — `src/app/(dashboard)/layout.tsx` →
-`src/shared/components/layouts/DashboardLayout.tsx` → `DashboardShell.tsx` (los componentes
-`SidebarProvider`/`SidebarInset` del kit, y `Sidebar.tsx` y `Header.tsx` de OmniRoute). Las páginas importan sus
-componentes básicos desde `@/shared/components` (adaptadores sobre el Keak CI UI Kit incluido en
-`packages/ui-kit`) o desde subrutas de componentes del kit (`@omniroute/ui-kit/table`, `…/page-header`), y los
-iconos mediante `<Icon>` (`ICON_MAP` → Lucide). El tema (`system` de forma predeterminada, claro/oscuro) y los tokens proceden
-del kit mediante el puente en `src/app/globals.css`. Detalles: `docs/architecture/DESIGN_SYSTEM.md`.
+Capa UI : cada página se representa dentro de un shell — `src/app/(dashboard)/layout.tsx` → `src/shared/components/layouts/DashboardLayout.tsx` → `DashboardShell.tsx` (el kit `SidebarProvider`/`SidebarInset`, OmniRoute's `Sidebar.tsx` y `Header.tsx`). Las páginas importan sus bloques de construcción desde `@/shared/components` (adaptadores sobre el kit Keak CI UI suministrado en `packages/ui-kit`) o desde subrutas de componentes del kit (`@omniroute/ui-kit/table`, `…/page-header`) e íconos a través de `<Icon>` (`ICON_MAP` → Lucide). El tema (`system` por defecto, light/dark) y los tokens provienen del kit a través del puente en `src/app/globals.css`. Detalles: `docs/architecture/DESIGN_SYSTEM.md`.
 
 ## Contexto general del sistema
 
@@ -383,7 +378,7 @@ El módulo guardrails es una capa de middleware recargable en caliente que inspe
 
 - Raíz del módulo: `src/lib/guardrails/` (`base.ts`, `registry.ts`, `piiMasker.ts`, `promptInjection.ts`, `visionBridge.ts`, `visionBridgeHelpers.ts`)
 - Recarga en caliente: el registro busca cambios de configuración y reconstruye la cadena en su lugar
-- Puntos de conexión: entrada del controlador de chat, controlador de generación de imágenes, desinfectante de respuestas
+- Puntos de conexión: entrada del controlador de chat, controlador de generación de imágenes, desinfectante de respuesta
 - Contrato HTTP : las violaciones emergen como `503` con `error.code = "GUARDRAIL_VIOLATION"`
 
 Para la creación de conjuntos de reglas y el ajuste de umbrales, consulte [`docs/security/GUARDRAILS.md`](../security/GUARDRAILS.md).
@@ -405,7 +400,7 @@ La ruta del chat en vivo llama `enforceApiKeyPolicy()` desde `src/shared/utils/a
 - Unión de reglas Connection/model : `src/domain/connectionModelRules.ts`
 - Instantáneas de disponibilidad del modelo: `src/domain/modelAvailability.ts`
 - Seguimiento de vencimiento del proveedor: `src/domain/providerExpiration.ts`
-- Caché de cuota: `src/domain/quotaCache.ts`. Los proveedores agregan y eliminan ventanas de cuota (OpenAI eliminó la ventana Codex de 5 horas para algunos planes), por lo que un uso que lee el adaptador del proveedor da fe de que está completo (`quotasComplete`, consulte `src/lib/usage/usageReading.ts`) es el conjunto de ventanas completo de la cuenta: una ventana conocida anteriormente pero ausente se retira, en el caché, en el `quota_snapshots` se rehidrata un reinicio (un registro de retiro adjunto), en el estado de cuota Codex persistente y en los depósitos de saturación de Claude. La evidencia parcial (encabezados de respuesta, copias obsoletas) solo actualiza las ventanas que contiene.
+- Caché de cuota: `src/domain/quotaCache.ts`. Los proveedores agregan y eliminan ventanas de cuota (OpenAI eliminó la ventana Codex de 5 horas para algunos planes), por lo que un uso que lee el adaptador del proveedor certifica que está completo (`quotasComplete`, ver `src/lib/usage/usageReading.ts`) es el conjunto de ventanas completo de la cuenta: una ventana conocida anteriormente pero ausente se retira, en el caché, en el `quota_snapshots` se rehidrata un reinicio (un registro de retiro adjunto), en el estado de cuota Codex persistente y en los depósitos de saturación de Claude. La evidencia parcial (encabezados de respuesta, copias obsoletas) solo actualiza las ventanas que contiene.
 - Estado de degradación: `src/domain/degradation.ts`
 - Auditoría de configuración: `src/domain/configAudit.ts`
 - Generador de metadatos de respuesta OmniRoute : `src/domain/omnirouteResponseMeta.ts`
@@ -430,6 +425,8 @@ Para conocer las reglas completas de clasificación de rutas, consulte [`docs/ar
 ### F. Flujo de trabajo FSM y enrutador compatible con tareas
 
 Un enrutador impulsado por una máquina de estado finito colocado encima de la selección combinada para dirigir el tráfico según la etapa del flujo de trabajo detectada (planificación, ejecución, revisión) y la afinidad de las tareas en segundo plano.
+
+Cuando el enrutador consciente de tareas elige una ruta `auto` que sería [rechazada](../routing/AUTO-COMBO.md#when-an-auto-route-is-refused-http-503), la solicitud mantiene el modelo que solicitó (`src/sse/handlers/chat/taskAwareRoute.ts`).
 
 - Flujo de trabajo FSM: `open-sse/services/workflowFSM.ts`
 - Enrutador con reconocimiento de tareas: `open-sse/services/taskAwareRouter.ts`

@@ -147,30 +147,30 @@ curl -H "Accept: text/markdown" "http://localhost:20128/api/agent-skills/omni-pr
 
 ### API Skills (23)
 
-| ID                     | Εκταση               | Σημείο εισόδου                              |
-| :--------------------- | :------------------- | :------------------------------------------ |
-| `omni-auth`            | auth                 | Auth + διαχείριση συνεδρίας                 |
-| `omni-providers`       | παρόχους             | Διαχείριση σύνδεσης παρόχου                 |
-| `omni-models`          | μοντέλα              | Κατάλογος μοντέλων και δυνατότητες          |
-| `omni-combos-routing`  | combos-routing       | Συνδυαστικές στρατηγικές δρομολόγησης       |
-| `omni-api-keys`        | πλήκτρα api          | διαχείριση κλειδιών API                     |
-| `omni-usage-logs`      | καταγραφής χρήσης    | Καταγραφή χρήσης και κόστους                |
-| `omni-budget`          | προϋπολογισμός       | Φύλακες του προϋπολογισμού                  |
-| `omni-settings`        | ρυθμίσεις            | Καθολικές ρυθμίσεις                         |
-| `omni-proxies`         | πληρεξούσιοι         | Διαχείριση πισίνας μεσολάβησης              |
-| `omni-cache`           | κρύπτη               | Σημασιολογική κρυφή μνήμη προτροπής +       |
-| `omni-compression`     | συμπίεση             | Μηχανές συμπίεσης περιβάλλοντος             |
-| `omni-context-rtk`     | context-rtk          | συμπίεση RTK                                |
-| `omni-resilience`      | ελαστικότητα         | Αυτόματοι διακόπτες + cooldowns             |
-| `omni-cli-tools`       | cli-εργαλεία         | CLI tools REST proxy                        |
-| `omni-tunnels`         | σήραγγες             | Διαχείριση σήραγγας                         |
-| `omni-sync-cloud`      | συγχρονισμός-σύννεφο | Cloud sync                                  |
-| `omni-db-backups`      | db-backup            | Αντίγραφα ασφαλείας βάσεων δεδομένων        |
-| `omni-webhooks`        | webhooks             | Διεκπεραιωτής εκδηλώσεων Webhook            |
-| `omni-mcp`             | mcp                  | Διακομιστής MCP (110 εργαλεία, 3 μεταφορές) |
-| `omni-agents-a2a`      | agents-a2a           | πρωτόκολλο πράκτορα A2A                     |
-| `omni-version-manager` | έκδοση-διαχειριστής  | Διαχείριση έκδοσης και ενημέρωσης           |
-| `omni-inference`       | συμπέρασμα           | Άμεσο συμπέρασμα / συμπληρώσεις             |
+| ID                     | Εκταση               | Σημείο εισόδου                            |
+| :--------------------- | :------------------- | :---------------------------------------- |
+| `omni-auth`            | auth                 | Auth + διαχείριση συνεδρίας               |
+| `omni-providers`       | παρόχους             | Διαχείριση σύνδεσης παρόχου               |
+| `omni-models`          | μοντέλα              | Κατάλογος μοντέλων και δυνατότητες        |
+| `omni-combos-routing`  | combos-routing       | Συνδυαστικές στρατηγικές δρομολόγησης     |
+| `omni-api-keys`        | πλήκτρα api          | διαχείριση κλειδιών API                   |
+| `omni-usage-logs`      | καταγραφής χρήσης    | Καταγραφή χρήσης και κόστους              |
+| `omni-budget`          | προϋπολογισμός       | Φύλακες του προϋπολογισμού                |
+| `omni-settings`        | ρυθμίσεις            | Καθολικές ρυθμίσεις                       |
+| `omni-proxies`         | πληρεξούσιοι         | Διαχείριση πισίνας μεσολάβησης            |
+| `omni-cache`           | κρύπτη               | Σημασιολογική κρυφή μνήμη προτροπής +     |
+| `omni-compression`     | συμπίεση             | Μηχανές συμπίεσης περιβάλλοντος           |
+| `omni-context-rtk`     | context-rtk          | συμπίεση RTK                              |
+| `omni-resilience`      | ελαστικότητα         | Αυτόματοι διακόπτες + cooldowns           |
+| `omni-cli-tools`       | cli-εργαλεία         | CLI tools REST proxy                      |
+| `omni-tunnels`         | σήραγγες             | Διαχείριση σήραγγας                       |
+| `omni-sync-cloud`      | συγχρονισμός-σύννεφο | Cloud sync                                |
+| `omni-db-backups`      | db-backup            | Αντίγραφα ασφαλείας βάσεων δεδομένων      |
+| `omni-webhooks`        | webhooks             | Διεκπεραιωτής εκδηλώσεων Webhook          |
+| `omni-mcp`             | mcp                  | διακομιστής MCP (stdio, SSE, HTTP stream) |
+| `omni-agents-a2a`      | agents-a2a           | πρωτόκολλο πράκτορα A2A                   |
+| `omni-version-manager` | έκδοση-διαχειριστής  | Διαχείριση έκδοσης και ενημέρωσης         |
+| `omni-inference`       | συμπέρασμα           | Άμεσο συμπέρασμα / συμπληρώσεις           |
 
 ### CLI Skills (21)
 

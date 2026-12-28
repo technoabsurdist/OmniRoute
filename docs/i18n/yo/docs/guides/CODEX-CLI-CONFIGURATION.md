@@ -272,36 +272,36 @@ codex -p chat     # cx/gpt-5.5, kò ṣètò ìsapá (àìyípadà server)
 
 ---
 
-## Ṣíṣẹ̀dá àwọn prófáìlì láìfọwọ́ṣe pẹ̀lú `omniroute setup-codex`
+## Ṣiṣẹda awọn profaili laifọwọyi pẹlu `omniroute setup-codex`
 
-Tí o bá ń ṣiṣẹ́ OmniRoute lórí VPS, o lè ṣẹ̀dá àwọn fáìlì prófáìlì láìfọwọ́ṣe láti inú àkójọ àwọn model tó ń ṣiṣẹ́ lọ́wọ́lọ́wọ́:
+Ti o ba ṣiṣẹ OmniRoute lori VPS kan, o le ṣe ipilẹṣẹ awọn faili profaili ni adaṣe lati inu katalogi awoṣe ifiwe:
 
 ```bash
-# Láti VPS kan (ó ń lo OmniRoute abẹ́nú lórí port 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Láti ẹ̀rọ èyíkéyìí — darí rẹ̀ sí VPS rẹ
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Ṣàkọ́wò láìkọ fáìlì kankan
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Ṣẹ̀dá àwọn prófáìlì GLM àti Kimi nìkan
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Kọ ọ́ sínú àkójọ fáìlì àdáni
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Àṣẹ náà máa ń gba `/v1/models`, ó máa ń lo àwọn prófáìlì tí a ti ṣàtúnṣe fún àwọn model tí a mọ̀, ó máa ń lo metadata àkójọ gẹ́gẹ́ bí àfidípò fún àwọn model ọ̀rọ̀ míì tó bá a mu, ó sì máa ń kọ `~/.codex/<name>.config.toml` fún ọ̀kọ̀ọ̀kan. Ó jẹ́ idempotent — ó láàbò láti tún un ṣiṣẹ́.
+Awọn pipaṣẹ fetches `/v1/models`, nlo awọn profaili aifwy fun awọn awoṣe ti a mọ, ṣubu pada si metadata katalogi fun awọn awoṣe ọrọ ibaramu miiran, ati kọ `~/.codex/<name>.config.toml` fun ọkọọkan. Idepotent — ailewu lati tun-ṣiṣe.
 
-Tí `config.toml` ìpìlẹ̀ kò bá ní ìtumọ̀ `model_providers.omniroute`, `setup-codex` tí a pè ní tààrà máa fi ìtumọ̀ náà sínú overlay kọ̀ọ̀kan tí a ṣẹ̀dá, ní lílo endpoint abẹ́nú tàbí jíjìn tí a yàn. Kì í yí fáìlì ìpìlẹ̀ padà. Ìtumọ̀ provider tó ti wà tẹ́lẹ̀ ni a máa jogún, pẹ̀lú endpoint rẹ̀ àti àwọn ètò ìfàṣẹsí rẹ̀. TOML ìpìlẹ̀ tí kò fẹsẹ̀ múlẹ̀ máa dá iṣẹ́ ìṣẹ̀dá dúró kí a tó kọ àwọn prófáìlì.
+Ti `config.toml` mimọ ko ba ni itumọ `model_providers.omniroute`, `setup-codex` ti o fojuhan pẹlu itumọ yẹn ninu agbekọja ti ipilẹṣẹ kọọkan, ni lilo aaye ipari agbegbe tabi jijinna ti o yan. O fi faili ipilẹ silẹ ko yipada. Itumọ olupese ti wa tẹlẹ jẹ jogun, pẹlu aaye ipari rẹ ati awọn eto ijẹrisi. TOML mimọ ti ko tọ duro iran ṣaaju kikọ awọn profaili.
 
-Nígbà tí o bá pèsè `--api-key` tàbí `OMNIROUTE_API_KEY`, provider tuntun tí a ṣàlàyé máa tọ́ka sí `env_key = "OMNIROUTE_API_KEY"`; a kì í fi key náà pamọ́ tàbí tẹ̀ ẹ́ jáde nínú àkọ́wò. Ṣètò variable yẹn sínú environment níbi tí o ti ń bẹ̀rẹ̀ Codex. Láìsí key tí a pèsè, ìtumọ̀ tuntun náà kò ní béèrè key, fún instance OmniRoute tí a ti ṣètò láti gba àwọn request tí kò ní ìfàṣẹsí.
+Nigbati o ba pese `--api-key` tabi `OMNIROUTE_API_KEY`, olupese ti a ti ṣalaye tuntun tọka si `env_key = "OMNIROUTE_API_KEY"`; bọtini funrararẹ ko ni fipamọ tabi tẹjade ninu awotẹlẹ. Ṣeto oniyipada yẹn ni agbegbe nibiti o ṣe ifilọlẹ Codex. Laisi bọtini ti a pese, itumọ tuntun ko ni ibeere bọtini, fun apẹẹrẹ OmniRoute kan ti tunto lati gba awọn ibeere ti ko ni ijẹrisi.
 
-Ìbámuṣiṣẹ́pọ̀ àkójọ aládàáṣe tí a yan láti lò, tí a ṣàlàyé ní ìsàlẹ̀, máa ń pa àwọn ìtumọ̀ provider tó ti wà nínú overlay mọ́, ṣùgbọ́n kì í bẹ̀rẹ̀ àwọn ètò provider tuntun; kọ́kọ́ ṣètò provider náà pẹ̀lú ìṣètò tààrà tàbí dashboard. A kì í fi àwọn ètò provider tó ti wà hàn nínú àwọn àkọ́wò dry-run nítorí pé wọ́n lè ní àwọn credential tí olùṣàkóso ń bójú tó.
+Imuṣiṣẹpọ aifọwọyi ti katalogi ti a ṣalaye ni isalẹ ṣe itọju awọn asọye olupese tẹlẹ ninu agbekọja ṣugbọn ko ṣe bata awọn eto olupese titun; tunto olupese ni akọkọ pẹlu iṣeto ti o fojuhan tabi dasibodu naa. Awọn eto olupese ti o wa tẹlẹ ti yọkuro ninu awọn awotẹlẹ ṣiṣe-gbẹ nitori wọn le ni awọn iwe-ẹri ti iṣakoso onišẹ ninu.
 
-OmniRoute tún lè **ṣe ìbámuṣiṣẹ́pọ̀ aládàáṣe** fún àwọn fáìlì prófáìlì kan náà lẹ́yìn tí ìṣàwárí/ìgbéwọlé model provider kan bá ṣàṣeyọrí tí ó sì yí àkójọ tó ń ṣiṣẹ́ lọ́wọ́lọ́wọ́ padà. Èyí jẹ́ **ohun tí a gbọdọ̀ yàn láti lò, ó sì wà ní pípa ní àtẹ̀yìnwá**: tan-an láti **dashboard CLI Code** ("CLI profile auto-sync" → Codex), tàbí ṣètò `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (ó tún ń bọ̀wọ̀ fún `CLI_ALLOW_CONFIG_WRITES`, tí ó wà ní titan ní àtẹ̀yìnwá). Nígbà tí a bá mú un ṣiṣẹ́, àwọn fáìlì prófáìlì `~/.codex/*.config.toml` ọ̀tọ̀ọ̀tọ̀ nìkan ni ó máa ń kọ; kì í yí `~/.codex/config.toml` tó ń ṣiṣẹ́/tí a yàn ní àtẹ̀yìnwá, àwọn ètò Codex-lb, ìfàṣẹsí, tàbí yíyan provider padà láéláé.
+OmniRoute tun le** auto-amuṣiṣẹpọ** wọnyi kanna profaili awọn faili lẹhin kan aseyori olupese awoṣe discovery/import ayipada awọn ifiwe katalogi. Eyi ni** ijade ati pipa nipasẹ aiyipada** : yi pada lati awọn** Dasibodu koodu CLI** ("CLI profile auto-sync" → Codex), tabi ṣeto `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (o tun bu ọla fun `CLI_ALLOW_CONFIG_WRITES`, titan nipasẹ aiyipada). Nigbati o ba ṣiṣẹ, o kọ awọn faili profaili `~/.codex/*.config.toml` lọtọ nikan; kii ṣe iyipada active/default `~/.codex/config.toml`, awọn eto Codex-lb, auth, tabi yiyan olupese.
 
 ---
 

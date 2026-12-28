@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | Αρχείο      | Σκοπός                                                                               |
 | ----------- | ------------------------------------------------------------------------------------ |
 | `AGENTS.md` | Ενιαία πηγή αλήθειας για κάθε βοηθό AI : συμβάσεις, ποιοτικές πύλες, σκληροί κανόνες |
-| `CLAUDE.md` | Δέλτα ειδικά για τον κώδικα Claude. εισάγει `AGENTS.md`                              |
+| `CLAUDE.md` | Claude δέλτα ειδικά για τον κώδικα. εισάγει `AGENTS.md`                              |
 | `GEMINI.md` | Δέλτα ειδικά για τους Διδύμους; δείχνει πίσω στο `AGENTS.md`                         |
 
 Ένθετοι οδηγοί υπάρχουν επίσης δίπλα στον κώδικα που περιγράφουν: `open-sse/services/AGENTS.md` και `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | Αυτόνομη διαμόρφωση με μόνο πυρήνα `complexity` + `max-lines-per-function` (χρησιμοποιείται από δοκιμές)                   |
 | `prettier.config.mjs` / `.prettierignore` | κανόνες Prettier και αποκλεισμοί                                                                                           |
 | `.editorconfig`                           | Προεπιλογές προγράμματος επεξεργασίας (εσοχή 2 διαστημάτων)                                                                |
-| `.markdownlint.json`                      | Συμβουλευτική σήμανση χνούδι (`npm run lint:md`)                                                                           |
+| `.markdownlint.json`                      | Advisory markdown lint (`npm run lint:md`), τα αρχεία παραλείπονται στο `.markdownlint-cli2.jsonc`                         |
 | `.vale.ini`                               | Συμβουλευτική πεζογραφία (`npm run lint:prose`), λεξιλόγιο σε `.vale/`                                                     |
 
 ### Δοκιμές, αξιολόγηση και κάλυψη
@@ -262,14 +262,14 @@ API διαδρομές ακολουθούν `Route → CORS → Zod validation �
 
 ### βάση δεδομένων `src/lib/db/` —
 
-| Μονοπάτι              | Σκοπός                                                                                                                           |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                     |
-| `db/migrations/`      | Αριθμημένες, αδύναμες μεταναστεύσεις `.sql` (281 αρχεία τη στιγμή της σύνταξης, αρίθμηση `check-migration-numbering.mjs` guards) |
-| `db/migrationRunner/` | Δρομέας μετανάστευσης                                                                                                            |
-| `db/adapters/`        | Προσαρμογείς προγράμματος οδήγησης SQLite (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                      |
-| `db/repositories/`    | Εφαρμογές αποθετηρίου SQLite (combos, προεπιλογές παιδικής χαράς, διαμόρφωση δρομολόγησης)                                       |
-| `db/<domain>.ts`      | Περίπου 213 λειτουργικές μονάδες τομέα (πάροχοι, συνδυασμοί, apiKeys, ρυθμίσεις, χρήση,…) — πάντα τις εισάγετε απευθείας         |
+| Μονοπάτι              | Σκοπός                                                                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                                                       |
+| `db/migrations/`      | Αριθμημένες, ανεπαρκείς μεταναστεύσεις `.sql` (281 αρχεία τη στιγμή της σύνταξης, αρίθμηση `check-migration-numbering.mjs` guards) |
+| `db/migrationRunner/` | Δρομέας μετανάστευσης                                                                                                              |
+| `db/adapters/`        | Προσαρμογείς προγράμματος οδήγησης SQLite (better-sqlite3, node:sqlite, bun:sqlite, sql.js)                                        |
+| `db/repositories/`    | Εφαρμογές αποθετηρίου SQLite (combos, προεπιλογές παιδικής χαράς, διαμόρφωση δρομολόγησης)                                         |
+| `db/<domain>.ts`      | Περίπου 213 λειτουργικές μονάδες τομέα (πάροχοι, συνδυασμοί, apiKeys, ρυθμίσεις, χρήση,…) — πάντα τις εισάγετε απευθείας           |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 

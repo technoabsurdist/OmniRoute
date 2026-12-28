@@ -4,15 +4,15 @@
 
 ---
 
-> **Kort samengevat**: OmniRoute gebruikt **SQLite met WAL-journaling** als primaire opslag, met **AES-256-GCM**-versleuteling van gevoelige velden wanneer deze zijn opgeslagen. Deze handleiding behandelt het schema, migraties, back-ups/herstel en operationele draaiboeken.
+> **TL;DR** : OmniRoute gebruikt**SQLite met WAL -journaling** als primaire winkel, met**AES-256-GCM** encryptie in rust voor gevoelige velden. In deze handleiding worden het schema, migraties, backup/recovery en operationele runbooks behandeld.
 
 **Bronnen:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 basistabellen)
-- `src/lib/db/migrationRunner.ts` — geversioneerde migraties
-- `src/lib/db/migrations/` — 167 geversioneerde SQL-bestanden
-- `src/lib/db/encryption.ts` — hulpfuncties voor versleuteling
-- `src/lib/db/backup.ts` — export/import van back-ups
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (basistabellen)
+- `src/lib/db/migrationRunner.ts` — versiemigraties
+- `src/lib/db/migrations/` — versie van SQL bestanden
+- `src/lib/db/encryption.ts` — -coderingshelpers
+- `src/lib/db/backup.ts` — back-up export/import
 - `src/lib/db/healthCheck.ts` — gezondheidsdiagnostiek
 
 ---
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## Architectuur van domeinmodules
 
-De database van OmniRoute bevat **110 TypeScript-modules op het hoogste niveau** in `src/lib/db/`. Elke domeinmodule:
+De databasecode van OmniRoute bevindt zich in TypeScript -modules op het hoogste niveau in `src/lib/db/`. Elke domeinmodule:
 
-- Beheert één of meer specifieke tabellen
-- Exporteert getypeerde CRUD-functies
-- Benadert nooit de tabellen van een andere module
-- Gebruikt `getDbInstance()` uit `core.ts` om toegang te krijgen tot de database
+- Is eigenaar van een of meer specifieke tafels
+- Exporteert getypte CRUD -functies
+- Raak nooit de tafels van een andere module aan
+- Gebruikt `getDbInstance()` van `core.ts` om toegang te krijgen tot de DB
 
-### De 110 DB-modules op het hoogste niveau
+### DB -modules van het hoogste niveau
 
-OmniRoute heeft **110 TypeScript-bestanden op het hoogste niveau** in `src/lib/db/`. Hieronder staat een selectie van kernmodules; raadpleeg de directorylijst voor de volledige lijst:
+Hieronder vindt u een greep uit de kernmodules; zie de `src/lib/db/` directory voor de volledige lijst:
 
-| Module                  | Tabellen                                                       | Verantwoordelijkheid                                                              |
-| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Registratie en referenties van providers via OAuth/API-sleutels                   |
-| `models.ts`             | `key_value` (modelgegevens)                                    | Modeldefinities, mogelijkheden en prijzen                                         |
-| `combos.ts`             | `combos`                                                       | Configuraties en volgorde voor combinatieroutering                                |
-| `apiKeys.ts`            | `api_keys`                                                     | Levenscyclus van API-sleutels, scopes en quotumregistratie                        |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Systeemconfiguratie en gedeelde KV-opslag                                         |
-| `backup.ts`             | —                                                              | Bewerkingen voor het exporteren/importeren van back-ups                           |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxyconfiguraties en routeringsregels                                            |
-| `prompts.ts`            | `prompt_templates`                                             | Herbruikbare promptsjablonen en versiebeheer                                      |
-| `webhooks.ts`           | `webhooks`                                                     | Gebeurtenisgestuurde webhookabonnementen en logboeken                             |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Auditregistratie per aanvraag (optioneel, groot volume)                           |
-| `domainState.ts`        | `domain_*` (5 tabellen)                                        | Domeinbudgetten, circuitbreakers, blokkeringen, fallback-ketens en kostenhistorie |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API-sleutels op de toelatingslijst voor MCP/A2A                                   |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historisch quotumgebruik                                                          |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Modellen aan standaardcombinaties koppelen                                        |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Persistente CLI-specifieke status                                                 |
-| `encryption.ts`         | —                                                              | Hulpfuncties voor het versleutelen/ontsleutelen van velden                        |
-| `readCache.ts`          | —                                                              | Cache in het geheugen voor leesintensieve bewerkingen                             |
-| `secrets.ts`            | `key_value` (versleutelde vermeldingen)                        | Versleutelde opslag van geheimen                                                  |
-| `stateReset.ts`         | —                                                              | Databasestatus wissen/herstellen voor tests                                       |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Sessiecontext voor overdracht tussen agents                                       |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Gebruiksregistratie                                                               |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Compressieconfiguratie                                                            |
+| Module                  | Tafels                                                         | Verantwoordelijkheid                                                                    |
+| ----------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API sleutelproviderregistratie en inloggegevens                                   |
+| `models.ts`             | `key_value` (modelgegevens)                                    | Modeldefinities, mogelijkheden, prijzen                                                 |
+| `combos.ts`             | `combos`                                                       | Combinatierouteringsconfiguraties en bestellingen                                       |
+| `apiKeys.ts`            | `api_keys`                                                     | API -sleutellevenscyclus, scopes, quota-tracking                                        |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Systeemconfiguratie en gedeelde KV winkel                                               |
+| `backup.ts`             | —                                                              | Back-up export/import bewerkingen                                                       |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proxyconfiguraties en routeringsregels                                                  |
+| `prompts.ts`            | `prompt_templates`                                             | Herbruikbare promptsjablonen, versiebeheer                                              |
+| `webhooks.ts`           | `webhooks`                                                     | Gebeurtenisgestuurde webhookabonnementen en logboeken                                   |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Auditregistratie per aanvraag (optioneel, hoog volume)                                  |
+| `domainState.ts`        | `domain_*`                                                     | Domeinbudgetten, stroomonderbrekers, uitsluitingen, fallback-ketens, kostengeschiedenis |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | API sleutels op de witte lijst voor MCP/A2A                                             |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Historisch quotumgebruik                                                                |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Wijs modellen toe aan combo-standaardwaarden                                            |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-specifieke persistente status                                                       |
+| `encryption.ts`         | —                                                              | Helpers voor encrypting/decrypting velden                                               |
+| `readCache.ts`          | —                                                              | In-memory cache voor bewerkingen die veel lezen                                         |
+| `secrets.ts`            | `key_value` (gecodeerde vermeldingen)                          | Gecodeerde geheime opslag                                                               |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB staat voor testen                                                         |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Sessiecontext voor overdracht van agenten                                               |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Gebruik volgen                                                                          |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Compressieconfiguratie                                                                  |
 
 ### Modulegrenzen
 
-Een belangrijke architectuurregel: **modules benaderen elkaars tabellen niet rechtstreeks**. Importeer de functie uit de betreffende module om met de gegevens van een andere module te werken.
+Een belangrijke architectonische regel:** modules hebben geen directe toegang tot elkaars tabellen** . Om met de gegevens van een andere module te werken, importeert u de functie uit die module.
 
 ```ts
-// ❌ FOUT: rechtstreekse SQL-query vanuit een andere module
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ GOED: gebruik de functie uit de providers-module
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Deze regel wordt afgedwongen via codebeoordelingen — er is geen statische controle, maar overtredingen worden gemarkeerd.
+Deze regel wordt afgedwongen door codebeoordeling — Er vindt geen statische controle plaats, maar overtredingen worden gemarkeerd.
 
 ---
 
-## Basisschema (17 tabellen)
+## Basisschema
 
-`core.ts` definieert de 17 basistabellen in `SCHEMA_SQL`. Deze worden aangemaakt door migratie `001_initial_schema.sql` en vormen het kernschema.
+`core.ts` definieert de basistabellen in `SCHEMA_SQL` en maakt deze wanneer de database wordt geopend, voordat de migraties worden uitgevoerd. Migratie `001_initial_schema.sql` wordt daarom geregistreerd als reeds toegepast.
 
-### Kerntabellen (aangemaakt tijdens de initiële migratie)
+### Kerntabellen
 
-| Tabel                      | Doel                                    | Belangrijkste kolommen                                                  |
-| -------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Providerreferenties (versleuteld)       | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Routeringsinformatie voor providernodes | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Algemene KV-opslag                      | `namespace`, `key`, `value`                                             |
-| `combos`                   | Definities van routeringscombinaties    | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | API-sleutels voor de gateway            | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Databasemetadata                        | `key`, `value`                                                          |
-| `usage_history`            | Gebruiksgegevens van aanvragen          | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Aanvraagpayloads en antwoorden          | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Logboeken van proxyverzoeken            | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Koppelingen van modellen aan providers  | `model`, `chain`                                                        |
-| `domain_budgets`           | Uitgavenbudgetten per domein            | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Geschiedenis van budgetresets           | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Kostenregistratie per domein            | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Status van domeinspecifieke limieten    | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Circuitbreakerstatus per domein         | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Cache voor LLM-antwoorden               | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Historische momentopnamen van quota     | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Tafel                      | Doel                                                 | Sleutelkolommen                                                         |
+| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Providerreferenties (gecodeerd)                      | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Routeringsinformatie voor providerknooppunten        | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Algemene KV winkel                                   | `namespace`, `key`, `value`                                             |
+| `combos`                   | Definities van routeringscombinaties                 | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | API -sleutels voor de gateway                        | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Database-metadata                                    | `key`, `value`                                                          |
+| `usage_history`            | Gebruiksgegevens opvragen                            | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Vraag payloads en antwoorden aan                     | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Logboeken van proxyverzoeken                         | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Ketens van model naar provider                       | `model`, `chain`                                                        |
+| `domain_budgets`           | Uitgavenbudgetten per domein                         | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Geschiedenis van het opnieuw instellen van budgetten | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Kosten bijhouden per domein                          | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Status van domeinlimiet                              | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Status van de stroomonderbreker per domein           | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM -antwoordcache                                   | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Historische momentopnamen van quota                  | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API -sleutelsjablonen                                | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Aanvullende tabellen (toegevoegd door latere migraties)
+### Extra tabellen (toegevoegd door latere migraties)
 
-Latere migraties voegen onder andere de volgende tabellen toe:
+Bij daaropvolgende migraties worden tabellen toegevoegd zoals:
 
-- `cli_tool_state` (migratie 011) — status van het CLI-hulpprogramma
-- `mcp_*`-tabellen — audit van MCP-servers
-- `a2a_*`-tabellen — A2A-taakstatus
-- `usage_*`-tabellen — gebruiksregistratie
-- `plugin_*`-tabellen — pluginsysteem
-- `skill_executions` — geschiedenis van vaardigheidsuitvoeringen
-- `memory_*`-tabellen — geheugensysteem
-- `compression_*`-tabellen — compressiesysteem
-- `webhook_*`-tabellen — logboek van webhookleveringen
-- `acp_*`-tabellen — Agent Client Protocol
-- `oneproxy_*`-tabellen — 1proxy-marktplaats
-- `proxy_assignments` — koppelingen van proxybereiken
-- `detailed_call_artifacts` — metadata van aanroeplogboekartefacten
-- `quota_alert_history` — audit van quotawaarschuwingen
-- `command_code_auth_sessions` — OAuth-sessies van Command Code
+- `cli_tool_state` (migratie 011) — CLI toolstatus
+- `mcp_*` tabellen — MCP serveraudit
+- `a2a_*` tabellen — A2A taakstatus
+- `usage_*` tabellen — gebruik volgen
+- `plugin_*` tabellen — plugin-systeem
+- `skill_executions` — geschiedenis van uitvoering van vaardigheden
+- `memory_*` tabellen — geheugensysteem
+- `compression_*` tabellen — compressiesysteem
+- `webhook_*` tabellen — webhook leveringslogboek
+- `acp_*` tabellen — Agent Client Protocol
+- `oneproxy_*` tabellen — 1proxy marktplaats
+- `proxy_assignments` — proxy scope-bindingen
+- `detailed_call_artifacts` — metagegevens van oproeplogartefacten
+- `quota_alert_history` — quotawaarschuwingsaudit
+- `command_code_auth_sessions` — Commandocode OAuth -sessies
 
-De volledige lijst met circa 30+ tabellen staat in `src/lib/db/migrations/`.
+De volledige lijst met tabellen staat in `src/lib/db/migrations/`.
 
 ---
 
@@ -577,14 +578,14 @@ Als dit iets anders dan `ok` retourneert, **stop dan onmiddellijk met het gebrui
 
 ---
 
-## Herstel na calamiteiten
+## Herstel na een ramp
 
-### Scenario 1: WAL-bestand verloren
+### Scenario 1: WAL bestand verloren
 
-Het `-wal`-bestand ontbreekt, maar `-shm` en de hoofddatabase zijn intact:
+Het `-wal` bestand ontbreekt, maar `-shm` en hoofd- DB zijn intact:
 
 ```bash
-# Wordt automatisch hersteld bij de volgende opening
+# Recovers automatically on next open
 omniroute
 ```
 
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Scenario 2: Hoofddatabasebestand beschadigd
+### Scenario 2: Hoofd- DB -bestand beschadigd
 
-Herstel vanuit een back-up:
+Herstellen vanaf back-up:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` downloadt alleen een volledig `.tar.gz`-archief van een actieve server
-(`GET /api/db-backups/exportAll`, operatorreferenties vereist); er wordt niets hersteld.
+`omniroute sync pull [outPath]` downloadt alleen een volledig `.tar.gz` -archief van een draaiende server (`GET /api/db-backups/exportAll`, operatorreferentie vereist); het herstelt niets.
 
 ### Scenario 3: Encryptiesleutel verloren
 
-**Herstel is niet mogelijk** zonder de sleutel. De versleutelde velden zijn onleesbaar. Voeg alle providers handmatig opnieuw toe met nieuwe referenties.
+**Geen herstel mogelijk** zonder de sleutel. De gecodeerde velden zijn onleesbaar. Voeg alle providers handmatig opnieuw toe met nieuwe inloggegevens.
 
-> **Beperkende maatregel**: Maak altijd afzonderlijk een back-up van de encryptiesleutel, bij voorkeur in een wachtwoordbeheerder of KMS.
+> **Verzachting** : Maak altijd een aparte back-up van de coderingssleutel, idealiter in een wachtwoordbeheerder of KMS.
 
 ### Scenario 4: Schijf vol
 
-SQLite retourneert `SQLITE_FULL`-fouten. Maak schijfruimte vrij en voer vervolgens het volgende uit:
+SQLite retourneert `SQLITE_FULL` fouten. Vrije schijfruimte en vervolgens:
 
 ```bash
-# Voer een checkpoint uit op de WAL om ruimte vrij te maken
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -723,6 +723,6 @@ Test migraties altijd eerst op een kopie om dit te voorkomen.
 ## Zie ook
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — gebruikstabellen
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — statusbewaking
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — releaseproces
-- Bron: `src/lib/db/` (meer dan 80 bestanden, circa 25K regels code)
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — gezondheidsmonitoring
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — vrijgavestroom
+- Bron: `src/lib/db/`

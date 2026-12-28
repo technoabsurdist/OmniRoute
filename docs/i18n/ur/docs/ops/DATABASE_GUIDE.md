@@ -4,15 +4,15 @@
 
 ---
 
-> **خلاصہ**: OmniRoute اپنے بنیادی اسٹور کے طور پر **WAL جرنلنگ کے ساتھ SQLite** استعمال کرتا ہے، جبکہ حساس فیلڈز کے لیے محفوظ حالت میں **AES-256-GCM** انکرپشن استعمال کی جاتی ہے۔ یہ رہنما اسکیما، مائیگریشنز، بیک اپ/ریکوری، اور آپریشنل رن بکس کا احاطہ کرتا ہے۔
+> **TLDR** : OmniRoute استعمال کرتا ہے۔**SQLite WAL جرنلنگ کے ساتھ** اس کے بنیادی اسٹور کے طور پر، کے ساتھ**AES-256-GCM** حساس فیلڈز کے لیے آرام سے خفیہ کاری۔ یہ گائیڈ اسکیما، ہجرت، backup/recovery اور آپریشنل رن بکس کا احاطہ کرتا ہے۔
 
-**ماخذ:**
+**ذرائع:**
 
-- `src/lib/db/core.ts` — سنگلٹن + SCHEMA_SQL (17 بنیادی ٹیبلز)
-- `src/lib/db/migrationRunner.ts` — ورژن شدہ مائیگریشنز
-- `src/lib/db/migrations/` — 167 ورژن شدہ SQL فائلیں
-- `src/lib/db/encryption.ts` — انکرپشن کے معاون فنکشنز
-- `src/lib/db/backup.ts` — بیک اپ ایکسپورٹ/امپورٹ
+- `src/lib/db/core.ts` — سنگلٹن + SCHEMA_SQL (بیس ٹیبلز)
+- `src/lib/db/migrationRunner.ts` — ورژن شدہ ہجرت
+- `src/lib/db/migrations/` — ورژن شدہ SQL فائلیں۔
+- `src/lib/db/encryption.ts` — انکرپشن مددگار
+- `src/lib/db/backup.ts` — بیک اپ export/import
 - `src/lib/db/healthCheck.ts` — صحت کی تشخیص
 
 ---
@@ -24,7 +24,7 @@ OmniRoute نے کئی وجوہات کی بنا پر PostgreSQL/MySQL کے بجا
 | عنصر         | SQLite                                  | PostgreSQL                         |
 | ------------ | --------------------------------------- | ---------------------------------- |
 | **تعیناتی**  | ایمبیڈڈ — علیحدہ سرور کی ضرورت نہیں     | سرور سیٹ اپ درکار ہے               |
-| **انکرپشن**  | ایپلیکیشن کی سطح پر (AES-256-GCM)       | بلٹ اِن TDE                        |
+| **انکرپشن**  | ایپلیکیشن کی سطح پر (AES-256-GCM)       | بلٹ اِن TDE                         |
 | **کارکردگی** | چھوٹے/درمیانے ورک لوڈز کے لیے زیادہ تیز | بہت بڑی متوازی تحریروں کے لیے بہتر |
 | **ہم زمانی** | WAL موڈ متوازی ریڈز کی اجازت دیتا ہے    | مکمل MVCC                          |
 | **بیک اپ**   | ایک فائل کی نقل                         | `pg_dump` یا فائل سسٹم اسنیپ شاٹ   |
@@ -58,11 +58,11 @@ WAL تحریر کے دوران **متوازی ریڈز** کی اجازت دیت�
 
 SQLite فائل یہاں محفوظ ہوتی ہے:
 
-| OS      | راستہ                                                        |
-| ------- | ------------------------------------------------------------ |
-| Linux   | `~/.omniroute/storage.sqlite`                                |
-| macOS   | `~/.omniroute/storage.sqlite`                                |
-| Windows | `%USERPROFILE%\.omniroute\storage.sqlite`                    |
+| OS      | راستہ                                                       |
+| ------- | ----------------------------------------------------------- |
+| Linux   | `~/.omniroute/storage.sqlite`                               |
+| macOS   | `~/.omniroute/storage.sqlite`                               |
+| Windows | `%USERPROFILE%\.omniroute\storage.sqlite`                   |
 | Docker  | `/app/data/storage.sqlite` (`DATA_DIR` کے ذریعے قابلِ ترتیب) |
 
 ساتھی فائلیں:
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## ڈومین ماڈیول آرکیٹیکچر
 
-OmniRoute کے ڈیٹابیس میں `src/lib/db/` کے اندر **110 اعلیٰ سطحی TypeScript ماڈیولز** ہیں۔ ہر ڈومین ماڈیول:
+OmniRoute کا ڈیٹا بیس کوڈ `src/lib/db/` میں ٹاپ لیول TypeScript ماڈیولز میں رہتا ہے۔ ہر ڈومین ماڈیول:
 
-- ایک یا زیادہ مخصوص ٹیبلز کا مالک ہوتا ہے
-- ٹائپ شدہ CRUD فنکشنز ایکسپورٹ کرتا ہے
-- کبھی کسی دوسرے ماڈیول کے ٹیبلز کو استعمال نہیں کرتا
-- DB تک رسائی کے لیے `core.ts` سے `getDbInstance()` استعمال کرتا ہے
+- ایک یا زیادہ مخصوص جدولوں کا مالک ہے۔
+- برآمدات ٹائپ شدہ CRUD فنکشنز
+- کبھی بھی دوسرے ماڈیول کی میزوں کو نہ چھوئے۔
+- DB تک رسائی کے لیے `core.ts` سے `getDbInstance()` استعمال کرتا ہے۔
 
-### 110 اعلیٰ سطحی DB ماڈیولز
+### ٹاپ لیول DB ماڈیولز
 
-OmniRoute میں `src/lib/db/` کے اندر **110 اعلیٰ سطحی TypeScript فائلیں** ہیں۔ ذیل میں بنیادی ماڈیولز کا ایک نمونہ دیا گیا ہے؛ مکمل فہرست کے لیے ڈائریکٹری کی فہرست دیکھیں:
+ذیل میں بنیادی ماڈیولز کا نمونہ ہے۔ مکمل فہرست کے لیے `src/lib/db/` ڈائریکٹری دیکھیں:
 
-| ماڈیول                  | ٹیبلز                                                          | ذمہ داری                                                       |
-| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | OAuth/API کلید فراہم کنندہ کی رجسٹریشن اور اسناد               |
-| `models.ts`             | `key_value` (ماڈل ڈیٹا)                                        | ماڈل کی تعریفیں، صلاحیتیں، قیمت بندی                           |
-| `combos.ts`             | `combos`                                                       | کومبو روٹنگ کنفیگریشنز اور ترتیب                               |
-| `apiKeys.ts`            | `api_keys`                                                     | API کلید کا لائف سائیکل، اسکوپس، کوٹا کی نگرانی                |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | سسٹم کنفیگریشن اور مشترکہ KV اسٹور                             |
-| `backup.ts`             | —                                                              | بیک اپ ایکسپورٹ/امپورٹ آپریشنز                                 |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | پراکسی کنفیگریشنز اور روٹنگ کے اصول                            |
-| `prompts.ts`            | `prompt_templates`                                             | دوبارہ قابلِ استعمال پرامپٹ ٹیمپلیٹس، ورژننگ                   |
-| `webhooks.ts`           | `webhooks`                                                     | ایونٹ سے چلنے والی webhook سبسکرپشنز اور لاگز                  |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | فی درخواست آڈٹ لاگنگ (اختیاری، زیادہ حجم)                      |
-| `domainState.ts`        | `domain_*` (5 ٹیبلز)                                           | ڈومین بجٹس، سرکٹ بریکرز، لاک آؤٹس، فال بیک چینز، لاگت کی تاریخ |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A کے لیے اجازت یافتہ API کلیدیں                          |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | کوٹا کے استعمال کی تاریخی معلومات                              |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | ماڈلز کو ڈیفالٹ کومبوز سے میپ کرنا                             |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI کے لیے مخصوص مستقل حالت                                    |
-| `encryption.ts`         | —                                                              | فیلڈز کو انکرپٹ/ڈکرپٹ کرنے کے لیے مددگار فنکشنز                |
-| `readCache.ts`          | —                                                              | زیادہ ریڈ آپریشنز کے لیے اِن میموری کیش                        |
-| `secrets.ts`            | `key_value` (انکرپٹ شدہ اندراجات)                              | انکرپٹ شدہ رازوں کا ذخیرہ                                      |
-| `stateReset.ts`         | —                                                              | ٹیسٹنگ کے لیے DB اسٹیٹ کو صاف/ری سیٹ کرنا                      |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | ایجنٹ ہینڈ آف کے لیے سیشن کا سیاق و سباق                       |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | استعمال کی نگرانی                                              |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | کمپریشن کنفیگریشن                                              |
+| ماڈیول                  | میزیں                                                          | ذمہ داری                                                      |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API کلیدی فراہم کنندہ کی رجسٹریشن اور اسناد             |
+| `models.ts`             | `key_value` (ماڈل ڈیٹا)                                        | ماڈل کی تعریفیں، صلاحیتیں، قیمتیں                             |
+| `combos.ts`             | `combos`                                                       | کومبو روٹنگ کی تشکیل اور ترتیب                                |
+| `apiKeys.ts`            | `api_keys`                                                     | API کلیدی لائف سائیکل، اسکوپس، کوٹہ ٹریکنگ                    |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | سسٹم کنفیگریشن اور مشترکہ KV اسٹور                            |
+| `backup.ts`             | —                                                              | بیک اپ export/import آپریشنز                                  |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | پراکسی کنفیگرز اور روٹنگ کے اصول                              |
+| `prompts.ts`            | `prompt_templates`                                             | دوبارہ قابل استعمال پرامپٹ ٹیمپلیٹس، ورژن بنانا               |
+| `webhooks.ts`           | `webhooks`                                                     | ایونٹ پر مبنی ویب ہک سبسکرپشنز اور لاگز                       |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | فی درخواست آڈٹ لاگنگ (اختیاری، زیادہ حجم)                     |
+| `domainState.ts`        | `domain_*`                                                     | ڈومین بجٹ، سرکٹ بریکرز، لاک آؤٹس، فال بیک چینز، لاگت کی تاریخ |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A کے لیے وائٹ لسٹ شدہ API کیز                           |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | تاریخی کوٹہ کا استعمال                                        |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | کومبو ڈیفالٹس کے لیے نقشے کے ماڈل                             |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI مخصوص مستقل حالت                                          |
+| `encryption.ts`         | —                                                              | encrypting/decrypting کھیتوں کے لیے مددگار                    |
+| `readCache.ts`          | —                                                              | پڑھنے والے ہیوی آپریشنز کے لیے ان میموری کیش                  |
+| `secrets.ts`            | `key_value` (انکرپٹ شدہ اندراجات)                              | خفیہ کردہ خفیہ اسٹوریج                                        |
+| `stateReset.ts`         | —                                                              | جانچ کے لیے Wipe/reset DB ریاست                               |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | ایجنٹ ہینڈ آف کے لیے سیشن سیاق و سباق                         |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | استعمال سے باخبر رہنا                                         |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | کمپریشن کنفیگریشن                                             |
 
 ### ماڈیول کی حدود
 
-ایک بنیادی آرکیٹیکچرل اصول: **ماڈیولز ایک دوسرے کے ٹیبلز تک براہِ راست رسائی حاصل نہیں کرتے**۔ کسی دوسرے ماڈیول کے ڈیٹا کے ساتھ کام کرنے کے لیے، اسی ماڈیول سے فنکشن امپورٹ کریں۔
+ایک بنیادی تعمیراتی اصول:** ماڈیول ایک دوسرے کی میزوں تک براہ راست رسائی نہیں کرتے ہیں۔** . دوسرے ماڈیول کے ڈیٹا کے ساتھ کام کرنے کے لیے، اس ماڈیول سے فنکشن درآمد کریں۔
 
 ```ts
-// ❌ غلط: دوسرے ماڈیول سے براہِ راست SQL
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ درست: providers ماڈیول کا فنکشن استعمال کریں
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-اس اصول کا نفاذ کوڈ ریویو کے ذریعے کیا جاتا ہے — کوئی جامد جانچ موجود نہیں، لیکن خلاف ورزیوں کی نشاندہی کی جاتی ہے۔
+یہ قاعدہ کوڈ ریویو — کے ذریعے نافذ کیا جاتا ہے، کوئی جامد چیک نہیں ہے، لیکن خلاف ورزیوں پر نشان لگایا جاتا ہے۔
 
 ---
 
-## بنیادی اسکیما (17 ٹیبلز)
+## بیس اسکیما
 
-`core.ts`، `SCHEMA_SQL` میں 17 بنیادی ٹیبلز کی وضاحت کرتا ہے۔ یہ migration `001_initial_schema.sql` کے ذریعے بنائے جاتے ہیں اور بنیادی اسکیما تشکیل دیتے ہیں۔
+`core.ts` `SCHEMA_SQL` میں بیس ٹیبلز کی وضاحت کرتا ہے اور جب یہ ڈیٹا بیس کو کھولتا ہے، منتقلی کے چلنے سے پہلے انہیں تخلیق کرتا ہے۔ لہذا منتقلی `001_initial_schema.sql` پہلے سے لاگو کے طور پر ریکارڈ کیا گیا ہے۔
 
-### بنیادی ٹیبلز (ابتدائی migration میں بنائے گئے)
+### بنیادی میزیں
 
-| ٹیبل                       | مقصد                                   | کلیدی کالمز                                                             |
-| -------------------------- | -------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | فراہم کنندہ کی اسناد (مرموز شدہ)       | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | فراہم کنندہ کے نوڈ کی روٹنگ کی معلومات | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | عمومی KV اسٹور                         | `namespace`, `key`, `value`                                             |
-| `combos`                   | روٹنگ کومبو کی تعریفات                 | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | گیٹ وے کے لیے API کلیدیں               | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | ڈیٹابیس میٹا ڈیٹا                      | `key`, `value`                                                          |
-| `usage_history`            | درخواست کے استعمال کے ریکارڈز          | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | درخواست کے پے لوڈز اور جوابات          | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | پراکسی درخواست کے لاگز                 | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | ماڈل سے فراہم کنندہ تک کی زنجیریں      | `model`, `chain`                                                        |
-| `domain_budgets`           | ہر ڈومین کے اخراجات کے بجٹس            | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | بجٹ ری سیٹ کی تاریخ                    | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | ہر ڈومین کی لاگت کی ٹریکنگ             | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | ڈومین کی شرح کی حد کی حالت             | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | ہر ڈومین کے لیے سرکٹ بریکر کی حالت     | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM جوابات کا کیش                      | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | کوٹے کے تاریخی اسنیپ شاٹس              | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| میز                        | مقصد                                | کلیدی کالم                                                              |
+| -------------------------- | ----------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | فراہم کنندہ کی اسناد (انکرپٹڈ)      | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | فراہم کنندہ نوڈ روٹنگ کی معلومات    | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | جنرل KV اسٹور                       | `namespace`, `key`, `value`                                             |
+| `combos`                   | روٹنگ کومبو تعریفیں۔                | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | گیٹ وے کے لیے API کیز               | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | ڈیٹا بیس میٹا ڈیٹا                  | `key`, `value`                                                          |
+| `usage_history`            | استعمال کے ریکارڈ کی درخواست کریں۔  | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | پے لوڈز اور جوابات کی درخواست کریں۔ | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | پراکسی درخواست کے لاگز              | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | ماڈل سے فراہم کنندہ کی زنجیریں۔     | `model`, `chain`                                                        |
+| `domain_budgets`           | فی ڈومین خرچ بجٹ                    | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | بجٹ ری سیٹ کی تاریخ                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | فی ڈومین لاگت سے باخبر رہنا         | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | ڈومین کی شرح کی حد کی حالت          | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | فی ڈومین سرکٹ بریکر اسٹیٹ           | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM ردعمل کیش                       | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | تاریخی کوٹہ کے اسنیپ شاٹس           | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API کلیدی ٹیمپلیٹس                  | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### اضافی ٹیبلز (بعد کی migrations کے ذریعے شامل کیے گئے)
+### اضافی میزیں (بعد میں منتقلی کے ذریعے شامل کی گئی)
 
-بعد کی migrations درج ذیل جیسے ٹیبلز شامل کرتی ہیں:
+اس کے بعد کی منتقلی میں جدولیں شامل ہوتی ہیں جیسے:
 
-- `cli_tool_state` (migration 011) — CLI ٹول کی حالت
+- `cli_tool_state` (ہجرت 011) — CLI ٹول اسٹیٹ
 - `mcp_*` ٹیبلز — MCP سرور آڈٹ
-- `a2a_*` ٹیبلز — A2A ٹاسک کی حالت
-- `usage_*` ٹیبلز — استعمال کی ٹریکنگ
-- `plugin_*` ٹیبلز — پلگ اِن سسٹم
-- `skill_executions` — اسکل پر عمل درآمد کی تاریخ
-- `memory_*` ٹیبلز — میموری سسٹم
-- `compression_*` ٹیبلز — کمپریشن سسٹم
-- `webhook_*` ٹیبلز — ویب ہک کی ترسیل کا لاگ
+- `a2a_*` میزیں — A2A ٹاسک اسٹیٹ
+- `usage_*` ٹیبلز — کے استعمال سے باخبر رہنا
+- `plugin_*` ٹیبلز — پلگ ان سسٹم
+- `skill_executions` — مہارت پر عملدرآمد کی تاریخ
+- `memory_*` میزیں — میموری سسٹم
+- `compression_*` میزیں — کمپریشن سسٹم
+- `webhook_*` ٹیبلز — ویب ہک ڈیلیوری لاگ
 - `acp_*` ٹیبلز — ایجنٹ کلائنٹ پروٹوکول
-- `oneproxy_*` ٹیبلز — 1proxy مارکیٹ پلیس
+- `oneproxy_*` میزیں — 1proxy مارکیٹ پلیس
 - `proxy_assignments` — پراکسی اسکوپ بائنڈنگز
-- `detailed_call_artifacts` — کال لاگ آرٹی فیکٹس کا میٹا ڈیٹا
-- `quota_alert_history` — کوٹا الرٹ آڈٹ
-- `command_code_auth_sessions` — Command Code OAuth سیشنز
+- `detailed_call_artifacts` — کال لاگ آرٹفیکٹس میٹا ڈیٹا
+- `quota_alert_history` — کوٹہ الرٹ آڈٹ
+- `command_code_auth_sessions` — کمانڈ کوڈ OAuth سیشنز
 
-تقریباً 30 سے زائد ٹیبلز کی مکمل فہرست `src/lib/db/migrations/` میں موجود ہے۔
+جدولوں کی مکمل فہرست `src/lib/db/migrations/` میں ہے۔
 
 ---
 
@@ -454,8 +455,8 @@ omniroute backup auto enable --cron "0 2 * * *" --retention 7
 شیڈول سرور کی جانب سے ایک بیک گراؤنڈ جاب کے ذریعے چلایا جاتا ہے جو ہر 30 سیکنڈ
 (ڈیفالٹ) بعد فعال ہوتی ہے اور مقامی سرور وقت کے مطابق cron ایکسپریشن کا جائزہ لیتی ہے۔
 
-| متغیر                                       | ڈیفالٹ  | وضاحت                                                                                                                          |
-| ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| متغیر                                       | ڈیفالٹ  | وضاحت                                                                                                                        |
+| ------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `OMNIROUTE_BACKUP_SCHEDULE_JOB_INTERVAL_MS` | `30000` | ملی سیکنڈز میں ٹِک وقفہ (کم از کم `5000`)۔ مماثل cron منٹ کے اندر قابلِ اعتماد طور پر آنے کے لیے 60 سیکنڈ سے کم ہونا ضروری ہے۔ |
 
 ### SQLite ہاٹ بیک اپ
@@ -553,14 +554,14 @@ POST /api/db/health   # تشخیص + مرمت
 }
 ```
 
-| فیلڈ              | مطلب                                                                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `isHealthy`       | جب `issues` خالی ہو تو `true` ہوتا ہے۔ `driver` کبھی اس پر اثر انداز نہیں ہوتا۔                                                                         |
-| `issues[].type`   | `integrity_check_failed`، `broken_reference`، `stale_snapshot`، `invalid_state` میں سے ایک۔                                                             |
-| `repairedCount`   | اس رن کے دوران مرمت کی گئی قطاریں؛ جب `autoRepair` false ہو تو ہمیشہ `0`۔                                                                               |
-| `backupCreated`   | آیا مرمت سے پہلے بیک اپ لیا گیا تھا۔                                                                                                                    |
-| `checkedAt`       | رن اور اس کے ذریعے لکھی جانے والی کسی بھی مرمتی یادداشت کے لیے مشترکہ ISO ٹائم اسٹیمپ۔                                                                  |
-| `driver.name`     | جانچے گئے ڈیٹابیس کو سروس فراہم کرنے والا SQLite ڈرائیور۔                                                                                               |
+| فیلڈ              | مطلب                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `isHealthy`       | جب `issues` خالی ہو تو `true` ہوتا ہے۔ `driver` کبھی اس پر اثر انداز نہیں ہوتا۔                                                                        |
+| `issues[].type`   | `integrity_check_failed`، `broken_reference`، `stale_snapshot`، `invalid_state` میں سے ایک۔                                                            |
+| `repairedCount`   | اس رن کے دوران مرمت کی گئی قطاریں؛ جب `autoRepair` false ہو تو ہمیشہ `0`۔                                                                              |
+| `backupCreated`   | آیا مرمت سے پہلے بیک اپ لیا گیا تھا۔                                                                                                                   |
+| `checkedAt`       | رن اور اس کے ذریعے لکھی جانے والی کسی بھی مرمتی یادداشت کے لیے مشترکہ ISO ٹائم اسٹیمپ۔                                                                 |
+| `driver.name`     | جانچے گئے ڈیٹابیس کو سروس فراہم کرنے والا SQLite ڈرائیور۔                                                                                              |
 | `driver.degraded` | جب تحریریں ڈیٹابیس فائل کے ذریعے پائیدار طور پر محفوظ نہ ہوں تو `true` — `sql.js` WASM فال بیک (مکمل فائل کی پائیدار ذخیرہ کاری) یا اِن میموری ڈیٹابیس۔ |
 
 یہی پے لوڈ `omniroute_db_health_check` MCP ٹول کے ذریعے بھی واپس کیا جاتا ہے۔
@@ -578,16 +579,16 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ## ڈیزاسٹر ریکوری
 
-### منظرنامہ 1: WAL فائل ضائع ہو گئی
+### منظر نامہ 1: WAL فائل گم ہو گئی۔
 
-`-wal` فائل موجود نہیں ہے، لیکن `-shm` اور مرکزی DB صحیح حالت میں ہیں:
+`-wal` فائل غائب ہے لیکن `-shm` اور مین DB برقرار ہیں:
 
 ```bash
-# اگلی بار کھولنے پر خودکار طور پر بحال ہو جاتا ہے
+# Recovers automatically on next open
 omniroute
 ```
 
-اگر SQLite خودکار طور پر بحال نہ کر سکے:
+اگر SQLite خود بخود بازیافت نہیں ہوسکتا ہے:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -595,29 +596,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### منظرنامہ 2: مرکزی DB فائل خراب ہو گئی
+### منظر نامہ 2: مین DB فائل کرپٹ
 
 بیک اپ سے بحال کریں:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` صرف چلتے ہوئے سرور سے مکمل `.tar.gz` آرکائیو ڈاؤن لوڈ کرتا ہے
-(`GET /api/db-backups/exportAll`، آپریٹر کی اسناد درکار ہیں)؛ یہ کسی چیز کو بحال نہیں کرتا۔
+`omniroute sync pull [outPath]` صرف چلتے ہوئے سرور سے مکمل `.tar.gz` آرکائیو ڈاؤن لوڈ کرتا ہے (`GET /api/db-backups/exportAll`, آپریٹر کی سند درکار ہے)؛ یہ کچھ بھی بحال نہیں کرتا.
 
-### منظرنامہ 3: انکرپشن کلید ضائع ہو گئی
+### منظر نامہ 3: خفیہ کاری کی کلید کھو گئی۔
 
-کلید کے بغیر **بحالی ممکن نہیں ہے**۔ انکرپٹ شدہ فیلڈز ناقابلِ مطالعہ ہیں۔ نئی اسناد کے ساتھ تمام پرووائیڈرز کو دستی طور پر دوبارہ شامل کریں۔
+**بحالی ممکن نہیں۔** چابی کے بغیر. انکرپٹڈ فیلڈز ناقابل پڑھنے ہیں۔ نئے اسناد کے ساتھ تمام فراہم کنندگان کو دستی طور پر دوبارہ شامل کریں۔
 
-> **تدارک**: انکرپشن کلید کا بیک اپ ہمیشہ الگ سے رکھیں، مثالی طور پر کسی پاس ورڈ مینیجر یا KMS میں۔
+> **تخفیف** : ہمیشہ انکرپشن کلید کا الگ سے بیک اپ لیں، مثالی طور پر پاس ورڈ مینیجر یا KMS میں۔
 
-### منظرنامہ 4: ڈسک بھر گئی
+### منظر 4: ڈسک مکمل
 
-SQLite، `SQLITE_FULL` نقائص واپس کرے گا۔ ڈسک کی جگہ خالی کریں، پھر:
+SQLite `SQLITE_FULL` غلطیاں واپس کرے گا۔ مفت ڈسک کی جگہ، پھر:
 
 ```bash
-# جگہ خالی کرنے کے لیے WAL کا چیک پوائنٹ بنائیں
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -719,9 +719,9 @@ PRAGMA mmap_size = 0;
 
 ---
 
-## مزید دیکھیں
+## یہ بھی دیکھیں
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — استعمال کے ٹیبلز
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — استعمال کی میزیں۔
 - [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — صحت کی نگرانی
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — ریلیز کا بہاؤ
-- ماخذ: `src/lib/db/` (80+ فائلیں، ~25K LOC)
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — رہائی کا بہاؤ
+- ماخذ: `src/lib/db/`

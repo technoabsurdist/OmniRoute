@@ -43,11 +43,12 @@ OmniRoute は、トークン数にモデルの料金レートを掛けること�
 コストは、 [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts)のマージされた価格表からこの優先順位で取得されます (**高い順**):
 
 1. **ユーザーによるオーバーライド**—価格は、ダッシュボードまたは`PATCH /api/pricing` ( `pricing`名前空間) 経由で設定されます。
-2. **models.dev の同期**—価格は`https://models.dev/api.json` ( `models_dev_pricing`名前空間) から取得されます。
-3. **LiteLLM同期**—価格は、 LiteLLMのパブリック`model_prices_and_context_window.json` ( `pricing_synced`名前空間) から取得されます。
-4. **ハードコードされたデフォルト**—料金は[`src/shared/constants/pricing/`](../../src/shared/constants/pricing/)で発送されます。
+2. **プロバイダカタログ**—プロバイダーが`/v1/models`内の独自のモデルに対して公開する価格。インポートまたは同期時にモデル リストとともに保存されます。カタログがユニットに関して一致していないため、レジストリ エントリが`catalogPricing`に設定されているプロバイダーのみが対象です。今日はFreeTheAiです。アカウントでモデルの価格が異なる場合は、各種類の最高レートが使用されます。
+3. **models.dev の同期**—価格は`https://models.dev/api.json` ( `models_dev_pricing`名前空間) から取得されます。
+4. **LiteLLM同期**—価格は、 LiteLLMのパブリック`model_prices_and_context_window.json` ( `pricing_synced`名前空間) から取得されます。
+5. **ハードコードされたデフォルト**—料金は[`src/shared/constants/pricing/`](../../src/shared/constants/pricing/)で発送されます。
 
-同じprovider/modelの場合、優先度の高い層の値が、下位層の一致するフィールドを上書きします。上位層に存在しないフィールドでも、下位層から取得することができます。両方の独立した同期ジョブが同時に実行される場合でも、順序は固定されます。 `GET /api/pricing?includeSources=1` `pricing`および`sourceMap`を返します。これらのモデルごとのラベル (`user`、 `modelsDev`、 `litellm`、 `default`) は、そのモデルを含む最も優先度の高い層を識別します。
+同じprovider/modelの場合、優先度の高い層の値が、下位層の一致するフィールドを上書きします。上位層に存在しないフィールドでも、下位層から取得することができます。両方の独立した同期ジョブが同時に実行される場合でも、順序は固定されます。 `GET /api/pricing?includeSources=1` `pricing`および`sourceMap`を返します。これらのモデルごとのラベル (`user`、 `catalog`、 `modelsDev`、 `litellm`、 `default`) は、そのモデルを含む最も優先度の高い層を識別します。
 
 **LiteLLM同期**はオプトインであり、デフォルトでは無効になっています。その環境変数 ( [`.env.example`](../../.env.example)参照) は次のとおりです。
 
@@ -90,7 +91,7 @@ OmniRoute は、トークン数にモデルの料金レートを掛けること�
   | `OMNIROUTE_SPEND_FLUSH_INTERVAL_MS` | `60000`    | フラッシュ間隔 (ミリ秒単位)。                            |
   | `OMNIROUTE_SPEND_MAX_BUFFER_SIZE`   | `1000`     | フラッシュする前にバッファリングされるエントリの最大数。 |
 
-コストでは、プロバイダーが報告した正確な料金 (`provider_cost_usd`)、次にカタログ価格のリクエスト スナップショット (`calculated_cost_usd`)、そして現在のカタログからのトークンの再価格が優先されます。保存されたコストは、トークン数によって再度請求されることはありません。従来のトークンのみの行は、カタログ価格が変更されると引き続き変更されます。
+コストでは、プロバイダーによって報告された正確な料金 (`provider_cost_usd`)、次にカタログ価格のリクエスト スナップショット (`calculated_cost_usd`)、そして現在のカタログからのトークンの再価格が優先されます。保存されたコストは、トークン数によって再度請求されることはありません。従来のトークンのみの行は、カタログ価格が変更されると引き続き変更されます。
 
 ### OCRと埋め込み
 
@@ -116,35 +117,31 @@ OmniRoute は、トークン数にモデルの料金レートを掛けること�
 
 ---
 
-## ダッシュボード：コストページ
+## ダッシュボード: [コスト] ページ
 
-**Costs** ページは `/dashboard/costs`
-（`src/app/(dashboard)/dashboard/costs/`）にあります。
-メインビューは **Cost Overview** タブ
-（`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`）で、
-すべてのデータを `GET /api/usage/analytics` から読み込みます。
+の**コスト**ページは`/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`) にあります。その主な見解は、**コストの概要**タブ (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`)。 `GET /api/usage/analytics`からすべてをロードします。
 
-表示内容：
+それが示すもの:
 
-- **支出タイル** — _今日（1d）_、_7d_、_30d_、および選択した期間の推定支出。期間セレクター：`7d`、`30d`、`90d`、`all`。
-- **主要指標** — 期間内のリクエスト数、アクティブなプロバイダー数、アクティブなモデル数、リクエストあたりの平均コスト。
-- **コストエクスプローラー** — **プロバイダー**、**モデル**、**API キー**、**アカウント**、または**サービスティア**別にグループ化できる、並べ替え／フィルタリング対応のテーブル。コスト、リクエスト数、トークン数、リクエストあたりの平均コスト、合計に占める割合（%）を表示します。
-- **トークン使用量** — 合計／入力／出力トークン数と、入力：出力比率。
-- **ルーティング効率** — フォールバック数、フォールバック率、およびリクエストされたモデルのカバレッジ。
-- **月次予測** — 直近の日次平均から月末時点の支出を予測します。
-- **期間比較** — 期間の前半と後半の変化率（%）。
-- **チャート** — 日次コスト推移、プロバイダー構成比（円グラフ）、上位プロバイダー、上位モデル、API キー別コスト、アカウント別コスト、週次利用パターン、アクティビティヒートマップ。
-- **エクスポート** — 現在の期間を **CSV** または **JSON** としてダウンロードします（コストデータが 0 でない場合にボタンが表示されます）。
+- **タイルを使う**— 、_Today (1d)_、_7d_、_30d_、および選択した期間の推定支出額を示します。範囲セレクター: `7d`、 `30d`、 `90d`、 `all`。
+- **ヘッドライン指標**ウィンドウ内の—リクエスト、アクティブなプロバイダー、アクティブなモデル、リクエストあたりの平均コスト。
+- **コストエクスプローラー**—でグループ化されたsortable/filterableテーブル**プロバイダー**、**モデル**、**APIキー**、**アカウント**、 または**サービス層**、コスト、リクエスト、トークン、平均cost/request、および全体の割合 (%) を含みます。
+- **トークンの使用法**—合計/入力/出力トークンと入力:出力の比率。
+- **ルーティング効率**—フォールバック数、フォールバック率、および要求されたモデルのカバレッジ。
+- **月次予報**— 、今月のこれまでの支出に、月の残りの日ごとの最近の日次平均を加えたものです。
+- **期間比較**— % ウィンドウの前半と後半の間の変化。
+- **チャート**—日次コスト傾向、プロバイダー シェア (パイ)、トップ プロバイダー、トップ モデル、 APIキー別のコスト、アカウント別のコスト、週次の使用パターン、アクティビティ ヒートマップ。
+- **輸出**—現在のウィンドウを次のようにダウンロードします**CSV**または**JSON** (ゼロ以外のコスト データがあるとボタンが表示されます)。
 
-価格設定済みのトラフィックがない場合、行には `$0` の代わりに「Legacy / Free」ラベルが表示され、節約トラッカーモデルを反映します。
+トラフィックに料金が設定されていない場合、行は`$0`ではなく「Legacy / Free」ラベルとしてレンダリングされ、節約トラッカー モデルを反映します。
 
-### 関連する Costs サブページ
+### 関連コストのサブページ
 
-Costs エリアには、以下のページもあります（すべて `/dashboard/costs/` 配下）：
+Costs エリアには以下もホストされます (すべて`/dashboard/costs/`の下にあります)。
 
-- **Pricing**（`/dashboard/costs/pricing`）— モデルごとの価格を表示および上書きします（共有 Pricing タブをレンダリングします）。
-- **Budget**（`/dashboard/costs/budget`）— スコープごとの支出上限を設定します（共有 Budget タブをレンダリングします）。
-- **Quota Share**（`/dashboard/costs/quota-share`）— 共有クォータプールと消費率のビュー。
+- **価格設定**(`/dashboard/costs/pricing`) —モデルごとの価格を表示および上書きします (共有の「価格」タブを表示します)。
+- **予算**(`/dashboard/costs/budget`) —スコープごとの支出制限を設定します (共有予算タブを表示します)。
+- **クォータシェア**(`/dashboard/costs/quota-share`) —共有クォータ プールとバーンレート ビュー。
 
 ---
 
@@ -159,7 +156,7 @@ Costs エリアには、以下のページもあります（すべて `/dashboar
 | `GET` | `/api/usage/analytics`   | 完全なcost/usage分析: provider/model/API key/account/tier.による概要、毎日の傾向 クエリ: `range`、 `startDate`、 `endDate`、 `apiKeyIds`、 `presets`。 |
 | `GET` | `/api/usage/utilization` | プロバイダーごとのクォータ使用率の経時変化。クエリ: `range` (`1h`/`24h`/`7d`/`30d`)、 `provider`。                                                     |
 | `GET` | `/api/usage/history`     | 生の使用履歴行。                                                                                                                                       |
-| `GET` | `/api/usage/call-logs`   | リクエストごとの通話ログ (モデル、トークン、コスト、レイテンシー、ステータス)。                                                                        |
+| `GET` | `/api/usage/call-logs`   | リクエストごとの通話ログ (モデル、トークン、コスト、レイテンシ、ステータス)。                                                                          |
 | `GET` | `/api/usage/quota`       | プロバイダーの割り当てステータス。                                                                                                                     |
 | `GET` | `/api/usage/proxy-logs`  | プロキシリクエストのログ。                                                                                                                             |
 
@@ -177,7 +174,7 @@ Costs エリアには、以下のページもあります（すべて `/dashboar
 
 | 方法     | 終点                    | 目的                                                                                                                                                                   |
 | -------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/pricing`          | 4 層の価格設定 (user、models.dev、 LiteLLM、defaults) を統合しました。 `?includeSources=1` `pricing` + `sourceMap`を返します。                                         |
+| `GET`    | `/api/pricing`          | 5 層の価格設定 (ユーザー、プロバイダー カタログ、models.dev、 LiteLLM、デフォルト) を統合しました。 `?includeSources=1` `pricing` + `sourceMap`を返します。            |
 | `PATCH`  | `/api/pricing`          | `{ provider: { model: { input, output, cached, … } } }`の価格を上書きします。                                                                                          |
 | `DELETE` | `/api/pricing`          | ユーザー価格の上書きを削除します (オプションで`?provider=&model=`によって範囲指定されます)。同期されたレートまたは組み込みのデフォルトはフォールバックとして残ります。 |
 | `GET`    | `/api/pricing/defaults` | デフォルトのper-1Mフォールバック レートを表示します。                                                                                                                  |
@@ -208,7 +205,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 列: グループ、リクエスト、トークンin/out、コスト (USD)、および合計の %。総計行は最後に出力されます ( `--quiet`または`--output json`で抑制されます)。
@@ -217,18 +214,18 @@ omniroute cost --api-key <key> --limit 50
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Antigravity CLIにサインインするマシンで`omniroute usage agy`実行します。 `agy usage`から[ネイティブ クォータ レポート](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22)を転送します。 `--json`と`--output json`どちらもネイティブのJSON応答を返します。レポートは、ローカルCLIにサインインしたアカウントに属します。購入したクレジット残高については、ネイティブ[`/credits`パネル](https://antigravity.google/docs/cli/commands/credits/)を開きます。クレジットの使用はオプトインです。対象となる個人アカウントのAntigravity CLI設定で[`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration)を有効にし、プランの割り当てがなくなった後にクレジットを使用できるようにします。
@@ -241,7 +238,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` `GET /api/pricing/defaults`読みます。個々のモデルの価格を編集するには、代わりに**価格設定**ダッシュボード ページまたは`PATCH /api/pricing`。

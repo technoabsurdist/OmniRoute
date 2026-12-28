@@ -149,7 +149,7 @@ Tingnan ang [A2A-SERVER.md](./A2A-SERVER.md) para sa mga detalye ng protocol.
 
 | ID                     | Lugar                   | Entry Point                            |
 | :--------------------- | :---------------------- | :------------------------------------- |
-| `omni-auth`            | auth                    | Pamamahala ng session ng auth +        |
+| `omni-auth`            | auth                    | Awth + session management              |
 | `omni-providers`       | provider                | Pamamahala ng koneksyon ng provider    |
 | `omni-models`          | mga modelo              | Katalogo ng modelo at mga kakayahan    |
 | `omni-combos-routing`  | combos-routing          | Mga diskarte sa pagruruta ng combo     |
@@ -167,7 +167,7 @@ Tingnan ang [A2A-SERVER.md](./A2A-SERVER.md) para sa mga detalye ng protocol.
 | `omni-sync-cloud`      | sync-cloud              | Cloud sync                             |
 | `omni-db-backups`      | db-backup               | Mga backup ng database                 |
 | `omni-webhooks`        | mga webhook             | Dispatcher ng kaganapan sa Webhook     |
-| `omni-mcp`             | mcp                     | MCP server (110 tool, 3 transports)    |
+| `omni-mcp`             | mcp                     | MCP server (stdio, SSE, HTTP stream)   |
 | `omni-agents-a2a`      | agents-a2a              | protocol ng ahente A2A                 |
 | `omni-version-manager` | tagapamahala ng bersyon | Pamamahala ng bersyon at pag-update    |
 | `omni-inference`       | hinuha                  | Direktang hinuha / pagkumpleto         |

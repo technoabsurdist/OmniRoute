@@ -104,7 +104,8 @@ Reluarea este activată când `requiresReasoningReplay(provider, model)` returne
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; variantele `-nothink` rămân excluse)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -157,11 +158,12 @@ Cache-ul expune două puncte finale sub `src/app/api/cache/reasoning/route.ts`. 
 ## Note operaționale
 
 - **Curăță:** `cleanupReasoningCache()` șterge intrările de memorie expirate și rulează `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Lucrătorii de la controlul de sănătate sună la asta periodic.
-- **Recuperare accident:** După o repornire, memoria este goală, dar DB păstrează în continuare intrări neexpirate. Prima căutare pentru un anumit `tool_call_id` este un hit DB ; căutările ulterioare sunt accesări de memorie.
+- **Recuperare în caz de accident:** După o repornire, memoria este goală, dar DB păstrează în continuare intrări neexpirate. Prima căutare pentru un anumit `tool_call_id` este un hit DB ; căutările ulterioare sunt accesări de memorie.
 - **Notă de actualizare:** intrările au persistat înainte de modificarea spațiului de nume provider/model utilizează rezumatul anterior și nu se mai potrivesc; ele rămân în SQLite până la expirarea celor 2 h TTL și apoi sunt curățate.
 - **Fără raționament, fără cache:** `cacheReasoningFromAssistantMessage` returnează `0` atunci când mesajul asistentului nu are câmp `reasoning_content` / `reasoning`, deci răspunsurile care nu se gândesc nu costă nimic.
-- **Scrierea este, de asemenea, închisă:** ambele site-uri de apeluri din `chatCore.ts` (non-streaming și streaming) apelează numai `cacheReasoningFromAssistantMessage()` atunci când `requiresReasoningReplay(provider, model)` este `true` — același predicat verifică partea de citire. Instalările care nu ating niciodată un furnizor de reluare nu mai plătesc pentru scriere, actualizarea indexului și try/catch pentru fiecare răspuns care poartă raționament.
+- **Scrierea este și ea închisă:** ambele site-uri de apeluri din `chatCore.ts` (non-streaming și streaming) apelează numai `cacheReasoningFromAssistantMessage()` atunci când `requiresReasoningReplay(provider, model)` este `true` — același predicat verifică partea de citire. Instalările care nu ating niciodată un furnizor de reluare nu mai plătesc pentru scriere, actualizarea indexului și try/catch pentru fiecare răspuns care poartă raționament.
 - **Furnizori non-stricți:** Când `requiresReasoningReplay` este `false` și formatul țintă este OpenAI, traducătorul** benzi** orice câmp `reasoning_content` din mesajele trimise — OpenAI Chat Completions nu îl acceptă.
+- **Conservarea oportunistă Qwen4:** Valoarea implicită `preserve_thinking` a Qwen4 este activată, iar NVIDIA/Inferway acceptă `reasoning_content` ecou înapoi în rândurile instrumentului de urmărire. Aceste modele păstrează raționamentul real client/translated sau capturat cu privire la istoricul instrumentelor în format OpenAI și redau gândirea stocată în cache pe istoricul instrumentelor țintă Claude, în timp ce variantele `-nothink` rămân excluse și gazdele non-stricte nu primesc un substituent sintetic la ratarea cache-ului pentru oricare dintre formatele țintă.
 
 ## Proprietatea Opac-Raţionament Muze
 

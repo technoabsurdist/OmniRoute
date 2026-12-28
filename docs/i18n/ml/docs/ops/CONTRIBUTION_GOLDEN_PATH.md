@@ -47,8 +47,8 @@
 ```bash
 npm run check:provider-consistency
 npm run check:provider-assets
-node --import tsx/esm --test tests/unit/provider-translate-path-golden.test.ts
-node --import tsx/esm --test tests/unit/<provider-or-executor>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/provider-translate-path-golden.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<provider-or-executor>.test.ts
 npm run gen:provider-reference   # preview the generated reference; do not commit it
 npm run lint
 ```
@@ -67,7 +67,7 @@ npm run lint
 **ഫോക്കസ്ഡ് ലൂപ്പ്**
 
 ```bash
-node --import tsx/esm --test tests/unit/combo-<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/combo-<behavior>.test.ts
 npm run test:combo:matrix        # strategy or dispatch changes
 npm run check:known-symbols      # strategy registration changes
 npm run lint
@@ -86,7 +86,7 @@ npm run lint
 **ഫോക്കസ്ഡ് ലൂപ്പ്**
 
 ```bash
-node --import tsx --test tests/unit/dashboard/<feature>.test.ts
+node --import tsx --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/dashboard/<feature>.test.ts
 npx vitest run --config vitest.config.ts tests/unit/ui/<component>.test.tsx
 npm run check:dashboard-typecheck
 npm run lint
@@ -131,7 +131,7 @@ npm run lint
 **ഫോക്കസ്ഡ് ലൂപ്പ്**
 
 ```bash
-node --import tsx/esm --test tests/unit/cli/<command>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/cli/<command>.test.ts
 node scripts/check/check-cli-i18n.mjs --mode=pr
 npm run build:cli             # generated/bundled CLI changes
 npm run check:pack-policy     # package-surface changes
@@ -153,12 +153,12 @@ npm run lint
 ```bash
 npm run check:migration-numbering
 npm run check:db-rules
-node --import tsx/esm --test tests/unit/db/<domain>.test.ts
-node --import tsx/esm --test tests/unit/db/migration-<number>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/<domain>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/migration-<number>.test.ts
 npm run lint
 ```
 
-ഒരു പുതിയ ഡാറ്റാബേസ് പരിശോധിക്കുകയും ഒരു മൈഗ്രേഷൻ ചേർക്കുമ്പോൾ മുൻ സ്കീമയിൽ നിന്ന് നവീകരിക്കുകയും ചെയ്യുക. ഡാറ്റാബേസ് പരിശോധനകൾ ക്ലീനപ്പ് സമയത്ത് ഹാൻഡിലുകൾ അടയ്ക്കുകയും `resetDbInstance()` വിളിക്കുകയും വേണം. മികച്ച പ്രയത്നമുള്ള Bun അഡാപ്റ്റർ പാത്ത് മാറുമ്പോൾ മാത്രം `npm run test:bun:db` പ്രവർത്തിപ്പിക്കുക; നോഡ് ആധികാരികമായി തുടരുന്നു.
+ഒരു പുതിയ ഡാറ്റാബേസ് പരീക്ഷിക്കുകയും മൈഗ്രേഷൻ ചേർക്കുമ്പോൾ മുൻ സ്കീമയിൽ നിന്ന് അപ്ഗ്രേഡ് ചെയ്യുകയും ചെയ്യുക. ഡാറ്റാബേസ് പരിശോധനകൾ ക്ലീനപ്പ് സമയത്ത് ഹാൻഡിലുകൾ അടയ്ക്കുകയും `resetDbInstance()` വിളിക്കുകയും വേണം. മികച്ച പ്രയത്നമുള്ള Bun അഡാപ്റ്റർ പാത്ത് മാറുമ്പോൾ മാത്രം `npm run test:bun:db` പ്രവർത്തിപ്പിക്കുക; നോഡ് ആധികാരികമായി തുടരുന്നു.
 
 ### നിർമ്മിക്കുക / വിന്യസിക്കുക
 
@@ -171,7 +171,7 @@ npm run lint
 **ഫോക്കസ്ഡ് ലൂപ്പ്**
 
 ```bash
-node --import tsx/esm --test tests/unit/build/<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/build/<behavior>.test.ts
 npm run check:build-scope
 npm run check:lockfile         # dependency or lockfile changes
 npm run check:pack-policy      # published package surface changes
@@ -255,11 +255,11 @@ installation-ഉം അതിന്റെ data directory-യും ഒരിക�
 
 ## ലോക്കൽ ലൂപ്പും CI-യും തമ്മിലുള്ള താരതമ്യം
 
-| ഓരോ പാച്ചിനും ലോക്കലായി പ്രവർത്തിപ്പിക്കേണ്ടവ                                           | CI നൽകുന്ന വിപുലമായ സൂചന                                                       |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| മുകളിലുള്ള നേരിട്ടുള്ള പെരുമാറ്റ പരിശോധനകളും വിഭാഗ ഗേറ്റുകളും                           | ഷാർഡ് ചെയ്ത സമ്പൂർണ്ണ യൂണിറ്റ് സ്യൂട്ടും സീരിയൽ പരിശോധനകളും                    |
-| `npm run lint`                                                                          | Vitest സ്യൂട്ടുകളും കവറേജ്/ഗുണനിലവാര റാച്ചറ്റുകളും                             |
-| ബാധിക്കപ്പെട്ട കരാർ ആവശ്യപ്പെടുമ്പോൾ മാത്രം ടൈപ്പ് പരിശോധനയോ ബിൽഡോ നടത്തുക              | പ്രൊഡക്ഷൻ ബിൽഡ്, സുരക്ഷ, ഡോക്സ്, ഡിപെൻഡൻസി, PR-നയ ഗേറ്റുകൾ                     |
+| ഓരോ പാച്ചിനും ലോക്കലായി പ്രവർത്തിപ്പിക്കേണ്ടവ                                       | CI നൽകുന്ന വിപുലമായ സൂചന                                            |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| മുകളിലുള്ള നേരിട്ടുള്ള പെരുമാറ്റ പരിശോധനകളും വിഭാഗ ഗേറ്റുകളും                           | ഷാർഡ് ചെയ്ത സമ്പൂർണ്ണ യൂണിറ്റ് സ്യൂട്ടും സീരിയൽ പരിശോധനകളും                  |
+| `npm run lint`                                                              | Vitest സ്യൂട്ടുകളും കവറേജ്/ഗുണനിലവാര റാച്ചറ്റുകളും                         |
+| ബാധിക്കപ്പെട്ട കരാർ ആവശ്യപ്പെടുമ്പോൾ മാത്രം ടൈപ്പ് പരിശോധനയോ ബിൽഡോ നടത്തുക              | പ്രൊഡക്ഷൻ ബിൽഡ്, സുരക്ഷ, ഡോക്സ്, ഡിപെൻഡൻസി, PR-നയ ഗേറ്റുകൾ               |
 | ഓട്ടോമേഷന് പെരുമാറ്റം തെളിയിക്കാൻ കഴിയാത്തപ്പോൾ മാത്രം മാനുവൽ ഇന്ററാക്ഷൻ/ലൈവ് പരിശോധനകൾ | വർക്ക്ഫ്ലോ കോൺഫിഗർ ചെയ്തിട്ടുള്ള ക്രോസ്-ജോബ് ഇന്റഗ്രേഷൻ, പ്ലാറ്റ്ഫോം പരിശോധനകൾ |
 
 വിജയകരമായ ഒരു കേന്ദ്രീകൃത ലൂപ്പ്, മാറ്റം വരുത്തിയ കരാറിനെക്കുറിച്ചുള്ള തെളിവാണ്; ബന്ധമില്ലാത്ത CI പരിശോധനകൾ

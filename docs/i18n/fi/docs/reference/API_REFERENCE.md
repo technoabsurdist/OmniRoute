@@ -723,46 +723,46 @@ Ylemmän palvelun sopimukset: [äänitehosteet](https://elevenlabs.io/docs/api-r
 
 ---
 
-## Yhteensopivuuspäätepisteet
+## Yhteensopivuuden päätepisteet
 
-| Menetelmä | Polku                                     | Muoto                                     |
-| --------- | ----------------------------------------- | ----------------------------------------- |
-| POST      | `/v1/chat/completions`                    | OpenAI                                    |
-| POST      | `/v1/messages`                            | Anthropic                                 |
-| POST      | `/v1/responses`                           | OpenAI Responses                          |
-| GET       | `/v1/responses/{id}`                      | Taustavastauksen tila                     |
-| POST      | `/v1/responses/{id}/cancel`               | Peruuta taustavastaus                     |
-| POST      | `/v1/responses/{id}/steer`                | Ohjaa Codex -sovellus-palvelin vuoro      |
-| POST      | `/v1/embeddings`                          | OpenAI                                    |
-| POST      | `/v1/images/generations`                  | OpenAI Images                             |
-| POST      | `/v1/images/edits`                        | OpenAI Images (muokkaus/inpaint)          |
-| POST      | `/v1/videos/generations`                  | OpenAI-tyylinen videon luonti             |
-| POST      | `/v1/music/generations`                   | OpenAI-tyylinen musiikin luonti           |
-| POST      | `/v1/audio/transcriptions`                | OpenAI Audio (STT)                        |
-| POST      | `/v1/audio/speech`                        | OpenAI TTS (palauttaa äänisisällön)       |
-| POST      | `/v1/rerank`                              | Cohere/Voyage-tyylinen uudelleenjärjestys |
-| POST      | `/v1/classify`                            | Jina-luokittelu (`api.jina.ai`)           |
-| POST      | `/v1/segment`                             | Jina-segmentoija (`segment.jina.ai`)      |
-| POST      | `/v1/moderations`                         | OpenAI Moderations                        |
-| POST      | `/v1/systemone`                           | System One -tyypitetyt päätökset          |
-| POST      | `/v1/decisions`                           | OpenAI Decisions (natiivi)                |
-| GET       | `/v1/systemone/models`                    | Päätösmallien luettelo                    |
-| GET       | `/v1/models`                              | OpenAI                                    |
-| POST      | `/v1/models/query`                        | Suodatettu mallien esivalinta             |
-| POST      | `/v1/messages/count_tokens`               | Anthropic                                 |
-| GET       | `/v1beta/models`                          | Gemini                                    |
-| POST      | `/v1beta/models/{...path}`                | Gemini generateContent                    |
-| POST      | `/v1/api/chat`                            | Ollama                                    |
-| GET       | `/api/v1/vscode/{token}/`                 | OpenAI-luettelon alias                    |
-| GET       | `/api/v1/vscode/{token}/models`           | OpenAI-mallien alias                      |
-| POST      | `/api/v1/vscode/{token}/chat/completions` | OpenAI-tunnisteistettu alias              |
-| POST      | `/api/v1/vscode/{token}/responses`        | OpenAI Responses -tunnisteistettu alias   |
-| POST      | `/api/v1/vscode/{token}/api/chat`         | Ollama-tunnisteistettu alias              |
-| GET       | `/api/v1/vscode/{token}/api/tags`         | Ollama-tunnisteistetut tunnisteet         |
+| Menetelmä | Polku                                     | Muoto                                |
+| --------- | ----------------------------------------- | ------------------------------------ |
+| POST      | `/v1/chat/completions`                    | OpenAI                               |
+| POST      | `/v1/messages`                            | Anthropic                            |
+| POST      | `/v1/responses`                           | OpenAI vastaukset                    |
+| GET       | `/v1/responses/{id}`                      | Taustavastauksen tila                |
+| POST      | `/v1/responses/{id}/cancel`               | Peruuta taustavastaus                |
+| POST      | `/v1/responses/{id}/steer`                | Ohjaa Codex -sovellus-palvelin vuoro |
+| POST      | `/v1/embeddings`                          | OpenAI                               |
+| POST      | `/v1/images/generations`                  | OpenAI kuvat                         |
+| POST      | `/v1/images/edits`                        | OpenAI kuvat (edit/inpaint)          |
+| POST      | `/v1/videos/generations`                  | OpenAI-tyylinen videosukupolvi       |
+| POST      | `/v1/music/generations`                   | OpenAI-tyylisen musiikin sukupolvi   |
+| POST      | `/v1/audio/transcriptions`                | OpenAI Audio (STT)                   |
+| POST      | `/v1/audio/speech`                        | OpenAI TTS (palauttaa äänirungon)    |
+| POST      | `/v1/rerank`                              | Cohere/Voyage-style rerank           |
+| POST      | `/v1/classify`                            | Jina luokittele (`api.jina.ai`)      |
+| POST      | `/v1/segment`                             | Jina segmentoija (`segment.jina.ai`) |
+| POST      | `/v1/moderations`                         | OpenAI Moderations                   |
+| POST      | `/v1/systemone`                           | System One -tyyppiset päätökset      |
+| POST      | `/v1/decisions`                           | OpenAI -päätökset (natiivi)          |
+| GET       | `/v1/systemone/models`                    | Päätösmalliluettelo                  |
+| GET       | `/v1/models`                              | OpenAI                               |
+| POST      | `/v1/models/query`                        | Suodatettu malliluettelo             |
+| POST      | `/v1/messages/count_tokens`               | Anthropic                            |
+| GET       | `/v1beta/models`                          | Gemini                               |
+| POST      | `/v1beta/models/{...path}`                | Gemini generateContent               |
+| POST      | `/v1/api/chat`                            | Ollama                               |
+| GET       | `/api/v1/vscode/{token}/`                 | OpenAI katalogin alias               |
+| GET       | `/api/v1/vscode/{token}/models`           | OpenAI mallien alias                 |
+| POST      | `/api/v1/vscode/{token}/chat/completions` | OpenAI tokenoitu alias               |
+| POST      | `/api/v1/vscode/{token}/responses`        | OpenAI Responses tokenized alias     |
+| POST      | `/api/v1/vscode/{token}/api/chat`         | Ollama tokenoitu alias               |
+| GET       | `/api/v1/vscode/{token}/api/tags`         | Ollama tags tokenized alias          |
 
-Kaikki POST-reitit noudattavat samaa rakennetta: `Bearer your-api-key` + Zodilla validoitu JSON-runko (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema` jne.; katso `src/shared/validation/schemas.ts`). Kaavion tarkistuksen epäonnistuessa palautetaan 4xx.
+Kaikki POST reitit noudattavat samaa muotoa: `Bearer your-api-key` + Zod-validoitu JSON runko (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema` jne., katso `src/shared/validation/schemas.ts`). 4xx palautetaan skeeman epäonnistuessa.
 
-Asiakkaille, jotka eivät voi liittää `Authorization: Bearer ...` -otsaketta, OmniRoute hyväksyy API-avaimet URL-osoitteessa joko kyselymerkkijonon yhteensopivuuden kautta (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) tai alla dokumentoitujen omien `/api/v1/vscode/{token}/...`-päätepisteiden kautta.
+Asiakkaille, jotka eivät voi liittää `Authorization: Bearer ...`, OmniRoute hyväksyy myös API avaimet URL ssä joko kyselymerkkijonoyhteensopivuuden (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) tai alla dokumentoitujen `/api/v1/vscode/{token}/...` päätepisteiden kautta.
 
 ```bash
 # Rerank (cloud registry provider, or an OpenAI-compatible provider node as "<prefix>/<model>")
@@ -805,44 +805,19 @@ POST /v1/videos/generations { "model": "runway/gen-3", "prompt": "..." }
 POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 ```
 
-> **Uudelleenjärjestelyn tarjoajasolmut:** `POST /v1/rerank` reititetään myös OpenAI-yhteensopiviin tarjoajasolmuihin
-> (oMLX, vLLM, Infinity, yhdyskäytävän takana oleva TEI, …), joiden osoite on `<node-prefix>/<model>`. Loopback-solmut
-> (`localhost`, `127.0.0.1`, `172.16.0.0/12`) ovat aina kelvollisia, samoin kuin isännännimet, jotka operaattori
-> luettelee muuttujassa `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (esimerkiksi Docker/Compose-palvelun nimi, kuten
-> `http://reranker:8080/v1`; näihin otetaan yhteys suoraan, ei koskaan `HTTP(S)_PROXY`-muuttujan tai
-> yhteyden määritetyn välityspalvelimen kautta). Solmut millä tahansa muulla
-> isännällä — lähiverkon koneella tai Tailscale-vertaisella — ovat kelvollisia vain, kun operaattori ottaa
-> `RERANK_REMOTE_PROVIDER_NODES`-ominaisuuslipun käyttöön **ja** solmun perus-URL läpäisee tarjoajien
-> lähtevien URL-osoitteiden käytännön (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`).
-> Muistimoottorin uudelleenjärjestelyvaihe kutsuu tätä reittiä loopbackin kautta, joten sama sääntö koskee
-> Memory-asetusten `rerankProviderModel`-arvoa.
+> **Järjestä palveluntarjoajan solmut uudelleen:** `POST /v1/rerank` reitittää myös OpenAI-yhteensopiviin palveluntarjoajan solmuihin (oMLX, vLLM, Infinity, TEI yhdyskäytävän takana jne.), jotka on osoitettu nimellä `<node-prefix>/<model>`. Loopback-solmut (`localhost`, `127.0.0.1`, `172.16.0.0/12`) ovat aina kelvollisia, samoin kuin isäntänimet, jotka operaattori listaa `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` ssä (esim Docker/Compose -palvelun nimi, kuten `http://reranker:8080/v1`; niitä kutsutaan suoraan, ei koskaan `HTTP(S)_PROXY` tai yhteyden kiinnitetyn välityspalvelimen kautta). Minkä tahansa muun isäntäkoneen — LAN box tai Tailscale peer — ovat kelvollisia vain, kun operaattori ottaa käyttöön `RERANK_REMOTE_PROVIDER_NODES` -ominaisuuslipun** ja** solmun perus- URL läpäisee toimittajan lähtevän URL -käytännön (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Muistimoottorin uudelleensijoitusvaihe kutsuu tätä reittiä silmukan kautta, joten sama sääntö koskee `rerankProviderModel` muistiasetuksissa.
 >
-> **Paikallisen palvelimen muodot:** solmua kutsutaan osoitteessa `<base>/v1/rerank` ja 404-virheen jälkeen osoitteessa `<base>/rerank`
-> (Infinity, TEI). Ylöspäin lähetettävä runko sisältää sekä Cohere/OpenAI-muodon (`documents`,
-> `return_documents`) että TEI-muodon (`texts`, `return_text`), ja ylöspäin tuleva vastaus
-> normalisoidaan Cohere-kuoreksi: TEI:n paljas `[{index, score, text}]`, ohuilta yhdyskäytäviltä tuleva `{results: [{index, score}]}`
-> ja Voyage-tyylinen `{data: [...]}` palautuvat kaikki asiakkaalle muodossa
-> `{results: [{index, relevance_score, document?}]}`, pisteiden mukaan järjestettyinä ja `top_n`-määrään rajattuina.
+> **Paikallisten palvelinten muodot:** solmua kutsutaan kohdassa `<base>/v1/rerank` ja 404:ssä `<base>/rerank` ssä (Infinity, TEI). Kanta URL jonka polku jo päättyy `/rerank` tai `/reranks` kutsutaan sellaisenaan — liittämällä sinne `/v1/rerank` tuottaisi kaksinkertaisen polun (`…/v1/reranks/v1/rerank`), joka 404s. Ylävirran rungossa on sekä Cohere/OpenAI -oikeinkirjoitus (`documents`, `return_documents`) että TEI -oikeinkirjoitus (`texts`, `return_text`), ja ylävirran vastaus normalisoidaan Cohere kirjekuoreen: TEI: `{results: [{index, relevance_score, document?}]}` paljas `[{index, score, text}]`, `{results: [{index, score}]}` from thin client-tyyli, ja takaisin Vozqt-tyyliltä `{data: [...]}`, lajiteltu pistemäärän mukaan ja jonka yläraja on `top_n`.
 
-> **Tarjoajasolmujen etsintä:** OpenAI-yhteensopivan tarjoajasolmun mallit näkyvät osoitteessa `GET /v1/models`
-> solmun etuliitteen alla. Rivit, joilla ei ole päätepistemetadataa (tyypillistä paikallisissa `/v1/models`-luetteloissa),
-> perivät solmun `apiType`-arvon, joten `embeddings`-solmun mallit ovat `type: "embedding"` ja
-> `rerank`-solmun mallit `type: "rerank"` sen sijaan, että niiden oletustyypiksi asetettaisiin chat; synkronoidun
-> tai manuaalisesti lisätyn rivin eksplisiittinen `supportedEndpoints` on silti etusijalla.
+> **Palveluntarjoajan solmuhaku:** OpenAI-yhteensopivan toimittajasolmun mallit näkyvät `GET /v1/models` kirjaimella solmun etuliitteellä. Rivit, jotka eivät sisällä päätepisteen metatietoja (tyypillistä paikallisille `/v1/models` -listauksille), perivät solmun `apiType`:n, joten `embeddings` solmun mallit ovat `type: "embedding"` ja `rerank` -solmun mallit ovat `type: "rerank"` sen sijaan, että ne jättäisivät oletuksena keskusteluun. täsmällinen `supportedEndpoints` synkronoidulla tai manuaalisesti lisätyllä rivillä on edelleen etusijalla.
 
-### Tyypitetyt päätökset
+### Kirjoitetut päätökset
 
-Päätösmallit vastaavat tyypitettyihin kysymyksiin kalibroiduilla todennäköisyyksillä tekstin
-luomisen sijaan. Ne eivät koskaan ole chat-malleja, eikä näitä kahta siirtomuotoa koskaan käännetä
-toisikseen:
+Päätösmallit vastaavat kirjoitettuihin kysymyksiin kalibroiduilla todennäköisyyksillä tekstin luomisen sijaan. Ne eivät koskaan ole chat-malleja, eikä kahta lankamuotoa koskaan käännetä toisilleen:
 
 - `POST /v1/systemone` — System One `{ model, state, questions: { <id>: … } }` (TypeSafe Jev, OpenRouter päätökset, Cloudflare Workers AI, paikallinen Ollama, Nace, Liquid AI, LunaRoute). Nace palvelee `nace/drex-max-v1.2` ja `nace/drex-max-finance`. Nestemäiset AI -päätösmallit käyttävät `liquid/` etuliitettä (esim. `liquid/d1.2`), ja LunaRoute palvelee `lunaroute/clef-flash` ja `lunaroute/djev` (`lr/` toimii myös). Jokainen käyttää oman yhteyden API -näppäintä.
-- `POST /v1/decisions` — natiivimuotoinen OpenAI Decisions `{ model, input, questions: [...] }`, jota palvelee
-  `openai`-yhteys. Malli on `openai/gpt-6-luna` (myös pelkkä `gpt-6-luna` toimii).
-  Vastaukset palautetaan kysymysten järjestyksessä muuttamattomina.
-- `GET /v1/systemone/models` — yksi luettelo molemmista tyypeistä; jokainen rivi ilmoittaa
-  `api_format`-arvonsa (`systemone` tai `decisions`). `limit` / `after` sivuttavat lopullista luetteloa.
-  `X-OmniRoute-Catalog-Status`-otsakkeen arvo on `complete`, `partial` tai `unavailable` (503).
+- `POST /v1/decisions` — natiivi OpenAI Päätökset `{ model, input, questions: [...] }`, palvelee `openai` yhteys. Malli on `openai/gpt-6-luna` (paljas `gpt-6-luna` toimii myös). Vastaukset tulevat takaisin kysymysjärjestyksessä, koskemattomina.
+- `GET /v1/systemone/models` — yksi luettelo molemmista; jokainen rivi nimeää sen `api_format` (`systemone` tai `decisions`). `limit` / `after` sivu lopullinen luettelo. `X-OmniRoute-Catalog-Status` otsikko lukee `complete`, `partial` tai `unavailable` (503).
 
 ```bash
 POST /v1/decisions {
@@ -856,15 +831,7 @@ POST /v1/decisions {
 }
 ```
 
-Osoitteessa `/v1/decisions` API-avaimen mallien sallittujen luettelon, `decisions`-päätepistekategorian, budjetin ja
-yhteyden laajuuden tarkistus tehdään ennen tunnistetietojen lukemista. Tunnistetieto on avaimen laajuuden
-sisällä oleva tallennettu `openai`-yhteys (ei koskaan ympäristömuuttujan avain); yhteyden perus-URL:ia
-käytetään vain, kun se on `http(s)`-URL ilman tunnistetietoja, kyselyä tai fragmenttia eikä osoita tähän
-OmniRouteen. Kutsu kulkee saman suojatun siirtokanavan kautta kuin `decision`-automaattireititin
-([AUTO-COMBO](../routing/AUTO-COMBO.md)): tarjoajien lähtevän liikenteen suojaus, ei uudelleenyrityksiä,
-ei uudelleenohjauksia, 5 sekunnin aikakatkaisu ja 64 KiB:n vastausrajoitus (suurempi vastaus aiheuttaa 502-virheen).
-Pyyntörunkojen koko on rajoitettu 4 MiB:iin. Jokainen kutsu lähettää uuden `Idempotency-Key`-avaimen.
-Virheet sisältävät vain ylöspäin tulevan vastauksen tilan, eivät koskaan sen runkoa, URL-osoitetta, avainta tai kehotetta.
+`/v1/decisions` ssa API -avaimen mallin sallittu luettelo, `decisions` -päätepisteluokka, budjetti ja yhteyden laajuus tarkistetaan ennen valtuustietojen lukemista. Tunniste on tallennettu `openai` yhteys avaimen soveltamisalaan (ei koskaan ympäristöavain); yhteyspohjaa URL kunnioitetaan vain, kun se on `http(s)` URL ilman valtuustietoja, kyselyä tai fragmenttia, joka ei osoita tähän OmniRoute. Puhelu lähtee saman suojatun liikenteen kautta kuin `decision` -automaattireititin ( [AUTO-COMBO](../routing/AUTO-COMBO.md) ): palveluntarjoajan lähtevä vartija, ei uudelleenyrityksiä, ei uudelleenohjauksia, 5 sekunnin aikakatkaisu ja 64 KB vastausraja (suurempi vastaus on 502). Pyyntöjen enimmäismäärä on 4 MiB. Jokainen puhelu lähettää uuden `Idempotency-Key`. Virheillä on vain ylävirran tila, ei koskaan sen runko, URL, avain tai kehote.
 
 ### Tausta ja jatkuvat vastaukset
 
@@ -889,7 +856,7 @@ Jos haluat seurata vastausta sen tunnuksella, luo se `background: true` ja ilman
 
 API -näppäin voi vain lukea, peruuttaa tai ohjata sen luomia vastauksia; mikä tahansa muu tunnus palauttaa 404. Puhelut menevät yhteyteen, joka loi vastauksen, eivätkä koskaan siirry toiselle tilille. OmniRoute tallentaa näiden vastausten reititysmetatiedot, ei kehotetta, tulostetta tai valtuustietoja.
 
-### Omistetut tarjoajareitit
+### Palveluntarjoajan reitit
 
 ```bash
 POST /v1/providers/{provider}/chat/completions
@@ -897,7 +864,7 @@ POST /v1/providers/{provider}/embeddings
 POST /v1/providers/{provider}/images/generations
 ```
 
-Tarjoajan etuliite lisätään automaattisesti, jos se puuttuu. Yhteensopimattomat mallit palauttavat `400`-virheen.
+Palveluntarjoajan etuliite lisätään automaattisesti, jos se puuttuu. Yhteensopimattomat mallit palauttavat `400`.
 
 ---
 
@@ -1863,37 +1830,21 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Transkriboi äänitiedostoja millä tahansa määritetyllä STT-palveluntarjoajalla. Polun
-ensimmäinen osa valitsee natiivin palveluntarjoajan (`openai/…`, `deepgram/…`). Gatewayt, jotka
-julkaisevat uudelleen toisen toimittajan mallin, käyttävät määritettyä tunnistetta
-(`openrouter/deepgram/nova-3`).
+Literoi äänitiedostot millä tahansa määritetyllä STT palveluntarjoajalla. Ensimmäinen polkusegmentti valitsee alkuperäisen tarjoajan (`openai/…`, `deepgram/…`). Yhdyskäytävät, jotka vievät uudelleen toisen toimittajan mallin, käyttävät hyväksyttyä tunnusta (`openrouter/deepgram/nova-3`).
 
-Valitse **Codex Transcribe (OAuth)** **Puheesta tekstiksi** -välilehdellä tai lähetä
-`model=cx/transcribe` (`codex/transcribe` toimii myös). OmniRoute käyttää uudelleen
-olemassa olevaa Codex OAuth -yhteyttä ja lähettää tallenteen ChatGPT:n sisäiseen
-transkriptio-endpointiin.
+Valitse**Codex Transcribe (OAuth)** in** Puhe tekstiksi** -välilehti tai lähetä `model=cx/transcribe` (`codex/transcribe` toimii myös). OmniRoute käyttää uudelleen olemassa olevaa Codex OAuth -yhteyttä ja lähettää tallenteen ChatGPT:n sisäiseen transkription päätepisteeseen.
 
-> **Epävirallinen endpoint.** Tämä ei ole dokumentoitu OpenAI API. Ääni lähetetään
-> OpenAI:lle Codex OAuth -tilin kautta (yhteyden määritetyn välityspalvelimen kautta), ja
-> endpoint voi muuttua tai lakata toimimasta ilman erillistä ilmoitusta. Se otetaan käyttöön
-> vain mallin perusteella: `cx/transcribe`-mallia ei koskaan valita automaattisesti. Käytä sitä
-> vain sellaiseen ääneen, jonka lähettämiseen OpenAI:lle sinulla on oikeus.
+> **Epävirallinen päätepiste.** Tämä ei ole dokumentoitu OpenAI API. Ääni lähetetään OpenAI hen Codex OAuth -tilin alla (yhteyden määritetyn välityspalvelimen kautta), ja päätepiste voi muuttua tai lakata toimimasta ilman erillistä ilmoitusta. Se on valittavissa vain mallin mukaan: `cx/transcribe` ei ole koskaan valittu automaattisesti. Käytä sitä vain äänelle, jonka olet valtuutettu lähettämään OpenAI.
 
-Tämä malli hyväksyy enintään 25 MiB:n ja 120 sekunnin pituisen multipart-`file`-tiedoston. Valinnainen
-`response_format` on joko `json` (oletus, sisältää `text`-kentän) tai `text`. Kieltä,
-kehotteita, aikaleimoja ja tekstitysmuotoja ei tueta. FFmpeg muuntaa äänen paikallisesti mono-
-muotoon ja 16 kHz:n PCM16 WAV -muotoon. FFmpeg-ohjelman on oltava `PATH`-muuttujassa: Dockerin
-oletuslevykuva ei sisällä sitä, joten rakenna levykuva komennolla
-`--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Ilman FFmpeg-ohjelmaa pyyntö epäonnistuu
-vastauksella 503.
+Tämä malli hyväksyy moniosaisen `file` jopa 25 MiB ja 120 sekuntia. Valinnainen `response_format` on `json` (oletus, `text` kentällä) tai `text`. Kieltä, kehotteita, aikaleimoja ja tekstitysmuotoja ei tueta. FFmpeg muuntaa äänen paikallisesti monoksi 16 kHz PCM16 WAV. FFmpeg on oltava `PATH`: oletusarvoinen Docker kuva ei sisällä sitä, joten rakenna komennolla `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`. Ilman FFmpeg ta pyyntö epäonnistuu 503:lla.
 
-**Pyyntö:**
+**Pyytää:**
 
 ```bash
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
 **Vastaus:**
@@ -1901,26 +1852,17 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Esimerkkejä mallitunnisteista:** `openai/whisper-1` (edellyttää OpenAI-avainta),
-`openrouter/deepgram/nova-3` (edellyttää OpenRouter-avainta),
-`deepgram/nova-3` (edellyttää natiivia Deepgram-avainta). Pelkkä
-`deepgram/nova-3`-pyyntö **ei** käytä OpenRouteria.
+**Esimerkki mallin tunnuksista:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Etuliite valitsee palveluntarjoajan. Kun kyseisellä palveluntarjoajalla ei ole avainta, pyyntö menee ensimmäiselle yhdistetylle tarjoajalle, joka listaa saman mallin ja jota API avaimesi ei estä, joten `deepgram/nova-3` kulkee OpenRouter kautta, jos vain OpenRouter on avain. Mukautetun palveluntarjoajan ääni jää kyseiselle palveluntarjoajalle.
 
 **Tuetut muodot:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** tiedostomuotoinen transkriptio Gemini Liven
-WebSocket-yhteyden kautta (edellyttää Gemini API -avainta). Lähetys muunnetaan 16 kHz:n mono-PCM-muotoon
-`ffmpeg`-ohjelmalla (ohjelman on oltava `PATH`-muuttujassa, paitsi jos tiedosto on jo 16 kHz:n mono-PCM-WAV),
-striimataan istuntoon ja viimeistelty teksti palautetaan muodossa `{ "text": "..." }`. Valinnaiset
-`language`- ja `prompt`-lomakekentät välitetään edelleen. Rajat: yli 25 MiB:n lähetykset tai yli 10 minuuttia
-pitkät dekoodatut äänitiedostot palauttavat vastauksen `413`; yli 60 sekuntia kestävä muunnos lopetetaan ja
-palautetaan vastaus `504`. API-avain lähetetään vain `x-goog-api-key`-otsakkeessa, ei koskaan WebSocket-URL-osoitteessa.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** käytä `json` -muotoa `gpt-transcribe` kanssa. Se vaatii toistuvia `languages[]` ja `keywords[]` -muotokenttiä; yksi `language` välitetään edelleen nimellä `languages[]`. Käytä aikaleimoille `verbose_json`, `srt` tai `vtt` `whisper-1`, joka OpenAI sammuu 2027-02-26 yhdessä `/v1/audio/translations` kanssa.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** tiedostomuotoinen transkriptio Gemini Live WebSocket kautta (vaatii Gemini API -näppäimen). Lataus muunnetaan 16 kHz mono PCM ksi `ffmpeg` llä (täytyy olla päällä `PATH`, ellei tiedosto ole jo 16 kHz mono PCM WAV), suoratoistetaan istuntoon ja viimeistelty teksti palautetaan muodossa `{ "text": "..." }`. Valinnaiset `language` ja `prompt` -lomakekentät välitetään edelleen. Rajoitukset: lataukset yli 25 MiB tai dekoodattu ääni yli 10 minuuttia vastaus `413`; yli 60 sekuntia kestävä muunnos lopetetaan ja vastaa `504`. API -näppäin lähetetään vain `x-goog-api-key` otsikossa, ei koskaan WebSocket URL-kentässä.
 
 ---
 

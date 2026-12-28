@@ -29,6 +29,8 @@ Aucune création de combo n'est requise. Utilisez `auto` ou une variante `auto/`
 
 Les variantes de poids conservent l'adhésivité LKGP, de sorte que `fast` et `cheap` expriment leurs préférences plutôt que de garantir la latence ou le prix le plus bas pour chaque demande. `auto/chaos` effectue plusieurs appels en amont. `auto/thrifty` peut utiliser de la capacité payante ; le retour au quota du plan dépend du renouvellement de l'éligibilité et du temps de recharge de la connexion, et pas seulement du temps de réinitialisation. Voir [Routage par abonnement d'abord](./SUBSCRIPTION_LADDER.md).
 
+Claude Code a son propre ordre sur plain `auto`: Claude Sonnet obtient jusqu'à deux essais, le second sur un autre compte s'il y en a un, puis la requête continue dans l'ordre habituel, en commençant par un autre fournisseur s'il correspond à la demande. Un modèle Sonnet trop petit pour la demande, ou non connu pour lire ses images, n'est pas accepté en premier. Une conversation garde le même modèle Sonnet pendant qu'elle répond. Choisir un** Variante automatique par défaut** autre que "Dernier bon fournisseur connu" (Paramètres → Routing) désactive cette option, mais cette valeur par défaut s'applique au `auto` simple de chaque client. Les autres clients et les routes `auto/…` conservent leur commande. Lorsque Vision Bridge déplace une demande d’image vers un modèle de vision, cela vient toujours en premier.
+
 ### Catégorie Composition de niveau × (`auto/<category>:<tier>`)
 
 Les suffixes de style OpenRouter sont séparés** quel genre d'itinéraire** (catégorie) de** comment l'optimiser** (niveau), vous pouvez donc les composer librement (#4235 Phase B, `open-sse/services/autoCombo/suffixComposition.ts`) :
@@ -44,9 +46,9 @@ Les suffixes de style OpenRouter sont séparés** quel genre d'itinéraire** (ca
 | `auto/vision`          | modèles capables de vision avec des poids de qualité avant tout |
 | `auto/multimodal:free` | modèles multimodaux, niveau gratuit uniquement                  |
 
-Tout `auto/<category>[:<tier>]` valide est résolu sur demande ; un sous-ensemble organisé est annoncé dans `/v1/models` et dans le tableau de bord (`AUTO_SUFFIX_VARIANTS` dans `open-sse/services/autoCombo/builtinCatalog.ts`). le filtrage Category/tier est** fermé par défaut** : si aucun modèle éligible ne correspond, le combo virtuel a un pool vide et le résolveur de chat renvoie HTTP 503 (`src/sse/handlers/chatHelpers.ts`). Le filtre est `narrowPoolByCategoryTier` dans `open-sse/services/autoCombo/virtualFactory.ts`.
+Tout `auto/<category>[:<tier>]` valide est résolu sur demande ; un sous-ensemble organisé est annoncé dans `/v1/models` et dans le tableau de bord (`AUTO_SUFFIX_VARIANTS` dans `open-sse/services/autoCombo/builtinCatalog.ts`). le filtrage Category/tier est** fermé par défaut** : si aucun modèle éligible ne correspond, le parcours est [refusé avec HTTP 503](#when-an-auto-route-is-refused-http-503). Le filtre est `narrowPoolByCategoryTier` dans `open-sse/services/autoCombo/virtualFactory.ts`.
 
-`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` restaure l'ancien repli category/tier vers le pool complet lorsque le filtre ne correspond à rien ; cela peut éliminer le niveau demandé ou la contrainte de capacité. Les filtres de famille de modèles n'utilisent jamais cette solution de secours, et le routage par abonnement uniquement nécessite toujours une capacité vérifiée incluse dans le forfait.
+`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` restaure l'ancien repli category/tier vers le pool complet lorsque le filtre ne correspond à rien ; cela peut éliminer le niveau demandé ou la contrainte de capacité. Les filtres de famille de modèles n'utilisent jamais cette solution de secours, le routage par abonnement uniquement nécessite toujours une capacité vérifiée incluse dans le plan, et un itinéraire fermé par un paramètre d'opérateur ou par une exclusion de compte de la clé API reste fermé.
 
 > **Intelligence du modèle vivant :** la condition physique du routage automatique est informée en direct** Arena ELO** classement +** modèles.dev** données de niveau lorsque l'indicateur `ARENA_ELO_SYNC_ENABLED` est activé (sinon, on revient à la carte de condition physique statique).
 
@@ -73,6 +75,8 @@ model: "auto/cheap"           # favor lower catalog cost
 5. Construit un** combinaison virtuelle** en mémoire (non stocké dans DB)
 6. Itinéraires utilisant le profil de poids de la variante sélectionnée, stratégie + LKGP
 
+Les modèles connus à appel d'outil OpenRouter uniquement (ScaleDown Toolcall et Toolcall Fast) sont exclus des candidats découverts automatiquement, y compris les solutions de secours du catalogue : ils ne peuvent pas produire de réponse textuelle finale. Les requêtes de modèle directes et les cibles combinées explicitement configurées restent disponibles.
+
 **Propriétés clés :**
 
 - ✅** Toujours actif :** Pas de bascule, pas de création de combo, aucune configuration nécessaire
@@ -81,15 +85,46 @@ model: "auto/cheap"           # favor lower catalog cost
 - ✅** Compatible avec plusieurs comptes :** Les candidats provider/model logiques conservent les listes autorisées de comptes éligibles
 - ✅** Aucun combo enregistré requis :** La configuration virtuelle reste en mémoire ; les métriques de routage normales et l'état d'exécution peuvent toujours persister
 
+### Lorsqu'un itinéraire `auto` est refusé (HTTP 503)
+
+Certains itinéraires `auto` sont** fermé** : quand personne ne peut les servir, OmniRoute répond HTTP 503 au lieu de remplir la route depuis le reste du catalogue actif. La requête n’atteint aucun fournisseur et le modèle de repli global n’y répond pas non plus. Une route vide est fermée lorsque :
+
+- il filtre par famille de modèles (`auto/glm`), par capacité (`auto/vision`) ou par niveau `free`/`pro` (`auto/coding:free`), ou c'est `auto/subscription`;
+- un paramètre d'opérateur décide qui peut servir : `freeAccessPolicy: "strict"` le fait toujours, et `hidePaidModels`, une liste de visibilité des modèles et `excludeTosAvoid` le font lorsqu'ils ignorent un modèle d'un compte connecté, même celui qui est en pause ou que `auto` laisse de côté ;
+- la clé API exclut un compte sur cette chaîne (voir la section suivante).
+
+Toute autre route vide s'étend toujours aux connexions actives.
+
+Lorsque seule une lecture de quota manquante laisse une route fermée vide, la demande demande d'abord le quota, renouvelant la connexion expirée du compte si nécessaire. Il attend jusqu'à 2,5 secondes, puis vérifie à nouveau l'itinéraire avant de le refuser.
+
+Un itinéraire fermé uniquement par un réglage ou par la clé, sans filtre propre, attend également le retour d'un modèle verrouillé, jusqu'à 90 secondes par défaut, mais uniquement pour les serrures [attendues par un combo](../architecture/RESILIENCE_GUIDE.md#combo-cooldown-aware-retry). Le verrou laissé par un 429 d'un fournisseur sans limites par modèle dans OmniRoute (OpenAI ou Mistral, par exemple) n'en fait pas partie. Pour un tel blocage, et pour un compte en pause, le refus est immédiat et porte le temps restant.
+
+Le message donne la raison sans nommer les comptes. La raison concerne uniquement les comptes que la clé peut utiliser :
+
+| Raison                                                                      | Qu'est-ce qui aide                                                                                                   |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Le quota restant n'est pas encore connu                                     | Réessayez sous peu ; si cela continue, reconnectez-vous au compte                                                    |
+| Les comptes correspondants sont suspendus                                   | Réessayez à la fin de la pause                                                                                       |
+| Les comptes correspondants n'ont plus de quota                              | Réessayez après la réinitialisation                                                                                  |
+| Les comptes connectés appartiennent à des fournisseurs marqués ToS "éviter" | Activez "Inclure les fournisseurs marqués ToS: éviter en auto" sur la page Combos, ou demandez directement le modèle |
+| Les paramètres de routage actuels, ou la clé, ne laissent personne          | Modifiez-les ou connectez un autre compte                                                                            |
+| Aucune correspondance avec le fournisseur connecté                          | Connectez-en un ou utilisez un itinéraire différent                                                                  |
+
+Lorsque l'attente est connue, la réponse porte `Retry-After`. `x-should-retry: false` dit au client de ne pas répéter la demande, car l'attente est inconnue ou dure plus de 60 secondes. Une requête de streaming en attente peut déjà avoir sa connexion ouverte : elle reçoit la même raison qu'un événement d'erreur, sans ces en-têtes.
+
+Un alias modèle d'une route `auto` obtient le même refus, la même attente de quota et les mêmes comptes exclus. Il peut être refusé immédiatement lorsque l'itinéraire lui-même attendrait un modèle verrouillé.
+
+Une étape d'un combo stocké n'est pas refusée : lorsque sa route est vide, l'étape suivante répond, et si aucune étape ne le peut, le modèle de repli global le peut toujours. Une simple étape `auto` attend d'abord le quota ; une étape `auto/…` ne le fait pas. Les comptes dont la clé est exclue d'un itinéraire restent en dehors de celui-ci également en tant qu'étape et en tant que modèle de repli global.
+
 ### Contrôle candidat par clé (#7819, niveau 1 + 2)
 
 `GET /v1/auto-combo/{channel}/candidates` (`{channel}` = le suffixe après `auto/`, ou le littéral `auto` pour le canal de base) est un** en lecture seule** point de terminaison qui répertorie le pool de candidats actuel d'un canal `auto/*` décoré avec une accessibilité en direct, en réutilisant les lectures de résilience existantes (jamais de disjoncteur brut `state`) :
 
 - fournisseur disjoncteur — `getCircuitBreaker(provider).getStatus()` / `.canExecute()`
-- temps de recharge de connexion — `rateLimitedUntil` / `testStatus` sur la ligne `provider_connections` résolue
+- temps de recharge de connexion — `rateLimitedUntil` / `testStatus` sur la ligne `provider_connections` résolue (le statut `unavailable` peut durer environ une minute après la pause, alors que les routes utilisent déjà le compte)
 - modèle de verrouillage — `isModelLocked(provider, connectionId, model)`
 
-Chaque candidat porte également le drapeau `excluded` de cette clé API. Les exclusions sont stockées par clé API (table `auto_candidate_overrides`, migration `128`). — OmniRoute est à locataire unique sans table `users`, donc `apiKeyId` est l'identité réelle par appelant la plus proche — et appliquée au point d'étranglement du pool de candidats dans `open-sse/services/autoCombo/virtualFactory.ts` via le `filterExcludedCandidates()` pur et testé unitaire (`open-sse/services/autoCombo/candidateOverrides.ts`). Le filtre est** échec d'ouverture** : un apiKeyId/channel non défini ou un échec de recherche DB laissent tous deux le pool non filtré, donc un opérateur sans remplacement configuré voit un octet de routage identique à celui avant cette fonctionnalité.
+Chaque candidat porte également le drapeau `excluded` de cette clé API. Les exclusions sont stockées par clé API (table `auto_candidate_overrides`, migration `128`). — OmniRoute est à locataire unique sans table `users`, donc `apiKeyId` est l'identité réelle par appelant la plus proche — et appliquée au point d'étranglement du pool de candidats dans `open-sse/services/autoCombo/virtualFactory.ts` via le `filterExcludedCandidates()` pur et testé unitaire (`open-sse/services/autoCombo/candidateOverrides.ts`). Le filtre est** échec d'ouverture** : un apiKeyId/channel non défini ou un échec de recherche DB laissent tous deux le pool non filtré, donc un opérateur sans remplacement configuré voit un octet de routage identique à celui avant cette fonctionnalité. Dès qu'une clé exclut un compte sur un canal, un pool vide y reste vide : la demande est [refusée](#when-an-auto-route-is-refused-http-503) au lieu d'atteindre le compte exclu.
 
 **Reporté à un problème de suivi :** par candidat pondère l'ordre explicite + (le niveau 3 — alimente les chemins de stratégie weighted/priority existants) et l'épinglage d'une stratégie `combo.ts` spécifique par canal `auto/*` (niveau 4). Consultez le plan #7819 pour la question ouverte de savoir si les remplacements doivent rester par clé API ou devenir globaux compte tenu du modèle à locataire unique.
 
@@ -297,7 +332,7 @@ Le moteur combo de OmniRoute prend en charge** 22 stratégies de routage** (déc
 
 ⭐ = Nouveau dans la v3.8.0 · 🧬 = Nouveau dans la v3.8.36
 
-La stratégie `jev` effectue des appels TypeSafe payants uniquement lorsque `COMBO_JEV_STRATEGY_ENABLED` est activé. Une clé TypeSafe stockée à elle seule ne l'active pas. Avec le drapeau éteint, le combo conserve la commande de l'opérateur sans passer cet appel (`open-sse/services/combo/jevAsk.ts`).
+La stratégie `jev` effectue des appels TypeSafe payants uniquement lorsque `COMBO_JEV_STRATEGY_ENABLED` est activé. Une clé TypeSafe stockée à elle seule ne l'active pas. Avec le drapeau éteint, le combo conserve la commande de l'opérateur sans passer cet appel (`open-sse/services/combo/jevAsk.ts`). Lorsque OmniRoute ne trouve aucun texte utilisateur à envoyer, le combo conserve également cet ordre sans appel. Il ne lit que `messages`, `input` et `prompt`, cela couvre donc une recherche, une récupération de page, un reclassement, une demande d'intégration dont `input` est une liste et une image dans une conversation sans texte.
 
 ### Ordre de priorité et compatibilité des demandes
 
@@ -312,14 +347,15 @@ L'option modifie uniquement l'ordre. Il n'augmente jamais le `max_tokens` du cli
 - Une requête au format OpenAI est adressée à une cible au format Claude avec un budget de réflexion numérique. Le traducteur ajoute ce budget à `max_tokens`, jusqu'au plafond de la cible (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` est défini au-dessus de la valeur demandée. OmniRoute élève ensuite `max_tokens` à cet étage, jusqu'au plafond de la cible.
 
-Quatre choses limitent le changement :
+Cinq choses limitent le changement :
 
 - Un objectif fixé pour avancer uniquement après épuisement des quotas conserve sa place, et aucun objectif ultérieur ne le devance.
 - Dans un combo `weighted`, une cible dont le pas a un poids `0` n'avance jamais. Cela reste une solution de repli.
 - Une cible avec une fenêtre de contexte inconnue ne dépasse jamais celle dont on sait qu'elle convient.
+- Aucune cible ne passe d'un groupe de contexte à un autre. Lorsqu'il est estimé que la demande dépasse la limite de contexte connue d'une cible, les cibles d'ajustement avec un remplacement de contexte stocké forment un groupe qui reste en avance sur celles du catalogue uniquement, même s'il ne reste plus d'espace de sortie. `priority` et `auto` divisent les groupes uniquement lorsque l'estimation est supérieure à un remplacement de contexte manuel, mais pas plus de cinq fois (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` conserve la commande enregistrée.
 
-L'option n'a aucun effet dans les combos `round-robin`, `jev`, `fusion` et `pipeline`. Il ne réorganise pas non plus les entrées d'un combo qui exécute un combo imbriqué avec `nestedComboMode: "execute"`; le combo imbriqué suit son propre paramètre. Dans des stratégies telles que `cost-optimized`, `least-used` et `random`, l'affinité du cache d'invite s'exécute plus tard et peut réorganiser les cibles.
+L'option n'a aucun effet dans les combos `round-robin`, `jev`, `fusion` et `pipeline`. Il ne réorganise pas non plus les entrées d'un combo qui exécute un combo imbriqué avec `nestedComboMode: "execute"`; le combo imbriqué suit son propre paramètre. Dans des stratégies telles que `cost-optimized`, `least-used` et `random`, l'affinité du cache d'invite s'exécute plus tard et peut réorganiser les cibles. Dans `context-relay` cela se produit uniquement lorsque le client envoie un `prompt_cache_key`, au niveau supérieur ou dans `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Par ailleurs, si `evalRouting` est activé, les résultats d'évaluation récents éligibles peuvent réorganiser les cibles avant l'exécution du filtre de compatibilité.
 
@@ -410,7 +446,7 @@ La retenue ci-dessus gère une coupure pendant le raisonnement. Une coupure apr�
 - La portée est la même que celle de la retenue (streaming, achèvements de chat à choix unique, historique en texte brut, pas de session liée ni de modèle épinglé, envoi séquentiel).
 - Un remplacement par coupe, admis par les portes normales, en utilisant un emplacement de `maxGlobalAttempts`. Il doit faire écho à une ancre exacte du texte délivré ; le client ne reçoit alors que ce qui suit. Sans ancre correspondante, ou en cas d'échec, le client conserve son préfixe et obtient l'échec d'origine.
 
-Détails, limites et préséance sur la continuation de même cible : [`REASONING_REPLAY.md`](REASONING_REPLAY.md#resuming-a-cut-stream-at-the-next-target-opt-in).
+Détails, limites et priorité sur la continuation de même cible : [`REASONING_REPLAY.md`](REASONING_REPLAY.md#resuming-a-cut-stream-at-the-next-target-opt-in).
 
 ```json
 {
@@ -518,9 +554,11 @@ Le générateur de candidats réutilise les lignes de catalogue décodées, sync
 - **Mode incident** : >50 % OPEN → désactivation de l’exploration, maximisation de la stabilité
 - **Récupération après temporisation** : après une exclusion, la première requête est un « test » avec un délai d’expiration réduit
 
-## Exploration par bandit
+## Exploration des bandits
 
-5 % des requêtes (valeur configurable) sont acheminées vers des fournisseurs aléatoires à des fins d’exploration. Cette fonctionnalité est désactivée en mode incident.
+5 % des requêtes (configurables) sont acheminées vers des fournisseurs aléatoires pour exploration. Désactivé en mode incident.
+
+Une conversation qui possède déjà un compte utilisable ne participe pas aux tirages au sort : ni l'exploration ni la rotation entre scores proches ne la déplacent, car un déplacement coûte le cache d'invites amont. Il change de modèle lorsque le score d'un autre candidat est supérieur d'au moins 0,1, ou lorsque son compte est en pause, hors quota ou hors liste de la clé API. De nouvelles conversations sont toujours présentes, tout comme chaque demande lorsque `disableSessionStickiness` est activé. Cela s'applique aux routeurs `rules` et `score`.
 
 ## API
 
@@ -552,7 +590,7 @@ curl -X POST http://localhost:20128/api/combos \
 Les combos `strategy: "auto"` persistants peuvent définir `config.routerStrategy` (ou l'ancien `config.auto.routerStrategy`) sur l'un des éléments suivants :
 
 - `rules` — notation pondérée par défaut
-- `score` — sélectionne le score pondéré configuré le plus élevé. Les liens exacts préservent l’ordre configuré des candidats ; les échantillons `explorationRate` existants du pool classé complet.
+- `score` — sélectionne le score pondéré configuré le plus élevé. Les liens exacts préservent l’ordre configuré des candidats ; les échantillons `explorationRate` existants du pool classé complet. Une conversation en cours reste sur son modèle sauf si une autre obtient un score d'au moins 0,1 supérieur.
 - `cost` / `eco` — fournisseur sain le moins cher
 - `latency` / `fast` — latence p95 la plus basse avec pénalité de fiabilité
 - `sla-aware` / `sla` — préfère les candidats qui satisfont à la latence p95, au taux d'erreur et au coût optionnel SLOs

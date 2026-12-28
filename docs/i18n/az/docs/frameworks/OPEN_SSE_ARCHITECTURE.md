@@ -405,17 +405,19 @@ if (needsTranslation(sourceFormat, targetFormat)) {
 
 ---
 
-## MCP Serveri
+## MCP Server
 
-`open-sse/mcp-server/` **Model Context Protocol** serverini reallaşdırır:
+`open-sse/mcp-server/` həyata keçirir** Model Kontekst Protokolu** server:
 
-- **110 alət** (provayderlərin idarə edilməsi, kombinasiyalar, yaddaş, keş, sıxılma, proksi, bacarıqlar, oyunlaşdırma, plaginlər, Notion, Obsidian, lokal korpus)
-- **3 nəqliyyat üsulu**: stdio, SSE, Streamable HTTP
-- Dəqiq səviyyəli avtorizasiya üçün **33 icazə sahəsi**
+- **Alətlər** (provayder idarəetməsi, kombinasiyalar, yaddaş, keş, sıxılma, proxy, bacarıqlar, oyunlaşdırma, plaginlər, Notion, Obsidian, yerli korpus)
+- **3 nəqliyyat** : stdio, SSE, Streamable HTTP
+- **Əhatə dairələri** incə dənəli icazə üçün
 
-### Alətlərin qeydiyyatı
+[MCP-SERVER.md](MCP-SERVER.md) cari alət sayına malikdir.
 
-Alətlər `open-sse/mcp-server/tools/` daxilində müstəqil fayllar kimi qeydiyyatdan keçirilir; hər biri ad, sxem, emal funksiyası və icazə sahəsini ixrac edir:
+### Alət Qeydiyyatı
+
+Alətlər `open-sse/mcp-server/tools/`-da müstəqil fayllar kimi qeydə alınıb, hər biri ad, sxem, işləyici və əhatə dairəsini ixrac edir:
 
 ```ts
 // open-sse/mcp-server/tools/getHealth.ts
@@ -431,22 +433,22 @@ export default {
 };
 ```
 
-### Nəqliyyat üsulları
+### Nəqliyyatlar
 
 ```ts
-// stdio (CLI istifadəsi)
+// stdio (CLI usage)
 startMcpStdio(server);
 
-// SSE (HTTP əsaslı axın)
+// SSE (HTTP-based streaming)
 startMcpSse(server, port);
 
-// Streamable HTTP (müasir MCP)
+// Streamable HTTP (modern MCP)
 startMcpStreamable(server, port);
 ```
 
-### Avtorizasiya
+### Səlahiyyət
 
-Hər alət çağırışı icazə sahəsi yoxlamalarından keçir (`open-sse/mcp-server/auth/`):
+Hər alət çağırışı əhatə dairəsi yoxlamalarından keçir (`open-sse/mcp-server/auth/`):
 
 ```ts
 if (!hasScope(apiKey, "providers:read")) {
@@ -488,13 +490,13 @@ Bu, aşağıdakıları emal edir:
 
 `open-sse/config/` konfiqurasiya qatını saxlayır:
 
-| Fayl                          | Məqsəd                                                 |
-| ----------------------------- | ------------------------------------------------------ |
-| `providerRegistry.ts`         | 541-provayder kataloqu üzərində söhbət modeli reyestri |
-| `providerModels.ts`           | Model ləqəbləri, format xəritələri                     |
-| `constants.ts`                | Taymoutlar, limitlər, status kodları                   |
-| `defaultThinkingSignature.ts` | Defolt Claude düşüncə imzası                           |
-| `modelStrip.ts` (xidmətlərdə) | Hər provayder üçün sahənin soyulması                   |
+| Fayl                          | Məqsəd                                                |
+| ----------------------------- | ----------------------------------------------------- |
+| `providerRegistry.ts`         | 541-provayder kataloqu üzərində söhbət modeli reyestr |
+| `providerModels.ts`           | Model ləqəbləri, formatın xəritəsi                    |
+| `constants.ts`                | Taymoutlar, limitlər, status kodları                  |
+| `defaultThinkingSignature.ts` | Defolt Claude düşüncə imzası                          |
+| `modelStrip.ts` (xidmətlərdə) | Hər provayder üçün sahənin soyulması                  |
 
 ### Provayder Reyestrinin Sxemi
 

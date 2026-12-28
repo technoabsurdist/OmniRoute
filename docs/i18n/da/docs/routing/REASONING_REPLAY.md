@@ -75,13 +75,13 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 );
 ```
 
-Indekser: `expires_at`, `provider`, `model`, `created_at`. `expires_at` er gemt som Unix-epokesekunder; SELECT laget normaliserer ældre tekstværdier via `EXPIRES_AT_EPOCH_SQL`.
+Indekser: `expires_at`, `provider`, `model`, `created_at`. `expires_at` er gemt som Unix epoke sekunder; SELECT laget normaliserer ældre tekstværdier via `EXPIRES_AT_EPOCH_SQL`.
 
 ## Udbyder / Model Detektion
 
 Genafspilning er aktiveret, når `requiresReasoningReplay(provider, model)` returnerer `true`. Funktionen tjekker to lister i `open-sse/services/reasoningCache.ts`.
 
-**Udbyder IDs (nøjagtig match, der skelnes mellem store og små bogstaver):**
+**Udbyder IDs (eksakt match, der skelnes mellem store og små bogstaver):**
 
 - `deepseek`
 - `opencode-go`
@@ -104,7 +104,8 @@ Genafspilning er aktiveret, når `requiresReasoningReplay(provider, model)` retu
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 preserve_thinking; `-nothink` varianter forbliver ekskluderet)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -158,10 +159,11 @@ Cachen afslører to endepunkter under `src/app/api/cache/reasoning/route.ts`. Be
 
 - **Oprydning:** `cleanupReasoningCache()` renser udløbne hukommelsesposter og kører `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Sundhedstjekarbejdere ringer til dette med jævne mellemrum.
 - **Gendannelse af nedbrud:** Efter en genstart er hukommelsen tom, men DB indeholder stadig uudløbne poster. Det første opslag for en given `tool_call_id` er et DB hit; efterfølgende opslag er hukommelseshits.
-- **Opgraderingsnote:** poster vedblev før provider/model -navnerummets ændring, brug den forrige sammendrag og matcher ikke længere; de forbliver i SQLite indtil deres 2 h TTL udløber og bliver derefter ryddet op.
+- **Opgraderingsnote:** poster vedblev før provider/model -navnerummets ændring, bruger den forrige sammendrag og matcher ikke længere; de forbliver i SQLite indtil deres 2 h TTL udløber og bliver derefter ryddet op.
 - **Ingen begrundelse, ingen cache:** `cacheReasoningFromAssistantMessage` returnerer `0` når assistentmeddelelsen ikke har noget `reasoning_content` / `reasoning` felt, så ikke-tænkende svar koster ingenting.
 - **Skriv er også lukket:** begge opkaldssteder i `chatCore.ts` (ikke-streaming og streaming) kalder kun `cacheReasoningFromAssistantMessage()` når `requiresReasoningReplay(provider, model)` er `true` — det samme prædikat læsesiden kontrollerer. Installationer, der aldrig rører en replay-udbyder, stopper med at betale for skrivningen, indeksopdateringen og try/catch ved hvert ræsonnementbærende svar.
-- **Ikke-strenge udbydere:** Når `requiresReasoningReplay` er `false` og målformatet er OpenAI, oversætteren** strimler** ethvert `reasoning_content` felt fra udgående beskeder — OpenAI Chat-afslutninger accepterer det ikke.
+- **Ikke-strenge udbydere:** Når `requiresReasoningReplay` er `false`, og målformatet er OpenAI, er oversætteren** strimler** ethvert `reasoning_content` felt fra udgående beskeder — OpenAI Chat-afslutninger accepterer det ikke.
+- **Qwen4 opportunistisk bevarelse:** Qwen4's `preserve_thinking` standard er slået til, og NVIDIA/Inferway accepterer `reasoning_content` ekkoet tilbage på opfølgende værktøjsvendinger. Disse modeller bevarer ægte client/translated eller indfanget ræsonnement på OpenAI-format værktøjshistorik og afspiller cachetankegang på Claude-target værktøjshistorik, mens `-nothink` varianter forbliver ekskluderede, og ikke-strenge værter ikke modtager nogen syntetisk pladsholder på en cache-miss for begge målformater.
 
 ## Muse Opaque-Reasoning Ejerskab
 

@@ -4,16 +4,16 @@
 
 ---
 
-> **TL;DR**: OmniRoute menggunakan **SQLite dengan penjurnalan WAL** sebagai stor utama, dengan penyulitan **AES-256-GCM** ketika disimpan untuk medan sensitif. Panduan ini merangkumi skema, migrasi, sandaran/pemulihan, dan buku panduan operasi.
+> **TL;DR** : OmniRoute menggunakan**SQLite dengan WAL journaling** sebagai kedai utamanya, dengan**AES-256-GCM** penyulitan dalam keadaan rehat untuk medan sensitif. Panduan ini merangkumi skema, migrasi, backup/recovery dan buku jalan operasi.
 
 **Sumber:**
 
-- `src/lib/db/core.ts` — tika tunggal + SCHEMA_SQL (17 jadual asas)
-- `src/lib/db/migrationRunner.ts` — migrasi berversi
-- `src/lib/db/migrations/` — 167 fail SQL berversi
-- `src/lib/db/encryption.ts` — pembantu penyulitan
-- `src/lib/db/backup.ts` — eksport/import sandaran
-- `src/lib/db/healthCheck.ts` — diagnostik kesihatan
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (jadual asas)
+- migrasi versi `src/lib/db/migrationRunner.ts` —
+- `src/lib/db/migrations/` versi SQL —
+- pembantu penyulitan `src/lib/db/encryption.ts` —
+- `src/lib/db/backup.ts` — sandaran export/import
+- diagnostik kesihatan `src/lib/db/healthCheck.ts` —
 
 ---
 
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## Seni Bina Modul Domain
 
-Pangkalan data OmniRoute mempunyai **110 modul TypeScript peringkat atas** dalam `src/lib/db/`. Setiap modul domain:
+Kod pangkalan data OmniRoute tinggal dalam modul TypeScript peringkat atas dalam `src/lib/db/`. Setiap modul domain:
 
-- Memiliki satu atau lebih jadual khusus
-- Mengeksport fungsi CRUD berjenis
-- Tidak pernah mengakses jadual modul lain
-- Menggunakan `getDbInstance()` daripada `core.ts` untuk mengakses DB
+- Memiliki satu atau lebih jadual tertentu
+- Eksport taip fungsi CRUD
+- Jangan sekali-kali menyentuh jadual modul lain
+- Menggunakan `getDbInstance()` dari `core.ts` untuk mengakses DB
 
-### 110 Modul DB Peringkat Atas
+### Modul DB Peringkat Atas
 
-OmniRoute mempunyai **110 fail TypeScript peringkat atas** dalam `src/lib/db/`. Di bawah ialah sampel modul teras; lihat penyenaraian direktori untuk senarai lengkap:
+Di bawah ialah persampelan modul teras; lihat direktori `src/lib/db/` untuk senarai lengkap:
 
-| Modul                   | Jadual                                                         | Tanggungjawab                                                             |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `providers.ts`          | `provider_connections`                                         | Pendaftaran dan kelayakan penyedia melalui OAuth/kunci API                |
-| `models.ts`             | `key_value` (data model)                                       | Takrifan model, keupayaan, penetapan harga                                |
-| `combos.ts`             | `combos`                                                       | Konfigurasi dan susunan penghalaan kombo                                  |
-| `apiKeys.ts`            | `api_keys`                                                     | Kitar hayat kunci API, skop, penjejakan kuota                             |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfigurasi sistem dan stor KV dikongsi                                   |
-| `backup.ts`             | —                                                              | Operasi eksport/import sandaran                                           |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurasi proksi dan peraturan penghalaan                               |
-| `prompts.ts`            | `prompt_templates`                                             | Templat gesaan boleh guna semula, pengurusan versi                        |
-| `webhooks.ts`           | `webhooks`                                                     | Langganan dan log webhook berasaskan peristiwa                            |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Pengelogan audit bagi setiap permintaan (pilihan, volum tinggi)           |
-| `domainState.ts`        | `domain_*` (5 jadual)                                          | Belanjawan domain, pemutus litar, sekatan, rantaian sandaran, sejarah kos |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Kunci API yang disenaraikan putih untuk MCP/A2A                           |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Penggunaan kuota sejarah                                                  |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Memetakan model kepada kombo lalai                                        |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Keadaan berterusan khusus CLI                                             |
-| `encryption.ts`         | —                                                              | Pembantu untuk menyulitkan/menyahsulit medan                              |
-| `readCache.ts`          | —                                                              | Cache dalam memori untuk operasi intensif baca                            |
-| `secrets.ts`            | `key_value` (entri disulitkan)                                 | Storan rahsia disulitkan                                                  |
-| `stateReset.ts`         | —                                                              | Menghapuskan/menetapkan semula keadaan DB untuk pengujian                 |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Konteks sesi untuk penyerahan ejen                                        |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Penjejakan penggunaan                                                     |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfigurasi pemampatan                                                    |
+| Modul                   | Meja                                                           | Tanggungjawab                                                                |
+| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | pendaftaran dan kelayakan pembekal kunci OAuth/API                           |
+| `models.ts`             | `key_value` (data model)                                       | Takrif model, keupayaan, harga                                               |
+| `combos.ts`             | `combos`                                                       | Konfigurasi penghalaan kombo dan pesanan                                     |
+| `apiKeys.ts`            | `api_keys`                                                     | Kitaran hayat kunci API, skop, penjejakan kuota                              |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Konfigurasi sistem dan kedai KV dikongsi                                     |
+| `backup.ts`             | —                                                              | Sandarkan operasi export/import                                              |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Konfigurasi proksi dan peraturan penghalaan                                  |
+| `prompts.ts`            | `prompt_templates`                                             | Templat gesaan boleh diguna semula, pembuatan versi                          |
+| `webhooks.ts`           | `webhooks`                                                     | Langganan dan log webhook dipacu acara                                       |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Pengelogan audit setiap permintaan (pilihan, volum tinggi)                   |
+| `domainState.ts`        | `domain_*`                                                     | Belanjawan domain, pemutus litar, sekat keluar, rantai sandaran, sejarah kos |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Kekunci API disenarai putih untuk MCP/A2A                                    |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Penggunaan kuota sejarah                                                     |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Petakan model kepada kombo lalai                                             |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Keadaan berterusan khusus CLI                                                |
+| `encryption.ts`         | —                                                              | Pembantu untuk bidang encrypting/decrypting                                  |
+| `readCache.ts`          | —                                                              | Cache dalam memori untuk ops baca-berat                                      |
+| `secrets.ts`            | `key_value` (entri yang disulitkan)                            | Storan rahsia yang disulitkan                                                |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB negeri untuk ujian                                             |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Konteks sesi untuk penyerahan ejen                                           |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Penjejakan penggunaan                                                        |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Konfigurasi mampatan                                                         |
 
 ### Sempadan Modul
 
-Peraturan seni bina teras: **modul tidak mengakses jadual modul lain secara langsung**. Untuk menggunakan data modul lain, import fungsi daripada modul tersebut.
+Peraturan seni bina teras:** modul tidak mengakses jadual satu sama lain secara langsung** . Untuk bekerja dengan data modul lain, import fungsi daripada modul itu.
 
 ```ts
-// ❌ SALAH: SQL langsung daripada modul lain
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ BETUL: gunakan fungsi modul penyedia
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Peraturan ini dikuatkuasakan melalui semakan kod — tiada pemeriksaan statik, tetapi pelanggaran akan ditandakan.
+Peraturan ini dikuatkuasakan oleh semakan kod — tiada semakan statik, tetapi pelanggaran dibenderakan.
 
 ---
 
-## Skema Asas (17 jadual)
+## Skema Asas
 
-`core.ts` mentakrifkan 17 jadual asas dalam `SCHEMA_SQL`. Jadual-jadual ini dicipta oleh migrasi `001_initial_schema.sql` dan membentuk skema teras.
+`core.ts` mentakrifkan jadual asas dalam `SCHEMA_SQL` dan menciptanya apabila ia membuka pangkalan data, sebelum migrasi dijalankan. Oleh itu, migrasi `001_initial_schema.sql` direkodkan seperti yang telah digunakan.
 
-### Jadual Teras (dicipta dalam migrasi awal)
+### Jadual Teras
 
-| Jadual                     | Tujuan                                | Lajur utama                                                             |
-| -------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Bukti kelayakan penyedia (disulitkan) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Maklumat penghalaan nod penyedia      | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Storan KV umum                        | `namespace`, `key`, `value`                                             |
-| `combos`                   | Takrif gabungan penghalaan            | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Kunci API untuk get laluan            | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Metadata pangkalan data               | `key`, `value`                                                          |
-| `usage_history`            | Rekod penggunaan permintaan           | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Muatan permintaan & respons           | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Log permintaan proksi                 | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Rantaian model kepada penyedia        | `model`, `chain`                                                        |
-| `domain_budgets`           | Belanjawan perbelanjaan setiap domain | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Sejarah penetapan semula belanjawan   | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Penjejakan kos setiap domain          | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Keadaan had kadar domain              | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Keadaan pemutus litar setiap domain   | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Cache respons LLM                     | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Syot kilat kuota bersejarah           | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Jadual                     | Tujuan                                   | Lajur utama                                                             |
+| -------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Bukti kelayakan pembekal (disulitkan)    | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Maklumat penghalaan nod pembekal         | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Kedai KV am                              | `namespace`, `key`, `value`                                             |
+| `combos`                   | Takrif kombo penghalaan                  | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | kunci API untuk pintu masuk              | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Metadata pangkalan data                  | `key`, `value`                                                          |
+| `usage_history`            | Minta rekod penggunaan                   | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Minta muatan & respons                   | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Log permintaan proksi                    | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Rantaian model kepada pembekal           | `model`, `chain`                                                        |
+| `domain_budgets`           | Belanjawan perbelanjaan setiap domain    | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Sejarah tetapan semula belanjawan        | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Penjejakan kos setiap domain             | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Keadaan had kadar domain                 | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Keadaan pemutus litar bagi setiap domain | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | cache respons LLM                        | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Gambar kuota sejarah                     | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | templat kunci API                        | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
 ### Jadual Tambahan (ditambah oleh migrasi kemudian)
 
-Migrasi seterusnya menambah jadual seperti:
+Penghijrahan seterusnya menambah jadual seperti:
 
-- `cli_tool_state` (migrasi 011) — keadaan alat CLI
-- Jadual `mcp_*` — audit pelayan MCP
-- Jadual `a2a_*` — keadaan tugas A2A
-- Jadual `usage_*` — penjejakan penggunaan
-- Jadual `plugin_*` — sistem pemalam
-- `skill_executions` — sejarah pelaksanaan kemahiran
-- Jadual `memory_*` — sistem memori
-- Jadual `compression_*` — sistem pemampatan
-- Jadual `webhook_*` — log penghantaran webhook
-- Jadual `acp_*` — Protokol Klien Ejen
-- Jadual `oneproxy_*` — pasaran 1proxy
-- `proxy_assignments` — pengikatan skop proksi
-- `detailed_call_artifacts` — metadata artifak log panggilan
-- `quota_alert_history` — audit amaran kuota
-- `command_code_auth_sessions` — sesi OAuth Command Code
+- `cli_tool_state` (migrasi 011) keadaan alat CLI —
+- `mcp_*` jadual — MCP pelayan audit
+- `a2a_*` jadual keadaan tugas — A2A
+- jadual `usage_*` penjejakan penggunaan —
+- jadual `plugin_*` sistem pemalam —
+- sejarah pelaksanaan kemahiran `skill_executions` —
+- jadual `memory_*` sistem ingatan —
+- jadual `compression_*` sistem mampatan —
+- `webhook_*` jadual log penghantaran — webhook
+- `acp_*` jadual — Protokol Pelanggan Ejen
+- `oneproxy_*` jadual — 1proxy marketplace
+- pengikatan skop proksi `proxy_assignments` —
+- metadata artifak log panggilan `detailed_call_artifacts` —
+- audit makluman kuota `quota_alert_history` —
+- `command_code_auth_sessions` — Kod Perintah sesi OAuth
 
-Senarai penuh kira-kira 30+ jadual terdapat dalam `src/lib/db/migrations/`.
+Senarai penuh jadual ada dalam `src/lib/db/migrations/`.
 
 ---
 
@@ -581,14 +582,14 @@ Jika ia mengembalikan apa-apa selain `ok`, **hentikan penggunaan pangkalan data 
 
 ### Senario 1: Fail WAL Hilang
 
-Fail `-wal` hilang tetapi `-shm` dan DB utama masih utuh:
+Fail `-wal` tiada tetapi `-shm` dan DB utama masih utuh:
 
 ```bash
-# Pulih secara automatik apabila dibuka seterusnya
+# Recovers automatically on next open
 omniroute
 ```
 
-Jika SQLite tidak dapat melakukan pemulihan secara automatik:
+Jika SQLite tidak dapat pulih secara automatik:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Senario 2: Fail DB Utama Rosak
+### Senario 2: Fail DB utama rosak
 
 Pulihkan daripada sandaran:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` hanya memuat turun arkib `.tar.gz` penuh daripada pelayan yang sedang berjalan
-(`GET /api/db-backups/exportAll`, bukti kelayakan pengendali diperlukan); arahan ini tidak memulihkan apa-apa.
+`omniroute sync pull [outPath]` hanya memuat turun arkib `.tar.gz` penuh daripada pelayan yang sedang berjalan (`GET /api/db-backups/exportAll`, kelayakan operator diperlukan); ia tidak memulihkan apa-apa.
 
 ### Senario 3: Kunci Penyulitan Hilang
 
-**Pemulihan tidak dapat dilakukan** tanpa kunci tersebut. Medan yang disulitkan tidak dapat dibaca. Tambahkan semula semua penyedia secara manual menggunakan bukti kelayakan baharu.
+**Tiada pemulihan yang mungkin** tanpa kunci. Medan yang disulitkan tidak boleh dibaca. Tambahkan semula semua pembekal secara manual dengan kelayakan baharu.
 
-> **Langkah mitigasi**: Sentiasa sandarkan kunci penyulitan secara berasingan, sebaik-baiknya dalam pengurus kata laluan atau KMS.
+> **Mitigasi** : Sentiasa sandarkan kunci penyulitan secara berasingan, sebaik-baiknya dalam pengurus kata laluan atau KMS.
 
 ### Senario 4: Cakera Penuh
 
-SQLite akan mengembalikan ralat `SQLITE_FULL`. Kosongkan ruang cakera, kemudian:
+SQLite akan mengembalikan ralat `SQLITE_FULL`. Ruang cakera kosong, kemudian:
 
 ```bash
-# Lakukan titik semak WAL untuk mengosongkan ruang
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,7 +722,7 @@ Untuk mencegah perkara ini, sentiasa uji migrasi pada salinan terlebih dahulu.
 
 ## Lihat Juga
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — jadual penggunaan
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — pemantauan kesihatan
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — aliran keluaran
-- Sumber: `src/lib/db/` (80+ fail, ~25K baris kod)
+- jadual penggunaan [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) —
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) pemantauan kesihatan —
+- aliran keluaran [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) —
+- Sumber: `src/lib/db/`

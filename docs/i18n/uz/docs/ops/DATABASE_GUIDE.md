@@ -4,16 +4,16 @@
 
 ---
 
-> **Qisqacha**: OmniRoute asosiy maʼlumotlar ombori sifatida **WAL jurnallash bilan SQLite** dan, maxfiy maydonlarni saqlashda esa **AES-256-GCM** shifrlashidan foydalanadi. Ushbu qoʻllanmada sxema, migratsiyalar, zaxiralash/tiklash va operatsion yoʻriqnomalar yoritiladi.
+> **TL;DR** : OmniRoute foydalanadi** WAL jurnali bilan SQLite** uning asosiy do'koni sifatida, bilan**AES-256-GCM** nozik maydonlar uchun dam olishda shifrlash. Ushbu qo'llanma sxema, migratsiya, backup/recovery va operatsion ish kitoblarini qamrab oladi.
 
 **Manbalar:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 ta asosiy jadval)
-- `src/lib/db/migrationRunner.ts` — versiyalangan migratsiyalar
-- `src/lib/db/migrations/` — 167 ta versiyalangan SQL fayli
-- `src/lib/db/encryption.ts` — shifrlash yordamchi vositalari
-- `src/lib/db/backup.ts` — zaxira nusxasini eksport/import qilish
-- `src/lib/db/healthCheck.ts` — holat diagnostikasi
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (asosiy jadvallar)
+- `src/lib/db/migrationRunner.ts` — versiyali migratsiya
+- `src/lib/db/migrations/` — versiyali SQL fayllari
+- `src/lib/db/encryption.ts` — shifrlash yordamchilari
+- `src/lib/db/backup.ts` — zaxira export/import
+- `src/lib/db/healthCheck.ts` — salomatlik diagnostikasi
 
 ---
 
@@ -81,106 +81,107 @@ DATA_DIR=/custom/path omniroute
 
 ## Domen moduli arxitekturasi
 
-OmniRoute ma’lumotlar bazasida `src/lib/db/` ichida **110 ta yuqori darajadagi TypeScript moduli** mavjud. Har bir domen moduli:
+OmniRoute ma'lumotlar bazasi kodi `src/lib/db/` da yuqori darajadagi TypeScript modullarida yashaydi. Har bir domen moduli:
 
-- Bir yoki bir nechta muayyan jadvalga egalik qiladi
-- Tiplashtirilgan CRUD funksiyalarini eksport qiladi
-- Boshqa modul jadvallariga hech qachon bevosita murojaat qilmaydi
-- Ma’lumotlar bazasiga kirish uchun `core.ts` ichidagi `getDbInstance()` funksiyasidan foydalanadi
+- Bir yoki bir nechta maxsus jadvallarga egalik qiladi
+- Terilgan CRUD funksiyalarini eksport qiladi
+- Hech qachon boshqa modul jadvallariga tegmang
+- DB ga kirish uchun `core.ts` dan `getDbInstance()` dan foydalanadi
 
-### Yuqori darajadagi 110 ta ma’lumotlar bazasi moduli
+### Yuqori darajadagi DB modullari
 
-OmniRoute’da `src/lib/db/` ichida **110 ta yuqori darajadagi TypeScript fayli** mavjud. Quyida asosiy modullardan ayrimlari keltirilgan; to‘liq ro‘yxat uchun katalog tarkibiga qarang:
+Quyida asosiy modullarning namunasi keltirilgan; to'liq ro'yxat uchun `src/lib/db/` katalogiga qarang:
 
-| Modul                   | Jadvallar                                                      | Vazifasi                                                                                   |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `providers.ts`          | `provider_connections`                                         | OAuth/API kaliti provayderlarini ro‘yxatdan o‘tkazish va hisob ma’lumotlari                |
-| `models.ts`             | `key_value` (model ma’lumotlari)                               | Model ta’riflari, imkoniyatlari va narxlari                                                |
-| `combos.ts`             | `combos`                                                       | Kombinatsiyali marshrutlash konfiguratsiyalari va tartiblash                               |
-| `apiKeys.ts`            | `api_keys`                                                     | API kalitlarining hayot sikli, qamrovlari va kvotalarni kuzatish                           |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Tizim konfiguratsiyasi va umumiy KV ombori                                                 |
-| `backup.ts`             | —                                                              | Zaxira nusxasini eksport/import qilish amallari                                            |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proksi konfiguratsiyalari va marshrutlash qoidalari                                        |
-| `prompts.ts`            | `prompt_templates`                                             | Qayta foydalaniladigan prompt shablonlari va versiyalash                                   |
-| `webhooks.ts`           | `webhooks`                                                     | Hodisalarga asoslangan webhook obunalari va jurnallari                                     |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Har bir so‘rov bo‘yicha audit jurnali (ixtiyoriy, katta hajmli)                            |
-| `domainState.ts`        | `domain_*` (5 ta jadval)                                       | Domen budjetlari, avtomatik uzgichlar, bloklashlar, zaxira zanjirlari va xarajatlar tarixi |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A uchun ruxsat etilgan API kalitlari                                                 |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Kvotadan foydalanish tarixi                                                                |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Modellarni standart kombinatsiyalarga moslashtirish                                        |
-| `cliToolState.ts`       | `cli_tool_state`                                               | CLI’ga xos doimiy holat                                                                    |
-| `encryption.ts`         | —                                                              | Maydonlarni shifrlash/deshifrlash uchun yordamchi vositalar                                |
-| `readCache.ts`          | —                                                              | O‘qish amallari ko‘p bo‘lgan holatlar uchun xotira ichidagi kesh                           |
-| `secrets.ts`            | `key_value` (shifrlangan yozuvlar)                             | Shifrlangan maxfiy ma’lumotlar ombori                                                      |
-| `stateReset.ts`         | —                                                              | Sinov uchun ma’lumotlar bazasi holatini tozalash/qayta o‘rnatish                           |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Agentga topshirish uchun seans konteksti                                                   |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Foydalanishni kuzatish                                                                     |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Siqish konfiguratsiyasi                                                                    |
+| Modul                   | Jadvallar                                                      | Mas'uliyat                                                                           |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API kalit provayderini ro'yxatdan o'tkazish va hisobga olish ma'lumotlari      |
+| `models.ts`             | `key_value` (model ma'lumotlari)                               | Model ta'riflari, imkoniyatlari, narxlari                                            |
+| `combos.ts`             | `combos`                                                       | Birlashtirilgan marshrutlash konfiguratsiyasi va buyurtma                            |
+| `apiKeys.ts`            | `api_keys`                                                     | API kalitining hayot aylanishi, qamrovlar, kvotani kuzatish                          |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Tizim konfiguratsiyasi va umumiy KV do'koni                                          |
+| `backup.ts`             | —                                                              | Zaxira export/import operatsiyalari                                                  |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Proksi-server konfiguratsiyasi va marshrutlash qoidalari                             |
+| `prompts.ts`            | `prompt_templates`                                             | Qayta foydalanish mumkin bo'lgan tezkor shablonlar, versiyalar                       |
+| `webhooks.ts`           | `webhooks`                                                     | Voqealarga asoslangan webhook obunalari va jurnallar                                 |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Har bir so'rov bo'yicha audit jurnali (ixtiyoriy, yuqori hajm)                       |
+| `domainState.ts`        | `domain_*`                                                     | Domen byudjetlari, o'chirgichlar, blokirovkalar, zaxira zanjirlar, xarajatlar tarixi |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | MCP/A2A uchun oq ro'yxatga kiritilgan API kalitlari                                  |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Kvotadan tarixiy foydalanish                                                         |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Birlashtirilgan standart sozlamalar uchun modellarni xaritalash                      |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-ga xos doimiy holat                                                              |
+| `encryption.ts`         | —                                                              | encrypting/decrypting maydonlari uchun yordamchilar                                  |
+| `readCache.ts`          | —                                                              | O'qishni talab qiladigan operatsiyalar uchun xotiradagi kesh                         |
+| `secrets.ts`            | `key_value` (shifrlangan yozuvlar)                             | Shifrlangan maxfiy saqlash                                                           |
+| `stateReset.ts`         | —                                                              | sinov uchun Wipe/reset DB holati                                                     |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Agentni topshirish uchun sessiya konteksti                                           |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Foydalanishni kuzatish                                                               |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Siqish konfiguratsiyasi                                                              |
 
 ### Modul chegaralari
 
-Asosiy arxitektura qoidasi: **modullar bir-birining jadvallariga to‘g‘ridan-to‘g‘ri murojaat qilmaydi**. Boshqa modul ma’lumotlari bilan ishlash uchun o‘sha moduldagi funksiyani import qiling.
+Asosiy arxitektura qoidasi:** modullar bir-birining jadvallariga bevosita kira olmaydi** . Boshqa modul ma'lumotlari bilan ishlash uchun ushbu moduldan funksiyani import qiling.
 
 ```ts
-// ❌ NOTO‘G‘RI: boshqa modulga tegishli jadvalga to‘g‘ridan-to‘g‘ri SQL so‘rovi
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ TO‘G‘RI: providers moduli funksiyasidan foydalaning
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Bu qoida kodni ko‘rib chiqish jarayonida nazorat qilinadi — statik tekshiruv mavjud emas, ammo qoida buzilishlari belgilab qo‘yiladi.
+Bu qoida kodni ko'rib chiqish orqali amalga oshiriladi — u erda statik tekshiruv yo'q, lekin buzilishlar qayd etiladi.
 
 ---
 
-## Asosiy sxema (17 ta jadval)
+## Asosiy sxema
 
-`core.ts` fayli `SCHEMA_SQL` ichidagi 17 ta asosiy jadvalni belgilaydi. Ular `001_initial_schema.sql` migratsiyasi orqali yaratiladi va asosiy sxemani tashkil etadi.
+`core.ts` `SCHEMA_SQL` -da asosiy jadvallarni belgilaydi va ularni ma'lumotlar bazasini ochganda, migratsiya boshlanishidan oldin yaratadi. Shuning uchun migratsiya `001_initial_schema.sql` allaqachon qo'llanganidek qayd etiladi.
 
-### Asosiy jadvallar (dastlabki migratsiyada yaratiladi)
+### Asosiy jadvallar
 
-| Jadval                     | Vazifasi                                       | Asosiy ustunlar                                                         |
+| Jadval                     | Maqsad                                         | Asosiy ustunlar                                                         |
 | -------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Provayder hisob maʼlumotlari (shifrlangan)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Provayder tugunining marshrutlash maʼlumotlari | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Umumiy KV ombori                               | `namespace`, `key`, `value`                                             |
-| `combos`                   | Marshrutlash kombinatsiyasi taʼriflari         | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Shlyuz uchun API kalitlari                     | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Maʼlumotlar bazasi metamaʼlumotlari            | `key`, `value`                                                          |
-| `usage_history`            | Soʻrovlardan foydalanish yozuvlari             | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Soʻrov yuklamalari va javoblar                 | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Proksi soʻrovlari jurnali                      | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Modeldan provayderga oʻtish zanjirlari         | `model`, `chain`                                                        |
-| `domain_budgets`           | Har bir domen uchun xarajat budjeti            | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Budjetni tiklash tarixi                        | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Har bir domen boʻyicha xarajatlarni kuzatish   | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Domen tezlik cheklovi holati                   | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Har bir domen uchun zanjir uzgich holati       | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | LLM javoblari keshi                            | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Kvotaning tarixiy oniy tasvirlari              | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `provider_connections`     | Provayder hisob ma'lumotlari (shifrlangan)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Provayder tugunining marshrutlash ma'lumotlari | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Umumiy KV do'koni                              | `namespace`, `key`, `value`                                             |
+| `combos`                   | Marshrutlash kombinatsiyasi ta'riflari         | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | shlyuz uchun API kalitlari                     | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Ma'lumotlar bazasi metama'lumotlari            | `key`, `value`                                                          |
+| `usage_history`            | Foydalanish yozuvlarini so'rang                | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Yuklarni va javoblarni so'rang                 | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Proksi so'rov jurnallari                       | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Modeldan provayderga zanjirlar                 | `model`, `chain`                                                        |
+| `domain_budgets`           | Domen bo'yicha xarajatlar byudjetlari          | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Byudjetni tiklash tarixi                       | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Domen bo'yicha xarajatlarni kuzatish           | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Domen tezligi chegarasi holati                 | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Domen uchun avtomatik to'xtatuvchining holati  | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM javob keshi                                | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Tarixiy kvota suratlari                        | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API kalit shablonlari                          | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### Qoʻshimcha jadvallar (keyingi migratsiyalarda qoʻshilgan)
+### Qo'shimcha jadvallar (keyinroq migratsiya bilan qo'shiladi)
 
-Keyingi migratsiyalar quyidagi jadvallarni qoʻshadi:
+Keyingi migratsiyalar quyidagi kabi jadvallarni qo'shadi:
 
-- `cli_tool_state` (011-migratsiya) — CLI vositasi holati
-- `mcp_*` jadvallari — MCP serveri auditi
-- `a2a_*` jadvallari — A2A vazifasi holati
+- `cli_tool_state` (migratsiya 011) — CLI asbob holati
+- `mcp_*` jadvallari — MCP server auditi
+- `a2a_*` jadvallari — A2A vazifa holati
 - `usage_*` jadvallari — foydalanishni kuzatish
 - `plugin_*` jadvallari — plagin tizimi
-- `skill_executions` — koʻnikmalarni bajarish tarixi
+- `skill_executions` — mahoratini bajarish tarixi
 - `memory_*` jadvallari — xotira tizimi
 - `compression_*` jadvallari — siqish tizimi
 - `webhook_*` jadvallari — webhook yetkazib berish jurnali
-- `acp_*` jadvallari — Agent Client Protocol
-- `oneproxy_*` jadvallari — 1proxy marketpleysi
-- `proxy_assignments` — proksi doirasi bogʻlanishlari
-- `detailed_call_artifacts` — chaqiruv jurnali artefaktlari metamaʼlumotlari
-- `quota_alert_history` — kvota ogohlantirishlari auditi
-- `command_code_auth_sessions` — Command Code OAuth seanslari
+- `acp_*` jadvallari — Agent mijoz protokoli
+- `oneproxy_*` jadvallari — 1proksi bozori
+- `proxy_assignments` — proksi-server doirasi ulanishlari
+- `detailed_call_artifacts` — qo‘ng‘iroqlar jurnali artefaktlari metama’lumotlari
+- `quota_alert_history` — kvota ogohlantirish auditi
+- `command_code_auth_sessions` — Buyruqlar kodi OAuth seanslari
 
-Taxminan 30 dan ortiq jadvallarning toʻliq roʻyxati `src/lib/db/migrations/` ichida joylashgan.
+Jadvallarning to'liq ro'yxati `src/lib/db/migrations/` da.
 
 ---
 
@@ -576,18 +577,18 @@ Agar u `ok` dan boshqa natija qaytarsa, **maʼlumotlar bazasidan foydalanishni d
 
 ---
 
-## Favqulodda holatdan tiklash
+## Falokatni tiklash
 
-### 1-holat: WAL fayli yoʻqolgan
+### 1-stsenariy: WAL fayl yo‘qolgan
 
-`-wal` fayli yoʻq, ammo `-shm` va asosiy maʼlumotlar bazasi shikastlanmagan:
+`-wal` fayli yoʻq, lekin `-shm` va asosiy DB buzilmagan:
 
 ```bash
-# Keyingi ochishda avtomatik ravishda tiklanadi
+# Recovers automatically on next open
 omniroute
 ```
 
-Agar SQLite avtomatik ravishda tiklay olmasa:
+Agar SQLite avtomatik tiklana olmasa:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -595,29 +596,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### 2-holat: Asosiy maʼlumotlar bazasi fayli buzilgan
+### 2-stsenariy: Asosiy DB fayli buzilgan
 
-Zaxira nusxasidan tiklang:
+Zaxiradan tiklash:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` faqat ishlab turgan serverdan toʻliq `.tar.gz` arxivini yuklab oladi
-(`GET /api/db-backups/exportAll`, operator hisob maʼlumotlari talab qilinadi); u hech narsani tiklamaydi.
+`omniroute sync pull [outPath]` faqat ishlayotgan serverdan to'liq `.tar.gz` arxivini yuklab oladi (`GET /api/db-backups/exportAll`, operator hisob ma'lumotlari talab qilinadi); hech narsani tiklamaydi.
 
-### 3-holat: Shifrlash kaliti yoʻqolgan
+### Stsenariy 3: Shifrlash kaliti yo'qolgan
 
-Kalitsiz **tiklashning iloji yoʻq**. Shifrlangan maydonlarni oʻqib boʻlmaydi. Barcha provayderlarni yangi hisob maʼlumotlari bilan qoʻlda qayta qoʻshing.
+**Qayta tiklash mumkin emas** kalitsiz. Shifrlangan maydonlarni o'qib bo'lmaydi. Barcha provayderlarni yangi hisobga olish ma'lumotlari bilan qo'lda qayta qo'shing.
 
-> **Oldini olish chorasi**: Shifrlash kalitining zaxira nusxasini har doim alohida, yaxshisi parollar menejeri yoki KMS tizimida saqlang.
+> **Yumshatish** : Shifrlash kalitini har doim alohida-alohida, ideal holda parol menejerida yoki KMS da zaxiralang.
 
-### 4-holat: Disk toʻlgan
+### Stsenariy 4: Disk to'la
 
-SQLite `SQLITE_FULL` xatolarini qaytaradi. Diskda joy boʻshating, soʻng quyidagini bajaring:
+SQLite `SQLITE_FULL` xatolarini qaytaradi. Bo'sh disk maydoni, keyin:
 
 ```bash
-# Joy bo'shatish uchun WAL nazorat nuqtasini yarating
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -722,6 +722,6 @@ Buning oldini olish uchun migratsiyalarni har doim avval nusxada sinab koʻring.
 ## Shuningdek qarang
 
 - [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — foydalanish jadvallari
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — holat monitoringi
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — reliz jarayoni
-- Manba: `src/lib/db/` (80 dan ortiq fayl, ~25K kod qatori)
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — salomatlik monitoringi
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — chiqarish oqimi
+- Manba: `src/lib/db/`

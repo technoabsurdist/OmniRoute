@@ -48,11 +48,12 @@ Da es sich bei der Zahl um eine Schätzung handelt:
 Die Kosten stammen aus der zusammengeführten Preistabelle in [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts), in dieser Rangfolge (** Höchste zuerst** ):
 
 1. **Benutzerüberschreibungen** — Preise, die im Dashboard oder über `PATCH /api/pricing` (den `pricing` Namespace) festgelegt werden.
-2. **models.dev-Synchronisierung** — Preise werden von `https://models.dev/api.json` (dem `models_dev_pricing` Namespace) abgerufen.
-3. **LiteLLM Synchronisierung** — Preise werden aus dem öffentlichen `model_prices_and_context_window.json` von LiteLLM(dem `pricing_synced` Namespace) abgerufen.
-4. **Hartcodierte Standardeinstellungen** — Preise werden in [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) versendet.
+2. **Anbieterkatalog** — Der Preis, den ein Anbieter für sein eigenes Modell in `/v1/models` veröffentlicht und der beim Importieren oder Synchronisieren mit der Modellliste gespeichert wird. Nur für Anbieter, deren Registry-Eintrag `catalogPricing` setzt, da Kataloge nicht über die Einheit übereinstimmen. Heute ist das FreeTheAi. Wenn Konten unterschiedliche Preise für ein Modell sehen, wird der höchste Preis jeder Art verwendet.
+3. **models.dev-Synchronisierung** — Preise werden von `https://models.dev/api.json` (dem `models_dev_pricing` Namespace) abgerufen.
+4. **LiteLLM Synchronisierung** — Preise werden aus dem öffentlichen `model_prices_and_context_window.json` von LiteLLM(dem `pricing_synced` Namespace) abgerufen.
+5. **Hartcodierte Standardeinstellungen** — Preise werden in [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) versendet.
 
-Bei gleichem provider/model überschreiben Werte aus Ebenen mit höherer Priorität übereinstimmende Felder in niedrigeren Ebenen. Felder, die in einer oberen Schicht fehlen, können dennoch aus einer unteren Schicht stammen. Die Reihenfolge bleibt auch dann festgelegt, wenn beide unabhängigen Synchronisierungsjobs gleichzeitig ausgeführt werden. `GET /api/pricing?includeSources=1` gibt `pricing` und `sourceMap` zurück, deren modellspezifische Beschriftungen (`user`, `modelsDev`, `litellm`, `default`) die Ebene mit der höchsten Priorität identifizieren, die dieses Modell enthält.
+Bei gleichem provider/model überschreiben Werte aus Ebenen mit höherer Priorität übereinstimmende Felder in niedrigeren Ebenen. Felder, die in einer oberen Schicht fehlen, können dennoch aus einer unteren Schicht stammen. Die Reihenfolge ist auch dann festgelegt, wenn beide unabhängigen Synchronisierungsjobs gleichzeitig ausgeführt werden. `GET /api/pricing?includeSources=1` gibt `pricing` und `sourceMap` zurück, deren modellspezifische Beschriftungen (`user`, `catalog`, `modelsDev`, `litellm`, `default`) die Schicht mit der höchsten Priorität identifizieren, die dieses Modell enthält.
 
 **LiteLLM Synchronisierung** ist Opt-in und standardmäßig deaktiviert. Seine Umgebungsvariablen (siehe [`.env.example`](../../.env.example) ) sind:
 
@@ -113,7 +114,7 @@ Hierbei handelt es sich um eine reine Vorwärtsrechnung. Alte OCR/embedding -Auf
 
 - Erfolgreiche `/v1/audio/transcriptions`, `/v1/audio/speech` und Bildgenerierungsversuche teilen sich die numerische Abrechnung. Direkt- und Kombinationsanrufe enthalten die API -Taste des Anrufers und die ausgewählte Verbindung. Ein Combo-Wrapper fügt niemals eine zweite Belastung hinzu.
 - Vom Anbieter gemeldete USD -Lösungen gewinnen gegenüber einer Katalogschätzung, einschließlich einer expliziten Nullgebühr. OpenRouterJSON `usage.cost` wird auf `cost_usd` normalisiert. Andernfalls verwenden gemessene Token Token-Preise, Transkriptionssekunden verwenden Sekundenpreise, Spracheingaben verwenden Unicode-Zeichenanzahlen und Pauschalpreisbilder verwenden die tatsächlich zurückgegebene Anzahl, nicht die angeforderte `n`.
-- Binäres OpenRouter TTS hat keinen JSON Nutzungskörper. Nachdem der Ton beendet ist oder der Anrufer abgebrochen hat, fragt OmniRoute seine Generierung ID auf dem ab** Dasselbe** OpenRouter Ursprung konfiguriert. Eine EU Anfrage greift niemals auf den globalen Ursprung zurück. Dies ist eine begrenzte, schreibgeschützte Suche. Die Synthese wird für die Buchhaltung nicht wiederholt. Abrechnungsdatensätze können angezeigt werden, nachdem die Audiowiedergabe beendet ist: Suchversuche werden bis zu etwa 52 Sekunden lang im Hintergrund ausgeführt, einschließlich Netzwerkfristen.
+- Binäres OpenRouter TTS hat keinen JSON Nutzungskörper. Nachdem der Ton beendet ist oder der Anrufer abgebrochen hat, fragt OmniRoute seine Generierung ID auf dem ab** Dasselbe** OpenRouter Ursprung konfiguriert. Eine EU Anfrage greift niemals auf den globalen Ursprung zurück. Dies ist eine begrenzte, schreibgeschützte Suche; Die Synthese wird für die Buchhaltung nicht wiederholt. Abrechnungsdatensätze können angezeigt werden, nachdem die Audiowiedergabe beendet ist: Suchversuche werden bis zu etwa 52 Sekunden lang im Hintergrund ausgeführt, einschließlich Netzwerkfristen.
 - Während dieser Suche enthält die Audioantwort `X-OmniRoute-Cost-Status: pending` und keinen Antwortkosten-Header. Die endgültige Gebühr erscheint nach dem Abgleich im Nutzungsverlauf, in der Analyse und im Hauptbuch. Wenn Metadaten nicht verfügbar sind, wird ein konfigurierter Tarif-Snapshot verwendet; andernfalls bleiben die Kosten unbekannt.
 - Sekunden-, Zeichen- und Bildanzahlen verfügen über separate Abrechnungseinheitenfelder, niemals gefälschte Token-Zählungen. Bei der Buchhaltung werden nur numerische Verwendungen gespeichert, keine Sprachtexte, Transkripte oder Bildbytes. Bestehende Ausnahmen für unbezahlte Bilder bleiben unverändert: Ein wirklich fehlender Bildtarif sperrt einen begrenzten Schlüssel nicht erneut, und in der Antwort wird der Kostenkopf weggelassen, anstatt den Anruf als kostenlos zu erklären. Bei einem Preisspeicherfehler bleiben weiterhin Nutzungsnachweise für die Durchsetzung bei Fail-Closing erhalten.
 
@@ -121,45 +122,31 @@ Es wird keine historische speech/image Ladung erfunden oder aufgefüllt. Die Rec
 
 ---
 
-## Dashboard: die Kostenseite
+## Dashboard: die Seite „Kosten“.
 
-Die Seite **Kosten** befindet sich unter `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Ihre Hauptansicht ist der Tab **Kostenübersicht**
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-der alle Daten über `GET /api/usage/analytics` lädt.
+Der** Kosten** Seite lebt bei `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Seine Hauptansicht ist die** Kostenübersicht** tab (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), das alles von `GET /api/usage/analytics` lädt.
 
-Angezeigte Inhalte:
+Was es zeigt:
 
-- **Ausgabenkacheln** — geschätzte Ausgaben für _Heute (1d)_, _7d_, _30d_ und den ausgewählten
-  Zeitraum. Zeitraumsauswahl: `7d`, `30d`, `90d`, `all`.
-- **Hauptmetriken** — Anfragen im Zeitraum, aktive Anbieter, aktive Modelle, durchschnittliche
-  Kosten pro Anfrage.
-- **Kosten-Explorer** — eine sortier- und filterbare Tabelle, gruppiert nach **Anbieter**, **Modell**,
-  **API-Schlüssel**, **Konto** oder **Service-Tarif**, mit Kosten, Anfragen, Tokens, durchschnittlichen
-  Kosten pro Anfrage und prozentualem Anteil an den Gesamtkosten.
-- **Token-Nutzung** — Gesamt-, Eingabe- und Ausgabe-Tokens sowie das Verhältnis von Eingabe zu Ausgabe.
-- **Routing-Effizienz** — Anzahl der Fallbacks, Fallback-Rate und Abdeckung der angeforderten Modelle.
-- **Monatliche Prognose** — prognostiziert die Ausgaben bis zum Monatsende anhand des jüngsten Tagesdurchschnitts.
-- **Zeitraumvergleich** — prozentuale Veränderung zwischen der ersten und zweiten Hälfte des Zeitraums.
-- **Diagramme** — täglicher Kostenverlauf, Anbieteranteil (Kreisdiagramm), Top-Anbieter, Top-Modelle, Kosten
-  nach API-Schlüssel, Kosten nach Konto, wöchentliches Nutzungsmuster und eine Aktivitäts-Heatmap.
-- **Export** — lädt den aktuellen Zeitraum als **CSV** oder **JSON** herunter (die Schaltflächen werden angezeigt,
-  sobald Kostendaten ungleich null vorhanden sind).
+- **Plättchen ausgeben** — geschätzte Ausgaben für _Today (1d)_, _7d_, _30d_ und das ausgewählte Fenster. Bereichsauswahl: `7d`, `30d`, `90d`, `all`.
+- **Schlagzeilenkennzahlen** — -Anfragen im Fenster, aktive Anbieter, aktive Modelle, durchschnittliche Kosten pro Anfrage.
+- **Kosten-Explorer** — eine sortable/filterable Tabelle, gruppiert nach** Anbieter** ,** Modell** ,**API Taste** ,** Konto** , oder** Serviceebene** , mit Kosten, Anfragen, Token, durchschnittlichem cost/request und Anteil am Gesamtvolumen %.
+- **Token-Nutzung** — Gesamt-/Input-/Output-Tokens und Input-Output-Verhältnis.
+- **Routing-Effizienz** — Fallback-Anzahl, Fallback-Rate und Abdeckung des angeforderten Modells.
+- **Monatliche Prognose** — die bisherigen Ausgaben dieses Monats sowie der aktuelle Tagesdurchschnitt für jeden verbleibenden Tag im Monat.
+- **Periodenvergleich** — % Änderung zwischen der ersten und zweiten Hälfte des Fensters.
+- **Diagramme** Täglicher — -Kostentrend, Anbieteranteil (Kuchen), Top-Anbieter, Top-Modelle, Kosten nach API Schlüssel, Kosten nach Konto, wöchentliches Nutzungsmuster und eine Aktivitäts-Heatmap.
+- **Export** — lädt das aktuelle Fenster herunter als**CSV** oder**JSON** (Die Schaltflächen werden angezeigt, sobald Kostendaten ungleich Null vorliegen.)
 
-Wenn kein Traffic mit Preisinformationen vorhanden ist, zeigen Zeilen anstelle von `$0` die Kennzeichnung „Legacy / Kostenlos“ an,
-entsprechend dem Modell des Einsparungs-Trackers.
+Wenn kein kostenpflichtiger Datenverkehr vorhanden ist, werden Zeilen als „Legacy/Free“-Label anstelle von `$0` gerendert, was das Savings-Tracker-Modell widerspiegelt.
 
-### Zugehörige Kosten-Unterseiten
+### Verwandte Kosten-Unterseiten
 
-Der Kostenbereich enthält außerdem folgende Seiten (alle unter `/dashboard/costs/`):
+Im Bereich „Kosten“ finden Sie außerdem (alle unter `/dashboard/costs/`):
 
-- **Preisgestaltung** (`/dashboard/costs/pricing`) — Preise pro Modell anzeigen und überschreiben (rendert
-  den gemeinsamen Preisgestaltungs-Tab).
-- **Budget** (`/dashboard/costs/budget`) — Ausgabenlimits pro Geltungsbereich festlegen (rendert den gemeinsamen
-  Budget-Tab).
-- **Kontingentfreigabe** (`/dashboard/costs/quota-share`) — gemeinsam genutzte Kontingentpools und Ansichten
-  der Verbrauchsrate.
+- **Preise** (`/dashboard/costs/pricing`) — zeigt die Preise pro Modell an und überschreibt sie (rendert die gemeinsame Registerkarte „Preise“).
+- **Budget** (`/dashboard/costs/budget`) — legt Ausgabenlimits pro Bereich fest (rendert die Registerkarte „Gemeinsames Budget“).
+- **Quotenanteil** (`/dashboard/costs/quota-share`) — Shared-Quota-Pools und Burn-Rate-Ansichten.
 
 ---
 
@@ -183,7 +170,7 @@ Alle diese erfordern eine Verwaltungsauthentifizierung (loopback/JWT, über `req
 | Verfahren | Endpunkt                 | Zweck                                                                                                 |
 | --------- | ------------------------ | ----------------------------------------------------------------------------------------------------- |
 | `GET`     | `/api/usage/budget`      | Kostenübersicht + -Budgetprüfung für einen API -Schlüssel (`apiKeyId` Abfrageparameter erforderlich). |
-| `POST`    | `/api/usage/budget`      | Legen Sie daily/weekly/monthly USD Grenzwerte und + Warnschwellenwert für einen API Schlüssel fest.   |
+| `POST`    | `/api/usage/budget`      | Legen Sie daily/weekly/monthly USD Grenzwert für + Warnschwellenwert für einen API Schlüssel fest.    |
 | `GET`     | `/api/usage/budget/bulk` | Massenbudgetzusammenfassungen für alle API -Schlüssel.                                                |
 
 > Der Budget- API ist pro Umfang festgelegt**API Taste** (`apiKeyId`). Zu den von `GET /api/usage/budget` zurückgegebenen Grenzwerten gehören `dailyLimitUsd`, `weeklyLimitUsd`, `monthlyLimitUsd`, a `warningThreshold` und die laufenden Summen (`totalCostToday`, `totalCostMonth`, …).
@@ -192,7 +179,7 @@ Alle diese erfordern eine Verwaltungsauthentifizierung (loopback/JWT, über `req
 
 | Verfahren | Endpunkt                | Zweck                                                                                                                                                                                  |
 | --------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`     | `/api/pricing`          | Zusammengeführte Preisgestaltung auf vier Ebenen (Benutzer, models.dev, LiteLLM, Standardwerte). `?includeSources=1` gibt `pricing` + `sourceMap`.                                     |
+| `GET`     | `/api/pricing`          | Zusammengeführte Preisgestaltung auf fünf Ebenen (Benutzer, Anbieterkatalog, models.dev, LiteLLM, Standardeinstellungen). `?includeSources=1` gibt `pricing` + `sourceMap`.            |
 | `PATCH`   | `/api/pricing`          | Preise für `{ provider: { model: { input, output, cached, … } } }` überschreiben.                                                                                                      |
 | `DELETE`  | `/api/pricing`          | Benutzerpreisüberschreibungen entfernen (optional durch `?provider=&model=` festgelegt); synchronisierte Tarife oder integrierte Standardeinstellungen bleiben als Fallbacks bestehen. |
 | `GET`     | `/api/pricing/defaults` | Standard per-1M -Fallback-Raten anzeigen.                                                                                                                                              |
@@ -223,7 +210,7 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
 Spalten: Gruppe, Anfragen, Token in/out, Kosten (USD) und % der Gesamtmenge. Am Ende wird eine Gesamtsummenzeile gedruckt (unterdrückt mit `--quiet` oder `--output json`).
@@ -232,18 +219,18 @@ Spalten: Gruppe, Anfragen, Token in/out, Kosten (USD) und % der Gesamtmenge. Am 
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Führen Sie `omniroute usage agy` auf dem Computer aus, auf dem Sie sich bei Antigravity CLI anmelden. Es leitet [den nativen Quotenbericht](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) von `agy usage` weiter. Sowohl `--json` als auch `--output json` geben die native JSON -Antwort zurück. Der Bericht gehört zu dem Konto, das bei diesem lokalen CLI angemeldet ist. Öffnen Sie für gekaufte Guthaben das native [`/credits` Panel](https://antigravity.google/docs/cli/commands/credits/). Die Nutzung des Guthabens ist optional. Aktivieren Sie [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) in den Antigravity CLI Einstellungen für ein berechtigtes persönliches Konto, um Guthaben auszugeben, nachdem Ihr Plankontingent abgelaufen ist.
@@ -256,7 +243,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` liest `GET /api/pricing/defaults`. Um stattdessen einzelne Modellpreise zu bearbeiten, verwenden Sie die** Preise** Dashboard-Seite oder `PATCH /api/pricing`.

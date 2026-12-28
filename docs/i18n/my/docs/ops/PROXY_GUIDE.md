@@ -12,18 +12,18 @@ OmniRoute တွင် upstream AI provider traffic ကို HTTP၊ HTTPS သ�
 
 ## မာတိကာ
 
-- [Proxy များကို အဘယ်ကြောင့် အသုံးပြုသင့်သနည်း။](#why-use-proxies)
-- [တည်ဆောက်ပုံ အနှစ်ချုပ်](#architecture-overview)
-- [အဆင့် ၄ ဆင့်ပါ Proxy စနစ်](#4-level-proxy-system)
-- [Proxy Registry (CRUD)](#proxy-registry-crud)
-- [1proxy အခမဲ့ Marketplace](#1proxy-free-proxy-marketplace)
-- [Proxy လှည့်လည်အသုံးပြုမှု](#proxy-rotation)
-- [ရှာဖွေတွေ့ရှိမှု တားဆီးခြင်းနှင့် မမြင်သာမှု](#anti-detection--stealth)
-- [Upstream Proxy Mode များ](#upstream-proxy-modes)
-- [Dashboard UI](#dashboard-ui)
-- [API ကိုးကားချက်](#api-reference)
-- [Environment Variable များ](#environment-variables)
-- [ပြဿနာဖြေရှင်းခြင်း](#troubleshooting)
+- [Proxies ကို ဘာကြောင့် သုံးတာလဲ။](#why-use-proxies)
+- [ဗိသုကာအနှစ်ချုပ်](#architecture-overview)
+- [4-Level Proxy စနစ်](#4-level-proxy-system)
+- [ပရောက်စီမှတ်ပုံတင်ခြင်း (CRUD)](#proxy-registry-crud)
+- [1proxy အခမဲ့စျေးကွက်](#1proxy-free-proxy-marketplace)
+- [Proxy လှည့်ခြင်း။](#rotation-strategies)
+- [Anti-Detection & Stealth](#anti-detection--stealth)
+- [အထက်စီးကြောင်း ပရောက်စီမုဒ်များ](#upstream-proxy-modes)
+- [ဒက်ရှ်ဘုတ် UI](#dashboard-ui)
+- [API အကား](#api-reference)
+- [ပတ်ဝန်းကျင် အပြောင်းအလဲများ](#environment-variables)
+- [ပြသာနာရှာဖွေရှင်းပေးခြင်း](#troubleshooting)
 
 ---
 
@@ -37,13 +37,13 @@ unsupported_country_region_territory
 
 ပိတ်ပင်ထားသော ဒေသများ၏ ပြင်ပတွင်ပင် proxy များသည် အောက်ပါအခြေအနေများအတွက် အသုံးဝင်သည်-
 
-| အသုံးပြုမှုအခြေအနေ                    | ဖော်ပြချက်                                                                            |
-| ------------------------------------- | ------------------------------------------------------------------------------------- |
-| **ပထဝီဝင်ပိတ်ပင်မှု ကျော်လွှားခြင်း** | ပိတ်ပင်ထားသော နိုင်ငံများမှ OpenAI၊ Anthropic၊ Codex၊ Copilot တို့ကို အသုံးပြုခြင်း   |
-| **IP လှည့်လည်အသုံးပြုမှု**            | Rate limit မဖြစ်စေရန် request များကို IP အများအပြားသို့ ဖြန့်ဝေခြင်း                  |
-| **ကိုယ်ရေးလုံခြုံမှု**                | Upstream provider များထံမှ သင့် IP အစစ်ကို ဖုံးကွယ်ခြင်း                              |
-| **စည်းမျဉ်းလိုက်နာမှု**               | သတ်မှတ်ထားသော တရားစီရင်ပိုင်ခွင့်ဒေသများမှတစ်ဆင့် traffic ကို လမ်းကြောင်းပေးပို့ခြင်း |
-| **စမ်းသပ်ခြင်း**                      | မတူညီသော ဒေသများမှ request များကို အတုယူစမ်းသပ်ခြင်း                                  |
+| အသုံးပြုမှုအခြေအနေ              | ဖော်ပြချက်                                                           |
+| -------------------------- | ------------------------------------------------------------------ |
+| **ပထဝီဝင်ပိတ်ပင်မှု ကျော်လွှားခြင်း** | ပိတ်ပင်ထားသော နိုင်ငံများမှ OpenAI၊ Anthropic၊ Codex၊ Copilot တို့ကို အသုံးပြုခြင်း |
+| **IP လှည့်လည်အသုံးပြုမှု**          | Rate limit မဖြစ်စေရန် request များကို IP အများအပြားသို့ ဖြန့်ဝေခြင်း         |
+| **ကိုယ်ရေးလုံခြုံမှု**              | Upstream provider များထံမှ သင့် IP အစစ်ကို ဖုံးကွယ်ခြင်း                       |
+| **စည်းမျဉ်းလိုက်နာမှု**           | သတ်မှတ်ထားသော တရားစီရင်ပိုင်ခွင့်ဒေသများမှတစ်ဆင့် traffic ကို လမ်းကြောင်းပေးပို့ခြင်း     |
+| **စမ်းသပ်ခြင်း**              | မတူညီသော ဒေသများမှ request များကို အတုယူစမ်းသပ်ခြင်း                         |
 
 ---
 
@@ -69,14 +69,14 @@ unsupported_country_region_territory
 
 ### အဓိက အစိတ်အပိုင်းများ
 
-| အစိတ်အပိုင်း         | ဖိုင်                                        | အခန်းကဏ္ဍ                                                               |
-| -------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
-| **Proxy Registry**   | `src/lib/db/proxies.ts`                      | Proxy entry များနှင့် scope assignment များအတွက် CRUD                   |
+| အစိတ်အပိုင်း              | ဖိုင်                                           | အခန်းကဏ္ဍ                                                          |
+| -------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
+| **Proxy Registry**   | `src/lib/db/proxies.ts`                      | Proxy entry များနှင့် scope assignment များအတွက် CRUD                 |
 | **Proxy Dispatcher** | `open-sse/utils/proxyDispatcher.ts`          | Caching ဖြင့် `undici` ProxyAgent/SOCKS dispatcher များကို ဖန်တီးပေးသည် |
-| **Proxy Fetch**      | `open-sse/utils/proxyFetch.ts`               | Proxy dispatcher ထည့်သွင်းမှုဖြင့် `fetch()` ကို wrapper ပြုလုပ်ပေးသည်  |
-| **Settings Route**   | `src/app/api/settings/proxy/route.ts`        | အဟောင်း proxy config API (GET/PUT/DELETE)                               |
-| **Management Route** | `src/app/api/v1/management/proxies/route.ts` | Registry CRUD API (GET/POST/PATCH/DELETE)                               |
-| **1proxy DB**        | `src/lib/db/oneproxy.ts`                     | အခမဲ့ proxy marketplace အတွက် အမြဲတမ်းသိမ်းဆည်းမှု                      |
+| **Proxy Fetch**      | `open-sse/utils/proxyFetch.ts`               | Proxy dispatcher ထည့်သွင်းမှုဖြင့် `fetch()` ကို wrapper ပြုလုပ်ပေးသည်         |
+| **Settings Route**   | `src/app/api/settings/proxy/route.ts`        | အဟောင်း proxy config API (GET/PUT/DELETE)                         |
+| **Management Route** | `src/app/api/v1/management/proxies/route.ts` | Registry CRUD API (GET/POST/PATCH/DELETE)                        |
+| **1proxy DB**        | `src/lib/db/oneproxy.ts`                     | အခမဲ့ proxy marketplace အတွက် အမြဲတမ်းသိမ်းဆည်းမှု                          |
 
 ---
 
@@ -118,16 +118,16 @@ OmniRoute က upstream provider တစ်ခုထံ request ပေးပို
 
 ### Proxy မှတစ်ဆင့် ပေးပို့သည့်အရာများ
 
-| Traffic အမျိုးအစား         | Proxy အသုံးပြုသလား။ | မှတ်ချက်များ                                               |
-| -------------------------- | ------------------- | ---------------------------------------------------------- |
-| Chat completions           | ✅                  | `/v1/chat/completions` request အားလုံး                     |
-| Embeddings                 | ✅                  | `/v1/embeddings`                                           |
-| ပုံထုတ်လုပ်ခြင်း           | ✅                  | `/v1/images/generations`                                   |
-| အသံ (TTS/STT)              | ✅                  | `/v1/audio/*`                                              |
-| OAuth token လဲလှယ်ခြင်း    | ✅                  | `unsupported_country_region_territory` ကို ဖြေရှင်းပေးသည်  |
-| ချိတ်ဆက်မှု စမ်းသပ်မှုများ | ✅                  | "ချိတ်ဆက်မှုကို စမ်းသပ်ရန်" ခလုတ်သည် proxy ကို အသုံးပြုသည် |
-| Token ပြန်လည်ရယူခြင်း      | ✅                  | နောက်ခံ OAuth သက်တမ်းတိုးခြင်း                             |
-| Model ချိန်ကိုက်ခြင်း      | ✅                  | Model စာရင်းပြုစုခြင်းနှင့် ရှာဖွေဖော်ထုတ်ခြင်း            |
+| Traffic အမျိုးအစား    | Proxy အသုံးပြုသလား။ | မှတ်ချက်များ                                            |
+| ------------------- | ---------------- | ---------------------------------------------------- |
+| Chat completions    | ✅               | `/v1/chat/completions` request အားလုံး                 |
+| Embeddings          | ✅               | `/v1/embeddings`                                     |
+| ပုံထုတ်လုပ်ခြင်း           | ✅               | `/v1/images/generations`                             |
+| အသံ (TTS/STT)        | ✅               | `/v1/audio/*`                                        |
+| OAuth token လဲလှယ်ခြင်း | ✅               | `unsupported_country_region_territory` ကို ဖြေရှင်းပေးသည် |
+| ချိတ်ဆက်မှု စမ်းသပ်မှုများ   | ✅               | "ချိတ်ဆက်မှုကို စမ်းသပ်ရန်" ခလုတ်သည် proxy ကို အသုံးပြုသည်              |
+| Token ပြန်လည်ရယူခြင်း   | ✅               | နောက်ခံ OAuth သက်တမ်းတိုးခြင်း                              |
+| Model ချိန်ကိုက်ခြင်း     | ✅               | Model စာရင်းပြုစုခြင်းနှင့် ရှာဖွေဖော်ထုတ်ခြင်း                   |
 
 ---
 
@@ -135,19 +135,19 @@ OmniRoute က upstream provider တစ်ခုထံ request ပေးပို
 
 ပရောက်စီ မှတ်ပုံတင်ခြင်းသည် သင့်ပရောက်စီအားလုံးကို သိမ်းဆည်းသည့် SQLite ဇယား (`proxy_registry`) ဖြစ်သည်။ ပရောက်စီတစ်ခုစီတွင်-
 
-| လယ်ကွင်း   | ရိုက်ပါ။        | ဖော်ပြချက်                                                 |
-| ---------- | --------------- | ---------------------------------------------------------- |
-| `id`       | UUID            | ထူးခြားသော အမှတ်အသား                                       |
-| `name`     | ကြိုးတစ်ချောင်း | လူသားဖတ်နိုင်သော အညွှန်း                                   |
-| `type`     | ကြိုးတစ်ချောင်း | ပရိုတိုကော- `http`၊ `https`၊ `socks5`                      |
-| `host`     | ကြိုးတစ်ချောင်း | ပရောက်စီ hostname သို့မဟုတ် IP                             |
-| `port`     | ကိန်းပြည့်      | ဆိပ်ကမ်းနံပါတ်                                             |
+| လယ်ကွင်း      | ရိုက်ပါ။       | ဖော်ပြချက်                                 |
+| ---------- | ----------- | ---------------------------------------- |
+| `id`       | UUID        | ထူးခြားသော အမှတ်အသား                        |
+| `name`     | ကြိုးတစ်ချောင်း | လူသားဖတ်နိုင်သော အညွှန်း                         |
+| `type`     | ကြိုးတစ်ချောင်း | ပရိုတိုကော- `http`၊ `https`၊ `socks5`        |
+| `host`     | ကြိုးတစ်ချောင်း | ပရောက်စီ hostname သို့မဟုတ် IP                  |
+| `port`     | ကိန်းပြည့်      | ဆိပ်ကမ်းနံပါတ်                                |
 | `username` | ကြိုးတစ်ချောင်း | အသုံးပြုသူအမည် အစစ်အမှန် (ကျန်သည့်နေရာတွင် ကုဒ်ဝှက်ထားသည်) |
-| `password` | ကြိုးတစ်ချောင်း | Auth password (ကျန်သည့်နေရာတွင် ကုဒ်ဝှက်ထားသည်)            |
-| `region`   | ကြိုးတစ်ချောင်း | ပထဝီဝင်ဒေသ တံဆိပ်                                          |
-| `notes`    | ကြိုးတစ်ချောင်း | အခမဲ့စာသားမှတ်စုများ                                       |
-| `status`   | ကြိုးတစ်ချောင်း | `active` သို့မဟုတ် `inactive`                              |
-| `source`   | ကြိုးတစ်ချောင်း | `manual` သို့မဟုတ် `oneproxy`                              |
+| `password` | ကြိုးတစ်ချောင်း | Auth password (ကျန်သည့်နေရာတွင် ကုဒ်ဝှက်ထားသည်)    |
+| `region`   | ကြိုးတစ်ချောင်း | ပထဝီဝင်ဒေသ တံဆိပ်                             |
+| `notes`    | ကြိုးတစ်ချောင်း | အခမဲ့စာသားမှတ်စုများ                          |
+| `status`   | ကြိုးတစ်ချောင်း | `active` သို့မဟုတ် `inactive`                 |
+| `source`   | ကြိုးတစ်ချောင်း | `manual` သို့မဟုတ် `oneproxy`                 |
 
 ### Proxy ဖန်တီးခြင်း။
 
@@ -334,14 +334,14 @@ curl "http://localhost:20128/api/settings/oneproxy?protocol=http&countryCode=DE&
 
 1proxy proxy တစ်ခုစီတွင် မက်တာဒေတာများ ပါရှိသည်။
 
-| လယ်ကွင်း        | ဖော်ပြချက်                                              |
-| --------------- | ------------------------------------------------------- |
-| `qualityScore`  | 1proxy အတည်ပြုခြင်းမှ 0-100 အဆင့်သတ်မှတ်ချက်            |
+| လယ်ကွင်း           | ဖော်ပြချက်                                 |
+| --------------- | ---------------------------------------- |
+| `qualityScore`  | 1proxy အတည်ပြုခြင်းမှ 0-100 အဆင့်သတ်မှတ်ချက်       |
 | `latencyMs`     | ကွန်ရက် တုံ့ပြန်ချိန်ကို တိုင်းတာသည်။                   |
-| `anonymity`     | `transparent`၊ `anonymous` သို့မဟုတ် `elite`            |
+| `anonymity`     | `transparent`၊ `anonymous` သို့မဟုတ် `elite`  |
 | `googleAccess`  | ပရောက်စီသည် Google ဝန်ဆောင်မှုများကို ဝင်သုံးနိုင်မလား။ |
-| `countryCode`   | ISO နိုင်ငံကုဒ် စာလုံးနှစ်လုံး                          |
-| `lastValidated` | နောက်ဆုံးအတည်ပြုချက်၏အချိန်တံဆိပ်                       |
+| `countryCode`   | ISO နိုင်ငံကုဒ် စာလုံးနှစ်လုံး                       |
+| `lastValidated` | နောက်ဆုံးအတည်ပြုချက်၏အချိန်တံဆိပ်                   |
 
 အရည်အသွေးရမှတ်များကို ဒိုင်းနမစ်ဖြင့် ချိန်ညှိထားသည်-
 
@@ -410,11 +410,11 @@ Browser မဟုတ်သော TLS handshake များကို အမှ�
 
 Dashboard ရှိ အရောင်ခွဲခြားထားသော badge များက မည်သည့် proxy level အသက်ဝင်နေသည်ကို ပြသသည်-
 
-| Badge | Level      | အဓိပ္ပာယ်                                        |
-| ----- | ---------- | ------------------------------------------------ |
-| 🟢    | Global     | Traffic အားလုံးသည် ဤ proxy မှတစ်ဆင့် သွားသည်     |
-| 🟡    | Provider   | ဤ provider ၏ traffic ကိုသာ proxy ဖြတ်သန်းစေသည်   |
-| 🔵    | Connection | ဤသီးခြား key/account သည် ဤ proxy ကို အသုံးပြုသည် |
+| Badge | Level      | အဓိပ္ပာယ်                                    |
+| ----- | ---------- | ----------------------------------------- |
+| 🟢    | Global     | Traffic အားလုံးသည် ဤ proxy မှတစ်ဆင့် သွားသည်       |
+| 🟡    | Provider   | ဤ provider ၏ traffic ကိုသာ proxy ဖြတ်သန်းစေသည် |
+| 🔵    | Connection | ဤသီးခြား key/account သည် ဤ proxy ကို အသုံးပြုသည်  |
 
 အတည်ပြုစစ်ဆေးနိုင်ရန် badge တွင် resolve လုပ်ထားသော proxy IP ကိုလည်း ပြသသည်။
 
@@ -424,10 +424,10 @@ Dashboard ရှိ အရောင်ခွဲခြားထားသော ba
 
 CLIProxyAPI pattern ကို အသုံးပြုသည့် provider များအတွက် OmniRoute သည် upstream proxy mode သုံးမျိုးကို ပံ့ပိုးပေးသည်-
 
-| Mode          | ဖော်ပြချက်                                                                 |
-| ------------- | -------------------------------------------------------------------------- |
-| `native`      | OmniRoute က proxy routing ကို တိုက်ရိုက်ကိုင်တွယ်သည် (မူလသတ်မှတ်ချက်)      |
-| `cliproxyapi` | ပြင်ပ CLIProxyAPI instance တစ်ခုထံ လွှဲအပ်သည်                              |
+| Mode          | ဖော်ပြချက်                                                    |
+| ------------- | ----------------------------------------------------------- |
+| `native`      | OmniRoute က proxy routing ကို တိုက်ရိုက်ကိုင်တွယ်သည် (မူလသတ်မှတ်ချက်)          |
+| `cliproxyapi` | ပြင်ပ CLIProxyAPI instance တစ်ခုထံ လွှဲအပ်သည်                        |
 | `fallback`    | native ကို ဦးစွာ စမ်းသပ်ပြီး မအောင်မြင်ပါက CLIProxyAPI သို့ ပြောင်းသုံးသည် |
 
 Provider တစ်ခုချင်းစီအလိုက် စီစဉ်သတ်မှတ်ပါ-
@@ -465,29 +465,29 @@ curl -X PUT "http://localhost:20128/api/upstream-proxy/openai" \
 
 ### Proxy Settings API
 
-| Method   | Endpoint                                       | ဖော်ပြချက်                                   |
-| -------- | ---------------------------------------------- | -------------------------------------------- |
-| `GET`    | `/api/settings/proxy`                          | Proxy config အပြည့်အစုံကို ရယူရန်            |
-| `GET`    | `/api/settings/proxy?level=global`             | Global proxy ကို ရယူရန်                      |
-| `GET`    | `/api/settings/proxy?level=provider&id=openai` | Provider proxy ကို ရယူရန်                    |
-| `GET`    | `/api/settings/proxy?resolve=connectionId`     | အကျိုးသက်ရောက်မည့် proxy ကို resolve လုပ်ရန် |
-| `PUT`    | `/api/settings/proxy`                          | Proxy config ကို အပ်ဒိတ်လုပ်ရန်              |
+| Method   | Endpoint                                       | ဖော်ပြချက်                           |
+| -------- | ---------------------------------------------- | ---------------------------------- |
+| `GET`    | `/api/settings/proxy`                          | Proxy config အပြည့်အစုံကို ရယူရန်          |
+| `GET`    | `/api/settings/proxy?level=global`             | Global proxy ကို ရယူရန်                |
+| `GET`    | `/api/settings/proxy?level=provider&id=openai` | Provider proxy ကို ရယူရန်              |
+| `GET`    | `/api/settings/proxy?resolve=connectionId`     | အကျိုးသက်ရောက်မည့် proxy ကို resolve လုပ်ရန်  |
+| `PUT`    | `/api/settings/proxy`                          | Proxy config ကို အပ်ဒိတ်လုပ်ရန်            |
 | `DELETE` | `/api/settings/proxy?level=provider&id=openai` | သတ်မှတ်ထားသော level ရှိ proxy ကို ဖယ်ရှားရန် |
 
 ### Proxy Registry API
 
-| Method   | Endpoint                                          | ဖော်ပြချက်                               |
-| -------- | ------------------------------------------------- | ---------------------------------------- |
+| Method   | Endpoint                                          | ဖော်ပြချက်                         |
+| -------- | ------------------------------------------------- | -------------------------------- |
 | `GET`    | `/api/v1/management/proxies`                      | Proxy အားလုံးကို စာရင်းပြုစုရန်          |
-| `GET`    | `/api/v1/management/proxies?id=uuid`              | ID ဖြင့် proxy ရယူရန်                    |
-| `GET`    | `/api/v1/management/proxies?id=uuid&where_used=1` | Proxy ချိတ်ဆက်သတ်မှတ်မှုများကို ရယူရန်   |
-| `POST`   | `/api/v1/management/proxies`                      | Proxy ဖန်တီးရန်                          |
+| `GET`    | `/api/v1/management/proxies?id=uuid`              | ID ဖြင့် proxy ရယူရန်                |
+| `GET`    | `/api/v1/management/proxies?id=uuid&where_used=1` | Proxy ချိတ်ဆက်သတ်မှတ်မှုများကို ရယူရန်       |
+| `POST`   | `/api/v1/management/proxies`                      | Proxy ဖန်တီးရန်                     |
 | `PATCH`  | `/api/v1/management/proxies`                      | Proxy ကို အပ်ဒိတ်လုပ်ရန်                 |
-| `DELETE` | `/api/v1/management/proxies?id=uuid`              | Proxy ကို ဖျက်ရန်                        |
-| `DELETE` | `/api/v1/management/proxies?id=uuid&force=1`      | အတင်းအကျပ် ဖျက်ရန်                       |
-| `POST`   | `/api/v1/management/proxies/bulk-assign`          | အစုလိုက် ချိတ်ဆက်သတ်မှတ်ရန်              |
-| `GET`    | `/api/v1/management/proxies/assignments`          | ချိတ်ဆက်သတ်မှတ်မှုများကို စာရင်းပြုစုရန် |
-| `GET`    | `/api/v1/management/proxies/health`               | Proxy ကျန်းမာရေး အခြေအနေစာရင်းများ       |
+| `DELETE` | `/api/v1/management/proxies?id=uuid`              | Proxy ကို ဖျက်ရန်                    |
+| `DELETE` | `/api/v1/management/proxies?id=uuid&force=1`      | အတင်းအကျပ် ဖျက်ရန်                   |
+| `POST`   | `/api/v1/management/proxies/bulk-assign`          | အစုလိုက် ချိတ်ဆက်သတ်မှတ်ရန်                 |
+| `GET`    | `/api/v1/management/proxies/assignments`          | ချိတ်ဆက်သတ်မှတ်မှုများကို စာရင်းပြုစုရန်       |
+| `GET`    | `/api/v1/management/proxies/health`               | Proxy ကျန်းမာရေး အခြေအနေစာရင်းများ |
 
 ### Tunnels API
 
@@ -495,31 +495,31 @@ Traffic ကို proxy မှတစ်ဆင့် အပြင်ဘက်သ�
 
 ### 1proxy API
 
-| Method   | Endpoint                               | ဖော်ပြချက်                             |
-| -------- | -------------------------------------- | -------------------------------------- |
-| `GET`    | `/api/settings/oneproxy`               | 1proxy proxy များကို စာရင်းပြုစုရန်    |
+| Method   | Endpoint                               | ဖော်ပြချက်                          |
+| -------- | -------------------------------------- | --------------------------------- |
+| `GET`    | `/api/settings/oneproxy`               | 1proxy proxy များကို စာရင်းပြုစုရန်     |
 | `GET`    | `/api/settings/oneproxy?action=stats`  | အခြေအနေစာရင်း + sync အခြေအနေကို ရယူရန် |
-| `GET`    | `/api/settings/oneproxy?action=status` | Sync အခြေအနေကိုသာ ရယူရန်               |
-| `POST`   | `/api/settings/oneproxy`               | Sync စတင်ရန်                           |
-| `POST`   | `/api/settings/oneproxy/rotate`        | နောက် proxy သို့ လှည့်ပြောင်းရန်       |
-| `DELETE` | `/api/settings/oneproxy?id=uuid`       | တစ်ခု ဖျက်ရန်                          |
-| `DELETE` | `/api/settings/oneproxy?clearAll=1`    | အားလုံးကို ရှင်းလင်းရန်                |
+| `GET`    | `/api/settings/oneproxy?action=status` | Sync အခြေအနေကိုသာ ရယူရန်              |
+| `POST`   | `/api/settings/oneproxy`               | Sync စတင်ရန်                        |
+| `POST`   | `/api/settings/oneproxy/rotate`        | နောက် proxy သို့ လှည့်ပြောင်းရန်           |
+| `DELETE` | `/api/settings/oneproxy?id=uuid`       | တစ်ခု ဖျက်ရန်                         |
+| `DELETE` | `/api/settings/oneproxy?clearAll=1`    | အားလုံးကို ရှင်းလင်းရန်                   |
 
 ### Upstream Proxy API
 
-| Method   | Endpoint                          | ဖော်ပြချက်                           |
-| -------- | --------------------------------- | ------------------------------------ |
-| `GET`    | `/api/upstream-proxy/:providerId` | Upstream proxy config ကို ရယူရန်     |
-| `PUT`    | `/api/upstream-proxy/:providerId` | Upstream proxy mode ကို သတ်မှတ်ရန်   |
+| Method   | Endpoint                          | ဖော်ပြချက်                        |
+| -------- | --------------------------------- | ------------------------------- |
+| `GET`    | `/api/upstream-proxy/:providerId` | Upstream proxy config ကို ရယူရန်    |
+| `PUT`    | `/api/upstream-proxy/:providerId` | Upstream proxy mode ကို သတ်မှတ်ရန်    |
 | `DELETE` | `/api/upstream-proxy/:providerId` | Upstream proxy config ကို ဖယ်ရှားရန် |
 
 ---
 
 ## ပတ်ဝန်းကျင် ကိန်းရှင်များ
 
-| ကိန်းရှင်             | မူလတန်ဖိုး | ဖော်ပြချက်                                                                            |
-| --------------------- | ---------- | ------------------------------------------------------------------------------------- |
-| `ENABLE_SOCKS5_PROXY` | `true`     | SOCKS5 proxy ပံ့ပိုးမှုကို ဖွင့်ပါ (`.env.example` တွင် မူလတန်ဖိုးမှာ `true` ဖြစ်သည်) |
+| ကိန်းရှင်                 | မူလတန်ဖိုး | ဖော်ပြချက်                                                          |
+| --------------------- | ------ | ----------------------------------------------------------------- |
+| `ENABLE_SOCKS5_PROXY` | `true` | SOCKS5 proxy ပံ့ပိုးမှုကို ဖွင့်ပါ (`.env.example` တွင် မူလတန်ဖိုးမှာ `true` ဖြစ်သည်) |
 
 ---
 
@@ -628,19 +628,19 @@ Request ──▶ ProxyHealthCache.get(url)
 
 ### ချိန်ညှိနိုင်သော ပတ်ဝန်းကျင် ကိန်းရှင်များ
 
-| ကိန်းရှင်                    | မူလတန်ဖိုး | ရည်ရွယ်ချက်                                          |
-| ---------------------------- | ---------- | ---------------------------------------------------- |
-| `PROXY_FAST_FAIL_TIMEOUT_MS` | `2000`     | အခြေအနေစစ်ဆေးမှုတစ်ခုစီအတွက် TCP ချိတ်ဆက်မှု timeout |
-| `PROXY_HEALTH_CACHE_TTL_MS`  | `30000`    | အခြေအနေရလဒ်ကို cache လုပ်ထားမည့် ကြာချိန်            |
+| ကိန်းရှင်                        | မူလတန်ဖိုး  | ရည်ရွယ်ချက်                                 |
+| ---------------------------- | ------- | --------------------------------------- |
+| `PROXY_FAST_FAIL_TIMEOUT_MS` | `2000`  | အခြေအနေစစ်ဆေးမှုတစ်ခုစီအတွက် TCP ချိတ်ဆက်မှု timeout |
+| `PROXY_HEALTH_CACHE_TTL_MS`  | `30000` | အခြေအနေရလဒ်ကို cache လုပ်ထားမည့် ကြာချိန်        |
 
 **အကြံပြုထားသော တန်ဖိုးများ-**
 
-| အသုံးပြုမှုအခြေအနေ                      | Fast-fail timeout | Cache TTL | အကြောင်းပြချက်                                                                                             |
-| --------------------------------------- | ----------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
-| လုပ်ဆောင်မှုပမာဏမြင့်သော API gateway    | 1500ms            | 60000ms   | လျင်မြန်စွာ fail လုပ်ပြီး စစ်ဆေးမှုများ လျှော့ချရန် cache ကို ပိုကြာကြာထားခြင်း                            |
+| အသုံးပြုမှုအခြေအနေ                   | Fast-fail timeout | Cache TTL | အကြောင်းပြချက်                                                                      |
+| ------------------------------- | ----------------- | --------- | --------------------------------------------------------------------------------- |
+| လုပ်ဆောင်မှုပမာဏမြင့်သော API gateway   | 1500ms            | 60000ms   | လျင်မြန်စွာ fail လုပ်ပြီး စစ်ဆေးမှုများ လျှော့ချရန် cache ကို ပိုကြာကြာထားခြင်း                    |
 | ပထဝီဝင်အလိုက် ဖြန့်ကျက်ထားသော node များ | 3000ms            | 15000ms   | နှေးသော network များသည် အချိန်ပိုလိုအပ်ပြီး လျင်မြန်စွာ failover လုပ်ရန် cache ကို ပိုတိုတောင်းစွာထားခြင်း |
-| Development / စမ်းသပ်ခြင်း              | 1000ms            | 10000ms   | Local proxy များတွင် လျင်မြန်စွာ ထပ်တလဲလဲ စမ်းသပ်နိုင်ခြင်း                                                |
-| Stealth / ရှာဖွေတွေ့ရှိမှု တားဆီးခြင်း  | 2500ms            | 45000ms   | Rate limit များကို အစပျိုးနိုင်သည့် လျင်မြန်သော probing ကို ရှောင်ရှားခြင်း                                |
+| Development / စမ်းသပ်ခြင်း         | 1000ms            | 10000ms   | Local proxy များတွင် လျင်မြန်စွာ ထပ်တလဲလဲ စမ်းသပ်နိုင်ခြင်း                                     |
+| Stealth / ရှာဖွေတွေ့ရှိမှု တားဆီးခြင်း    | 2500ms            | 45000ms   | Rate limit များကို အစပျိုးနိုင်သည့် လျင်မြန်သော probing ကို ရှောင်ရှားခြင်း                        |
 
 ### Proxy အခြေအနေကို စစ်ဆေးခြင်း
 
@@ -663,10 +663,10 @@ Cache entry သည် `HEALTH_CACHE_TTL_MS` ကို ကျော်လွန�
 အခြေအနေစစ်ဆေးမှုသည် URL scheme အပေါ်အခြေခံ၍ သင့်လျော်သော မူလတန်ဖိုးများကို အသုံးပြုသည်-
 
 | Scheme                     | မူလ port |
-| -------------------------- | -------- |
-| `http://`                  | 8080     |
-| `https://`                 | 443      |
-| `socks5://` / `socks5h://` | 1080     |
+| -------------------------- | ------- |
+| `http://`                  | 8080    |
+| `https://`                 | 443     |
+| `socks5://` / `socks5h://` | 1080    |
 
 URL အတွင်းရှိ စိတ်ကြိုက် port များ (`http://host:9999`) သည် scheme ၏ မူလတန်ဖိုးထက် အမြဲတမ်း ဦးစားပေးခံရသည်။
 
@@ -680,15 +680,15 @@ OmniRoute သည် အော်ပရေတာများအနေဖြင့
 
 ပြင်ဆင်သတ်မှတ်ထားသော proxy မှတစ်ဆင့် ဖြတ်သန်းသည့် request တိုင်းအတွက် OmniRoute သည် အောက်ပါတို့ကို မှတ်တမ်းတင်ပါသည်-
 
-| မက်ထရစ်      | ဖော်ပြချက်                                                       |
-| ------------ | ---------------------------------------------------------------- |
+| မက်ထရစ်        | ဖော်ပြချက်                                           |
+| ------------ | -------------------------------------------------- |
 | `proxy_url`  | Proxy URL အပြည့်အစုံ (အထောက်အထားအချက်အလက်များကို ဖုံးကွယ်ထားသည်) |
-| `provider`   | Upstream provider ID (openai, anthropic စသည်)                    |
-| `latency_ms` | Proxy handshake အပါအဝင် အသွားအပြန်ကြာချိန်စုစုပေါင်း             |
-| `connect_ms` | TCP ချိတ်ဆက်ချိန်သီးသန့်                                         |
-| `status`     | Upstream မှ HTTP status code                                     |
-| `error`      | Request မအောင်မြင်ပါက error class                                |
-| `timestamp`  | ISO 8601 UTC                                                     |
+| `provider`   | Upstream provider ID (openai, anthropic စသည်)       |
+| `latency_ms` | Proxy handshake အပါအဝင် အသွားအပြန်ကြာချိန်စုစုပေါင်း       |
+| `connect_ms` | TCP ချိတ်ဆက်ချိန်သီးသန့်                                   |
+| `status`     | Upstream မှ HTTP status code                        |
+| `error`      | Request မအောင်မြင်ပါက error class                    |
+| `timestamp`  | ISO 8601 UTC                                       |
 
 ### ဒေတာကို ရယူခြင်း
 
@@ -744,11 +744,11 @@ Scope တစ်ခုတွင် proxy အများအပြားကို 
 
 ### အသုံးပြုနိုင်သော မဟာဗျူဟာများ
 
-| မဟာဗျူဟာ                   | အသုံးပြုသင့်သည့်အချိန်                        | အပေးအယူ                                                                                             |
-| -------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| မဟာဗျူဟာ               | အသုံးပြုသင့်သည့်အချိန်                           | အပေးအယူ                                                                     |
+| --------------------- | --------------------------------------- | -------------------------------------------------------------------------- |
 | `quality` (မူလသတ်မှတ်ချက်) | အရည်အသွေးမတူညီသော proxy များပါသည့် production | အဆင့်သတ်မှတ်ချက်မြင့်သော proxy များကို ဦးစားပေးသည်၊ အဆင့်နိမ့်သော proxy များ အသုံးပြုခွင့်မရနိုင်ပါ |
-| `random`                   | Load ဖြန့်ဝေမှု၊ ကိုယ်ရေးလုံခြုံမှု           | ညီမျှစွာ ဖြန့်ဝေသည်၊ အရည်အသွေး signal များကို လျစ်လျူရှုသည်                                         |
-| `sequential`               | Debugging၊ ရလဒ်တူညီစေသော စမ်းသပ်ခြင်း         | Proxy များကို အစဉ်လိုက် လှည့်ပတ်အသုံးပြုသည်၊ နားလည်စဉ်းစားရန် လွယ်ကူသည်                             |
+| `random`              | Load ဖြန့်ဝေမှု၊ ကိုယ်ရေးလုံခြုံမှု                  | ညီမျှစွာ ဖြန့်ဝေသည်၊ အရည်အသွေး signal များကို လျစ်လျူရှုသည်                               |
+| `sequential`          | Debugging၊ ရလဒ်တူညီစေသော စမ်းသပ်ခြင်း         | Proxy များကို အစဉ်လိုက် လှည့်ပတ်အသုံးပြုသည်၊ နားလည်စဉ်းစားရန် လွယ်ကူသည်                         |
 
 ### ဆုံးဖြတ်ချက်သစ်ပင်
 

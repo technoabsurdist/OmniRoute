@@ -44,11 +44,12 @@ Koska luku on arvio:
 Kustannukset tulevat yhdistetystä hinnoittelutaulukosta [`src/lib/db/settings/pricing.ts`](../../src/lib/db/settings/pricing.ts) :ssa tässä tärkeysjärjestyksessä (** korkein ensin** ):
 
 1. **Käyttäjä ohittaa** — -hinnat asetettu kojelaudassa tai `PATCH /api/pricing` ( `pricing` nimiavaruuden) kautta.
-2. **mallit.dev-synkronointi** — -hinnoittelu haettu `https://models.dev/api.json` ( `models_dev_pricing` nimiavaruudesta).
-3. **LiteLLM synkronointi** — hinnat haettu LiteLLM:n julkisesta `model_prices_and_context_window.json` ( `pricing_synced` nimiavaruudesta).
-4. **Kovakoodatut oletukset** — hinnat toimitetaan [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) ssä.
+2. **Tarjoajan luettelo** — hinta, jonka toimittaja julkaisee omalle mallilleen `/v1/models` ssä ja joka tallennetaan malliluettelon kanssa, kun se tuodaan tai synkronoidaan. Vain tarjoajille, joiden rekisterimerkintä on `catalogPricing`, koska luettelot eivät ole samaa mieltä yksiköstä. Nykyään se on FreeTheAi. Kun tilit näkevät mallille eri hinnat, käytetään kunkin tyypin korkeinta hintaa.
+3. **mallit.dev-synkronointi** — -hinnoittelu haettu `https://models.dev/api.json` ( `models_dev_pricing` nimiavaruudesta).
+4. **LiteLLM synkronointi** — hinnat haettu LiteLLM:n julkisesta `model_prices_and_context_window.json` ( `pricing_synced` nimiavaruudesta).
+5. **Kovakoodatut oletukset** — hinnat toimitetaan [`src/shared/constants/pricing/`](../../src/shared/constants/pricing/) ssä.
 
-Samalle provider/model:lle korkeamman prioriteetin tasojen arvot korvaavat alempien kerrosten vastaavat kentät; ylemmästä kerroksesta puuttuvat kentät voivat silti tulla alemmasta kerroksesta. Järjestys on kiinteä, vaikka molemmat itsenäiset synkronointityöt suoritetaan samanaikaisesti. `GET /api/pricing?includeSources=1` palauttaa `pricing` ja `sourceMap`, joiden mallikohtaiset tunnisteet (`user`, `modelsDev`, `litellm`, `default`) tunnistavat korkeimman prioriteetin kerroksen, joka sisältää kyseisen mallin.
+Samalle provider/model:lle korkeamman prioriteetin tasojen arvot korvaavat alempien kerrosten vastaavat kentät; ylemmästä kerroksesta puuttuvat kentät voivat silti tulla alemmasta kerroksesta. Järjestys on kiinteä, vaikka molemmat itsenäiset synkronointityöt suoritetaan samanaikaisesti. `GET /api/pricing?includeSources=1` palauttaa `pricing` ja `sourceMap`, joiden mallikohtaiset tunnisteet (`user`, `catalog`, `modelsDev`, `litellm`, `default`) tunnistavat korkeimman prioriteetin kerroksen, joka sisältää kyseisen mallin.
 
 **LiteLLM synkronointi** on valinnainen, oletuksena poistettu käytöstä. Sen ympäristömuuttujat (katso [`.env.example`](../../.env.example) ) ovat:
 
@@ -58,20 +59,20 @@ Samalle provider/model:lle korkeamman prioriteetin tasojen arvot korvaavat alemp
 | `PRICING_SYNC_INTERVAL` | `86400`   | Synkronointiväli sekunneissa (päivittäin).                                           |
 | `PRICING_SYNC_SOURCES`  | `litellm` | Lähteen valinta vain tälle synkronoinnille; tällä hetkellä vain `litellm` on tuettu. |
 
-**mallit.dev-synkronointi** on erillinen LiteLLM -synkronista, ja se on myös oletuksena pois käytöstä. Ota se käyttöön asetuksissa (models.dev sync) tai käytä näitä muuttujia:
+**mallit.dev-synkronointi** on erillinen LiteLLM -synkronista, ja se on myös oletuksena poistettu käytöstä. Ota se käyttöön asetuksissa (models.dev sync) tai käytä näitä muuttujia:
 
-| Env var                    | Oletus    | Tarkoitus                                                                                                                                 |
-| -------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `MODELS_DEV_SYNC_ENABLED`  | _(unset)_ | Unset seuraa Asetukset-kytkintä; `1/true/on/yes` pakottaa päälle ja `0/false/off/no` pakottaa pois päältä (vaikka Asetukset sallisi sen). |
-| `MODELS_DEV_SYNC_INTERVAL` | `86400`   | Model.dev-oletussynkronointiväli sekunneissa (päivittäin).                                                                                |
+| Env var                    | Oletus    | Tarkoitus                                                                                                                                  |
+| -------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `MODELS_DEV_SYNC_ENABLED`  | _(unset)_ | Unset seuraa Asetukset-kytkintä; `1/true/on/yes` pakottaa päälle ja `0/false/off/no` pakottaa pois päältä (vaikka Asetukset sallivat sen). |
+| `MODELS_DEV_SYNC_INTERVAL` | `86400`   | Model.dev-oletussynkronointiväli sekunneissa (päivittäin).                                                                                 |
 
-`PRICING_SYNC_SOURCES` tekee** ei** salli mallit.dev; se ohjaa vain LiteLLM -synkronointia. Käyttäjän ohituksen poistaminen ei tyhjennä kumpaakaan synkronoitua nimiavaruutta. seuraava saatavilla oleva hintataso astuu voimaan. Jos malli on hinnoiteltu, tarkista sekä synkronointiasetukset että `sourceMap` ennen manuaalisen ohituksen lisäämistä.
+`PRICING_SYNC_SOURCES` tekee** ei** salli mallit.dev; se ohjaa vain LiteLLM -synkronointia. Käyttäjän ohituksen poistaminen ei tyhjennä kumpaakaan synkronoitua nimiavaruutta. seuraava käytettävissä oleva hinnoittelutaso astuu voimaan. Jos malli on hinnoiteltu, tarkista sekä synkronointiasetukset että `sourceMap` ennen manuaalisen ohituksen lisäämistä.
 
 ### Kustannuskaava
 
-Kustannukset lasketaan pyyntöä kohden merkkien määrästä ja miljoonan tunnuksen hinnasta [`src/lib/usage/costCalculator.ts`](../../src/lib/usage/costCalculator.ts) (`computeCostFromPricing` / `calculateCost`):
+Kustannukset lasketaan pyyntöä kohti merkkien määrästä ja miljoonan tunnuksen hinnasta [`src/lib/usage/costCalculator.ts`](../../src/lib/usage/costCalculator.ts) ssa (`computeCostFromPricing` / `calculateCost`):
 
-- **Syöttötunnukset** (miinus välimuistin lukuja ja välimuistin luontitokeneja) × `input` rate.
+- **Syöttötunnukset** (miinus välimuistin lukuja ja välimuistin luontitokeneita) × `input` rate.
 - **Välimuistin lukutunnukset** × `cached` rate (laskee takaisin syöttönopeudeksi).
 - **Välimuistin luontitunnukset** × `cache_creation` rate (laskee takaisin syöttönopeudeksi).
 - **Tulostustunnukset** × `output` korko.
@@ -117,47 +118,31 @@ Mitään historiallista speech/image varausta ei ole keksitty tai täytetty. Pal
 
 ---
 
-## Hallintapaneeli: Kustannukset-sivu
+## Dashboard: Kulut-sivu
 
-**Kustannukset**-sivu sijaitsee polussa `/dashboard/costs`
-(`src/app/(dashboard)/dashboard/costs/`).
-Sen päänäkymä on **Kustannusten yleiskatsaus** -välilehti
-(`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`),
-joka lataa kaikki tiedot kutsulla `GET /api/usage/analytics`.
+The** Kustannukset** sivu asuu osoitteessa `/dashboard/costs` (`src/app/(dashboard)/dashboard/costs/`). Sen päänäkymä on** Kustannuskatsaus** välilehti (`src/app/(dashboard)/dashboard/costs/CostOverviewTab.tsx`), joka lataa kaiken `GET /api/usage/analytics`.
 
-Näkymän sisältö:
+Mitä se näyttää:
 
-- **Kulutusruudut** — arvioitu kulutus ajalta _Tänään (1d)_, _7d_, _30d_ sekä valitulta
-  ajanjaksolta. Ajanjakson valitsin: `7d`, `30d`, `90d`, `all`.
-- **Päämittarit** — ajanjakson pyynnöt, aktiiviset palveluntarjoajat, aktiiviset mallit ja
-  keskimääräinen kustannus pyyntöä kohti.
-- **Kustannusten tarkastelu** — lajiteltava ja suodatettava taulukko, joka voidaan ryhmitellä
-  **palveluntarjoajan**, **mallin**, **API-avaimen**, **tilin** tai **palvelutason** mukaan ja joka
-  sisältää kustannukset, pyynnöt, tokenit, keskimääräisen kustannuksen pyyntöä kohti sekä
-  prosenttiosuuden kokonaismäärästä.
-- **Tokenien käyttö** — tokenien kokonaismäärä / syötetokenit / tulostetokenit sekä syöte:tuloste-suhde.
-- **Reitityksen tehokkuus** — varareititysten määrä, varareititysaste ja pyydettyjen mallien kattavuus.
-- **Kuukausiennuste** — ennustaa kuukauden lopun kulutuksen viimeaikaisen päiväkeskiarvon perusteella.
-- **Ajanjaksojen vertailu** — prosentuaalinen muutos ajanjakson ensimmäisen ja toisen puoliskon välillä.
-- **Kaaviot** — päivittäinen kustannuskehitys, palveluntarjoajien osuudet (ympyräkaavio),
-  suosituimmat palveluntarjoajat, suosituimmat mallit, kustannukset API-avaimittain, kustannukset
-  tileittäin, viikoittainen käyttötapa ja aktiivisuuden lämpökartta.
-- **Vienti** — lataa nykyinen ajanjakso **CSV**- tai **JSON**-muodossa (painikkeet tulevat
-  näkyviin, kun kustannustietojen arvo ei ole nolla).
+- **Vietä laatat** — arvioitu kulutus _Tänään (1 pv)_, _7pv_, _30p_ ja valitulle ikkunalle. Alueen valitsin: `7d`, `30d`, `90d`, `all`.
+- **Otsikon mittarit** — -pyynnöt ikkunassa, aktiiviset palveluntarjoajat, aktiiviset mallit, keskimääräinen hinta per pyyntö.
+- **Cost Explorer** — sortable/filterable -taulukko ryhmiteltynä** tarjoaja** ,** malli** ,**API -näppäin** ,** tili** , tai** palvelutaso** , jossa on kustannukset, pyynnöt, tunnukset, keskimääräinen cost/request ja osuus kokonaismäärästä.
+- **Tokenin käyttö** — kokonais-/tulo-/lähtötunnisteet ja tulo/tulostussuhde.
+- **Reitityksen tehokkuus** — -varamäärä, varaosuus ja pyydetyn mallin kattavuus.
+- **Kuukauden ennuste** — tämän kuun tähänastiset kulut sekä viimeaikainen päivittäinen keskiarvo jokaiselta kuukaudelta jäljellä olevalta päivältä.
+- **Kauden vertailu** — % muutos ikkunan ensimmäisen ja toisen puoliskon välillä.
+- **Kaaviot** — päivittäinen kustannustrendi, palveluntarjoajan osuus (piirakka), suosituimmat toimittajat, huippumallit, hinta API -näppäimen mukaan, hinta tilikohtaisesti, viikoittainen käyttömalli ja aktiivisuuslämpökartta.
+- **Viedä** — lataa nykyinen ikkuna nimellä**CSV** tai**JSON** (painikkeet tulevat näkyviin, kun on olemassa muita kuin nollakustannustietoja).
 
-Kun hinnoiteltua liikennettä ei ole, riveillä näytetään arvon `$0` sijaan tunniste
-"Vanha / maksuton", mikä vastaa säästöseurantamallia.
+Kun hinnoiteltua liikennettä ei ole, rivit renderöidään "Vanha / ilmainen" -tunnisteena `$0` n sijaan, mikä kuvastaa säästönseurantamallia.
 
-### Kustannuksiin liittyvät alasivut
+### Liittyvät kulut -alasivut
 
-Kustannukset-alue sisältää myös seuraavat sivut (kaikki polun `/dashboard/costs/` alla):
+Kustannusalueella on myös (kaikki `/dashboard/costs/` n alla):
 
-- **Hinnoittelu** (`/dashboard/costs/pricing`) — tarkastele ja ohita mallikohtaisia hintoja
-  (renderöi jaetun Hinnoittelu-välilehden).
-- **Budjetti** (`/dashboard/costs/budget`) — määritä käyttöaluekohtaiset kulutusrajat
-  (renderöi jaetun Budjetti-välilehden).
-- **Kiintiön jakaminen** (`/dashboard/costs/quota-share`) — jaetut kiintiöpoolit ja
-  kulutusnopeusnäkymät.
+- **Hinnoittelu** (`/dashboard/costs/pricing`) — näyttää ja ohittaa mallikohtaiset hinnat (muokkaa jaetun Hinnoittelu-välilehden).
+- **Budjetti** (`/dashboard/costs/budget`) — asettaa alakohtaiset kulutusrajat (muokkaa jaetun Budjetti-välilehden).
+- **Kiintiön osuus** (`/dashboard/costs/quota-share`) — jaetut kiintiöt ja polttonopeuden näkymät.
 
 ---
 
@@ -190,7 +175,7 @@ Kaikki nämä vaativat hallinnan todennusta (loopback/JWT, `requireManagementAut
 
 | Menetelmä | Päätepiste              | Tarkoitus                                                                                                                                                            |
 | --------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`     | `/api/pricing`          | Yhdistetty nelitasoinen hinnoittelu (käyttäjä, mallit.dev, LiteLLM, oletusarvot). `?includeSources=1` palauttaa `pricing` + `sourceMap`.                             |
+| `GET`     | `/api/pricing`          | Yhdistetty viisitasoinen hinnoittelu (käyttäjä, tarjoajaluettelo, mallit.dev, LiteLLM, oletusarvot). `?includeSources=1` palauttaa `pricing` + `sourceMap`.          |
 | `PATCH`   | `/api/pricing`          | Ohita `{ provider: { model: { input, output, cached, … } } }` hinnoittelu.                                                                                           |
 | `DELETE`  | `/api/pricing`          | Poista käyttäjähintojen ohitukset (valinnaisesti `?provider=&model=` rajoittaa); synkronoidut hinnat tai sisäänrakennetut oletusasetukset pysyvät varavaihtoehtoina. |
 | `GET`     | `/api/pricing/defaults` | Näytä oletusarvoiset per-1M varahinnat.                                                                                                                              |
@@ -221,27 +206,27 @@ omniroute cost                          # last 30d, grouped by provider
 omniroute cost --period 7d              # last 7 days
 omniroute cost --group-by model         # group by provider | model | combo | api-key | day
 omniroute cost --since 2026-06-01 --until 2026-06-13
-omniroute cost --api-key <key> --limit 50
+omniroute cost --api-key <name-or-id> --limit 50
 ```
 
-Sarakkeet: ryhmä, pyynnöt, merkit in/out, hinta (USD) ja % kokonaismäärästä. Loppusumma tulostetaan rivillä (vähennettynä `--quiet` tai `--output json`).
+Sarakkeet: ryhmä, pyynnöt, merkit in/out, hinta (USD) ja % kokonaismäärästä. Loppusummarivi tulostetaan loppuun (vähennettynä `--quiet` tai `--output json`).
 
 ### `omniroute usage`
 
 ```bash
 omniroute usage analytics --period 30d [--provider <id>]   # per-provider cost summary
-omniroute usage logs [--limit 100] [--follow] [--api-key <k>] [--search <q>]
+omniroute usage logs [--limit 100] [--follow] [--api-key <name-or-id>] [--search <q>]
 omniroute usage quota [--provider <id>] [--check]
 omniroute usage agy [--json]
-omniroute usage utilization [--api-key <k>]
+omniroute usage utilization
 omniroute usage history [--limit 100]
 omniroute usage proxy-logs [--limit 100]
 
-# Budgets
+# Budgets: each one belongs to an API key, <key> is its name or ID
 omniroute usage budget list
-omniroute usage budget get [scope]
-omniroute usage budget set <amount> [--scope global] [--period monthly]
-omniroute usage budget reset [scope]
+omniroute usage budget get [key]
+omniroute usage budget set <amount> --scope <key> [--period daily|weekly|monthly]
+omniroute usage budget reset <key> [--yes]   # removes every limit, asks first without --yes
 ```
 
 Suorita `omniroute usage agy` koneella, jolla kirjaudut sisään Antigravity CLI-palveluun. Se välittää [alkuperäisen kiintiöraportin](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.22) `agy usage`. Sekä `--json` että `--output json` palauttavat alkuperäisen JSON vasteen. Raportti kuuluu tilille, johon olet kirjautunut paikalliseen CLI. Avaa natiivi [`/credits` paneeli](https://antigravity.google/docs/cli/commands/credits/) ostettujen luottosaldojen kohdalla. Luoton käyttö on vapaaehtoista. Ota [`useG1Credits`](https://antigravity.google/docs/cli/credits/#settings-configuration) käyttöön Antigravity CLI -asetuksissa kelvolliseen henkilökohtaiseen tiliin, jotta voit käyttää hyvityksiä, kun suunnitelmasi kiintiö loppuu.
@@ -254,7 +239,7 @@ omniroute pricing get <model>
 omniroute pricing sync [--provider <p>] [--force]   # POST /api/pricing/sync
 omniroute pricing diff [--model <m>]
 omniroute pricing defaults show
-omniroute pricing defaults set [--input <p>] [--output <p>] [--cache-read <p>] [--cache-write <p>]
+omniroute pricing defaults set [--input <p>] [--output-price <p>] [--cache-read <p>] [--cache-write <p>]
 ```
 
 > `pricing defaults show` lukee `GET /api/pricing/defaults`. Jos haluat sen sijaan muokata yksittäisten mallien hintoja, käytä** Hinnoittelu** kojelautasivu tai `PATCH /api/pricing`.

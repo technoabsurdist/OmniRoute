@@ -104,7 +104,8 @@ Agbanyere mkpọgharị mgbe `requiresReasoningReplay(provider, model)` laghachi
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 keep_thinking; `-nothink` variants nọrọ ewepu)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -158,10 +159,11 @@ Ihe nchekwa ahụ na-ekpughe njedebe abụọ n'okpuru `src/app/api/cache/reason
 
 - **Hichapụ:** `cleanupReasoningCache()` na-ehichapụ ndenye ebe nchekwa kubie ume ma na-agba `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Ndị ọrụ na-elele ahụike na-akpọ nke a kwa oge.
 - **mgbake okuku:** Ka ịmalitegharịa, ebe nchekwa adịghị efu mana DB ka nwere ndenye agwụbeghị. Nchọ mbụ maka `tool_call_id` e nyere bụ ihe ọkụkụ DB ; Nleba anya na-esote bụ ebe nchekwa akụ.
-- **ndetu nkwalite:** ndenye nọgidere n'ihu provider/model mgbanwe aha oghere na-eji mgbari gara aga na agaghịkwa dakọtara; ha na-anọ na SQLite ruo mgbe 2 h TTL ha ga-agwụ wee sachaa ha.
+- **ndetu nkwalite:** ndenye nọgidere tupu provider/model mgbanwe aha oghere were mgbari gara aga na agaghịkwa dakọtara; ha na-anọ na SQLite ruo mgbe 2 h TTL ha ga-agwụ wee sachaa ha.
 - **Enweghị echiche, enweghị cache:** `cacheReasoningFromAssistantMessage` na-alaghachi `0` mgbe ozi inyeaka enweghị mpaghara `reasoning_content` / `reasoning`, yabụ nzaghachi ndị na-abụghị echiche anaghị efu ihe ọ bụla.
-- **Edemedekwara nke ọma:** ma saịtị oku na `chatCore.ts` (na-abụghị nkwanye na nkwanye) na-akpọ `cacheReasoningFromAssistantMessage()` naanị mgbe `requiresReasoningReplay(provider, model)` bụ `true` — otu predicate na-agụ n'akụkụ checks. Ihe nrụnye na-emetụghị onye na-eweta replay kwụsị ịkwụ ụgwọ maka ide, mmelite ndeksi na try/catch na nzaghachi ọ bụla na-enye echiche.
+- **Edemedekwara nke ọma:** ma saịtị oku na `chatCore.ts` (na-abụghị nkwanye na nkwanye) na-akpọ `cacheReasoningFromAssistantMessage()` naanị mgbe `requiresReasoningReplay(provider, model)` bụ `true` — otu predicate na-agụ n'akụkụ checks. Ihe nrụnye na-emetụghị onye na-eweta replay kwụsị ịkwụ ụgwọ maka ederede, mmelite index na try/catch na nzaghachi ọ bụla na-enye echiche.
 - **Ndị na-eweta ihe adịghị mkpa:** Mgbe `requiresReasoningReplay` bụ `false` na usoro ebumnuche bụ OpenAI, onye ntụgharị** ibe** ubi `reasoning_content` ọ bụla sitere na ozi na-apụ apụ — OpenAI Chat Mmecha anaghị anabata ya.
+- **Nchekwa ohere Qwen4:** Ndabara `preserve_thinking` nke Qwen4 dị, ma NVIDIA/Inferway nabata `reasoning_content` kpọghachitere azụ na ntụgharị ngwá ọrụ nsonye. Modelsdị ndị a na-edobe ezi client/translated ma ọ bụ weghaara echiche na OpenAI-format ngwá ọrụ akụkọ ihe mere eme na megharịa cached echiche na Claude-target ngwá ọrụ akụkọ ihe mere eme, ebe `-nothink` variants na-anọpụ iche na ndị na-adịghị siri ike ọbịa na-enweta dịghị synthetic placeholder na cache miss maka ụdị ebumnuche ọ bụla.
 
 ## Muse Opaque-Reasoning Nwe
 

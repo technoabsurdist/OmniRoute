@@ -314,13 +314,13 @@ Yksittäinen SQLite tietokanta (`getDbInstance()` in `core.ts`, WAL päiväkirja
 
 > Lähde: [diagrams/db-schema-overview.mmd](../diagrams/db-schema-overview.mmd)
 
-Domain-moduulit (kukin omistaa yhden tai useamman taulukon): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `creditBalance.ts` `core.ts` `databaseSettings.ts` `domainState.ts` `detailedLogs.ts` `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts` `readCache.ts` `proxies.ts` `reasoningCache.ts` `quotaSnapshots.ts` `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts` `webhooks.ts`
+Domain-moduulit (jokainen omistaa yhden tai useamman taulukon): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts` `creditBalance.ts`, `databaseSettings.ts` `domainState.ts` `detailedLogs.ts` `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts` `readCache.ts` `proxies.ts` `reasoningCache.ts` `quotaSnapshots.ts` `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts` `webhooks.ts`
 
 `migrations/` sisältää 281 versioitua `.sql` -tiedostoa (idempotenttia, transaktiota) ja `migrationRunner.ts` suorittaa sen käynnistyksen yhteydessä.
 
-Siirtojen aikana luodut taulukot (yhteensä 123):
+Jotkut siirtojen luomista taulukoista:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits` `webhooks` `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots` `reasoning_cache`, `registered_keys` `routing_decisions` `request_detail_logs`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `mcp_tool_audit`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`(plus FTS5 virtuaalitaulukot muistihakua varten) `tier_assignments`
 
 ### 3,3 `src/domain/` — Domain-kerros
 
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| Hakemisto                                            | Tyyppi                                                                                                      |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Yksikkötestit Noden omalla testiajourilla (1821 tiedostoa sekä `api/`-, `auth/`- ja `authz/`-alihakemistot) |
-| `tests/integration/`                                 | Moduulien väliset ja tietokannan tilaa koskevat testit                                                      |
-| `tests/e2e/`                                         | Playwright-käyttöliittymätestit                                                                             |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A-protokollien päästä päähän -testit                                                                  |
-| `tests/translator/`                                  | Kääntäjäkohtaiset testit                                                                                    |
-| `tests/security/`                                    | Tietoturvan regressiotestit                                                                                 |
-| `tests/load/`                                        | Kuormitus- ja rasitustestit                                                                                 |
-| `tests/golden-set/`                                  | Kääntäjän regressiotestien vertailutulosteet                                                                |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Tukitiedostot                                                                                               |
+| Hakemisto                                            | Tyyppi                                                                                                                 |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Yksikkötestit Noden alkuperäisen testiajoohjelman kautta (1821 tiedostoa sekä `api/`, `auth/`, `authz/` alihakemistot) |
+| `tests/integration/`                                 | Moduulien väliset + DB-tilatestit                                                                                      |
+| `tests/e2e/`                                         | Playwright UI testit                                                                                                   |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protokolla e2e                                                                                                 |
+| `tests/translator/`                                  | Kääntäjäkohtaiset testit                                                                                               |
+| `tests/security/`                                    | Turvallisuusregressio                                                                                                  |
+| `tests/load/`                                        | Kuorma/rasitustestit                                                                                                   |
+| `tests/golden-set/`                                  | Kääntäjän regressioiden viitetulosteet                                                                                 |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Tukea                                                                                                                  |
 
 Yleiset komennot:
 
-| Komento                                                  | Mitä se suorittaa                                                            |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Kaikki `tests/unit/*.test.ts`-testit Noden testiajourilla (rinnakkaisuus 10) |
-| `npm run test:vitest`                                    | Vitest-testikokonaisuus (MCP, autoCombo, välimuisti)                         |
-| `npm run test:e2e`                                       | Playwright-käyttöliittymätestikokonaisuus                                    |
-| `npm run test:protocols:e2e`                             | MCP- ja A2A-protokollien päästä päähän -testit                               |
-| `npm run test:coverage`                                  | Kattavuusraja (≥60 % riveistä/lauseista/funktioista/haaroista)               |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Yksittäisen tiedoston suoritus                                               |
+| Komento                                                                                                                                       | Mitä se ajaa                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Kaikki `tests/unit/*.test.ts` Node-testirunnerin kautta (samanaikaisuus 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP, autoCombo, välimuisti)                                   |
+| `npm run test:e2e`                                                                                                                            | Playwright UI -sviitti                                                      |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A protokolla e2e                                                    |
+| `npm run test:coverage`                                                                                                                       | Peittoportti (≥ 60% lines/statements/functions/branches)                    |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Yhden tiedoston ajo                                                         |
 
 ---
 

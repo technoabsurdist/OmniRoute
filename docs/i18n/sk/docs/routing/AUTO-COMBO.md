@@ -29,6 +29,8 @@ Nevyžaduje sa vytváranie komba. Použite `auto` alebo variant `auto/` priamo v
 
 Varianty hmotnosti si zachovávajú priľnavosť LKGP, takže `fast` a `cheap` vyjadrujú preferencie a nie zaručujú najnižšiu latenciu alebo cenu pri každej požiadavke. `auto/chaos` uskutočňuje viacero upstream hovorov. `auto/thrifty` môže využívať platenú kapacitu; návrat k kvóte plánu závisí od obnovenej spôsobilosti a ochladenia pripojenia, nielen od času resetovania. Pozrite si [Smerovanie prvého predplatného](./SUBSCRIPTION_LADDER.md).
 
+Claude Code má svoju vlastnú objednávku na obyčajnom `auto`: Claude Sonnet dostane až dva pokusy, druhý na inom účte, ak existuje, a potom žiadosť pokračuje v obvyklom poradí, počnúc iným poskytovateľom, ak jeden vyhovuje požiadavke. Model Sonnetu, ktorý je na požiadavku príliš malý alebo o ktorom nie je známe, že dokáže čítať jeho obrázky, nie je na prvom mieste. Konverzácia si zachováva rovnaký model Sonnet, kým odpovedá. Výber a** Predvolená automatická varianta** iný ako "Posledný známy dobrý poskytovateľ" (Nastavenia smerovania → ) túto možnosť vypne, ale toto predvolené nastavenie sa vzťahuje na obyčajný `auto` od každého klienta. Ostatní klienti a trasy `auto/…` si zachovávajú svoju objednávku. Keď Vision Bridge presunie požiadavku na obrázok do modelu videnia, je to stále na prvom mieste.
+
 ### Kategória × Zloženie úrovne (`auto/<category>:<tier>`)
 
 Prípony v štýle OpenRouter sú oddelené** akú trasu** (kategória) od** ako to optimalizovať** (úroveň), takže ich môžete voľne skladať (#4235 fáza B, `open-sse/services/autoCombo/suffixComposition.ts`):
@@ -44,9 +46,9 @@ Prípony v štýle OpenRouter sú oddelené** akú trasu** (kategória) od** ako
 | `auto/vision`          | modely schopné videnia so závažiami na prvom mieste                |
 | `auto/multimodal:free` | multimodálne modely, iba bezplatná úroveň                          |
 
-Akékoľvek platné `auto/<category>[:<tier>]` sa rieši na požiadanie; vybraná podmnožina je inzerovaná v `/v1/models` a na prístrojovej doske (`AUTO_SUFFIX_VARIANTS` v `open-sse/services/autoCombo/builtinCatalog.ts`). Category/tier filtrovanie je** predvolene zatvorené pri poruche** : ak sa nezhodujú žiadne vhodné modely, virtuálne kombo má prázdnu oblasť a nástroj na riešenie rozhovoru vráti HTTP 503 (`src/sse/handlers/chatHelpers.ts`). Filter je `narrowPoolByCategoryTier` v `open-sse/services/autoCombo/virtualFactory.ts`.
+Akékoľvek platné `auto/<category>[:<tier>]` sa rieši na požiadanie; vybraná podmnožina je inzerovaná v `/v1/models` a na prístrojovej doske (`AUTO_SUFFIX_VARIANTS` v `open-sse/services/autoCombo/builtinCatalog.ts`). Category/tier filtrovanie je** predvolene zatvorené pri poruche** : ak sa nezhodujú žiadne vhodné modely, trasa sa [odmietne so HTTP 503](#when-an-auto-route-is-refused-http-503). Filter je `narrowPoolByCategoryTier` v `open-sse/services/autoCombo/virtualFactory.ts`.
 
-`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` obnoví starú rezervu category/tier na celý fond, keď sa filter nič nezhoduje; toto môže zrušiť požadovanú úroveň alebo obmedzenie schopností. Filtre modelovej rodiny túto rezervu nikdy nepoužívajú a smerovanie iba na predplatné si stále vyžaduje overenú kapacitu zahrnutú v pláne.
+`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` obnoví starú rezervu category/tier na celý fond, keď sa filter nič nezhoduje; toto môže zrušiť požadovanú úroveň alebo obmedzenie schopností. Filtre modelovej rodiny túto rezervu nikdy nepoužívajú, smerovanie len na predplatné stále vyžaduje overenú kapacitu zahrnutú v pláne a trasa uzavretá nastavením operátora alebo vylúčením účtu kľúča API zostáva uzavretá.
 
 > **Inteligencia živého modelu:** automatické smerovanie kondície je informované naživo** Aréna ELO** rebríček +** modely.dev** údaje úrovne, keď je zapnutý príznak `ARENA_ELO_SYNC_ENABLED` (v opačnom prípade sa vráti späť na statickú mapu fitness).
 
@@ -73,6 +75,8 @@ model: "auto/cheap"           # favor lower catalog cost
 5. Stavia a** virtuálne kombo** v pamäti (nie je uložené v DB)
 6. Trasy využívajúce stratégiu váhového profilu + LKGP zvoleného variantu
 
+Známe modely OpenRouter len na volanie s nástrojom (ScaleDown Toolcall a Toolcall Fast) sú vylúčené z automaticky objavených kandidátov, vrátane záložného katalógu: nedokážu vytvoriť konečnú textovú odpoveď. Priame požiadavky na model a explicitne nakonfigurované kombinované ciele zostávajú dostupné.
+
 **Kľúčové vlastnosti:**
 
 - ✅** Vždy zapnuté:** Bez prepínania, bez vytvárania komb, nie je potrebná žiadna konfigurácia
@@ -81,15 +85,46 @@ model: "auto/cheap"           # favor lower catalog cost
 - ✅** Viacnásobné účty:** Logickí kandidáti provider/model si ponechávajú zoznamy povolených účtov
 - ✅** Nevyžaduje sa žiadna uložená kombinácia:** Virtuálna konfigurácia zostáva v pamäti; normálne metriky smerovania a stav behu môžu stále pretrvávať
 
+### Keď je trasa `auto` odmietnutá (HTTP 503)
+
+Niektoré `auto` cesty sú** ZATVORENÉ** : keď ich nikto nemôže obslúžiť, OmniRoute odpovie HTTP 503 namiesto vyplnenia trasy zo zvyšku aktívneho katalógu. Žiadosť sa nedostane k žiadnemu poskytovateľovi a neodpovedá na ňu ani globálny záložný model. Prázdna trasa je uzavretá, keď:
+
+- filtruje sa podľa rodiny modelov (`auto/glm`), podľa schopnosti (`auto/vision`) alebo podľa úrovne `free`/`pro` (`auto/coding:free`), alebo je to `auto/subscription`;
+- nastavenie operátora rozhoduje o tom, kto môže slúžiť: `freeAccessPolicy: "strict"` vždy robí a `hidePaidModels`, zoznam viditeľnosti modelu a `excludeTosAvoid` robia, keď preskočia model pripojeného účtu, dokonca aj ten, ktorý je pozastavený alebo ktorý `auto` vynechá;
+- kľúč API vylučuje účet na tomto kanáli (pozri nasledujúcu časť).
+
+Akákoľvek iná prázdna trasa sa stále rozširuje na aktívne spojenia.
+
+Keď iba chýbajúce načítanie kvóty ponecháva uzavretú trasu prázdnu, žiadosť najskôr požiada o kvótu a v prípade potreby obnoví prihlásenie do účtu, ktorého platnosť vypršala. Čaká až 2,5 sekundy, potom znova skontroluje trasu a potom ju odmietne.
+
+Trasa uzavretá iba nastavením alebo kľúčom bez vlastného filtra tiež čaká na návrat zamknutého modelu, štandardne až 90 sekúnd, ale iba na zámky [, na ktoré combo čaká](../architecture/RESILIENCE_GUIDE.md#combo-cooldown-aware-retry). Zámok zanechaný 429 od poskytovateľa bez obmedzení na model v OmniRoute (napríklad OpenAI alebo Mistral) nie je jedným z nich. Pre takéto uzamknutie a pre pozastavený účet je odmietnutie okamžité a nesie so sebou zostávajúci čas.
+
+Správa uvádza dôvod bez pomenovania účtov. Dôvod sa týka iba účtov, ktoré môže kľúč použiť:
+
+| Dôvod                                                          | Čo pomáha                                                                                                                               |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Zvyšná kvóta zatiaľ nie je známa                               | Skúste to znova o chvíľu; ak to bude pokračovať, znova sa prihláste do účtu                                                             |
+| Zodpovedajúce účty sú pozastavené                              | Skúste to znova po skončení pauzy                                                                                                       |
+| Zodpovedajúce účty nemajú už žiadnu kvótu                      | Skúste to znova po resetovaní                                                                                                           |
+| Prepojené účty patria poskytovateľom označeným ToS „vyhnúť sa“ | Zapnite „Zahrnúť poskytovateľov označených ToS: vyhnúť sa v automatickom režime“ na stránke Kombinácie alebo si priamo vyžiadajte model |
+| Aktuálne nastavenia smerovania alebo kľúč nenechajú nikoho     | Zmeňte ich alebo pripojte iný účet                                                                                                      |
+| Žiadny pripojený poskytovateľ sa nezhoduje                     | Pripojte jednu alebo použite inú trasu                                                                                                  |
+
+Keď je známe čakanie, odpoveď nesie `Retry-After`. `x-should-retry: false` hovorí klientovi, aby neopakoval požiadavku, pretože čakanie je neznáme alebo dlhšie ako 60 sekúnd. Požiadavka na streamovanie, ktorá čakala, už môže mať otvorené pripojenie: dostane rovnaký dôvod ako chybová udalosť, bez týchto hlavičiek.
+
+Modelový alias trasy `auto` dostane rovnaké odmietnutie, rovnaké čakanie na kvótu a rovnaké vylúčené účty. Okamžite môže byť odmietnuté tam, kde by samotná trasa čakala na zamknutý model.
+
+Krok uloženého komba nie je odmietnutý: keď je jeho trasa prázdna, odpovie ďalší krok, a ak žiadny krok nemôže, globálny záložný model stále môže. Na kvótu najskôr čaká obyčajný krok `auto` ; krok `auto/…` nie. Účty, ktoré sú kľúčom vylúčené z trasy, zostávajú mimo nej aj ako krok a ako globálny záložný model.
+
 ### Kontrola kandidáta na kľúč (#7819, Úroveň 1 + 2)
 
 `GET /v1/auto-combo/{channel}/candidates` (`{channel}` = prípona za `auto/` alebo doslovné `auto` pre základný kanál) je** len na čítanie** koncový bod, ktorý uvádza zoznam aktuálnych kandidátskych skupín kanála `auto/*` zdobený živou dostupnosťou, pričom sa opätovne používajú existujúce hodnoty odolnosti (nikdy nie surové prerušovače `state`):
 
 - istič poskytovateľa — `getCircuitBreaker(provider).getStatus()` / `.canExecute()`
-- cooldown pripojenia — `rateLimitedUntil` / `testStatus` na vyriešený riadok `provider_connections`
+- cooldown pripojenia — `rateLimitedUntil` / `testStatus` na vyriešenom riadku `provider_connections` (stav `unavailable` môže trvať pauzu asi o minútu, zatiaľ čo trasy už používajú účet)
 - uzamknutie modelu — `isModelLocked(provider, connectionId, model)`
 
-Každý kandidát tiež nesie vlajku `excluded` tohto kľúča API. Vylúčenia sa ukladajú pre každý kľúč API ( tabuľka `auto_candidate_overrides`, migrácia `128`) — OmniRoute je s jedným nájomníkom bez tabuľky `users`, takže `apiKeyId` je najbližšia skutočná identita volajúceho — a je vynútená v tlmivom bode skupiny kandidátov v `open-sse/services/autoCombo/virtualFactory.ts` prostredníctvom čistého `filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`) testovaného na jednotku. Filter je** pri poruche otvorené** : Nenastavené apiKeyId/channel alebo zlyhanie vyhľadávania DB ponechajú fond nefiltrovaný, takže operátor bez nakonfigurovaných prepísaní vidí bajt smerovania identický s pred touto funkciou.
+Každý kandidát tiež nesie vlajku `excluded` tohto kľúča API. Vylúčenia sa ukladajú pre každý kľúč API ( tabuľka `auto_candidate_overrides`, migrácia `128`) — OmniRoute je s jedným nájomníkom bez tabuľky `users`, takže `apiKeyId` je najbližšia skutočná identita volajúceho — a je vynútená v tlmivom bode skupiny kandidátov v `open-sse/services/autoCombo/virtualFactory.ts` prostredníctvom čistého `filterExcludedCandidates()` (`open-sse/services/autoCombo/candidateOverrides.ts`) testovaného na jednotku. Filter je** pri poruche otvorené** : Nenastavené apiKeyId/channel alebo zlyhanie vyhľadávania DB ponechajú fond nefiltrovaný, takže operátor bez nakonfigurovaných prepísaní vidí bajt smerovania identický s pred touto funkciou. Keď kľúč vylúči účet na kanáli, prázdny fond tam zostane prázdny: žiadosť sa [odmietne](#when-an-auto-route-is-refused-http-503) namiesto toho, aby sa dostala na vylúčený účet.
 
 **Odložené na následný problém:** na každého kandidáta má váhu + explicitné poradie (úroveň 3 — vstupy do existujúcich ciest stratégie weighted/priority ) a pripnutie špecifickej stratégie `combo.ts` na kanál `auto/*` (úroveň 4). Pozrite si plán #7819 pre otvorenú otázku, či by prepisy mali zostať na kľúč API alebo by sa mali stať globálnymi vzhľadom na model jedného nájomníka.
 
@@ -297,7 +332,7 @@ OmniRoute's combo engine podporuje** 22 stratégií smerovania** (deklarované v
 
 ⭐ = Novinka vo verzii 3.8.0 · 🧬 = Novinka vo verzii 3.8.36
 
-Stratégia `jev` uskutočňuje platené volania TypeSafe iba vtedy, keď je `COMBO_JEV_STRATEGY_ENABLED` povolené. Samotný uložený kľúč TypeSafe to neumožňuje. Keď je príznak vypnutý, kombo zachováva príkaz operátora bez toho, aby uskutočnilo toto volanie (`open-sse/services/combo/jevAsk.ts`).
+Stratégia `jev` uskutočňuje platené volania TypeSafe iba vtedy, keď je `COMBO_JEV_STRATEGY_ENABLED` povolené. Samotný uložený kľúč TypeSafe to neumožňuje. Keď je príznak vypnutý, kombo zachováva príkaz operátora bez toho, aby uskutočnilo toto volanie (`open-sse/services/combo/jevAsk.ts`). Keď OmniRoute nenájde žiadny užívateľský text na odoslanie, combo tiež zachová toto poradie bez volania. Číta iba `messages`, `input` a `prompt`, takže zahŕňa vyhľadávanie, načítanie stránky, zmenu hodnotenia, žiadosť o vloženie, ktorej `input` je zoznam a obrázok v konverzácii bez textu.
 
 ### Prioritná objednávka a požiadavka na kompatibilitu
 
@@ -312,14 +347,15 @@ Voľba mení iba poradie. Nikdy nezvyšuje klientovu `max_tokens`, takže sama o
 - Požiadavka vo formáte OpenAI smeruje k cieľu vo formáte Claude s rozpočtom na numerické myslenie. Prekladateľ pridá tento rozpočet do `max_tokens`, až po strop cieľa (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` je nastavená nad požadovanú hodnotu. OmniRoute potom zdvihne `max_tokens` na toto poschodie až po strop cieľa.
 
-Zmenu obmedzujú štyri veci:
+Zmenu obmedzuje päť vecí:
 
 - Cieľ nastavený na postup až po vyčerpaní kvóty si udrží svoje miesto a žiadny neskorší cieľ sa pred ním nepohne.
 - V kombinácii `weighted` sa cieľ, ktorého krok má váhu `0` nikdy nepohne dopredu. Zostáva záložným prvkom.
 - Cieľ s neznámym kontextovým oknom nikdy neprejde cez okno, o ktorom je známe, že sa hodí.
+- Žiadny cieľ sa nepresúva z jednej kontextovej skupiny do druhej. Keď sa odhadne, že požiadavka prekročí známy kontextový limit cieľa, prispôsobené ciele s uloženým kontextovým prepísaním vytvoria skupinu, ktorá zostane pred tými, ktoré sú len v katalógu, aj keď nezostane žiadny výstupný priestor. `priority` a `auto` rozdeľujú skupiny iba vtedy, keď je odhad nad manuálnym prepísaním kontextu, ale nie viac ako päťkrát (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` uchováva uloženú objednávku.
 
-Táto možnosť nemá žiadny vplyv na kombinácie `round-robin`, `jev`, `fusion` a `pipeline`. Taktiež nezmení poradie položiek komba, ktoré spúšťa vnorené kombo so `nestedComboMode: "execute"`; vnorené kombo má svoje vlastné nastavenie. V stratégiách ako `cost-optimized`, `least-used` a `random` sa afinita rýchlej vyrovnávacej pamäte spustí neskôr a môže znova zmeniť poradie cieľov.
+Táto možnosť nemá žiadny vplyv na kombinácie `round-robin`, `jev`, `fusion` a `pipeline`. Taktiež nezmení poradie položiek komba, ktoré spúšťa vnorené kombo so `nestedComboMode: "execute"`; vnorené kombo má svoje vlastné nastavenie. V stratégiách ako `cost-optimized`, `least-used` a `random` sa afinita rýchlej vyrovnávacej pamäte spustí neskôr a môže znova zmeniť poradie cieľov. V `context-relay` sa to stane iba vtedy, keď klient pošle `prompt_cache_key`, na najvyššej úrovni alebo v `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Samostatne, ak je povolené `evalRouting`, vhodné výsledky nedávneho hodnotenia môžu zmeniť poradie cieľov pred spustením filtra kompatibility.
 
@@ -330,7 +366,7 @@ Pri skúmaní zmeny v poradí porovnajte ciele, o ktoré sa pokúšate pre aktu�
 `weighted` je a** proporcionálne náhodné žrebovanie na žiadosť** (`open-sse/services/combo/targetSorters.ts` → `selectWeightedTarget`), nie ekvalizér:
 
 - Každá žiadosť sa žrebuje** jeden** krok s pravdepodobnosťou `weight / totalWeight`; zostávajúce kroky sú zoradené podľa zostupnej váhy ako záložný reťazec pre danú požiadavku.
-- Krok, ktorého hmotnosť je `0` (alebo chýba), je** nikdy nekreslené** zatiaľ čo akýkoľvek iný krok má váhu > 0 — môže slúžiť len ako záložný krok, keď nakreslený krok zlyhá. Len keď** všetky** váhy sú 0, výber bude jednotný.
+- Krok, ktorého hmotnosť je `0` (alebo chýba), je** nikdy nekreslené** zatiaľ čo ktorýkoľvek iný krok má váhu > 0 — môže slúžiť len ako záložný krok, keď nakreslený krok zlyhá. Len keď** všetky** váhy sú 0, výber bude jednotný.
 - Kroky, ktorých ciele sú nedostupné — poskytovateľ obvodu `OPEN`, ochladzovanie pripojenia, blokovanie modelu — sú odstránené zo žrebovania skôr, ako sa tak stane (`open-sse/services/combo/targetResolution.ts`), takže každú požiadavku môže dočasne vyhrať jeden zdravý krok.
 - `stickyWeightedLimit` (kombinovaná konfigurácia, predvolené `1` = vypnuté) pripne nakreslený krok pre toľko po sebe nasledujúcich úspechov pred opätovným vykreslením.
 
@@ -387,7 +423,7 @@ V predvolenom nastavení combo potvrdí cieľ streamovania v momente, keď jeho 
 - Vyžaduje to príznak funkcie `COMBO_REASONING_HOLDBACK_ENABLED` (predvolené** vypnuté** ) a `retainReasoningBeforeAnswer: true` v kombináciách** vlastné** config. Predvolené nastavenia → Combo to nikdy neposkytnú.
 - Rozsah: streaming, žiadosť o dokončenie chatu s jedným výberom s históriou čistého textu (žiadne nástroje, výsledky nástrojov alebo médií), žiadna viazaná relácia alebo pripnutý model a sekvenčné odosielanie (žiadne hedging, žiadny chránený prioritný cieľ). Čokoľvek iné zachováva dnešné správanie. Beží vo vnútri brány prvého výstupu na cieľ, takže potrebuje aj časový limit pre cieľ nad `0`: so zakázaným časovým limitom sa zadržanie nepoužije (uvažovanie prúdi ako zvyčajne) a bežec zaznamená varovanie, ktoré pomenuje cieľ.
 - Zatiaľ čo cieľ posiela iba zdôvodnenie, udalosti roly alebo komentáre, stream je pozastavený. Token prvej odpovede, volanie nástroja, odmietnutie, dôvod ukončenia alebo nerozpoznaný rámec to potvrdí a každý zadržaný bajt sa raz dostane ku klientovi v poradí. Nanajvýš** 64 KiB** sa zadrží a zostávajúci rozpočet prvého výstupu cieľa stále platí.
-- Ak je cieľ počas uvažovania prerušený, časový limit uplynie alebo prekročí limit, kombo sa presunie na ďalší cieľ. To isté sa stane, keď sa kolo uzavrie na výstupnom limite (`finish_reason` `length` alebo surový `max_tokens`) len po zdôvodnení: nič z tohto cieľa sa nedostane ku klientovi a keď žiadny neskorší cieľ neodpovie, kombo vráti svoju agregovanú chybu `502`. Iba strih alebo časový limit zanechá prievan; pretečeniu a výstupný limit nikdy dopredu jeden. Koncept sa prepošle iba cieľu, ktorého poskytovateľ je uvedený v `reasoningCheckpointProviders` komba, citovaný ako nedôveryhodné údaje JSON v hlavnej systémovej správe s redukovanými reťazcami v tvare poverení. Cieľ, ktorý nie je uvedený, alebo požiadavka, ktorá by mohla volať nástroje, získa pôvodné telo. Podpísané, zašifrované alebo skryté zdôvodnenie nikdy nie je súčasťou konceptu.
+- Ak je cieľ počas uvažovania prerušený, časový limit uplynie alebo prekročí limit, kombo sa presunie na ďalší cieľ. To isté sa stane, keď sa kolo uzavrie na výstupnom limite (`finish_reason` `length` alebo surový `max_tokens`) len po zdôvodnení: nič z tohto cieľa sa nedostane ku klientovi, a keď žiadny neskorší cieľ neodpovie, kombo vráti svoju agregovanú chybu `502`. Iba strih alebo časový limit zanechá prievan; pretečeniu a výstupný limit nikdy dopredu jeden. Koncept sa prepošle iba cieľu, ktorého poskytovateľ je uvedený v `reasoningCheckpointProviders` komba, citovaný ako nedôveryhodné údaje JSON v hlavnej systémovej správe s redukovanými reťazcami v tvare poverení. Cieľ, ktorý nie je uvedený, alebo požiadavka, ktorá by mohla volať nástroje, získa pôvodné telo. Podpísané, zašifrované alebo skryté zdôvodnenie nikdy nie je súčasťou konceptu.
 - Koncept je uložený v pamäti iba pre požiadavku. Nikdy sa nezaprotokoluje a odoslanie, ktoré ho prepošle, sa spracuje ako požiadavka bez protokolu: žiadny protokol hovorov, zachytenie kanála alebo uchovaná užitočná časť požiadavky uchováva telo, ktoré ho prenáša (počítadlá použitia a výsledky sa stále zaznamenávajú).
 
 ```json
@@ -404,10 +440,10 @@ V predvolenom nastavení combo potvrdí cieľ streamovania v momente, keď jeho 
 
 ### Obnovenie prerušeného streamu (prihlásenie)
 
-Vyššie uvedené obmedzenie rieši rez počas uvažovania. Strih po tom, čo sa časť odpovede dostala ku klientovi, je iný prípad: kombo ho môže obnoviť na ďalšom cieli.
+Vyššie uvedené obmedzenie rieši rez počas uvažovania. Strih po tom, čo sa časť odpovede dostala ku klientovi, je iný prípad: kombinácia môže pokračovať v ďalšom cieli.
 
-- Vyžaduje to príznak funkcie `COMBO_STREAM_CHECKPOINT_ENABLED` (predvolené** vypnuté** ), `resumeStreamFromCheckpoint: true` v kombo** vlastné** config a neprázdne `reasoningCheckpointProviders`; môže prevziať iba neskorší cieľ kótovaného poskytovateľa. Nepotrebuje `retainReasoningBeforeAnswer`.
-- Rozsah je rovnaký ako pozastavenie (streamovanie, dokončenia rozhovoru s jedným výberom, história čistého textu, žiadna viazaná relácia alebo pripnutý model, postupné odosielanie).
+- Vyžaduje to príznak funkcie `COMBO_STREAM_CHECKPOINT_ENABLED` (predvolené** vypnuté** ), `resumeStreamFromCheckpoint: true` v kombináciách** vlastné** config a neprázdne `reasoningCheckpointProviders`; môže prevziať iba neskorší cieľ kótovaného poskytovateľa. Nepotrebuje `retainReasoningBeforeAnswer`.
+- Rozsah je rovnaký ako pozastavenie (streamovanie, dokončenia rozhovoru s jedným výberom, história čistého textu, žiadna viazaná relácia alebo pripnutý model, sekvenčné odosielanie).
 - Jedna výmena na rez, povolená bežnými bránami, s použitím jedného slotu `maxGlobalAttempts`. Musí odrážať presnú kotvu z doručeného textu; klient potom dostane len to, čo nasleduje. Bez zodpovedajúcej kotvy alebo pri akomkoľvek zlyhaní si klient ponechá svoju predponu a získa pôvodné zlyhanie.
 
 Podrobnosti, limity a prednosť pred pokračovaním s rovnakým cieľom: [`REASONING_REPLAY.md`](REASONING_REPLAY.md#resuming-a-cut-stream-at-the-next-target-opt-in).
@@ -497,9 +533,11 @@ Kandidátsky zostavovateľ opätovne používa dekódované synchronizované ria
 - **Režim incidentu**: >50 % OPEN → vypnutie prieskumu, maximalizácia stability
 - **Obnovenie po prestávke**: Po skončení vylúčenia je prvá požiadavka „skúšobná“ so skráteným časovým limitom
 
-## Prieskum pomocou banditového algoritmu
+## Prieskum banditov
 
-5 % požiadaviek (konfigurovateľné) sa na účely prieskumu smeruje k náhodným poskytovateľom. V režime incidentu je táto funkcia vypnutá.
+5 % žiadostí (konfigurovateľných) je smerovaných k náhodným poskytovateľom na preskúmanie. Vypnuté v režime incidentov.
+
+Konverzácia, ktorá už má použiteľný účet, sa nezúčastňuje náhodných žrebovaní: neposúva ju ani prieskum, ani rotácia medzi blízkymi skóre, pretože presun stojí upstream prompt cache. Zmení model, keď je skóre iného kandidáta aspoň o 0,1 vyššie, alebo keď je jeho účet pozastavený, mimo kvóty alebo mimo zoznamu kľúča API. Stále sa zúčastňujú nové konverzácie, rovnako ako každá požiadavka, keď je zapnuté `disableSessionStickiness`. To platí pre smerovače `rules` a `score`.
 
 ## API
 
@@ -531,7 +569,7 @@ curl -X POST http://localhost:20128/api/combos \
 Pretrvávajúce kombá `strategy: "auto"` môžu nastaviť `config.routerStrategy` (alebo staršie `config.auto.routerStrategy`) na jednu z:
 
 - `rules` — predvolené vážené bodovanie
-- `score` — vyberie najvyššie nakonfigurované vážené skóre. Presné väzby zachovávajú konfigurované poradie kandidátov; existujúce vzorky `explorationRate` z celého radu.
+- `score` — vyberie najvyššie nakonfigurované vážené skóre. Presné väzby zachovávajú konfigurované poradie kandidátov; existujúce vzorky `explorationRate` z celého radu. Prebiehajúca konverzácia zostáva na svojom modeli, pokiaľ iná nezíska aspoň 0,1 vyššie skóre.
 - `cost` / `eco` — najlacnejší zdravý poskytovateľ
 - `latency` / `fast` — najnižšia latencia p95 s penalizáciou za spoľahlivosť
 - `sla-aware` / `sla` — uprednostňujú kandidátov, ktorí spĺňajú latenciu p95, chybovosť a voliteľné náklady SLOs
@@ -613,7 +651,7 @@ class LatencyStrategyImpl implements RouterStrategy {
 }
 ```
 
-**Kedy použiť** : Pracovné záťaže citlivé na latenciu, ako je chat v reálnom čase, automatické dopĺňanie alebo interaktívni asistenti kódovania.
+**Kedy použiť** : Pracovné zaťaženie citlivé na latenciu, ako je chat v reálnom čase, automatické dopĺňanie alebo interaktívni asistenti kódovania.
 
 **Aliasy** : `latency`, `fast`
 

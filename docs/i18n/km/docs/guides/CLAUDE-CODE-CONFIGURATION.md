@@ -29,15 +29,15 @@ omniroute launch --profile glm52  # Claude Code ប្រើ glm/glm-5.2 តា�
 
 Claude កូដនិយាយអំពី**Anthropic សារ API** ហើយត្រូវបានចង្អុលនៅចំណុចបញ្ចប់ផ្ទាល់ខ្លួនជាមួយនឹងអថេរបរិស្ថាន (វាគ្មានទង់ `--base-url` )៖
 
-| អថេរ                                         | គោលបំណង                                                                               |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| អថេរ                                         | គោលបំណង                                                                            |
+| -------------------------------------------- | --------------------------------------------------------------------------------- |
 | `ANTHROPIC_BASE_URL`                         | Gateway root URL (Claude Code បន្ថែម `/v1/messages`) ។** គ្មានបច្ច័យ `/v1` ។**        |
 | `ANTHROPIC_AUTH_TOKEN`                       | បានផ្ញើជា `Authorization: Bearer …` — ប្រើ OmniRoute access token / API key របស់អ្នក។ |
-| `ANTHROPIC_API_KEY`                          | ជម្មើសជំនួស៖ ផ្ញើជា `x-api-key`។ ប្រសិនបើទាំងពីរកំណត់ `ANTHROPIC_AUTH_TOKEN` ឈ្នះ     |
-| `ANTHROPIC_MODEL`                            | បង្ខំគំរូជាក់លាក់មួយ (បដិសេធលំនាំដើមអ្នកជ្រើសរើស `/model` )                           |
-| `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → អ្នកជ្រើសរើស `/model` ដើមរាយបញ្ជីម៉ូដែល `claude*`/`anthropic*` ពី `/v1/models`  |
+| `ANTHROPIC_API_KEY`                          | ជម្មើសជំនួស៖ ផ្ញើជា `x-api-key`។ ប្រសិនបើទាំងពីរកំណត់ `ANTHROPIC_AUTH_TOKEN` ឈ្នះ            |
+| `ANTHROPIC_MODEL`                            | បង្ខំគំរូជាក់លាក់មួយ (បដិសេធលំនាំដើមអ្នកជ្រើសរើស `/model` )                                   |
+| `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | `1` → អ្នកជ្រើសរើស `/model` ដើមរាយបញ្ជីម៉ូដែល `claude*`/`anthropic*` ពី `/v1/models`     |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS`              | Cap output tokens ក្នុងមួយការឆ្លើយតប (ឧ. `65536`)                                     |
-| `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | កម្រិតសញ្ញាសម្ងាត់សម្រាប់ការបង្រួមដោយស្វ័យប្រវត្តិ                                    |
+| `CLAUDE_CODE_AUTO_COMPACT_WINDOW`            | កម្រិតសញ្ញាសម្ងាត់សម្រាប់ការបង្រួមដោយស្វ័យប្រវត្តិ                                              |
 
 > Env vars ត្រូវបានអាន** ម្តងនៅពេលចាប់ផ្តើម** — ចាប់ផ្តើមកូដ Claude ឡើងវិញបន្ទាប់ពីផ្លាស់ប្តូរពួកវា។
 
@@ -55,12 +55,12 @@ OmniRoute ដាក់សំណើរបស់កូនសោ API នីមួ�
 
 អ្វីដែលត្រូវបានកត់ត្រាដោយគ្មានការដំឡើងម៉ាស៊ីនភ្ញៀវណាមួយ:
 
-| វាល     | ប្រភព                                                                                                                                              |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| សម័យ    | បឋមកថា`x-claude-code-session-id` (តម្លៃដូចគ្នានឹង `metadata.user_id.session_id`) មានស្ថេរភាពក្នុងមួយវគ្គ                                           |
-| គម្រោង  | លេខកូដ `Primary working directory:` បន្ទាត់ Claude ផ្ញើនៅក្នុងសារបរិស្ថានរបស់វា; ថតឯកសារ worktree ក្រោម `.claude/worktrees/` ដោះស្រាយទៅឈ្មោះឃ្លាំង |
-| សាខា    | `Current branch:` ពីស្ថានភាព git Claude លេខកូដផ្ញើជាមួយសារដំបូង                                                                                    |
-| អតិថិជន | `user-agent` (`claude-cli/<version>`)                                                                                                              |
+| វាល   | ប្រភព                                                                                                                                 |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| សម័យ   | បឋមកថា`x-claude-code-session-id` (តម្លៃដូចគ្នានឹង `metadata.user_id.session_id`) មានស្ថេរភាពក្នុងមួយវគ្គ                                      |
+| គម្រោង | លេខកូដ `Primary working directory:` បន្ទាត់ Claude ផ្ញើនៅក្នុងសារបរិស្ថានរបស់វា; ថតឯកសារ worktree ក្រោម `.claude/worktrees/` ដោះស្រាយទៅឈ្មោះឃ្លាំង |
+| សាខា  | `Current branch:` ពីស្ថានភាព git Claude លេខកូដផ្ញើជាមួយសារដំបូង                                                                             |
+| អតិថិជន | `user-agent` (`claude-cli/<version>`)                                                                                                |
 
 Codex (`<environment_context><cwd>`) និង OpenCode (`x-opencode-session`) ត្រូវបានទទួលស្គាល់តាមរបៀបដូចគ្នា។ សោជាមួយ** គ្មានកំណត់ហេតុ** បានបើកដំណើរការទុកតែលេខសម្គាល់សម័យ និងវាលគម្រោងដែលផ្តល់ដោយបឋមកថា។ គ្មានអ្វីដែលបានអានពីប្រអប់បញ្ចូល (ផ្លូវ, សាខា) ត្រូវបានរក្សាទុក។
 
@@ -68,9 +68,9 @@ Codex (`<environment_context><cwd>`) និង OpenCode (`x-opencode-session`) �
 
 ថតការងារខុសគ្នារវាងម៉ាស៊ីន ដូច្នេះឃ្លាំងដូចគ្នាអាចបង្ហាញនៅក្រោមផ្លូវផ្សេងគ្នា។ ផ្ញើគម្រោងយ៉ាងច្បាស់លាស់ជំនួសវិញ៖ Claude Code បន្ថែមបឋមកថាដែលបានរាយក្នុង `ANTHROPIC_CUSTOM_HEADERS` ទៅនឹងរាល់សំណើគំរូ ហើយ OmniRoute អានពីរក្នុងចំណោមពួកគេ៖
 
-| បឋមកថា                     | តម្លៃ                                                           |
-| -------------------------- | --------------------------------------------------------------- |
-| `x-omniroute-project`      | ឈ្មោះគម្រោង ឧទាហរណ៍ `omniroute`                                 |
+| បឋមកថា                     | តម្លៃ                                                        |
+| -------------------------- | ----------------------------------------------------------- |
+| `x-omniroute-project`      | ឈ្មោះគម្រោង ឧទាហរណ៍ `omniroute`                                |
 | `x-omniroute-project-repo` | ពីចម្ងាយធម្មតា ឧទាហរណ៍ `github.com/cheaper-inference/OmniRoute` |
 
 ទាំងពីរត្រូវបានអានសម្រាប់តែគុណលក្ខណៈ; ពួកគេមិនត្រូវបានបញ្ជូនបន្តទៅអ្នកផ្តល់ចរន្តទឹកឡើយ។
@@ -132,11 +132,11 @@ glm/glm-5.2              →  claude/glm/glm-5.2         "GLM 5.2 (OmniRoute)"
 ដូច្នេះ OmniRoute ធម្មតាមិនដែលបង្កើន catalog របស់វាទ្វេដង សម្រាប់ client ដែលមិនប្រើ
 Claude Code ឡើយ៖
 
-| កម្រិត   | កន្លែង                                                                                          |
-| -------- | ----------------------------------------------------------------------------------------------- |
-| ម៉ូដែល   | ទំព័រព័ត៌មានលម្អិតរបស់ Provider → ប៊ូតុងបិទ/បើក "បង្ហាញនៅក្នុង Claude Code" សម្រាប់ម៉ូដែលនីមួយៗ |
-| Provider | ទំព័រព័ត៌មានលម្អិតរបស់ Provider → ប៊ូតុងបិទ/បើកកម្រិត provider (គ្របដណ្តប់ម៉ូដែលទាំងអស់របស់វា)  |
-| សកល      | ការកំណត់ → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (បិទតាមលំនាំដើម)                       |
+| កម្រិត     | កន្លែង                                                                       |
+| -------- | --------------------------------------------------------------------------- |
+| ម៉ូដែល     | ទំព័រព័ត៌មានលម្អិតរបស់ Provider → ប៊ូតុងបិទ/បើក "បង្ហាញនៅក្នុង Claude Code" សម្រាប់ម៉ូដែលនីមួយៗ |
+| Provider | ទំព័រព័ត៌មានលម្អិតរបស់ Provider → ប៊ូតុងបិទ/បើកកម្រិត provider (គ្របដណ្តប់ម៉ូដែលទាំងអស់របស់វា)   |
+| សកល      | ការកំណត់ → Feature Flags → `EXPOSE_CC_DISCOVERY_ALIASES` (បិទតាមលំនាំដើម)        |
 
 អថេរបរិស្ថាន `EXPOSE_CC_DISCOVERY_ALIASES` បង្ខំឱ្យបើកកម្រិតសកល
 ហើយមានអាទិភាពលើការ override ពី dashboard (អេក្រង់ Feature Flags បង្ហាញកំណត់សម្គាល់
@@ -186,13 +186,9 @@ URL មូលដ្ឋានគឺជាការដោះស្រាយដោ�
 
 ## ប្រវត្តិរូប (`CLAUDE_CONFIG_DIR`)
 
-Claude Code **មិនមានឯកសារប្រវត្តិរូបដើម** ទេ (ខុសពី `~/.codex/<name>.config.toml` របស់ Codex)។
-យន្តការដែលគេប្រើជាទូទៅគឺ `CLAUDE_CONFIG_DIR` — ថតកំណត់រចនាសម្ព័ន្ធដាច់ដោយឡែកសម្រាប់
-ប្រវត្តិរូបនីមួយៗ ដែលប្រវត្តិរូបនីមួយៗមាន `settings.json` ព័ត៌មានសម្គាល់អត្តសញ្ញាណ ប្រវត្តិ និងឃ្លាំងសម្ងាត់ផ្ទាល់ខ្លួន។
+Claude កូដមាន** មិនមានឯកសារប្រវត្តិរូបដើមទេ។** (មិនដូច Codex របស់ `~/.codex/<name>.config.toml`) ។ យន្តការ idiomatic គឺ `CLAUDE_CONFIG_DIR` — ថត config ដាច់ដោយឡែកមួយក្នុងមួយទម្រង់ ដែលនីមួយៗមាន `settings.json` ផ្ទាល់ខ្លួន អត្តសញ្ញាណប័ណ្ណ ប្រវត្តិ និងឃ្លាំងសម្ងាត់។
 
-`omniroute setup-claude` ទាញយកកាតាឡុក `/v1/models` ដែលកំពុងប្រើប្រាស់ ហើយសរសេរ
-ប្រវត្តិរូបមួយសម្រាប់ម៉ូដែលនីមួយៗនៅ `~/.claude/profiles/<name>/settings.json` ដោយប្រើ
-**ឈ្មោះដូចគ្នានឹង `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …)៖
+`omniroute setup-claude` ទាញយកកាតាឡុក `/v1/models` បន្តផ្ទាល់ ហើយសរសេរទម្រង់មួយក្នុងមួយម៉ូដែលនៅ `~/.claude/profiles/<name>/settings.json` ដោយប្រើឡើងវិញ** ឈ្មោះដូចគ្នានឹង `setup-codex`** (`glm52`, `kimi-k27`, `deepseek-pro`, …):
 
 ```jsonc
 // ~/.claude/profiles/glm52/settings.json
@@ -209,39 +205,30 @@ Claude Code **មិនមានឯកសារប្រវត្តិរូប
 }
 ```
 
-> **ថូខឹនផ្ទៀងផ្ទាត់អត្តសញ្ញាណមិនត្រូវបានសរសេរចូលក្នុងប្រវត្តិរូបឡើយ។** ដំណើរការជាមួយ
-> `omniroute launch --profile <name>` (វាបញ្ចូល `ANTHROPIC_AUTH_TOKEN` ពី
-> បរិបទសកម្ម) ឬ export `ANTHROPIC_AUTH_TOKEN` ដោយខ្លួនឯង ហើយដំណើរការ
-> `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`។
+> **សញ្ញាសម្ងាត់នៃការផ្ទៀងផ្ទាត់មិនត្រូវបានសរសេរទៅកម្រងព័ត៌មានទេ។** ចាប់ផ្តើមជាមួយ `omniroute launch --profile <name>` (វាចាក់ `ANTHROPIC_AUTH_TOKEN` ពីបរិបទសកម្ម) ឬនាំចេញ `ANTHROPIC_AUTH_TOKEN` ដោយខ្លួនឯង ហើយដំណើរការ `CLAUDE_CONFIG_DIR=~/.claude/profiles/<name> claude`។
 
-**ការធ្វើសមកាលកម្មដោយស្វ័យប្រវត្តិបន្ទាប់ពីការរកឃើញម៉ូដែល (ជ្រើសរើសបើកប្រើ)។** OmniRoute អាចបង្កើតឯកសារ
-`~/.claude/profiles/<name>/settings.json` ដដែលទាំងនេះឡើងវិញដោយស្វ័យប្រវត្តិ រាល់ពេលការធ្វើសមកាលកម្មម៉ូដែលរបស់អ្នកផ្តល់សេវា
-ផ្លាស់ប្ដូរកាតាឡុកដែលកំពុងប្រើប្រាស់ — ដូច្នេះម៉ូដែលថ្មី/ដែលបានប្ដូរឈ្មោះនឹងទទួលបានប្រវត្តិរូប ដោយមិនចាំបាច់ដំណើរការ
-ពាក្យបញ្ជាម្ដងទៀត។ វា **ត្រូវបានបិទតាមលំនាំដើម**៖ បិទបើកវាពី **ផ្ទាំងគ្រប់គ្រង CLI Code** ("CLI profile
-auto-sync" → Claude Code) ឬកំណត់ `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (វាក៏គោរពតាម
-`CLI_ALLOW_CONFIG_WRITES` ដែលបើកតាមលំនាំដើមផងដែរ)។ នៅពេលបើក វាសរសេរតែឯកសារប្រវត្តិរូបប៉ុណ្ណោះ; វាមិន
-ផ្លាស់ប្ដូរការកំណត់រចនាសម្ព័ន្ធ Claude សកម្ម/លំនាំដើម ការផ្ទៀងផ្ទាត់អត្តសញ្ញាណ ឬ `~/.claude/settings.json` របស់អ្នកឡើយ។
+**ធ្វើសមកាលកម្មដោយស្វ័យប្រវត្តិបន្ទាប់ពីការរកឃើញគំរូ (ជ្រើសរើសចូល)។** OmniRoute អាចបង្កើតឯកសារ `~/.claude/profiles/<name>/settings.json` ដូចគ្នាទាំងនេះឡើងវិញដោយស្វ័យប្រវត្តិ នៅពេលដែលការធ្វើសមកាលកម្មគំរូអ្នកផ្តល់សេវាផ្លាស់ប្តូរកាតាឡុកផ្ទាល់ — ដូច្នេះម៉ូដែល new/renamed ទទួលបានទម្រង់ដោយមិនដំណើរការពាក្យបញ្ជាឡើងវិញ។ វាគឺ** បិទតាមលំនាំដើម** ៖ បិទបើកវាពី**CLI ផ្ទាំងគ្រប់គ្រងកូដ** ("CLI profile auto-sync" → Claude Code) ឬកំណត់ `OMNIROUTE_AUTO_SYNC_CLAUDE_PROFILES=true` (វាក៏គោរព `CLI_ALLOW_CONFIG_WRITES` ផងដែរ តាមលំនាំដើម)។ នៅពេលបើកវាសរសេរតែឯកសារប្រវត្តិរូបប៉ុណ្ណោះ។ វាមិនផ្លាស់ប្តូរការកំណត់ Claude active/default អ្នក auth ឬ `~/.claude/settings.json` ទេ។
 
-### ការបង្កើត + ការប្រើប្រាស់ប្រវត្តិរូប
+### បង្កើត + ដោយប្រើទម្រង់
 
 ```bash
-# OmniRoute មូលដ្ឋាន
+# The active context, or this machine when there is none
 omniroute setup-claude
 
-# VPS ពីចម្ងាយ (បញ្ចូល URL របស់ VPS ទៅក្នុងប្រវត្តិរូបនីមួយៗ)
+# Remote VPS (bakes the VPS URL into every profile)
 omniroute setup-claude --remote http://192.168.0.15:20128 --api-key oma_live_xxx
 
-# តែអ្នកផ្តល់សេវាមួយចំនួន
+# Only some providers
 omniroute setup-claude --only glm,kimi
 
-# សរសេរប្រវត្តិរូបផងដែរសម្រាប់អ្នកផ្តល់សេវា local-CLI (zcode, auggie, devin-cli-agentic,
-# codex-app-server) ដែលមិនត្រូវបានរកឃើញនៅលើម៉ាស៊ីននេះ (ត្រូវបានរំលងតាមលំនាំដើមសម្រាប់គោលដៅមូលដ្ឋាន)
+# Also write profiles for local-CLI providers (zcode, auggie, devin-cli-agentic,
+# codex-app-server) not detected on this host (skipped by default for a local target)
 omniroute setup-claude --include-local
 
-# មើលជាមុនដោយមិនសរសេរ
+# Preview without writing
 omniroute setup-claude --dry-run
 
-# ដំណើរការប្រវត្តិរូបមួយ
+# Launch a profile
 omniroute launch --profile kimi-k27
 ```
 

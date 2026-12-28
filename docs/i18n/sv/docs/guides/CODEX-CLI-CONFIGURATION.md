@@ -273,47 +273,36 @@ codex -p chat     # cx/gpt-5.5, ingen nivå angiven (serverstandard)
 
 ---
 
-## Generera profiler automatiskt med `omniroute setup-codex`
+## Genererar profiler automatiskt med `omniroute setup-codex`
 
-Om du kör OmniRoute på en VPS kan du automatiskt generera profilfiler från den aktuella modellkatalogen:
+Om du kör OmniRoute på en VPS kan du automatiskt generera profilfiler från livemodellkatalogen:
 
 ```bash
-# Från en VPS (använder lokal OmniRoute på port 20128)
+# The active context, or this machine when there is none
 omniroute setup-codex
 
-# Från valfri dator – ange adressen till din VPS
+# From any machine — point at your VPS
 omniroute setup-codex --remote http://100.x.x.x:20128 --api-key sk-xxx
 
-# Förhandsgranska utan att skriva filer
+# Preview without writing files
 omniroute setup-codex --remote http://100.x.x.x:20128 --dry-run
 
-# Generera endast GLM- och Kimi-profiler
+# Only generate GLM and Kimi profiles
 omniroute setup-codex --only glm,kimi
 
-# Skriv till en anpassad katalog
+# Write to a custom directory
 omniroute setup-codex --codex-home /path/to/.codex
 ```
 
-Kommandot hämtar `/v1/models`, använder finjusterade profiler för kända modeller, faller tillbaka på katalogmetadata för andra kompatibla textmodeller och skriver `~/.codex/<name>.config.toml` för varje modell. Det är idempotent och kan därför köras igen utan problem.
+Kommandot hämtar `/v1/models`, använder inställda profiler för kända modeller, faller tillbaka till katalogmetadata för andra kompatibla textmodeller och skriver `~/.codex/<name>.config.toml` för varje. Idempotent — säker att köra om.
 
-Om basfilen `config.toml` saknar en definition för `model_providers.omniroute` inkluderar en explicit körning av
-`setup-codex` den definitionen i varje genererat överlägg, med den valda
-lokala eller fjärranslutna slutpunkten. Basfilen lämnas oförändrad. En befintlig leverantörsdefinition
-ärvs, inklusive dess slutpunkt och autentiseringsinställningar. Ogiltig
-TOML i basfilen stoppar genereringen innan några profiler skrivs.
+Om basen `config.toml` inte har någon `model_providers.omniroute` definition, inkluderar explicit `setup-codex` den definitionen i varje genererad överlagring, med den valda lokala eller fjärrändpunkten. Det lämnar basfilen oförändrad. En befintlig leverantörsdefinition ärvs, inklusive dess slutpunkt och autentiseringsinställningar. Ogiltig bas TOML stoppar genereringen innan du skriver profiler.
 
-När du anger `--api-key` eller `OMNIROUTE_API_KEY` refererar en nyligen definierad leverantör till
-`env_key = "OMNIROUTE_API_KEY"`; själva nyckeln sparas eller skrivs aldrig ut i
-förhandsgranskningen. Ange den variabeln i miljön där du startar Codex. Om ingen
-nyckel anges har den nya definitionen inget nyckelkrav, för en OmniRoute-instans
-som är konfigurerad för att acceptera oautentiserade förfrågningar.
+När du tillhandahåller `--api-key` eller `OMNIROUTE_API_KEY` hänvisar en nydefinierad leverantör till `env_key = "OMNIROUTE_API_KEY"`; själva nyckeln sparas eller skrivs aldrig ut i förhandsgranskningen. Ställ in den variabeln i miljön där du startar Codex. Utan en medföljande nyckel har den nya definitionen inget nyckelkrav, för en OmniRoute instans konfigurerad att acceptera oautentiserade förfrågningar.
 
-Den valfria automatiska katalogsynkroniseringen som beskrivs nedan bevarar leverantörsdefinitioner som redan
-finns i ett överlägg, men initierar inga nya leverantörsinställningar; konfigurera leverantören
-först genom en explicit konfiguration eller instrumentpanelen. Befintliga leverantörsinställningar utelämnas
-från förhandsgranskningar eftersom de kan innehålla operatörshanterade autentiseringsuppgifter.
+Den automatiska synkroniseringen av opt-in-katalogen som beskrivs nedan bevarar leverantörsdefinitioner som redan finns i en överlagring men startar inte nya leverantörsinställningar; konfigurera leverantören först med explicita inställningar eller instrumentpanelen. Befintliga leverantörsinställningar utelämnas från torrkörda förhandsgranskningar eftersom de kan innehålla operatörshanterade autentiseringsuppgifter.
 
-OmniRoute kan även **automatiskt synkronisera** samma profilfiler efter att en lyckad identifiering/import av leverantörsmodeller har ändrat den aktuella katalogen. Funktionen är **valfri och inaktiverad som standard**: aktivera den från **CLI Code-instrumentpanelen** ("CLI profile auto-sync" → Codex), eller ange `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (den respekterar även `CLI_ALLOW_CONFIG_WRITES`, som är aktiverad som standard). När funktionen är aktiverad skriver den endast separata profilfiler i `~/.codex/*.config.toml`; den ändrar aldrig den aktiva/standardmässiga `~/.codex/config.toml`, Codex-lb-inställningar, autentisering eller leverantörsval.
+OmniRoute kan också** automatisk synkronisering** samma profilfiler efter att en framgångsrik leverantörsmodell discovery/import ändrar livekatalogen. Detta är** opt-in och av som standard** : växla det från**CLI kod instrumentpanel** ("CLI profile auto-sync" → Codex), eller ställ in `OMNIROUTE_AUTO_SYNC_CODEX_PROFILES=true` (det respekterar också `CLI_ALLOW_CONFIG_WRITES`, på som standard). När den är aktiverad skriver den bara separata `~/.codex/*.config.toml` profilfiler; den ändrar aldrig inställningarna för active/default `~/.codex/config.toml`, Codex-lb, auth eller leverantörsval.
 
 ---
 

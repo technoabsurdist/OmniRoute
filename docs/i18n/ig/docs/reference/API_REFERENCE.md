@@ -671,7 +671,7 @@ Nkwekọrịta upstream: [mmetụta ụda](https://elevenlabs.io/docs/api-refere
 
 Ụzọ POST niile na-agbaso otu ụdị ahụ: `Bearer your-api-key` + Zod kwadoro JSON ahụ (`v1RerankSchema`, `v1ModerationSchema`, `v1AudioSpeechSchema`, wdg, lee `src/shared/validation/schemas.ts`). 4xx eweghachiri na ọdịda schema.
 
-Maka ndị ahịa na-enweghị ike itinye `Authorization: Bearer ...`, OmniRoute na-anabatakwa igodo API na URL site na ndakọrịta ajụjụ-string (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) ma ọ bụ `/api/v1/vscode/{token}/...` nke raara onwe ya nye edepụtara n'okpuru.
+Maka ndị ahịa na-enweghị ike itinye `Authorization: Bearer ...`, OmniRoute na-anabatakwa igodo API na URL site na ndakọrịta ajụjụ ajụjụ (`?token=...`, `?apiKey=...`, `?api_key=...`, `?key=...`) ma ọ bụ `/api/v1/vscode/{token}/...` nke raara onwe ya nye edepụtara n'okpuru.
 
 ```bash
 # Rerank (cloud registry provider, or an OpenAI-compatible provider node as "<prefix>/<model>")
@@ -716,7 +716,7 @@ POST /v1/music/generations  { "model": "kie/suno-v4.0",   "prompt": "..." }
 
 > **Nyegharịa ọnụ ndị na-eweta ọkwa:** `POST /v1/rerank` na-agakwa oghere ndị na-eweta OpenAI dakọtara (oMLX, vLLM, Infinity, TEI n'azụ ọnụ ụzọ ámá,…) akpọrọ `<node-prefix>/<model>`. Nodes loopback (`localhost`, `127.0.0.1`, `172.16.0.0/12`) na-eru eru mgbe niile, ya mere aha nnabata ndị ọrụ depụtara na `OMNIROUTE_LOCAL_PROVIDER_NODE_HOSTS` (dịka aha ọrụ Docker/Compose dị ka `http://reranker:8080/v1`; a na-akpọ ndị a ozugbo, ọ bụghị site na `HTTP(S)_PROXY` ma ọ bụ proxy njikọ njikọ). Nodes na onye ọ bụla ọbịa — igbe LAN ma ọ bụ Tailscale ọgbọ — tozuru oke naanị mgbe onye ọrụ nyere ọkọlọtọ njirimara `RERANK_REMOTE_PROVIDER_NODES`** na** Ntọala ọnụ URL na-agafe amụma URL na-apụ apụ (`OMNIROUTE_ALLOW_LOCAL_PROVIDER_URLS` / `OMNIROUTE_ALLOW_PRIVATE_PROVIDER_URLS`). Nzọụkwụ rerank engine ebe nchekwa na-akpọ ụzọ a n'elu loopback, yabụ otu iwu ahụ na-achịkwa `rerankProviderModel` na ntọala ebe nchekwa.
 >
-> **Ụdị ihe nkesa mpaghara:** A na-akpọ ọnụ ọnụ na `<base>/v1/rerank` na, na 404, na `<base>/rerank` (Infinity, TEI). Ahụ dị n'elu na-ebu ma nsụpe Cohere/OpenAI (`documents`, `return_documents`) na TEI (`texts`, `return_text`), na nzaghachi elu na-emekarị ka ọ bụrụ envelopu Cohere : TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` site na ọnụ ụzọ ámá dị gịrịgịrị, na ụdị ụgbọ `{results: [{index, relevance_score, document?}]}` `{data: [...]}` niile na-alọghachikwute onye ahịa dịka akara zq na `top_n`.
+> **Ụdị ihe nkesa mpaghara:** A na-akpọ ọnụ ọnụ na `<base>/v1/rerank` na, na 404, na `<base>/rerank` (Infinity, TEI). URL ntọala nke ụzọ ya kwụsịrị na `/rerank` ma ọ bụ `/reranks` ka a na-akpọ as-is — na-agbakwunye `/v1/rerank` ebe ahụ ga-emepụta ụzọ okpukpu abụọ (`…/v1/reranks/v1/rerank`) na 404s. Ahụ dị n'elu na-ebu ma nsụpe Cohere/OpenAI (`documents`, `return_documents`) na nsụpe TEI (`texts`, `return_text`), na nzaghachi elu na-emekarị ka ọ bụrụ envelopu Cohere : TEI's bare `[{index, score, text}]`, `{results: [{index, score}]}` si n'ọnụ ụzọ ámá dị gịrịgịrị, na ụdị ụgbọ `{results: [{index, relevance_score, document?}]}` `{data: [...]}` niile na-alọghachi azụ na onye ahịa na akara `top_n`.
 
 > **Nchọpụta ọnụ onye na-eweta:** ụdị dị na oghere ndị na-eweta OpenAI dakọtara pụtara na `GET /v1/models` n'okpuru nganiihu ọnụ. Ahịrị ndị na-ebughị metadata njedebe (nke a na-ahụkarị maka ndepụta `/v1/models` mpaghara) na-eketa `apiType` ọnụ, yabụ ụdị `embeddings` node bụ `type: "embedding"` na ụdị ọnụ `rerank` bụ `type: "rerank"` kama ịghara ịkpa nkata; `supportedEndpoints` doro anya na ahịrị emekọrịtara ma ọ bụ ejiri aka tinye aka ka na-ebute ụzọ.
 
@@ -744,7 +744,7 @@ Na `/v1/decisions` ndetu ihe nlere nke igodo API, a na-enyocha ụdị njedebe `
 
 ### Nzaghachi na ndabere na-adịgide adịgide
 
-Ụdị na-adịgide adịgide na-eme ka ihe nlereanya akwadoro nọgide na-atụgharị uche n'otu arịrịọ nzaghachi ruo awa 24. Ọ gbanyụrụ ọ gwụla ma arịrịọ a jụrụ ya, ọ nwekwara ike ibuli ojiji. Ọ na-arụ ọrụ na njikọ `openai` yana na [Codex ngwa-ihe nkesa](../guides/CODEX-APP-SERVER-PROVIDER.md#persistent-mode).
+Ụdị na-adịgide adịgide na-eme ka ihe nlereanya akwadoro nọgide na-atụgharị uche n'otu arịrịọ nzaghachi ruo awa 24. Ọ gbanyụrụ ọ gwụla ma arịrịọ a rịọrọ ya, ọ nwekwara ike ibuli ojiji. Ọ na-arụ ọrụ na njikọ `openai` yana na [Codex ngwa-ihe nkesa](../guides/CODEX-APP-SERVER-PROVIDER.md#persistent-mode).
 
 ```bash
 POST /v1/responses {
@@ -1528,7 +1528,7 @@ Na `MANAGED_UPDATE_ROLLBACK_ENABLED` na-aga n'ihu, `GET /api/system/version?oper
 
 ---
 
-## Ntụgharị Ọdịyo n’Ederede
+## Ederede ọdịyo
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1536,26 +1536,13 @@ Authorization: Bearer your-api-key
 Content-Type: multipart/form-data
 ```
 
-Jiri onye na-enye STT ọ bụla ahaziri tugharia faịlụ ọdịyo. Akụkụ ụzọ nke mbụ
-na-ahọrọ onye na-enye ọrụ obodo (`openai/…`, `deepgram/…`). Gateways ndị
-na-ebupụtaghachi ụdị nke onye na-ere ọrụ ọzọ na-eji id tozuru etozu
-(`openrouter/deepgram/nova-3`).
+Degharịa faịlụ ọdịyo site na iji onye na-eweta STT ọ bụla ahaziri. Akụkụ ụzọ nke mbụ na-ahọrọ onye na-eweta obodo (`openai/…`, `deepgram/…`). Ọnụ ụzọ ámá ndị na-ebupụ ihe nlereanya nke onye na-ere ahịa ọzọ na-eji id tozuru etozu (`openrouter/deepgram/nova-3`).
 
-Họrọ **Codex Transcribe (OAuth)** na taabụ **Okwu gaa na Ederede**, ma ọ bụ zipụ
-`model=cx/transcribe` (`codex/transcribe` na-arụkwa ọrụ). OmniRoute na-ejigharị
-njikọ Codex OAuth dị adị ma ziga ndekọ ahụ na endpoint ntụgharị ọdịyo dị n’ime
-ChatGPT.
+Họrọ** Tụgharịa Codex (OAuth)** n'ime** Okwu na Ederede** tab, ma ọ bụ zipu `model=cx/transcribe` (`codex/transcribe` na-arụkwa ọrụ). OmniRoute jigharịa njikọ OAuth Codex dị ugbu a wee zipu ndekọ ahụ gaa na njedebe ntụgharị n'ime ChatGPT.
 
-> **Endpoint na-akwadoghị n’ụzọ gọọmentị.** Nke a abụghị OpenAI API e depụtara n’akwụkwọ. A na-eziga ọdịyo ahụ
-> na OpenAI n’okpuru akaụntụ Codex OAuth (site na proxy ahaziri na njikọ ahụ), endpoint ahụ nwekwara ike ịgbanwe ma ọ bụ kwụsị ịrụ ọrụ n’enweghị ọkwa. Ọ na-arụ ọrụ naanị mgbe a họpụtara ya site n’ụdị: a naghị ahọrọ
-> `cx/transcribe` na-akpaghị aka. Jiri ya naanị maka ọdịyo ị nwere ikike iziga na OpenAI.
+> **njedebe na-akwadoghị.** Nke a abụghị akwụkwọ OpenAI API. A na-eziga ọdịyo a na OpenAI n'okpuru akaụntụ Codex OAuth (site na proxy ahaziri njikọ ahụ), ebe njedebe nwere ike ịgbanwe ma ọ bụ kwụsị ịrụ ọrụ na-enweghị ọkwa. Ọ bụ naanị ụdị Nwepu: `cx/transcribe` anaghị ahọrọ onwe ya. Jiri ya naanị maka ọdịyo enyere gị ikike izipu na OpenAI.
 
-Ụdị a na-anabata `file` multipart ruru 25 MiB na sekọnd 120. `response_format` nhọrọ
-bụ `json` (ndabara, nwere mpaghara `text`) ma ọ bụ `text`. Asụsụ,
-prompts, timestamps, na ụdị subtitle anaghị akwado. FFmpeg na-agbanwe
-ọdịyo ahụ n’ime mono 16 kHz PCM16 WAV n’ime kọmputa. FFmpeg ga-adị na `PATH`: onyonyo Docker
-ndabara enweghị ya, ya mere wuo site na `--build-arg OMNIROUTE_INSTALL_FFMPEG=1`.
-Ọ bụrụ na FFmpeg adịghị, arịrịọ ahụ ga-adaba na 503.
+Ihe nlereanya a na-anabata `file` multipart ruo 25 MiB na 120 sekọnd. Nhọrọ `response_format` bụ `json` (ndabara, ya na mpaghara `text` ) ma ọ bụ `text`. A naghị akwado asụsụ, mkpali, stampụ oge na usoro ndepụta okwu. FFmpeg na-atụgharị ọdịyo na mpaghara ka ọ bụrụ mono 16 kHz PCM16 WAV. FFmpeg ga-adị na `PATH`: ihe oyiyi Docker nke ndabara adịghị agụnye ya, ya mere jiri `--build-arg OMNIROUTE_INSTALL_FFMPEG=1` wuo . Enweghị FFmpeg arịrịọ ahụ adaghị na 503.
 
 **Arịrịọ:**
 
@@ -1563,34 +1550,25 @@ ndabara enweghị ya, ya mere wuo site na `--build-arg OMNIROUTE_INSTALL_FFMPEG=
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@recording.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-**Nzaghachi:**
+**Azịza ya:**
 
 ```json
 {
   "text": "Hello, this is the transcribed audio content.",
-  "task": "transcribe",
-  "language": "en",
-  "duration": 12.5
+  "languages": [{ "code": "en" }]
 }
 ```
 
-**Ihe atụ model ids:** `openai/whisper-1` (chọrọ igodo OpenAI),
-`openrouter/deepgram/nova-3` (chọrọ igodo OpenRouter),
-`deepgram/nova-3` (chọrọ igodo Deepgram obodo). Arịrịọ `deepgram/nova-3` nke na-enweghị
-prefix anaghị eji OpenRouter.
+**Ihe atụ ids nlereanya:** `openai/gpt-transcribe`, `deepgram/nova-3`, `openrouter/deepgram/nova-3`. Prefix na-ahọrọ onye na-eweta ya. Mgbe onye na-eweta ahụ enweghị igodo, arịrịọ a na-aga na onye na-eweta njikọ mbụ nke depụtara otu ụdị yana na igodo API gị anaghị egbochi, yabụ `deepgram/nova-3` na-agafe OpenRouter ma ọ bụrụ na naanị OpenRouter nwere igodo. Audio maka onye na-eweta ahaziri ahazi na-anọnyere onye na-eweta ahụ.
 
-**Ụdị ndị akwadoro:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
+**Ụdị akwadoro:** `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`.
 
-**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** ntụgharị ọdịyo n’ụdị faịlụ site na Gemini Live
-WebSocket (chọrọ igodo Gemini API). A na-agbanwe faịlụ ahụ ka ọ bụrụ 16 kHz mono PCM site na `ffmpeg`
-(ga-adị na `PATH`, belụsọ na faịlụ ahụ abụworị 16 kHz mono PCM WAV), na-enyefe ya na nnọkọ ahụ, ma
-weghachite ederede emechara dịka `{ "text": "..." }`. A na-enyefe mpaghara `language` na `prompt` nhọrọ
-dị n’ụdị arịrịọ. Oke: nbudata karịrị 25 MiB ma ọ bụ ọdịyo a kpebiri na-adị ogologo karịa nkeji 10 na-alaghachi
-`413`; ọ bụrụ na ntụgharị ahụ were karịa sekọnd 60, a na-akwụsị ya ma ọ na-alaghachi `504`. A na-eziga igodo API
-naanị na nkụnye `x-goog-api-key`, ọ dịghị mgbe a na-etinye ya na URL WebSocket.
+**OpenAI (`openai/gpt-transcribe`, `openai/whisper-1`):** jiri usoro `json` na `gpt-transcribe`. Ọ na-ewe ugboro ugboro `languages[]` na `keywords[]` ụdị ubi; otu `language` ka a na-ebugharị ka `languages[]`. Maka akara oge, `verbose_json`, `srt` ma ọ bụ `vtt`, jiri `whisper-1`, nke OpenAI na-emechi na 2027-02-26 yana `/v1/audio/translations`.
+
+**Gemini Live (`gemini/gemini-3.5-transcribe-live`):** ndegharị ụdị faịlụ n'elu Gemini Live WebSocket (chọrọ igodo Gemini API ). A na-atụgharị nbulite ahụ ka ọ bụrụ 16 kHz mono PCM na `ffmpeg` (ga-abụrịrị na `PATH`, ma ọ bụrụ na faịlụ ahụ adịlarị 16 kHz mono PCM WAV), na-agbanye na nnọkọ ahụ ma weghachite ederede emecha dị ka `{ "text": "..." }`. A na-ebugharị oghere `language` na `prompt` nhọrọ. Oke: bulite n'elu 25 MiB ma ọ bụ decoded audio ogologo karịa nkeji iri zaa `413`; a na-egbu ntugharị na-agba ọsọ karịa 60 s wee zaa `504`. A na-eziga igodo API na nkụnye `x-goog-api-key` naanị, ọ dịghị mgbe ọ dị na WebSocket URL.
 
 ---
 

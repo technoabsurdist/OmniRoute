@@ -84,7 +84,7 @@ Provayder həddən aşağıdır** yox** soyutma hesab olunur; uğur pəncərəni
 
 - OAuth bazası: 5s
 - API açarı bazası: 3s
-- API açarı 429: yuxarı `Retry-After`/ sıfırlama headers/parseable sıfırlama mətninə üstünlük verir
+- API açarı 429: yuxarı `Retry-After` /reset headers/parseable sıfırlama mətninə üstünlük verir
 - Geri çəkilmə: `baseCooldownMs * 2 ** failureIndex`
 
 **Hər provayder üçün təkrar cəhd gecikməsi.** Provayderin ətraflı səhifəsində a var** Yenidən cəhd gecikməsi** seçin (Avtomatik, 15 saniyədən 1 saata qədər). `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` qənaət edir (1–21600, `PATCH /api/resilience` vasitəsilə). Məzənnə limiti xətası yuxarı axın təkrar cəhd göstərişi daşımadıqda, bu dəyər provayder üçün miqyaslı geri çəkilməni əvəz edir və `backoffLevel` 0-a sıfırlayır (`open-sse/services/rotationConfig.ts::overrideFor`). Məhdud dərəcəsi xətası üçün üstünlük, əvvəlcə ən yüksək: yuxarı axın üzrə təkrar cəhd göstərişi, sonra hər bağlantı üzrə `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, sonra hər provayder üçün təkrar cəhd gecikməsi, sonra env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, sonra miqyaslı geri çəkilmə. Sahəni avtomatik silir. Bu, yalnız tarif limiti səbəbinə təsir edir, heç vaxt terminal vəziyyətlərinə təsir etmir.
@@ -99,7 +99,7 @@ Provayder həddən aşağıdır** yox** soyutma hesab olunur; uğur pəncərəni
 
 **Göy gurultusuna qarşı mühafizəçi:** soyutma müddətini həddən artıq uzatmaq və ya `backoffLevel` ikiqat artırmaqdan paralel uğursuzluqların qarşısını alır.
 
-**Paralellik limiti 429-lar geri çəkilmə nərdivanına qalxmır.** Bədəni paralellik limitini bildirən `429` (“çox sayda paralel sorğu”, “koncurrency limit”, “paralel sorğu limiti”, GLM `并发数过高`) hesabın sağlam, lakin məşğul olduğunu bildirir. `checkFallbackError()` `concurrency_limited` səbəbini qaytarır: indi növbəti əlaqəyə keçin, bunu sabit `CONCURRENCY_LIMIT_COOLDOWN_MS` (1s) və ya yuxarı axının təkrar cəhdi üçün sərinləyin, `backoffLevel` dəyişməz saxlayın və `skipProviderBreaker` təyin edin. Açıq kvota orqanı hələ də qalib gəlir, buna görə də kvota nümunəsinə uyğun gələn orqan kvota hökmü olaraq qalır. Aşkarlama: `looksLikeConcurrencyLimit()` in `src/shared/utils/classify429.ts`; hökm: `open-sse/services/accountFallback/concurrencyLimit429.ts`. `classify429()` (qırıcının `FailureKind`) dəyişməzdir və hələ də bu orqanlar üçün `rate_limit` oxuyur.
+**Paralellik limiti 429-lar geri çəkilmə nərdivanına qalxmır.** Bədəni paralellik limitini bildirən `429` (“çox sayda paralel sorğu”, “koncurrency limit”, “paralel sorğu limiti”, GLM `并发数过高`) hesabın sağlam, lakin məşğul olduğunu bildirir. `checkFallbackError()` `concurrency_limited` səbəbini qaytarır: indi növbəti əlaqəyə keçin, bunu sabit `CONCURRENCY_LIMIT_COOLDOWN_MS` (1s) və ya yuxarı axının təkrar cəhdi üçün sərinləyin, `backoffLevel` dəyişməz saxlayın və `skipProviderBreaker` təyin edin. Açıq kvota orqanı hələ də qalib gəlir, buna görə də kvota nümunəsinə uyğun gələn orqan kvota hökmü olaraq qalır. Aşkarlama: `looksLikeConcurrencyLimit()` -də `src/shared/utils/classify429.ts`; hökm: `open-sse/services/accountFallback/concurrencyLimit429.ts`. `classify429()` (qırıcının `FailureKind`) dəyişməzdir və hələ də bu orqanlar üçün `rate_limit` oxuyur.
 
 **Axın məzmunu stendləri hesabı soyutmur.** Məzmun-stall nəzarətçisi (`open-sse/utils/streamHandler.ts`) vaxtında heç bir model çıxışı göndərməyən axından imtina etdikdə, `markAccountUnavailable()` əlaqədə xətanı qeyd edir, lakin heç bir soyuma müddəti təyin etmir: stall həmin sorğuya aiddir, çox vaxt hələ heç bir çıxışı olmayan uzun əsaslandırma dönüşü. Operatorlar `resilienceSettings.streamStallCooldown.enabled` ilə yenidən daxil ola bilər (defolt `false`).
 
@@ -121,13 +121,13 @@ Bunlar etimadnamələr dəyişənə və ya operator onları sıfırlayana qədə
 
 ### Hər bir əlaqə üçün soyutma ləğvi (`disableCooling`, #2997)
 
-`providerSpecificData.disableCooling === true` hər bir keçid nasazlığı zamanı əlaqəni yönləndirilə bilir. Səhv hələ də qeydə alınır (`lastError`, `errorCode`), lakin:
+`providerSpecificData.disableCooling === true` hər keçici nasazlıq zamanı əlaqəni yönləndirilə bilir. Səhv hələ də qeydə alınır (`lastError`, `errorCode`), lakin:
 
 - davamlı soyutma heç vaxt yapışmır: `src/lib/db/providers.ts` -də `buildMergedConnectionUpdate()` gələcək `rateLimitedUntil`, keçici `testStatus` (`unavailable` / `rate_limited`) və `backoffLevel` vasitəsilə `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`) düşür, hansı yazıçı onları istehsal edirsə; `setConnectionRateLimitUntil()` əməliyyatsızdır;
 - bayrağın aktivləşdirilməsi artıq davam edəni təmizləyir və `clearCoolingForOptedOutConnections()` başlanğıcda belə sıraları süpürür;
 - model kilidləmələri (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), Codex uşaq (codex/spark) soyuducuları , əlaqə əhatəli dövrə açarı , hər bağlantı üzrə soyutma izləyicisi , hesab semafor bloku və sürət limiti menecerinin yuxarı axın pauzaları hamısı oxunur `isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`).
 
-Terminal vəziyyətləri (`banned`, `expired`, `credits_exhausted`, `deactivated`) hələ də əlaqəni çıxarır və Claude "əlavə istifadəni bloklamaq" mühafizəsini (`lastErrorSource: "extra_usage"`) sərf edir ki, bu da soyutma əvəzinə operator siyasətidir. Provayderə aid mexanizmlər (provayderin dövrə açarı, provayderin soyuducu pəncərəsi) təsirlənmir.
+Terminal vəziyyətləri (`banned`, `expired`, `credits_exhausted`, `deactivated`) hələ də əlaqəni çıxarır və Claude "əlavə istifadəni bloklamaq" mühafizəsini (`lastErrorSource: "extra_usage"`) sərf edir ki, bu da soyutma əvəzinə operator siyasətidir. Provayder miqyasında mexanizmlər (provayderin dövrə açarı, provayderin soyuducu pəncərəsi) təsirlənmir.
 
 ### Claude OAuth istifadə divarı: aşağı prioritet zolağı + sessiya limitinin sıfırlanması
 
@@ -198,7 +198,7 @@ Reqressiya qoruyucuları: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/
 
 ### Sessiya yaxınlığı (#7274)
 
-**Əhatə dairəsi:** bir əlaqəyə bərkidilmiş bir müştəri sessiyası (`X-Session-Id` / `x-codex-session-id` / `x-omniroute-session` başlığı),** hər hansı** provayder.
+**Əhatə dairəsi:** bir əlaqə üçün bağlanmış bir müştəri sessiyası (`X-Session-Id` / `x-codex-session-id` / `x-omniroute-session` başlığı)** hər hansı** provayder.
 
 **Məqsəd:** Çoxdövrəli agenti (Claude Kodu, köməkçi, xüsusi agentlər) sorğular üzrə eyni hesabda saxlayın, hesablar arası kontekst itkisini və hər hesab sessiyası vəziyyətinə malik provayderlərdə təkrar soyuq başlanğıc 429-ları azaldın.
 
@@ -206,7 +206,7 @@ Reqressiya qoruyucuları: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/
 
 - TTL həlli: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Yeni pinlər: `fill-first`, `priority` və `cost-optimized` yeni sessiyanı birinci uyğun hesaba prioritet sırasına uyğunlaşdırın (hesabları paralellik həddi ilə atlayın), beləliklə, daha aşağı prioritetlər yalnız uğursuzluq olaraq qalır. Digər hesab strategiyaları onu ən az istifadə edilən hesaba (`startsNewSessionsOnLru()`) bağlayır.
+- Yeni pinlər: `fill-first`, `priority` və `cost-optimized` yeni sessiyanı birinci uyğun hesaba prioritet sırasına uyğunlaşdırın (hesabları paralellik həddi ilə atlayın), beləliklə, daha aşağı prioritetlər yalnız uğursuzluq olaraq qalır. `expiryFirstOrder: "deadline"` ilə `expiry-first` onu kvota ilk olaraq sıfırlanan hesaba bağlayır. Digər hesab strategiyaları və `expiry-first` defolt `rate` qaydasında onu ən az istifadə olunan hesaba (`startsNewSessionsOnLru()`) bağlayın.
 - Başlığın çıxarılması (ümumi, istənilən provayder): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Davamlı pin cədvəli: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Parametr: `sessionAffinityTtlMs` (ms-də qlobal TTL, `0` söndürür) — `src/lib/db/settings.ts`. Yeni defolt olaraq əvvəllər konfiqurasiya edilmiş hər hansı Codex TTL daşıyan `124_generic_session_affinity_ttl.sql` miqrasiya yolu ilə yalnız Codex-dən `codexSessionAffinityTtlMs` -dən adlandırıldı.

@@ -4,15 +4,15 @@
 
 ---
 
-> **TL;DR**: OmniRoute እንደ ዋና ማከማቻው **SQLite ከWAL journaling ጋር** ይጠቀማል፤ ለሚስጥራዊ መስኮች ደግሞ በማከማቻ ላይ **AES-256-GCM** ምስጠራን ይጠቀማል። ይህ መመሪያ schema፣ migrations፣ backup/recovery እና የክወና runbooksን ይሸፍናል።
+> **TL;DR** : OmniRoute ይጠቀማል**SQLite ከ WAL ጋዜጠኝነት ጋር** እንደ ዋናው መደብር, ከ ጋር**AES-256-GCM** ሚስጥራዊነት ላላቸው መስኮች በእረፍት ጊዜ ምስጠራ። ይህ መመሪያ የመርሃግብር፣ የስደት ጉዞዎች፣ backup/recovery እና የስራ ማስኬጃ መጽሃፎችን ይሸፍናል።
 
-**ምንጮች፦**
+**ምንጮች፡-**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 መሠረታዊ ሰንጠረዦች)
-- `src/lib/db/migrationRunner.ts` — ስሪት ያላቸው migrations
-- `src/lib/db/migrations/` — 167 ስሪት ያላቸው SQL ፋይሎች
-- `src/lib/db/encryption.ts` — የምስጠራ አጋዥ ተግባራት
-- `src/lib/db/backup.ts` — የbackup export/import
+- `src/lib/db/core.ts` — ነጠላቶን + SCHEMA_SQL (መሰረታዊ ጠረጴዛዎች)
+- `src/lib/db/migrationRunner.ts` — የተሻሻሉ ፍልሰቶች
+- `src/lib/db/migrations/` — የተሻሻሉ SQL ፋይሎች
+- `src/lib/db/encryption.ts` — ምስጠራ አጋዦች
+- `src/lib/db/backup.ts` — ምትኬ export/import
 - `src/lib/db/healthCheck.ts` — የጤና ምርመራዎች
 
 ---
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## የጎራ ሞጁል አርክቴክቸር
+## የጎራ ሞዱል አርክቴክቸር
 
-የOmniRoute የውሂብ ጎታ በ`src/lib/db/` ውስጥ **110 ከፍተኛ-ደረጃ TypeScript ሞጁሎች** አሉት። እያንዳንዱ የጎራ ሞጁል፦
+የ OmniRoute የውሂብ ጎታ ኮድ በ `src/lib/db/` ውስጥ በከፍተኛ ደረጃ TypeScript ሞጁሎች ውስጥ ይኖራል። እያንዳንዱ ጎራ ሞጁል፡-
 
-- አንድ ወይም ከዚያ በላይ የተወሰኑ ሰንጠረዦችን ይቆጣጠራል
-- ዓይነት-የተወሰነላቸው CRUD ተግባራትን ወደ ውጭ ይልካል
-- የሌላ ሞጁል ሰንጠረዦችን ፈጽሞ አይነካም
-- DBን ለመድረስ ከ`core.ts` የሚገኘውን `getDbInstance()` ይጠቀማል
+- አንድ ወይም ከዚያ በላይ የተወሰኑ ጠረጴዛዎች ባለቤት ነው።
+- የተተየቡ CRUD ተግባራትን ወደ ውጭ ይላካል
+- የሌላ ሞጁል ጠረጴዛዎችን በጭራሽ አይንኩ
+- ወደ DB ለመድረስ `getDbInstance()` ከ `core.ts` ይጠቀማል
 
-### 110ዎቹ ከፍተኛ-ደረጃ DB ሞጁሎች
+### ከፍተኛ ደረጃ DB ሞጁሎች
 
-OmniRoute በ`src/lib/db/` ውስጥ **110 ከፍተኛ-ደረጃ TypeScript ፋይሎች** አሉት። ከዚህ በታች የዋና ሞጁሎች ናሙና ቀርቧል፤ ሙሉውን ዝርዝር ለማየት የማውጫውን ዝርዝር ይመልከቱ፦
+ከዚህ በታች የኮር ሞጁሎች ናሙና ነው; ለሙሉ ዝርዝር የ `src/lib/db/` ማውጫውን ይመልከቱ፡-
 
-| ሞጁል                     | ሰንጠረዦች                                                         | ኃላፊነት                                                  |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
-| `providers.ts`          | `provider_connections`                                         | የOAuth/API ቁልፍ አቅራቢ ምዝገባ እና የማረጋገጫ መረጃ                 |
-| `models.ts`             | `key_value` (የሞዴል ውሂብ)                                         | የሞዴል ትርጓሜዎች፣ ችሎታዎች እና ዋጋ አወጣጥ                          |
-| `combos.ts`             | `combos`                                                       | የጥምር ማዘዋወሪያ ውቅሮች እና ቅደም ተከተል                           |
-| `apiKeys.ts`            | `api_keys`                                                     | የAPI ቁልፍ የሕይወት ዑደት፣ ወሰኖች እና የኮታ ክትትል                   |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | የስርዓት ውቅር እና የጋራ KV ማከማቻ                               |
-| `backup.ts`             | —                                                              | የምትኬ ወደ ውጭ መላክ/ከውጭ ማስገባት ክወናዎች                         |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | የፕሮክሲ ውቅሮች እና የማዘዋወሪያ ደንቦች                             |
-| `prompts.ts`            | `prompt_templates`                                             | እንደገና ጥቅም ላይ የሚውሉ የጥያቄ አብነቶች እና ስሪት አስተዳደር             |
-| `webhooks.ts`           | `webhooks`                                                     | በክስተት የሚነሱ የwebhook ምዝገባዎች እና ምዝግቦች                    |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | ለእያንዳንዱ ጥያቄ የኦዲት ምዝገባ (አማራጭ፣ ከፍተኛ መጠን ያለው)             |
-| `domainState.ts`        | `domain_*` (5 ሰንጠረዦች)                                          | የጎራ በጀቶች፣ የወረዳ መቋረጫዎች፣ መቆለፊያዎች፣ ተተኪ ሰንሰለቶች እና የወጪ ታሪክ  |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | ለMCP/A2A በተፈቀደ ዝርዝር ውስጥ የገቡ API ቁልፎች                   |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | ታሪካዊ የኮታ አጠቃቀም                                         |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | ሞዴሎችን ከነባሪ ጥምሮች ጋር ማዛመድ                                |
-| `cliToolState.ts`       | `cli_tool_state`                                               | ለCLI የተወሰነ ዘላቂ ሁኔታ                                     |
-| `encryption.ts`         | —                                                              | መስኮችን ለማመስጠር/ምስጠራቸውን ለመፍታት የሚረዱ መሳሪያዎች                 |
-| `readCache.ts`          | —                                                              | ብዙ የንባብ ክወናዎች ባሏቸው ሂደቶች የሚያገለግል በማህደረ ትውስታ ውስጥ ያለ መሸጎጫ |
-| `secrets.ts`            | `key_value` (የተመሰጠሩ ግቤቶች)                                      | የተመሰጠረ ሚስጥራዊ መረጃ ማከማቻ                                  |
-| `stateReset.ts`         | —                                                              | ለሙከራ የDB ሁኔታን ማጽዳት/ዳግም ማስጀመር                           |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | ለወኪል ርክክብ የክፍለ ጊዜ አውድ                                  |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | የአጠቃቀም ክትትል                                            |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | የመጭመቂያ ውቅር                                             |
+| ሞጁል                     | ጠረጴዛዎች                                                         | ኃላፊነት                                                |
+| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | OAuth/API ቁልፍ አቅራቢ ምዝገባ እና ምስክርነቶች                   |
+| `models.ts`             | `key_value` (የአምሳያ ውሂብ)                                        | የሞዴል ትርጓሜዎች, ችሎታዎች, ዋጋ                               |
+| `combos.ts`             | `combos`                                                       | ጥምር ማዘዋወር ውቅሮች እና ማዘዝ                                |
+| `apiKeys.ts`            | `api_keys`                                                     | API ቁልፍ የሕይወት ዑደት፣ ወሰኖች፣ የኮታ ክትትል                    |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | የስርዓት ውቅር እና የተጋራ KV ማከማቻ                            |
+| `backup.ts`             | —                                                              | ምትኬ export/import ክወናዎች                              |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | የተኪ ውቅሮች እና የማዘዋወር ህጎች                               |
+| `prompts.ts`            | `prompt_templates`                                             | እንደገና ጥቅም ላይ ሊውሉ የሚችሉ መጠየቂያ አብነቶች፣ ስሪት ማውጣት          |
+| `webhooks.ts`           | `webhooks`                                                     | በክስተት-ተኮር የድር መንጠቆ የደንበኝነት ምዝገባዎች እና ምዝግብ ማስታወሻዎች    |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | በጥያቄ የኦዲት ምዝገባ (አማራጭ፣ ከፍተኛ መጠን)                      |
+| `domainState.ts`        | `domain_*`                                                     | የጎራ በጀቶች፣ የወረዳ የሚላተም፣ መቆለፊያዎች፣ የመመለሻ ሰንሰለቶች፣ የወጪ ታሪክ |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | ለ MCP/A2A የተፈቀደላቸው API ቁልፎች                          |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | ታሪካዊ የኮታ አጠቃቀም                                       |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | ነባሪዎችን ለማጣመር የካርታ ሞዴሎች                               |
+| `cliToolState.ts`       | `cli_tool_state`                                               | CLI-የተወሰነ ቋሚ ሁኔታ                                     |
+| `encryption.ts`         | —                                                              | ለ encrypting/decrypting መስኮች ረዳቶች                    |
+| `readCache.ts`          | —                                                              | የማህደረ ትውስታ መሸጎጫ ለንባብ ከባድ ኦፕስ                         |
+| `secrets.ts`            | `key_value` (የተመሰጠሩ ምዝግቦች)                                     | የተመሰጠረ ሚስጥራዊ ማከማቻ                                    |
+| `stateReset.ts`         | —                                                              | Wipe/reset DB ግዛት ለሙከራ                               |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | ለተወካይ እጅ ማጥፋት የክፍለ-ጊዜ አውድ                            |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | የአጠቃቀም ክትትል                                          |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | የመጭመቂያ ውቅረት                                          |
 
-### የሞጁል ወሰኖች
+### የሞዱል ድንበሮች
 
-አንድ ዋና የአርክቴክቸር ደንብ፦ **ሞጁሎች የእርስ በርሳቸውን ሰንጠረዦች በቀጥታ አይደርሱም**። ከሌላ ሞጁል ውሂብ ጋር ለመስራት፣ ተግባሩን ከዚያ ሞጁል ያስመጡ።
+ዋናው የሕንፃ ደንብ;** ሞጁሎች አንዳቸው የሌላውን ጠረጴዛ በቀጥታ አይደርሱም።** . ከሌላ ሞጁል ውሂብ ጋር ለመስራት ተግባሩን ከዚያ ሞጁል ያስመጡ።
 
 ```ts
-// ❌ ስህተት፦ ከሌላ ሞጁል ቀጥተኛ SQL
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ ትክክል፦ የproviders ሞጁሉን ተግባር ይጠቀሙ
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-ይህ ደንብ በኮድ ግምገማ ይተገበራል — የማይለዋወጥ ራስ-ሰር ማረጋገጫ የለም፣ ነገር ግን ጥሰቶች ምልክት ይደረግባቸዋል።
+ይህ ህግ በኮድ ግምገማ ተፈጻሚ ነው — ምንም የማይለወጥ ማረጋገጫ የለም፣ ነገር ግን ጥሰቶች ተጠቁመዋል።
 
 ---
 
-## መሠረታዊ ስኪማ (17 ሰንጠረዦች)
+## የመሠረት ንድፍ
 
-`core.ts` በ`SCHEMA_SQL` ውስጥ ያሉትን 17 መሠረታዊ ሰንጠረዦች ይገልጻል። እነዚህ በ`001_initial_schema.sql` ማይግሬሽን የሚፈጠሩ ሲሆን ዋናውን ስኪማ ይመሠርታሉ።
+`core.ts` በ `SCHEMA_SQL` ውስጥ ያሉትን የመሠረት ሠንጠረዦች ይገልፃል እና ዳታቤዙን ሲከፍት ይፈጥራል, ፍልሰቶቹ ከመሮጥ በፊት. ፍልሰት `001_initial_schema.sql` ስለዚህ አስቀድሞ እንደተተገበረ ነው።
 
-### ዋና ሰንጠረዦች (በመጀመሪያው ማይግሬሽን የተፈጠሩ)
+### ዋና ጠረጴዛዎች
 
-| ሰንጠረዥ                      | ዓላማ                        | ቁልፍ ዓምዶች                                                                |
+| ጠረጴዛ                       | ዓላማ                        | ቁልፍ አምዶች                                                                |
 | -------------------------- | -------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | የአቅራቢ ማረጋገጫ መረጃዎች (የተመሰጠሩ) | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | የአቅራቢ ኖድ ማስተላለፊያ መረጃ       | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | አጠቃላይ የKV ማከማቻ             | `namespace`, `key`, `value`                                             |
-| `combos`                   | የማስተላለፊያ ጥምረት ትርጓሜዎች       | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | ለጌትዌዩ የሚያገለግሉ API ቁልፎች     | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | የውሂብ ጎታ ሜታዳታ               | `key`, `value`                                                          |
-| `usage_history`            | የጥያቄ አጠቃቀም መዝገቦች           | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | የጥያቄ ይዘቶች እና ምላሾች          | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | የፕሮክሲ ጥያቄ ምዝግቦች            | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | ከሞዴል ወደ አቅራቢ የሚወስዱ ሰንሰለቶች  | `model`, `chain`                                                        |
-| `domain_budgets`           | ለእያንዳንዱ ጎራ የወጪ በጀቶች        | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | የበጀት ዳግም ማስጀመር ታሪክ         | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | የእያንዳንዱ ጎራ ወጪ ክትትል         | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | የጎራ ፍጥነት ገደብ ሁኔታ           | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | የእያንዳንዱ ጎራ ሰርኪት መቆራረጫ ሁኔታ  | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | የLLM ምላሽ መሸጎጫ              | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | ታሪካዊ የኮታ ቅጽበተ-ምስሎች         | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `provider_connections`     | የአቅራቢ ምስክርነቶች (የተመሰጠሩ)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | የአቅራቢ መስቀለኛ መንገድ ማዘዋወር መረጃ | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | አጠቃላይ KV መደብር              | `namespace`, `key`, `value`                                             |
+| `combos`                   | ጥምር ፍቺዎችን ማዘዋወር            | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | ለመግቢያው API ቁልፎች            | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | የውሂብ ጎታ ዲበ ውሂብ             | `key`, `value`                                                          |
+| `usage_history`            | የአጠቃቀም መዝገቦችን ይጠይቁ         | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | ክፍያዎችን እና ምላሾችን ይጠይቁ       | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | የተኪ ጥያቄ ምዝግብ ማስታወሻዎች       | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | ሞዴል-ለአቅራቢ ሰንሰለቶች           | `model`, `chain`                                                        |
+| `domain_budgets`           | የየጎራ ወጪ በጀት                | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | የበጀት ዳግም ማስጀመሪያ ታሪክ        | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | በየጎራ ወጪ መከታተል              | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | የጎራ ተመን-ገደብ ሁኔታ            | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | የወረዳ ተላላፊ ሁኔታ በየጎራ         | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | LLM ምላሽ መሸጎጫ               | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | ታሪካዊ የኮታ ቅጽበታዊ ገጽ እይታዎች    | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | API ቁልፍ አብነቶች              | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
-### ተጨማሪ ሰንጠረዦች (በኋለኞቹ ማይግሬሽኖች የታከሉ)
+### ተጨማሪ ሰንጠረዦች (በኋላ ፍልሰት የተጨመረ)
 
-ቀጣይ ማይግሬሽኖች እንደሚከተሉት ያሉ ሰንጠረዦችን ይጨምራሉ፦
+ተከታይ ፍልሰቶች እንደ ሠንጠረዦችን ይጨምራሉ፡-
 
-- `cli_tool_state` (ማይግሬሽን 011) — የCLI መሣሪያ ሁኔታ
-- `mcp_*` ሰንጠረዦች — የMCP አገልጋይ ኦዲት
-- `a2a_*` ሰንጠረዦች — የA2A ተግባር ሁኔታ
-- `usage_*` ሰንጠረዦች — የአጠቃቀም ክትትል
-- `plugin_*` ሰንጠረዦች — የፕለጊን ሥርዓት
-- `skill_executions` — የክህሎት አፈጻጸም ታሪክ
-- `memory_*` ሰንጠረዦች — የማህደረ ትውስታ ሥርዓት
-- `compression_*` ሰንጠረዦች — የማመቅ ሥርዓት
-- `webhook_*` ሰንጠረዦች — የwebhook ማድረሻ ምዝግብ
-- `acp_*` ሰንጠረዦች — የወኪል ደንበኛ ፕሮቶኮል
-- `oneproxy_*` ሰንጠረዦች — የ1proxy የገበያ ቦታ
-- `proxy_assignments` — የፕሮክሲ ወሰን ትስስሮች
-- `detailed_call_artifacts` — የጥሪ ምዝግብ አርቲፋክቶች ሜታዳታ
-- `quota_alert_history` — የኮታ ማንቂያ ኦዲት
-- `command_code_auth_sessions` — የCommand Code OAuth ክፍለ-ጊዜዎች
+- `cli_tool_state` (ፍልሰት 011) — CLI መሣሪያ ሁኔታ
+- `mcp_*` ጠረጴዛዎች — MCP አገልጋይ ኦዲት
+- `a2a_*` ሰንጠረዦች — A2A ተግባር ሁኔታ
+- `usage_*` ጠረጴዛዎች — አጠቃቀም መከታተያ
+- `plugin_*` ሰንጠረዦች — ተሰኪ ስርዓት
+- `skill_executions` — የክህሎት አፈፃፀም ታሪክ
+- `memory_*` ጠረጴዛዎች — ትውስታ ሥርዓት
+- `compression_*` ጠረጴዛዎች — መጭመቂያ ሥርዓት
+- `webhook_*` ጠረጴዛዎች — webhook መላኪያ መዝገብ
+- `acp_*` ጠረጴዛዎች — ወኪል ደንበኛ ፕሮቶኮል
+- `oneproxy_*` ጠረጴዛዎች — 1proxy የገበያ ቦታ
+- `proxy_assignments` — የተኪ ወሰን ማሰሪያዎች
+- `detailed_call_artifacts` — የጥሪ መዝገብ አርቲፊክስ ሜታዳታ
+- `quota_alert_history` — ኮታ ማንቂያ ኦዲት
+- `command_code_auth_sessions` — የትእዛዝ ኮድ OAuth ክፍለ ጊዜዎች
 
-የ~30+ ሰንጠረዦች ሙሉ ዝርዝር በ`src/lib/db/migrations/` ውስጥ ይገኛል።
+የጠረጴዛዎች ሙሉ ዝርዝር በ `src/lib/db/migrations/` ውስጥ ነው.
 
 ---
 
@@ -577,18 +578,18 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ---
 
-## ከአደጋ መልሶ ማግኛ
+## የአደጋ ማገገም
 
-### ሁኔታ 1፦ የWAL ፋይል ጠፍቷል
+### ሁኔታ 1 WAL ፋይል ጠፍቷል
 
-የ`-wal` ፋይል ጠፍቷል፣ ነገር ግን `-shm` እና ዋናው DB ሳይበላሹ አሉ፦
+የ `-wal` ፋይል ይጎድላል ግን `-shm` እና ዋና DB ሳይበላሹ ናቸው፡-
 
 ```bash
-# በሚቀጥለው መክፈት ጊዜ በራስ-ሰር ይመለሳል
+# Recovers automatically on next open
 omniroute
 ```
 
-SQLite በራስ-ሰር መልሶ ማግኘት ካልቻለ፦
+SQLite በራስ ሰር መመለስ ካልቻለ፡-
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### ሁኔታ 2፦ ዋናው የDB ፋይል ተበላሽቷል
+### ሁኔታ 2፡ ዋና DB ፋይል ተበላሽቷል።
 
-ከመጠባበቂያ ቅጂ ይመልሱ፦
+ከመጠባበቂያ እነበረበት መልስ፦
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-`omniroute sync pull [outPath]` ሙሉ የ`.tar.gz` ማህደርን ከሚሰራ አገልጋይ ብቻ ያወርዳል
-(`GET /api/db-backups/exportAll`፣ የኦፕሬተር ማረጋገጫ ያስፈልጋል)፤ ምንም ነገር መልሶ አያገኝም።
+`omniroute sync pull [outPath]` ሙሉ `.tar.gz` ማህደርን ከሚሰራ አገልጋይ ብቻ ያወርዳል (`GET /api/db-backups/exportAll`፣ ከዋኝ ምስክርነት ያስፈልጋል)። ምንም ነገር አይመልስም.
 
-### ሁኔታ 3፦ የምስጠራ ቁልፉ ጠፍቷል
+### ሁኔታ 3፡ የምስጠራ ቁልፍ ጠፋ
 
-ቁልፉ ከሌለ **መልሶ ማግኘት አይቻልም**። የተመሰጠሩት መስኮች ሊነበቡ አይችሉም። ሁሉንም አቅራቢዎች በአዲስ የመግቢያ ማረጋገጫዎች በእጅ እንደገና ያክሉ።
+**ማገገም አይቻልም** ያለ ቁልፉ. የተመሰጠሩት መስኮች የማይነበቡ ናቸው። ሁሉንም አቅራቢዎች ከአዲስ ምስክርነቶች ጋር እንደገና ያክሉ።
 
-> **መከላከያ**፦ ሁልጊዜ የምስጠራ ቁልፉን ለብቻው ምትኬ ያስቀምጡ፤ በተሻለ ሁኔታ በይለፍ ቃል አስተዳዳሪ ወይም KMS ውስጥ።
+> **ቅነሳ** የምስጠራ ቁልፉን ሁል ጊዜ በተናጥል ያስቀምጡ ፣ በይለፍ ቃል አስተዳዳሪ ወይም KMS ውስጥ።
 
-### ሁኔታ 4፦ ዲስኩ ሞልቷል
+### ሁኔታ 4፡ ዲስክ ሙሉ
 
-SQLite የ`SQLITE_FULL` ስህተቶችን ይመልሳል። የዲስክ ቦታ ነጻ ያድርጉ፣ ከዚያ፦
+SQLite `SQLITE_FULL` ስህተቶችን ይመልሳል። ነፃ የዲስክ ቦታ፣ ከዚያ፡-
 
 ```bash
-# ቦታ ነጻ ለማድረግ WALን የፍተሻ ነጥብ ያከናውኑ
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -720,9 +720,9 @@ PRAGMA mmap_size = 0;
 
 ---
 
-## በተጨማሪ ይመልከቱ
+## በተጨማሪም ተመልከት
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — የአጠቃቀም ሰንጠረዦች
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — የጤንነት ክትትል
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — የልቀት ፍሰት
-- ምንጭ፦ `src/lib/db/` (80+ ፋይሎች፣ ~25K LOC)
+- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — አጠቃቀም ጠረጴዛዎች
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — የጤና ክትትል
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — የመልቀቂያ ፍሰት
+- ምንጭ `src/lib/db/`

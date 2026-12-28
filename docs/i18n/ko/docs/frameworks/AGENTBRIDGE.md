@@ -4,11 +4,9 @@
 
 ---
 
-AgentBridge는 IDE AI 에이전트의 HTTPS 트래픽을 가로채 OmniRoute의 통합 라우팅 엔진을 통해 다시 라우팅하는 OmniRoute의 MITM(Man-in-the-Middle) 프록시입니다. **10개의 IDE 에이전트** — Antigravity, Kiro, GitHub Copilot, GHE Copilot, OpenAI Codex, Cursor, Zed, Claude Code, Open Code, Trae(조사 중) — 를 지원하여, OmniRoute는 시장에서 AI 코딩 어시스턴트를 가장 폭넓게 지원하는 MITM 프록시입니다.
+AgentBridge OmniRoute 의 MITM (Man-in-the-Middle) 프록시입니다. 이는 IDE AI 에이전트에서 HTTPS 트래픽을 가로채서 이를 Traffic Inspector에 기록하고 OmniRoute 의 라우팅 엔진을 통해 모델 매핑이 있는 요청을 보냅니다. 모델 매핑은 Antigravity, GitHub Copilot, GHE Copilot, OpenAI Codex, Claude Code 및 Open Code에서 작동합니다. Kiro 의 경우, AgentBridge Kiro 게시하는 호스트가 아닌 `api.anthropic.com` 만 가로챕니다. Cursor 와 Zed 캡처만 가능하며 Trae는 아직 조사 중입니다. §4에는 각 에이전트에 대한 세부정보가 있습니다.
 
-**대시보드 위치:** `/dashboard/tools/agent-bridge`
-**사이드바 그룹:** 도구(Cloud Agents 다음)
-**함께 보기:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — 가로챈 모든 트래픽을 실시간으로 모니터링합니다. `docs/security/MITM-TPROXY-DECRYPT.md`(git에 있으며 `/docs`에는 컴파일되지 않음) — `/api/tools/agent-bridge/tproxy` 경로로 구동되는 Linux TPROXY 투명 복호화 캡처 모드입니다.
+**대시보드 위치:** `/dashboard/tools/agent-bridge`** 사이드바 그룹:** 도구(클라우드 에이전트 이후)** 참조:** [`TRAFFIC_INSPECTOR.md`](./TRAFFIC_INSPECTOR.md) — 가로채는 모든 트래픽을 실시간으로 모니터링합니다. `docs/security/MITM-TPROXY-DECRYPT.md` (git; `/docs` 로 컴파일되지 않음) — `/api/tools/agent-bridge/tproxy` 경로에 의해 구동되는 Linux TPROXY 투명 복호화 캡처 모드.
 
 ---
 
@@ -16,14 +14,14 @@ AgentBridge는 IDE AI 에이전트의 HTTPS 트래픽을 가로채 OmniRoute의 
 
 ### AgentBridge 란 무엇입니까?
 
-IDE 에이전트(예: GitHub Copilot, Cursor, Claude 코드)가 API 호출을 수행하면 업스트림 AI 공급자(OpenAI, Anthropic 등)에 직접 연결됩니다. AgentBridge 에이전트 구성 변경 — 요구하지 않고 TLS 레벨 — 에서 해당 연결을 투명하게 가로채고 OmniRoute 통해 요청을 다시 작성합니다.
+IDE 에이전트(예: GitHub Copilot, Cursor, Claude 코드)가 API 호출을 수행하면 업스트림 AI 공급자(OpenAI, Anthropic 등)에 직접 연결됩니다. AgentBridge 에이전트 구성을 변경할 필요 없이 TLS 수준 — 에서 투명하게 해당 연결을 가로챕니다. 저장된 매핑이 있는 모델의 요청은 OmniRoute 으로 이동합니다. 다른 요청은 변경되지 않고 원래 공급자에게 계속 전달됩니다.
 
 이는 다음을 수행할 수 있음을 의미합니다.
 
-- **모든 에이전트를 모든 제공업체로 재라우팅** : Copilot OpenAI 와 대화 중인가요? Anthropic Claude, Gemini 또는 OmniRoute 의 541 공급자로 리디렉션하세요.
-- **모델 매핑 적용** : `gemini-3-flash` → `claude-sonnet-4.7` 핸들러 수준에서 투명하게 수행됩니다.
+- **상담원을 다른 제공업체로 경로 재지정** (매핑을 지원하는 에이전트에 대해서는 §4 참조): Copilot OpenAI 모델을 요청합니까? Anthropic Claude, Gemini 또는 OmniRoute 의 541 공급자에게 보내십시오.
+- **모델 매핑 적용** : `gemini-3-flash` → `claude-sonnet-4.7`, 에이전트를 변경하지 않고.
 - **모든 에이전트 트래픽 관찰** : 차단된 모든 요청은 [Traffic Inspector](./TRAFFIC_INSPECTOR.md) 에 게시됩니다.
-- **OmniRoute 탄력성 적용** : IDE 에이전트 트래픽에 대한 콤보 라우팅, 회로 차단기, 폴백 및 비용 추적 작업도 수행됩니다.
+- **OmniRoute 탄력성 적용** : 매핑된 요청에 대한 콤보 라우팅, 회로 차단기, 대체 및 비용 추적 작업도 수행됩니다.
 
 ### 포지셔닝 대 시장
 
@@ -31,10 +29,10 @@ IDE 에이전트(예: GitHub Copilot, Cursor, Claude 코드)가 API 호출을 �
 | ------------------ | :-----: | :------: | :----------: | :-----------------------: |
 | Antigravity        |    ✓    |    ✓     |      —       |             ✓             |
 | GitHub Copilot     |    ✓    |    ✓     |      —       |             ✓             |
-| Kiro (AWS)         |    ✓    |    ✓     |      —       |             ✓             |
+| Kiro (AWS)         |    ✓    |    ✓     |      —       |      제한적(§4 참조)      |
 | OpenAI Codex       |    —    |    ✓     |      —       |             ✓             |
-| Cursor IDE         |    ✓    |    ✓     |      —       |             ✓             |
-| Zed 산업           |    —    |    ✓     |      —       |             ✓             |
+| Cursor IDE         |    ✓    |    ✓     |      —       |          캡처만           |
+| Zed 산업           |    —    |    ✓     |      —       |          캡처만           |
 | Claude 코드        |    —    |    —     |      ✓       |             ✓             |
 | 오픈코드           |    —    |    —     |      ✓       |             ✓             |
 | 트레이             |    —    |    —     |      —       |        🔍 조사 중         |
@@ -52,55 +50,42 @@ IDE 에이전트(예: GitHub Copilot, Cursor, Claude 코드)가 API 호출을 �
 ### 2.1 구성 요소 개요
 
 ```
-IDE 에이전트 (VS Code / Cursor / 기타)
-    │  HTTPS (포트 443)
+IDE Agent (VS Code / Cursor / etc.)
+    │  HTTPS (port 443)
     ▼
-/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← DNS 리디렉션
+/etc/hosts — 127.0.0.1 api.githubcopilot.com   ← DNS redirect
     │
     ▼
-src/mitm/server.cjs  (포트 443, CJS 자식 프로세스)
-    │  Host 헤더 SNI를 기준으로 대상 확인
-    │  AgentBridge CA로 서명된 SNI별 TLS 인증서 생성
-    ├── 우회 목록과 일치? → TCP 패스스루 (복호화 없음)
-    ├── 대상과 일치? → fetch → OmniRoute 라우터 (포트 20128)
+src/mitm/server.cjs  (port 443, CJS child process)
+    │  resolves target by Host header SNI
+    │  generates per-SNI TLS cert signed by AgentBridge CA
+    ├── Bypass list match? → TCP passthrough (no decrypt)
+    ├── Target match, no saved mapping? → original provider, unchanged
+    ├── Target match and saved mapping? → fetch → OmniRoute router (port 20128)
     │       └── handler.intercept() — TypeScript
-    │               ├── 요청 본문/헤더에 maskSecrets() 적용
-    │               ├── TrafficBuffer.push() — 트래픽 검사기에 게시
+    │               ├── maskSecrets() on request body/headers
+    │               ├── TrafficBuffer.push() — publishes to Traffic Inspector
     │               └── fetchRouter() → /v1/chat/completions
-    └── 일치 항목 없음? → TCP 패스스루 (복호화 없음)
+    └── No match? → TCP passthrough (no decrypt)
 ```
 
 ### 2.2 MITM 서버 (`src/mitm/server.cjs`)
 
-핵심 MITM 서버는 Node.js CJS 자식 프로세스로 실행됩니다(기존 CJS 코드베이스를 다시 작성하지 않기 위함). 이 서버는 다음을 수행합니다.
+핵심 MITM 서버는 Node.js CJS 하위 프로세스로 실행됩니다(기존 CJS 코드베이스를 다시 작성하지 않기 위해). 그것:
 
 - 포트 443에서 수신 대기(권한 또는 `authbind`/`setcap` 필요)
-- OS로부터 CONNECT 터널 수신(`/etc/hosts` DNS 리디렉션을 통해)
-- AgentBridge CA(`DATA_DIR/mitm/ca.crt`)로 서명된 SNI별 TLS 인증서 생성
-- `targets/index.ts` 레지스트리를 통해 Host 헤더를 기준으로 대상 에이전트 확인
-- HTTP를 통해 `http://127.0.0.1:20128`의 TypeScript 핸들러 계층으로 디스패치
+- OS 에서 CONNECT 터널을 수신합니다( `/etc/hosts` DNS 리디렉션을 통해)
+- AgentBridge CA (`DATA_DIR/mitm/ca.crt`)가 서명한 SNI TLS 인증서를 생성합니다.
+- `targets/index.ts` 레지스트리를 통해 호스트 헤더로 대상 에이전트를 확인합니다.
+- HTTP 통해 `http://127.0.0.1:20128` 로 TypeScript 핸들러 계층으로 디스패치
 
-`TARGET_HOSTS`는 부팅 시 `targets/index.ts`가 작성하는 `DATA_DIR/mitm/targets.json`에서 로드되므로 CJS 서버를 다시 시작하지 않고도 동적으로 업데이트할 수 있습니다.
+`TARGET_HOSTS` 는 `DATA_DIR/mitm/targets.json` (부팅 시 `targets/index.ts` 에 의해 작성됨)에서 로드되므로 CJS 서버를 다시 시작하지 않고도 동적 업데이트가 가능합니다.
 
-> **루트 CA 모델(#6684).** 위에서 설명한 SNI별 인증서를 CA로 서명하는 방식은
-> #6684에서 추가된 영구 루트 CA 모델입니다(`src/mitm/cert/rootCa.ts` +
-> `src/mitm/_internal/rootCaShim.cjs`, `src/mitm/tproxy/dynamicCert.ts`에서
-> TPROXY용으로 이미 검증된 CA/리프 암호화 구현 재사용). 이 모델은 디스크에 단순히
-> `server.crt`/`server.key` 쌍이 있을 때 나타나는 이전의 단일 정적 자체 서명 리프
-> (`src/mitm/cert/generate.ts`, 여전히 antigravity 호스트로만 범위가 제한됨)를
-> 대체합니다. **마이그레이션 동작**: 새로 설치한 경우(기존 `server.crt` 없음)에는
-> 루트 CA 모델이 자동으로 적용됩니다. 기존 정적 리프를 이미 신뢰하는 설치 환경에서는
-> 운영자가 `MITM_ROOT_CA_ENABLED=true`를 설정하고 브리지를 다시 시작할 때까지
-> 해당 리프를 계속 사용합니다(`src/mitm/cert/migration.ts`는 순수 결정 함수입니다.
-> **모든** 호스트의 리프에 서명할 수 있는 신뢰된 MITM CA는 기존의 고정 SAN 리프보다
-> 실질적으로 더 강력하므로 이미 신뢰가 설정된 설치 환경에서는 절대로 조용히
-> 전환되지 않습니다). CA 인증서는 기존 리프가 사용하던 것과 동일한
-> `omniroute-mitm.crt` 신뢰 저장소 슬롯에 설치되므로
-> (`cert/install.ts::installCaCert`) 이중 신뢰 정리는 필요하지 않습니다.
+> **루트-CA 모델(#6684).** 위의 SNI-cert-signed-by-a-CA 설명은 #6684 에 추가된 지속형 루트 CA 모델입니다(`src/mitm/cert/rootCa.ts` + `src/mitm/_internal/rootCaShim.cjs`, `src/mitm/tproxy/dynamicCert.ts` 에서 TPROXY 에 대해 이미 입증된 CA/leaf 암호화 재사용) — 이는 디스크의 베어 `server.crt`/`server.key` 쌍이 나타내는 이전 단일 정적 자체 서명 리프(`src/mitm/cert/generate.ts`, 여전히 Antigravity 호스트에만 적용됨)를 대체합니다.** 마이그레이션 동작** : 새로 설치하면(이전 `server.crt` 없음) 자동으로 루트 CA 모델을 가져옵니다. 이전 정적 리프를 이미 신뢰한 설치는 운영자가 `MITM_ROOT_CA_ENABLED=true` 설정하고 브리지를 다시 시작할 때까지 이를 계속 사용합니다(`src/mitm/cert/migration.ts` 순수 결정 함수입니다 — 리프에 서명할 수 있는 신뢰할 수 있는 MITM CA** 어느** 호스트는 이전 고정 SAN 리프보다 실질적으로 더 강력하므로 스위치는 이미 신뢰할 수 있는 설치에 대해 자동으로 작동하지 않습니다. CA 인증서는 이전 리프가 사용했던(`cert/install.ts::installCaCert`) — 와 동일한 `omniroute-mitm.crt` trust-store 슬롯에 설치되며 이중 신뢰 정리가 필요하지 않습니다.
 
-### 2.3 핸들러 기반 클래스 (`src/mitm/handlers/base.ts`)
+### 2.3 핸들러 베이스(`src/mitm/handlers/base.ts`)
 
-모든 에이전트 핸들러는 `MitmHandlerBase`를 확장합니다.
+모든 에이전트 처리기는 `MitmHandlerBase` 확장합니다.
 
 ```ts
 export abstract class MitmHandlerBase {
@@ -113,13 +98,13 @@ export abstract class MitmHandlerBase {
     mappedModel: string
   ): Promise<void>;
 
-  // 보호된 헬퍼: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
+  // Protected helpers: fetchRouter, pipeSSE, hookBufferStart, hookBufferUpdate
 }
 ```
 
-각 핸들러는 프록시하기 전에 `hookBufferStart()`를 호출하고 완료 시 `hookBufferUpdate()`를 호출합니다. 이 함수들은 `InterceptedRequest` 항목을 `globalTrafficBuffer`에 푸시합니다([트래픽 검사기](./TRAFFIC_INSPECTOR.md) §4 참조).
+각 핸들러는 프록싱 전에 `hookBufferStart()` 호출하고 완료되면 `hookBufferUpdate()` 호출합니다. 이는 `InterceptedRequest` 항목을 `globalTrafficBuffer` 로 푸시합니다( [Traffic Inspector](./TRAFFIC_INSPECTOR.md) §4 참조).
 
-### 2.4 대상 레지스트리 (`src/mitm/targets/`)
+### 2.4 대상 레지스트리(`src/mitm/targets/`)
 
 각 에이전트에는 선언적 대상 파일이 있습니다.
 
@@ -137,49 +122,46 @@ export const COPILOT_TARGET: MitmTarget = {
 };
 ```
 
-레지스트리(`targets/index.ts`)는 `ALL_TARGETS`를 내보내고 부팅 시 `DATA_DIR/mitm/targets.json`을 생성합니다.
+레지스트리(`targets/index.ts`)는 `ALL_TARGETS` 내보내고 부팅 시 `DATA_DIR/mitm/targets.json` 내보냅니다.
 
-### 2.5 패스스루 및 우회 목록 (`src/mitm/passthrough.ts`)
+### 2.5 통과 및 우회 목록(`src/mitm/passthrough.ts`)
 
-**우회 목록**(가장 먼저 검사되며 대상 일치보다 우선함):
+**우회 목록** (먼저 확인하고 대상 일치보다 우선순위가 높습니다):
 
-- 기본 패턴: 은행 호스트, `.gov.`, OAuth/SSO 공급자(Okta, Auth0) 등
-- 사용자 패턴: DB 테이블 `agent_bridge_bypass`에 저장
-- 우회되는 호스트에는 투명한 TCP 터널이 제공되며 TLS는 **절대로 복호화되지 않음**
+- 기본 패턴: 뱅킹 호스트, `.gov.`, OAuth/SSO 공급자(Okta, Auth0) 등
+- 사용자 패턴: DB 테이블 `agent_bridge_bypass` 에 저장됨
+- 우회된 호스트는 투명한 TCP 터널을 수신합니다. — TLS 는** 결코 해독되지 않았습니다**
 
-**기본 패스스루**(대상과 일치하지 않고 우회 목록에도 없는 경우):
+**패스스루 기본값** (대상 일치가 없고 우회 상태가 아님):
 
-- 마찬가지로 TCP 터널이 제공되며 연결은 절대로 중단되지 않음
-- AgentBridge가 일반적인 시스템 HTTPS 트래픽을 방해하지 않도록 방지
+- 또한 TCP 터널을 수신합니다. — 연결은 절대로 끊어지지 않습니다.
+- AgentBridge 일반 시스템 HTTPS 트래픽을 방해하는 것을 방지합니다.
 
 라우팅 우선순위:
 
 ```
-우회 목록 → 대상 일치 → 패스스루
+bypass list → target match → passthrough
 ```
 
-### 2.6 업스트림 CA 인증서 (`src/mitm/upstreamTrust.ts`)
+### 2.6 업스트림 CA 인증서(`src/mitm/upstreamTrust.ts`)
 
-사용자 지정 CA가 있는 기업 네트워크 환경에서는 다음을 사용합니다.
+사용자 정의 CA 사용하는 기업 네트워크 환경의 경우:
 
 ```bash
 AGENTBRIDGE_UPSTREAM_CA_CERT=/path/to/corporate-ca.pem
 ```
 
-설정하면 추가 CA 인증서를 사용하도록 `undici`의 전역 디스패처를 구성하여 AgentBridge가 기업 TLS 종단 프록시를 통해 업스트림 공급자에 연결할 수 있게 합니다.
+설정되면 추가 CA 인증서로 `undici` 의 글로벌 디스패처를 구성하여 AgentBridge 기업 TLS 종료 프록시를 통해 업스트림 공급자에 연결할 수 있도록 합니다.
 
-### 2.7 비밀 정보 마스킹 (`src/mitm/maskSecrets.ts`)
+### 2.7 비밀 마스킹(`src/mitm/maskSecrets.ts`)
 
-독립적인 클린룸 스캐너는 요청 본문과 자격 증명 헤더가 트래픽 검사기 버퍼 또는 로그에
-들어가기 **전에** 적용됩니다. 이 스캐너는 한 번의 선형 패스로 다음을 처리합니다.
+요청 본문 및 자격 증명 헤더에 독립적인 클린룸 스캐너가 적용됩니다.** ~ 전에** Traffic Inspector 버퍼나 로그에 들어갑니다. 단일 선형 패스를 수행합니다.
 
-- `sk-` / `ak-` / `pk-` 접두사가 붙은 토큰(OpenAI/Anthropic 형식)
-- RFC 6750 `Authorization: Bearer <token>` 자격 증명(전체 토큰 우선)
-- 점 및 패딩 형식을 포함한 일반적인 긴 불투명 토큰(40자 이상)
+- `sk-` / `ak-` / `pk-` 접두사가 붙은 토큰(OpenAI/Anthropic-style)
+- RFC 6750 `Authorization: Bearer <token>` 자격 증명, 전체 토큰 우선 순위
+- 점선 및 패딩 양식을 포함한 일반 긴 불투명 토큰(≥ 40자)
 
-`sanitizeHeaders()`는 유지되는 이름을 소문자로 변환하고, 배열 값을 결정론적으로 결합하며,
-프록시 인증을 포함한 공통 홉 간/프레이밍 거부 목록을 제거하고, `cookie` 및
-`set-cookie`를 완전히 수정 처리한 후 자격 증명 값을 스캐너에 위임합니다.
+`sanitizeHeaders()` 보유 이름을 소문자로 바꾸고, 배열 값을 결정론적으로 조인하고, 공유 hop-by-hop/framing 거부 목록(프록시 인증 포함)을 삭제하고, `cookie` 및 `set-cookie` 완전히 수정하고, 자격 증명 값을 스캐너에 위임합니다.
 
 ---
 
@@ -225,7 +207,7 @@ certutil -addstore -f Root $env:USERPROFILE\.omniroute\mitm\ca.crt
 
 #### 전자 기반 IDEs OS 신뢰 저장소(`NODE_EXTRA_CA_CERTS`)를 무시합니다.
 
-특히 일부 IDEs —**Antigravity IDE** 및 기타 Electron / VS 코드 파생 앱 — 자체 Node.js 런타임을 번들로 제공합니다.** OS 트러스트 스토어에 문의하지 않습니다.** 아웃바운드 `fetch`/HTTPS 의 경우. OS/NSS 수준에서 CA 신뢰하는 것은 IDE 의 기본에 충분합니다.** 백엔드** (예: OS CA 번들을 사용하는 Go 언어 서버. macOS 의 Antigravity 2.25.0에 있는 서버는 OS에서 신뢰하는 CA 거부하는 것으로 보고되었습니다. §5의 알려진 제한 사항을 참조하세요.)**Electron 프론트엔드** MITM 로그에 `200` 반환하는 백엔드의 부트스트랩 호출이 표시되어도 TLS — 는 앱이 _로그아웃_되거나 _"연결 오류"_를 표시하면서 표시됩니다. 두 단계가 필요하며 두 단계 모두 중요합니다.
+특히 일부 IDEs —**Antigravity IDE** 및 기타 Electron / VS 코드 파생 앱 — 자체 Node.js 런타임을 번들로 제공합니다.** OS 트러스트 스토어에 문의하지 않습니다.** 아웃바운드 `fetch` /HTTPS 의 경우. OS/NSS 수준에서 CA 신뢰하는 것은 IDE 의 기본에 충분합니다.** 백엔드** (예: OS CA 번들을 사용하는 Go 언어 서버. macOS 의 Antigravity 2.25.0에 있는 서버는 OS에서 신뢰하는 CA 거부하는 것으로 보고되었습니다. §5의 알려진 제한 사항을 참조하세요.)**Electron 프론트엔드** MITM 로그에 `200` 반환하는 백엔드의 부트스트랩 호출이 표시되어도 TLS — 는 앱이 _로그아웃_되거나 _"연결 오류"_를 표시하면서 표시됩니다. 두 단계가 필요하며 두 단계 모두 중요합니다.
 
 1. CA 에서 런타임을 명시적으로 지정합니다.
    ```bash
@@ -257,7 +239,11 @@ GitHub Copilot 에 대한 `/etc/hosts` 항목 예:
 
 와일드카드 `*` 인식할 수 없는 모델을 지정된 대상에 매핑합니다. `agent_bridge_mappings` 테이블에 지속됩니다.
 
-> **팁 — 에이전트의 실제 모델 IDs 발견합니다.** IDE 는 UI 레이블과 다르고 주요 버전 간에 변경되는 모델 이름을 보낼 수 있습니다. 예를 들어**Antigravity 2** 이전 문서에 표시된 `gemini-2.5-pro` 아닌 — 와이어를 통해 `gemini-3.1-pro-low`, `gemini-pro-agent` 및 `gemini-3.1-flash-lite` 보냅니다. 일치하는 매핑이 없는 채팅을 하나 보냅니다. MITM 는 정확한 수신 `model:` 기록하고 요청을 전달합니다. 해당 리터럴 값을 매핑하면 다음 요청이 가로채어 대상으로 라우팅됩니다.
+프록시는 전체 경로와 비교하여 `src/mitm/_internal/standaloneRouting.cjs` (`AGENT_ROUTE_CONFIG`)에 나열된 경로에만 매핑을 적용합니다. Antigravity 는 예외입니다. `:generateContent` 또는 `:streamGenerateContent` 포함된 모든 경로는 일치합니다. 다른 요청은 변경되지 않고 에이전트의 자체 공급자에게 전달됩니다. 표시된 에이전트** 캡처만** §4에는 해당 경로가 없습니다. 해당 요청은 트래픽 검사기에 표시되지만 매핑은 해당 요청에 영향을 미치지 않습니다.
+
+Antigravity 의 경우 여기에 저장된 매핑은 CLI 코드 페이지 또는 모델 동기화가 동일한 모델에 대해 저장하는 매핑보다 우선하며 여기에 저장된 `*` 다른 매핑보다 우선합니다. Antigravity 카드의 매핑이 다시 저장될 때까지 CLI 코드 페이지에 설정된 추론 노력이 계속 적용됩니다.
+
+> **팁 — 에이전트의 실제 모델 IDs 발견합니다.** IDE 는 UI 레이블과 다르고 주요 버전 간에 변경되는 모델 이름을 보낼 수 있습니다. 예를 들어**Antigravity 2** 이전 문서에 표시된 `gemini-2.5-pro` 아닌 — 와이어를 통해 `gemini-3.1-pro-low`, `gemini-pro-agent` 및 `gemini-3.1-flash-lite` 보냅니다. 일치하는 매핑이 없는 채팅 하나를 보냅니다. MITM 는 정확한 수신 `model:` 기록하고 요청을 전달합니다. 해당 리터럴 값을 매핑하면 다음 요청이 가로채어 대상으로 라우팅됩니다.
 
 ### 3.5 위험 고지
 
@@ -265,7 +251,7 @@ AgentBridge IDE 업스트림 공급자를 인증하는 데 사용하는 자격 �
 
 ### 3.6 유지보수 및 진단
 
-대시보드는** 유지보수 및 진단** 이전에 UI 없었던 작동 MITM 경로를 표시하는 카드(`AgentBridgeMaintenanceCard`, `src/app/(dashboard)/dashboard/tools/agent-bridge/components/`). 부제목은 다음과 같습니다. _"캡처 파이프라인을 자체 테스트하고 남은 시스템 상태를 실행 취소하고 시스템 간에 설정을 이동합니다."_ 카드 클라이언트 도우미는 `src/lib/inspector/agentBridgeMaintenanceApi.ts` 에 있습니다.
+대시보드는** 유지보수 및 진단** 이전에 UI 가 없었던 운영 MITM 경로를 표시하는 카드(`AgentBridgeMaintenanceCard`, `src/app/(dashboard)/dashboard/tools/agent-bridge/components/`). 부제목은 다음과 같습니다. _"캡처 파이프라인을 자체 테스트하고 남은 시스템 상태를 실행 취소하고 시스템 간에 설정을 이동합니다."_ 카드 클라이언트 도우미는 `src/lib/inspector/agentBridgeMaintenanceApi.ts` 에 있습니다.
 
 | 단추              | 노선                                   | 기능                                                                                                                                                                      |
 | ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -275,17 +261,17 @@ AgentBridge IDE 업스트림 공급자를 인증하는 데 사용하는 자격 �
 | **구성 내보내기** | `GET /api/tools/agent-bridge/config`   | 휴대용 구성 JSON 다운로드합니다(§3.7 참조).                                                                                                                               |
 | **구성 가져오기** | `POST /api/tools/agent-bridge/config`  | 이전에 내보낸 구성 JSON 업로드합니다(§3.7 참조).                                                                                                                          |
 
-각 에이전트 카드에는 고유한 카드도 있습니다.** 기본값 복원** 버튼(`POST /api/tools/agent-bridge/agents/{id}/reset`) — 해당 에이전트의 호스트만 스푸핑을 해제하고, 저장된 모델 매핑을 지우고, `dns_enabled`/`setup_completed` 상태를 재설정하는 에이전트별 원클릭 실행 취소입니다. 따라서 IDE 는 완전히 다시 시작된 후 실제 업스트림과 다시 통신합니다. 그렇습니다** ~ 아니다** 공유 MITM 서버 또는 루트 CA 터치합니다(다른 에이전트는 여전히 이에 의존할 수 있음) — 는 서버 카드를 통해 계속 연결 가능하며** CA 제거** 위의 조치. Windows 에서는 또한 최선의 노력으로 `ipconfig /flushdns` 실행합니다. 왜냐하면 Windows DNS 클라이언트는 호스트 파일 항목을 캐시하고 그렇지 않으면 방금 제거된 스푸핑을 삭제하지 않기 때문입니다.
+각 에이전트 카드에는 고유한 카드도 있습니다.** 기본값 복원** 버튼(`POST /api/tools/agent-bridge/agents/{id}/reset`) — 해당 에이전트의 호스트만 스푸핑을 해제하고, 저장된 모델 매핑을 지우고, `dns_enabled`/`setup_completed` 상태를 재설정하는 에이전트별 원클릭 실행 취소입니다. 따라서 IDE 는 완전히 다시 시작된 후 다시 실제 업스트림과 통신합니다. 그렇습니다** ~ 아니다** 공유 MITM 서버 또는 루트 CA 터치합니다(다른 에이전트는 여전히 이에 의존할 수 있음) — 는 서버 카드를 통해 계속 연결 가능하며** CA 제거** 위의 조치. Windows 에서는 또한 최선의 노력으로 `ipconfig /flushdns` 실행합니다. 왜냐하면 Windows DNS 클라이언트는 호스트 파일 항목을 캐시하고 그렇지 않으면 방금 제거된 스푸핑을 삭제하지 않기 때문입니다.
 
 **진단 점검** ( `src/mitm/inspector/diagnostics.ts` 의 `summarizeDiagnostics()` ). 경로는 각각에 대해 효과적인 프로브를 실행하고 부울을 순수 요약기에 공급합니다. 단일 `healthy` 판정과 실패별 힌트가 반환됩니다.
 
-| 이름 확인          | 확인하는 내용                                            | 실패에 대한 힌트                                                                                                                            |
-| ------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `server-running`   | MITM 서버 프로세스가 활성 상태입니다.                    | " MITM 서버가 실행되고 있지 않습니다. AgentBridge 탭에서 시작하십시오."                                                                     |
-| `server-reachable` | MITM 서버는 해당 포트(TCP 프로브)에서 연결을 허용합니다. | " MITM 서버가 해당 포트에서 연결을 허용하지 않습니다. 포트가 비어 있는지, 포트를 바인딩할 권한이 있는지 확인하세요."                        |
-| `cert-exists`      | MITM 인증서가 디스크에 생성되었습니다.                   | "아직 MITM 인증서가 생성되지 않았습니다. AgentBridge 탭에서 인증서를 생성하세요."                                                           |
-| `cert-trusted`     | MITM 루트 CA OS 신뢰 저장소에 있습니다.                  | " MITM 루트 CA OS 저장소에서 신뢰되지 않으므로 TLS 차단이 실패합니다. AgentBridge 탭의 인증서를 신뢰하십시오."                              |
-| `dns-configured`   | 대상 호스트 이름이 `/etc/hosts` 에서 스푸핑되었습니다.   | "대상 호스트 이름은 /etc/hosts에서 스푸핑되지 않으므로 트래픽이 프록시에 도달하지 않습니다. 캡처하려는 에이전트에 대해 DNS 활성화하십시오." |
+| 이름 확인          | 확인하는 내용                                            | 실패에 대한 힌트                                                                                                                             |
+| ------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `server-running`   | MITM 서버 프로세스가 활성 상태입니다.                    | " MITM 서버가 실행되고 있지 않습니다. AgentBridge 탭에서 시작하십시오."                                                                      |
+| `server-reachable` | MITM 서버는 해당 포트(TCP 프로브)에서 연결을 허용합니다. | " MITM 서버가 해당 포트에서 연결을 허용하지 않습니다. 포트가 비어 있는지, 포트를 바인딩할 권한이 있는지 확인하세요."                         |
+| `cert-exists`      | MITM 인증서가 디스크에 생성되었습니다.                   | "아직 MITM 인증서가 생성되지 않았습니다. AgentBridge 탭에서 인증서를 생성하세요."                                                            |
+| `cert-trusted`     | MITM 루트 CA OS 신뢰 저장소에 있습니다.                  | " MITM 루트 CA OS 저장소에서 신뢰되지 않으므로 TLS 차단이 실패합니다. AgentBridge 탭의 인증서를 신뢰하십시오."                               |
+| `dns-configured`   | 대상 호스트 이름이 `/etc/hosts` 에서 스푸핑되었습니다.   | "대상 호스트 이름은 /etc/hosts 에서 스푸핑되지 않으므로 트래픽이 프록시에 도달하지 않습니다. 캡처하려는 에이전트에 대해 DNS 활성화하십시오." |
 
 **고아 상태 배너:** 페이지가 충돌로 인해 남겨진 상태(DNS CA/ CA / 시스템 프록시)DNS 감지하면 카드에 — — 가 표시됩니다.** 수리하다** 단추. `Repair` 는 ProxyBridge 의 `--cleanup` 플래그와 유사한 애플리케이션 계층입니다( `src/mitm/manager.ts` 의 `repairMitm()` 에 위임함).
 
@@ -293,7 +279,7 @@ AgentBridge IDE 업스트림 공급자를 인증하는 데 사용하는 자격 �
 
 ### 3.7 휴대용 구성 import/export
 
-AgentBridge 다음을 직렬화할 수 있습니다.** 운영자 조정 가능** 버전이 지정된 JSON blob에 상태를 저장하여 시스템 전체에 걸쳐 설정을 복제할 수 있습니다. 직렬 변환기는 `src/lib/inspector/configPortability.ts` (`exportConfig()` / `importConfig()`)이며 `AgentBridgeConfigSchema` 로 검증됩니다.
+AgentBridge 다음을 직렬화할 수 있습니다.** 운영자 조정 가능** 버전이 지정된 JSON blob에 상태를 저장하여 시스템 간에 설정을 복제할 수 있습니다. 직렬 변환기는 `src/lib/inspector/configPortability.ts` (`exportConfig()` / `importConfig()`)이며 `AgentBridgeConfigSchema` 로 검증됩니다.
 
 내보내기에는 정확히 3개의 부분이 포함됩니다(내장된 기본값은 의도적으로**NOT** 내보냈으므로 가져오기는 결코 복제되거나 싸우지 않습니다):
 
@@ -313,7 +299,7 @@ AgentBridge 다음을 직렬화할 수 있습니다.** 운영자 조정 가능**
 }
 ```
 
-**가져오기 동작** (`POST /api/tools/agent-bridge/config`): 우회 패턴 및 에이전트별 매핑** 도매 교체** ; 사용자 정의 호스트가 추가되었습니다** 멱등적으로** (`INSERT OR IGNORE`). 응답은 각각 몇 개가 적용되었는지 보고합니다.
+**가져오기 동작** (`POST /api/tools/agent-bridge/config`): 우회 패턴 및 에이전트별 매핑** 도매 교체** ; 사용자 정의 호스트가 추가되었습니다** 멱등적으로** (`INSERT OR IGNORE`). 하나의 에이전트에 대해 동일한 모델을 두 번 이상 매핑하는 파일은 `400` 로 거부되며 아무것도 저장되지 않습니다. 응답은 각각 몇 개가 적용되었는지 보고합니다.
 
 ```jsonc
 { "ok": true, "bypassPatterns": 1, "customHosts": 1, "agents": 1 }
@@ -325,36 +311,45 @@ AgentBridge 다음을 직렬화할 수 있습니다.** 운영자 조정 가능**
 
 ## §4 에이전트별 참조
 
-| #   | 에이전트           | 상태       | 가로채는 호스트                                                    | 인증 유형      |
-| --- | ------------------ | ---------- | ------------------------------------------------------------------ | -------------- |
-| 1   | **Antigravity**    | ✅ 지원됨  | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | Firebase OAuth |
-| 2   | **Kiro (AWS)**     | ✅ 지원됨  | `prod.kiro.aws`, `dev.kiro.aws`                                    | AWS SigV4      |
-| 3   | **GitHub Copilot** | ✅ 지원됨  | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | GitHub OAuth   |
-| 4   | **OpenAI Codex**   | ✅ 지원됨  | `api.openai.com` (Codex 경로), `chatgpt.com`                       | OpenAI 키      |
-| 5   | **Cursor IDE**     | ✅ 지원됨  | `api2.cursor.sh`, `api.cursor.sh`                                  | Cursor OAuth   |
-| 6   | **Zed Industries** | ✅ 지원됨  | `api.zed.dev`, `llm.zed.dev`                                       | Zed OAuth      |
-| 7   | **Claude Code**    | ✅ 지원됨  | `api.anthropic.com` (옵트인)                                       | Anthropic 키   |
-| 8   | **Open Code**      | ✅ 지원됨  | `openrouter.ai`, `api.openai.com` (zen 경로)                       | API 키         |
-| 9   | **Trae**           | 🔍 조사 중 | 미정 — §8 참조                                                     | 미정           |
+| #   | 대리인             | 상태          | 호스트가 차단됨                                                    | 모델 매핑이 적용됩니다.                                                         | 인증 유형          |
+| --- | ------------------ | ------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------ |
+| 1   | **Antigravity**    | ✅ 지원       | `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com` | `:generateContent`, `:streamGenerateContent`                                    | 파이어베이스 OAuth |
+| 2   | **Kiro (AWS)**     | 한정 (1)      | `api.anthropic.com`                                                | `/v1/messages`                                                                  | AWS SigV4          |
+| 3   | **GitHub Copilot** | ✅ 지원       | `api.githubcopilot.com`, `copilot-proxy.githubusercontent.com`     | `/chat/completions`, `/responses`, `/v1/messages`                               | GitHub OAuth       |
+| 4   | **OpenAI Codex**   | ✅ 지원됨 (2) | `chatgpt.com`                                                      | `/backend-api/codex/responses`, `/backend-api/codex/chat/completions`           | OpenAI 키          |
+| 5   | **Cursor IDE**     | 캡처만 (3)    | `api2.cursor.sh`                                                   | —                                                                               | Cursor OAuth       |
+| 6   | **Zed 산업**       | 캡처만 (4)    | `api.zed.dev`                                                      | —                                                                               | Zed OAuth          |
+| 7   | **Claude 코드**    | ✅ 지원됨 (1) | `api.anthropic.com` (선택)                                         | `/v1/messages`                                                                  | Anthropic 키       |
+| 8   | **오픈코드**       | ✅ 지원       | `opencode.ai`                                                      | `/zen/go/v1` 및 `/zen/v1` 아래의 `/chat/completions`, `/responses`, `/messages` | API 키             |
+| 9   | **트레이**         | 🔍 조사 중    | TBD — §8 참조                                                      | —                                                                               | TBD                |
+| 10  | **GHE Copilot**    | ✅ 지원됨 (5) | GHE Copilot 연결의 호스트                                          | GitHub Copilot 와 동일한 경로                                                   | GitHub OAuth       |
 
-### 설정 마법사 단계(에이전트별)
+에이전트 자체 애플리케이션이 아닌 가짜 서버를 통해 각 경로를 프록시를 통해 전송하여 매핑 열을 확인했습니다.
+
+1. Kiro 및 Claude 코드는 `api.anthropic.com` 공유합니다. `User-Agent` 가 `claude-cli/` 또는 `claude-code/` 로 시작하는 요청은 Claude 코드에 속합니다. 해당 호스트에 대한 다른 요청은 Kiro 에 속합니다. Claude Code 카드에는 대상과의 매핑이 없지만 Claude Code는 Kiro 카드의 매핑을 사용하므로 Claude Code에 대해 중지하려면 두 카드를 모두 지워야 합니다. Kiro 의 자체 [방화벽 문서에는](https://kiro.dev/docs/privacy-and-security/firewalls/) `api.anthropic.com` 나열되어 있지 않습니다. 이는 AgentBridge 가로채지 않는 `runtime.<region>.kiro.dev` 및 `q.<region>.amazonaws.com` 나열합니다.
+2. HTTP 요청만 가능합니다. Codex 먼저 WebSocket 시도합니다. 프록시는 `426` 사용하여 이를 거부하고 Codex 세션에 HTTP 사용합니다( Codex 0.180.0 소스에서 읽음). 16 MiB 이상으로 확장되는 zstd 본문은 매핑되지 않습니다.
+3. Cursor IDE 는 Connect/gRPC protobuf를 통해 `api2.cursor.sh` 와 통신하지만 프록시는 이를 읽지 않습니다.
+4. OmniRoute 의 자체 Zed 공급자는 AgentBridge 가로채지 않는 `cloud.zed.dev` 호출합니다.
+5. **DNS 시작** 에이전트에 고정 호스트가 없기 때문에 이러한 호스트를 `/etc/hosts` 에 추가하지 않습니다. 항목을 직접 추가하세요.
+
+### 설정 마법사 단계(에이전트당)
 
 각 에이전트 카드에는 3단계 설정 마법사가 있습니다.
 
-1. **필수 조건 확인** — 서버가 실행 중인가요? 인증서를 신뢰하나요? IDE가 설치되어 있나요(자동 감지)?
-2. **DNS 활성화** — `/etc/hosts` 항목을 추가합니다(sudo 필요). 추가될 줄을 정확히 표시합니다.
-3. **모델 매핑** — 선택적 모델 매핑 테이블입니다. 와일드카드를 사용할 수 있습니다.
+1. **전제조건 확인** — 서버가 실행 중인가요? 신뢰할 수 있는 인증서인가요? IDE 설치되었나요(자동 감지)?
+2. **DNS 활성화** — `/etc/hosts` 항목을 추가합니다(sudo 필요). 추가될 라인을 정확하게 표시합니다.
+3. **지도 모델** — 선택적 모델 매핑 테이블. 와일드카드가 허용됩니다.
 
 ### 에이전트 감지
 
-에이전트 1–8에 대해 AgentBridge는 IDE 설치를 자동으로 감지하려고 시도합니다.
+에이전트 1-8의 경우 AgentBridge IDE 설치를 자동 감지하려고 시도합니다.
 
 ```ts
 export async function detectAgent(agentId: AgentId): Promise<DetectionResult>;
-// 반환값: { installed: boolean, version?: string, path?: string }
+// Returns: { installed: boolean, version?: string, path?: string }
 ```
 
-감지에는 OS별 경로와 바이너리 검사가 사용됩니다(예: Copilot의 경우 `code --list-extensions | grep github.copilot`, Antigravity의 경우 `~/.config/antigravity/`).
+감지에는 OS별 경로와 바이너리 검사(예: Copilot 의 경우 `code --list-extensions | grep github.copilot`, Antigravity 의 경우 `~/.config/antigravity/` )가 사용됩니다.
 
 ---
 
@@ -400,6 +395,7 @@ export async function detectAgent(agentId: AgentId): Promise<DetectionResult>;
 - **하드코딩된 OAuth 토큰** : 일부 에이전트(Kiro, Antigravity)는 OAuth 새로 고침 토큰을 로컬에 저장합니다. 이는 AgentBridge — 에 투명하며 로깅 전에 마스크되는 각 요청의 Bearer 토큰을 확인합니다.
 - **Electron 프론트엔드에는 `NODE_EXTRA_CA_CERTS` 필요합니다** : 번들로 제공되는 Node/Electron 런타임에서 프런트엔드가 실행되는 IDEs OS/NSS 신뢰 저장소를 무시하고 `NODE_EXTRA_CA_CERTS` 설정된 셸에서 실행되어야 합니다(§3.2 참조). 누락 시 증상: IDE 백엔드가 인증하지만(MITM `200` 를 표시함) UI 는 로그아웃 상태를 유지합니다.
 - **macOS 의 Antigravity 2.25.0: 언어 서버가 브리지 CA 허용하지 않습니다.** : Antigravity 2.25.0(#18016)에 대한 보고서에서 Go `language_server` 는 `x509: certificate signed by unknown authority` 와 함께 실패하지만 `security verify-cert` 및 `curl` 동일한 시스템에서 브리지 인증서를 수락합니다. 바이너리는 내장된 Google 루트 목록을 전달하며 사용자 정의 루트에 대한 플래그가 없습니다. 해당 문자열의 이름은 `ca_cert_path` 필드이지만 이를 설정하는 항목은 발견되지 않았습니다. 해당 빌드가 알려진 브리지 CA 허용하도록 지원되는 방법이 없으므로 AgentBridge 이를 가로챌 수 없습니다. 다른 Antigravity 버전 및 기타 플랫폼은 확인되지 않았습니다.
+- **매핑은 OmniRoute 에이전트의 자체 호스트에 도달하는 공급자를 대상으로 지정할 수 없습니다.** : 예를 들어 Codex DNS 가 리디렉션되는 시스템에서 OmniRoute 실행될 때 `codex/` 모델(`chatgpt.com`)에 매핑됩니다. 그런 다음 OmniRoute 의 자체 요청이 프록시로 돌아옵니다. 인증서에서 실패합니다. OmniRoute CA 브리지를 가리키는 `NODE_EXTRA_CA_CERTS` 로 시작된 경우 요청은 진행되거나 OmniRoute 요청하는 모델도 매핑될 때 끝없이 반복됩니다. 다른 호스트의 공급자에 매핑합니다.
 - **동일한 IDE 를 여러 번 설치하면 독립적입니다.** : 시스템 설치(예: `/usr/share/antigravity/antigravity`)와 사용자 로컬 "전체" 설치(예: `~/AntigravityIDE_Full/antigravity-ide`)는 자체 런타임 — 있는 별도의 프로세스이며 각각 CA 주입하여 다시 시작해야 합니다. 다시 시작하기 전에 바이너리 경로로 실행 중인 것을 식별하세요.
 - **ID는 라우팅된 모델이 아닌 에이전트의 시스템 프롬프트에 의해 설정됩니다.** : 에이전트의 모델을 다른 공급자에 다시 매핑하면 IDE 가 시스템 프롬프트에 이를 주입하기 때문에 응답은 여전히 에이전트의 기본 ID를 주장합니다(예: Antigravity "I am powered by Gemini"라고 대답함). 모델에게 누구인지 묻지 말고 `call_logs` / `proxy_logs` (`provider`, `model`, `target_format`)에서 실제 백엔드를 확인하세요.
 
@@ -474,40 +470,40 @@ AgentBridge 가로채지만 모든 요청이 실패하는 경우:
 
 ## §7 API 참조
 
-모든 라우트는 `LOCAL_ONLY`(루프백 전용, 인증 전에 적용됨)이자 `SPAWN_CAPABLE`입니다. `src/server/authz/routeGuard.ts`를 참조하세요.
+모든 경로는 `LOCAL_ONLY` (루프백 전용, 인증 전에 적용) 및 `SPAWN_CAPABLE` 입니다. `src/server/authz/routeGuard.ts` 참조하세요.
 
 기본 경로: `/api/tools/agent-bridge/`
 
-| 메서드              | 경로                                           | 설명                                                                                                                 |
+| 방법                | 길                                             | 설명                                                                                                                 |
 | ------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| GET                 | `/api/tools/agent-bridge/state`                | 전역 서버 상태 + 에이전트별 감지/상태                                                                                |
-| GET                 | `/api/tools/agent-bridge/agents`               | 등록된 에이전트 목록(id, 이름, 호스트, 실행 가능 여부, 상태)                                                         |
-| GET                 | `/api/tools/agent-bridge/agents/{id}`          | 단일 에이전트의 상태(대상 구성 + 감지 + 저장된 상태)                                                                 |
-| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | 에이전트의 `setup_completed` 업데이트                                                                                |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | 에이전트 감지 프로브 실행(`installed`, `version?`, `path?`)                                                          |
-| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | 에이전트의 DNS 활성화/비활성화(`{enabled: boolean}`)                                                                 |
-| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | 에이전트의 모델 매핑                                                                                                 |
+| GET                 | `/api/tools/agent-bridge/state`                | 전역 서버 상태 + 에이전트별 detection/status                                                                         |
+| GET                 | `/api/tools/agent-bridge/agents`               | 등록된 에이전트 나열(ID, 이름, 호스트, 생존 가능성, 상태)                                                            |
+| GET                 | `/api/tools/agent-bridge/agents/{id}`          | 하나의 에이전트 상태(대상 구성 + 감지 + 저장 상태)                                                                   |
+| PATCH               | `/api/tools/agent-bridge/agents/{id}`          | 에이전트용 `setup_completed` 업데이트                                                                                |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/detect`   | 에이전트에 대한 감지 프로브 실행(`installed`, `version?`, `path?`)                                                   |
+| POST                | `/api/tools/agent-bridge/agents/{id}/dns`      | 에이전트용 Enable/disable DNS (`{enabled: boolean}`)                                                                 |
+| GET                 | `/api/tools/agent-bridge/agents/{id}/mappings` | 에이전트에 대한 모델 매핑                                                                                            |
 | PUT                 | `/api/tools/agent-bridge/agents/{id}/mappings` | 모델 매핑 교체                                                                                                       |
-| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | 기본값 복원: 이 에이전트의 DNS 스푸핑을 해제하고, 매핑을 지우며, 상태를 초기화합니다(§3.6 참조)                      |
-| POST                | `/api/tools/agent-bridge/server`               | 서버 시작/중지/재시작(`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                         |
+| POST                | `/api/tools/agent-bridge/agents/{id}/reset`    | 기본값 복원: 이 에이전트의 DNS 스푸핑을 해제하고, 매핑을 지우고, 상태를 재설정합니다(§3.6 참조).                     |
+| POST                | `/api/tools/agent-bridge/server`               | Start/stop/restart 서버(`action: "start"\|"stop"\|"restart"\|"trust-cert"\|"regenerate-cert"`)                       |
 | GET                 | `/api/tools/agent-bridge/cert`                 | 인증서 상태(`exists`, `trusted`, `path`)                                                                             |
-| POST                | `/api/tools/agent-bridge/cert`                 | MITM 루트 CA 신뢰(설치)                                                                                              |
-| DELETE              | `/api/tools/agent-bridge/cert`                 | MITM 루트 CA 신뢰 해제(제거) — 멱등성 보장(§3.6 참조)                                                                |
-| POST                | `/api/tools/agent-bridge/cert/regenerate`      | 인증서 모델을 변경하지 않고 활성 인증서 재생성(레거시 리프 또는 루트 CA 교체 — §3.1 참조)                            |
-| GET                 | `/api/tools/agent-bridge/cert/download`        | 다운로드할 활성 PEM 인증서 스트리밍(루트 CA 모델에서는 `ca.crt`, 레거시 리프 설치에서는 `server.crt`)                |
-| GET                 | `/api/tools/agent-bridge/bypass`               | 우회 패턴 목록(`default` + `user`)                                                                                   |
-| POST                | `/api/tools/agent-bridge/bypass`               | 사용자 정의 우회 패턴 전체 교체                                                                                      |
+| POST                | `/api/tools/agent-bridge/cert`                 | MITM 루트 CA 신뢰(설치)합니다.                                                                                       |
+| DELETE              | `/api/tools/agent-bridge/cert`                 | MITM 루트 CA — 등성을 신뢰하지 않음(제거)(§3.6 참조)                                                                 |
+| POST                | `/api/tools/agent-bridge/cert/regenerate`      | 인증서 모델을 변경하지 않고 활성 인증서를 재생성합니다(레거시 리프 또는 루트 CA 순환 — §3.1 참조).                   |
+| GET                 | `/api/tools/agent-bridge/cert/download`        | 다운로드를 위해 활성 PEM 인증서를 스트리밍합니다(루트 CA 모델에서는 `ca.crt`, 레거시 리프 설치에서는 `server.crt` ). |
+| GET                 | `/api/tools/agent-bridge/bypass`               | 우회 패턴 나열(`default` + `user`)                                                                                   |
+| PUT / POST          | `/api/tools/agent-bridge/bypass`               | 사용자 정의 우회 패턴을 일괄적으로 대체합니다. 서버는 시작될 때 이를 읽습니다.                                       |
 | DELETE              | `/api/tools/agent-bridge/bypass?pattern=...`   | 단일 사용자 정의 우회 패턴 제거                                                                                      |
 | GET                 | `/api/tools/agent-bridge/diagnose`             | 캡처 파이프라인 자체 테스트(§3.6 참조)                                                                               |
-| POST                | `/api/tools/agent-bridge/repair`               | 고립된 MITM 시스템 상태 되돌리기(§3.6 참조)                                                                          |
-| GET                 | `/api/tools/agent-bridge/config`               | 이식 가능한 구성 JSON 내보내기(§3.7 참조)                                                                            |
-| POST                | `/api/tools/agent-bridge/config`               | 이식 가능한 구성 JSON 가져오기(§3.7 참조)                                                                            |
+| POST                | `/api/tools/agent-bridge/repair`               | 분리된 MITM 시스템 상태 실행 취소(§3.6 참조)                                                                         |
+| GET                 | `/api/tools/agent-bridge/config`               | 휴대용 구성 JSON 내보내기(§3.7 참조)                                                                                 |
+| POST                | `/api/tools/agent-bridge/config`               | 휴대용 구성 JSON 가져오기(§3.7 참조)                                                                                 |
 | GET                 | `/api/tools/agent-bridge/upstream-ca`          | 구성된 업스트림 CA 경로 가져오기                                                                                     |
-| POST                | `/api/tools/agent-bridge/upstream-ca`          | 업스트림 CA 경로 검증 + 영구 저장                                                                                    |
-| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | 업스트림 CA 경로의 검증만 수행(드라이런) — 영구 저장하지 않음                                                        |
-| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | TPROXY 투명 복호화 캡처 모드 — `docs/security/MITM-TPROXY-DECRYPT.md` 참조(git에 있으며 `/docs`에는 컴파일되지 않음) |
+| POST                | `/api/tools/agent-bridge/upstream-ca`          | + 지속 업스트림 CA 경로 검증                                                                                         |
+| POST                | `/api/tools/agent-bridge/upstream-ca/test`     | 업스트림 CA 경로 — 지속되지 않는 검증 전용(모의 실행)                                                                |
+| GET / POST / DELETE | `/api/tools/agent-bridge/tproxy`               | TPROXY 투명 복호화 캡처 모드 — `docs/security/MITM-TPROXY-DECRYPT.md` 참조(git; `/docs` 로 컴파일되지 않음)          |
 
-전체 OpenAPI 스키마: `docs/openapi.yaml` → 태그 `AgentBridge`.
+전체 OpenAPI 스키마: `docs/openapi.yaml` → tag `AgentBridge`.
 
 ---
 

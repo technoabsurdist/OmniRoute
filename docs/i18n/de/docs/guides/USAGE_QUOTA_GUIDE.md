@@ -382,7 +382,7 @@ Die Aufbewahrung des Nutzungsverlaufs wird über die Datenbankeinstellungen im U
 
 Standardmäßig wird der Nutzungsverlauf für gespeichert** 90 Tage** .
 
-Snapshots von Anbieterkontingenten werden separat gelöscht, mit einer integrierten Frist von 90 Tagen. Ein gespeicherter Wert ersetzt ihn:** Kontingent-Snapshots (Tage)** in den Datenbankeinstellungen akzeptiert 1 bis 365 und `retention.quotaSnapshots` in der API akzeptiert 1 bis 3650. Bei jedem Speichern auf dieser Dashboard-Seite wird auch der im Feld angezeigte Wert gespeichert.
+Snapshots von Anbieterkontingenten werden separat gelöscht, mit einer integrierten Frist von 90 Tagen. Ein gespeicherter Wert ersetzt ihn:** Kontingent-Snapshots (Tage)** in den Datenbankeinstellungen akzeptiert 1 bis 365 und `retention.quotaSnapshots` in der API akzeptiert 1 bis 3650. Beim Speichern der Datenbankeinstellungen im Dashboard wird auch der in diesem Feld angezeigte Wert gespeichert.
 
 ### Aufräumen
 

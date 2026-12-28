@@ -25,16 +25,16 @@ Cloudflare orqali boshqariladigan domen bilan OmniRoute’ni VM (VPS)ga o‘rnat
 
 ---
 
-## 1. VM’ni sozlash
+## 1. VM ni sozlang
 
-### 1.1 Instansiyani yaratish
+### 1.1 Misol yarating
 
-Oʻzingiz tanlagan VPS provayderida:
+Siz tanlagan VPS provayderida:
 
-- Ubuntu 24.04 LTS’ni tanlang
-- Minimal tarifni tanlang (1 vCPU / 1 GB RAM)
-- Kuchli root parolini oʻrnating yoki SSH kalitini sozlang
-- **Ommaviy IP** manzilini yozib oling (masalan, `203.0.113.10`)
+- Ubuntu 24.04 LTS tanlang
+- Minimal rejani tanlang (1 vCPU / 1 GB RAM)
+- Kuchli ildiz parolini o'rnating yoki SSH kalitini sozlang
+- ga e'tibor bering** ommaviy IP** (masalan, `203.0.113.10`)
 
 ### 1.2 SSH orqali ulanish
 
@@ -42,19 +42,19 @@ Oʻzingiz tanlagan VPS provayderida:
 ssh root@203.0.113.10
 ```
 
-### 1.3 Tizimni yangilash
+### 1.3 Tizimni yangilang
 
 ```bash
 apt update && apt upgrade -y
 ```
 
-### 1.4 Docker’ni oʻrnatish
+### 1.4 Docker o'rnating
 
 ```bash
-# Bogʻliqliklarni oʻrnatish
+# Install dependencies
 apt install -y ca-certificates curl gnupg
 
-# Rasmiy Docker repozitoriysini qoʻshish
+# Add official Docker repository
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -63,24 +63,24 @@ apt update
 apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 ```
 
-### 1.5 nginx’ni oʻrnatish
+### 1.5 Nginx-ni o'rnating
 
 ```bash
 apt install -y nginx
 ```
 
-### 1.6 Fayervolni (UFW) sozlash
+### 1.6 Xavfsizlik devorini sozlash (UFW)
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp    # SSH
-ufw allow 80/tcp    # HTTP (qayta yoʻnaltirish)
+ufw allow 80/tcp    # HTTP (redirect)
 ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-> **Maslahat**: Maksimal xavfsizlik uchun 80 va 443-portlarga kirishni faqat Cloudflare IP manzillari bilan cheklang. [Kengaytirilgan xavfsizlik](#advanced-security) boʻlimiga qarang.
+> **Maslahat** : Maksimal xavfsizlik uchun 80 va 443 portlarini faqat Cloudflare IPs bilan cheklang. [Kengaytirilgan xavfsizlik](#6-advanced-security) bo'limi nginx-da ishonchli proksi-manzillarni sozlaydi, lekin bu portlarga kirishni cheklamaydi. Ushbu xavfsizlik devori cheklovini alohida qo'llang.
 
 ---
 

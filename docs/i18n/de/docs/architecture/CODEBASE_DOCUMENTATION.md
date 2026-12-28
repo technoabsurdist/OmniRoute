@@ -317,13 +317,13 @@ Domänenmodule (jedes besitzt eine oder mehrere Tabellen): `apiKeys.ts`, `backup
 
 `migrations/` enthält 281 versionierte `.sql` Dateien (idempotent, transaktional) und wird von `migrationRunner.ts` beim Booten ausgeführt.
 
-Im Rahmen der Migrationen erstellte Tabellen (insgesamt 123):
+Einige der Tabellen, die durch die Migrationen erstellt werden:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
 
 ### 3.3 `src/domain/` — Domänenschicht
 
-Domain-Dienstleistungen und Evaluierungsverträge. Einige Module werden über den Live-Anforderungspfad aufgerufen. andere bleiben eigenständige Verträge. Gehen Sie nicht davon aus, dass das gesamte Verzeichnis frei von I/O ist oder dass die Änderung jedes Moduls Auswirkungen auf das Produktionsrouting hat.
+Domain-Dienstleistungen und Evaluierungsverträge. Einige Module werden über den Live-Anforderungspfad aufgerufen; andere bleiben eigenständige Verträge. Gehen Sie nicht davon aus, dass das gesamte Verzeichnis frei von I/O ist oder dass die Änderung jedes Moduls Auswirkungen auf das Produktionsrouting hat.
 
 Die Live-Richtlinienoberflächen sind `src/shared/utils/apiKeyPolicy.ts` und `src/sse/handlers/chat/resolvedModelPolicy.ts`. Live-Combo-Handhabung und Zielauflösung verwenden `open-sse/services/combo.ts`. Die getesteten `policyEngine.ts` und `comboResolver.ts` -Verträge sowie `src/lib/container.ts` sind nicht die Verkabelung des untersuchten Chat-Anfragepfads. Halten Sie sie von diesen aktiven Flächen getrennt, wenn Sie eine Routing-Änderung planen.
 
@@ -531,28 +531,28 @@ In `package.json` → `bin` werden zwei Binärdateien bereitgestellt:
 
 ## 7. `tests/`
 
-| Verzeichnis                                          | Typ                                                                                                               |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Unit-Tests über den nativen Node-Test-Runner (1821 Dateien plus die Unterverzeichnisse `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Modulübergreifende Tests und Tests des DB-Zustands                                                                |
-| `tests/e2e/`                                         | Playwright-UI-Tests                                                                                               |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A-Protokoll-E2E                                                                                             |
-| `tests/translator/`                                  | Übersetzerspezifische Tests                                                                                       |
-| `tests/security/`                                    | Sicherheitstests zur Vermeidung von Regressionen                                                                  |
-| `tests/load/`                                        | Last-/Stresstests                                                                                                 |
-| `tests/golden-set/`                                  | Referenzausgaben für Übersetzerregressionen                                                                       |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Hilfsressourcen                                                                                                   |
+| Verzeichnis                                          | Typ                                                                                                         |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Unit-Tests über Node Native Test Runner (1821 Dateien plus `api/`, `auth/` und `authz/` Unterverzeichnisse) |
+| `tests/integration/`                                 | Modulübergreifende + -DB-Statustests                                                                        |
+| `tests/e2e/`                                         | Playwright UI Tests                                                                                         |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A -Protokoll E2E                                                                                      |
+| `tests/translator/`                                  | Übersetzerspezifische Tests                                                                                 |
+| `tests/security/`                                    | Sicherheitsregressionen                                                                                     |
+| `tests/load/`                                        | Belastungs-/Stresstests                                                                                     |
+| `tests/golden-set/`                                  | Referenzausgaben für Übersetzerregressionen                                                                 |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Unterstützung                                                                                               |
 
-Häufig verwendete Befehle:
+Allgemeine Befehle:
 
-| Befehl                                                   | Ausführung                                                              |
-| -------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Alle `tests/unit/*.test.ts` über den Node-Test-Runner (Parallelität 10) |
-| `npm run test:vitest`                                    | Vitest-Suite (MCP, autoCombo, Cache)                                    |
-| `npm run test:e2e`                                       | Playwright-UI-Suite                                                     |
-| `npm run test:protocols:e2e`                             | MCP- und A2A-Protokoll-E2E                                              |
-| `npm run test:coverage`                                  | Abdeckungsgrenzwert (≥60 % Zeilen/Anweisungen/Funktionen/Verzweigungen) |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Ausführung einer einzelnen Datei                                        |
+| Befehl                                                                                                                                        | Was es läuft                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Alle `tests/unit/*.test.ts` über Node Test Runner (Parallelität 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest Suite (MCP, autoCombo, Cache)                                |
+| `npm run test:e2e`                                                                                                                            | Playwright UI Suite                                                 |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A Protokoll e2e                                             |
+| `npm run test:coverage`                                                                                                                       | Abdeckungs-Gate (≥ 60 % lines/statements/functions/branches)        |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Einzeldateilauf                                                     |
 
 ---
 

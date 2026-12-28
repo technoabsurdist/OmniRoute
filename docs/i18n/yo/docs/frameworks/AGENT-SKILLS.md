@@ -147,30 +147,30 @@ Wo [A2A-SERVER.md](./A2A-SERVER.md) fún àwọn àlàyé ìlànà.
 
 ### Ogbon API (23)
 
-| ID                     | Agbegbe           | Ojuami titẹsi                               |
-| :--------------------- | :---------------- | :------------------------------------------ |
-| `omni-auth`            | afọwọsi           | Auth + igba isakoso                         |
-| `omni-providers`       | awọn olupese      | Isakoso asopọ olupese                       |
-| `omni-models`          | awọn awoṣe        | Katalogi awoṣe ati awọn agbara              |
-| `omni-combos-routing`  | combos- afisona   | Konbo afisona ogbon                         |
-| `omni-api-keys`        | api-bọtini        | API isakoso bọtini                          |
-| `omni-usage-logs`      | lilo-àkọọlẹ       | Lilo ati iye owo àkọọlẹ                     |
-| `omni-budget`          | isuna             | Awọn oluso isuna                            |
-| `omni-settings`        | eto               | Eto agbaye                                  |
-| `omni-proxies`         | awọn aṣoju        | Aṣoju pool isakoso                          |
-| `omni-cache`           | kaṣe              | Kaṣe kiakia + atunmọ                        |
-| `omni-compression`     | funmorawon        | Awọn enjini funmorawon ọrọ                  |
-| `omni-context-rtk`     | o tọ-rtk          | RTK funmorawon                              |
-| `omni-resilience`      | resilience        | Circuit breakers + cooldowns                |
-| `omni-cli-tools`       | cli-irinṣẹ        | CLI irinṣẹ REST aṣoju                       |
-| `omni-tunnels`         | tunnels           | Eefin isakoso                               |
-| `omni-sync-cloud`      | ìsiṣẹpọ-awọsanma  | Awọsanma amuṣiṣẹpọ                          |
-| `omni-db-backups`      | db-afẹyinti       | Awọn afẹyinti aaye data                     |
-| `omni-webhooks`        | webhooks          | Webhook iṣẹlẹ dispatcher                    |
-| `omni-mcp`             | mcp               | olupin MCP (awọn irinṣẹ 110, awọn gbigbe 3) |
-| `omni-agents-a2a`      | agents-a2a        | A2A aṣoju Ilana                             |
-| `omni-version-manager` | version-oluṣakoso | Ẹya ati iṣakoso imudojuiwọn                 |
-| `omni-inference`       | itọkasi           | Itọkasi taara / awọn ipari                  |
+| ID                     | Agbegbe           | Ojuami titẹsi                        |
+| :--------------------- | :---------------- | :----------------------------------- |
+| `omni-auth`            | afọwọsi           | Auth + igba isakoso                  |
+| `omni-providers`       | awọn olupese      | Isakoso asopọ olupese                |
+| `omni-models`          | awọn awoṣe        | Katalogi awoṣe ati awọn agbara       |
+| `omni-combos-routing`  | combos- afisona   | Konbo afisona ogbon                  |
+| `omni-api-keys`        | api-bọtini        | API isakoso bọtini                   |
+| `omni-usage-logs`      | lilo-àkọọlẹ       | Lilo ati iye owo àkọọlẹ              |
+| `omni-budget`          | isuna             | Awọn oluso isuna                     |
+| `omni-settings`        | eto               | Eto agbaye                           |
+| `omni-proxies`         | awọn aṣoju        | Aṣoju pool isakoso                   |
+| `omni-cache`           | kaṣe              | Kaṣe kiakia + atunmọ                 |
+| `omni-compression`     | funmorawon        | Awọn enjini funmorawon ọrọ           |
+| `omni-context-rtk`     | o tọ-rtk          | RTK funmorawon                       |
+| `omni-resilience`      | resilience        | Circuit breakers + cooldowns         |
+| `omni-cli-tools`       | cli-irinṣẹ        | CLI irinṣẹ REST aṣoju                |
+| `omni-tunnels`         | tunnels           | Eefin isakoso                        |
+| `omni-sync-cloud`      | ìsiṣẹpọ-awọsanma  | Awọsanma amuṣiṣẹpọ                   |
+| `omni-db-backups`      | db-afẹyinti       | Awọn afẹyinti aaye data              |
+| `omni-webhooks`        | webhooks          | Webhook iṣẹlẹ dispatcher             |
+| `omni-mcp`             | mcp               | olupin MCP (stdio, SSE, ṣiṣan HTTP ) |
+| `omni-agents-a2a`      | agents-a2a        | A2A aṣoju Ilana                      |
+| `omni-version-manager` | version-oluṣakoso | Ẹya ati iṣakoso imudojuiwọn          |
+| `omni-inference`       | itọkasi           | Itọkasi taara / awọn ipari           |
 
 ### Awọn ogbon CLI (21)
 

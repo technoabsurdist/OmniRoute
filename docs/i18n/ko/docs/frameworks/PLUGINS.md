@@ -75,6 +75,8 @@ export function register(program, ctx) {
 }
 ```
 
+`--base-url`, `--context` 및 `--api-key` `omniroute` 의 옵션입니다. 명령에서 다시 선언하지 마세요. 위와 같이 `cmd.optsWithGlobals()` 에서 읽으세요.
+
 ## 플러그인 컨텍스트 API
 
 `register(program, ctx)`에 전달되는 `ctx` 객체:

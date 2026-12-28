@@ -4,16 +4,16 @@
 
 ---
 
-> **Εν συντομία**: Το OmniRoute χρησιμοποιεί το **SQLite με καταγραφή WAL** ως κύριο χώρο αποθήκευσης, με κρυπτογράφηση **AES-256-GCM** για ευαίσθητα πεδία σε κατάσταση αδράνειας. Αυτός ο οδηγός καλύπτει το σχήμα, τις μετεγκαταστάσεις, τη δημιουργία αντιγράφων ασφαλείας/ανάκτηση και τα επιχειρησιακά εγχειρίδια.
+> **TL;DR** : χρήσεις OmniRoute**SQLite με WAL journaling** ως κύριο κατάστημα της, με**AES-256-GCM** κρυπτογράφηση σε κατάσταση ηρεμίας για ευαίσθητα πεδία. Αυτός ο οδηγός καλύπτει το σχήμα, τις μετεγκαταστάσεις, backup/recovery και τα λειτουργικά βιβλία εκτέλεσης.
 
 **Πηγές:**
 
-- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (17 βασικοί πίνακες)
-- `src/lib/db/migrationRunner.ts` — μετεγκαταστάσεις με εκδόσεις
-- `src/lib/db/migrations/` — 167 αρχεία SQL με εκδόσεις
-- `src/lib/db/encryption.ts` — βοηθητικές συναρτήσεις κρυπτογράφησης
-- `src/lib/db/backup.ts` — εξαγωγή/εισαγωγή αντιγράφων ασφαλείας
-- `src/lib/db/healthCheck.ts` — διαγνωστικοί έλεγχοι εύρυθμης λειτουργίας
+- `src/lib/db/core.ts` — singleton + SCHEMA_SQL (πίνακες βάσης)
+- `src/lib/db/migrationRunner.ts` — μετεγκαταστάσεις
+- Αρχεία SQL με έκδοση `src/lib/db/migrations/` —
+- Βοηθοί κρυπτογράφησης `src/lib/db/encryption.ts` —
+- αντίγραφο ασφαλείας `src/lib/db/backup.ts` — export/import
+- `src/lib/db/healthCheck.ts` — διαγνωστικά υγείας
 
 ---
 
@@ -79,108 +79,109 @@ DATA_DIR=/custom/path omniroute
 
 ---
 
-## Αρχιτεκτονική Μονάδων Τομέα
+## Αρχιτεκτονική ενότητας τομέα
 
-Η βάση δεδομένων του OmniRoute διαθέτει **110 μονάδες TypeScript ανώτατου επιπέδου** στο `src/lib/db/`. Κάθε μονάδα τομέα:
+Ο κώδικας βάσης δεδομένων του OmniRoute ζει σε μονάδες TypeScript ανώτατου επιπέδου στο `src/lib/db/`. Κάθε ενότητα τομέα:
 
-- Διαχειρίζεται έναν ή περισσότερους συγκεκριμένους πίνακες
-- Εξάγει συναρτήσεις CRUD με τύπους
-- Δεν προσπελαύνει ποτέ τους πίνακες άλλης μονάδας
-- Χρησιμοποιεί τη `getDbInstance()` από το `core.ts` για πρόσβαση στη βάση δεδομένων
+- Κατέχει ένα ή περισσότερα συγκεκριμένα τραπέζια
+- Εξάγει πληκτρολογημένες συναρτήσεις CRUD
+- Ποτέ μην αγγίζει τα τραπέζια άλλης μονάδας
+- Χρησιμοποιεί `getDbInstance()` από `core.ts` για πρόσβαση στο DB
 
-### Οι 110 Μονάδες Βάσης Δεδομένων Ανώτατου Επιπέδου
+### Ενότητες DB ανώτατου επιπέδου
 
-Το OmniRoute διαθέτει **110 αρχεία TypeScript ανώτατου επιπέδου** στο `src/lib/db/`. Παρακάτω παρατίθεται ένα δείγμα των βασικών μονάδων· ανατρέξτε στη λίστα του καταλόγου για την πλήρη λίστα:
+Ακολουθεί μια δειγματοληψία βασικών ενοτήτων. δείτε τον κατάλογο `src/lib/db/` για την πλήρη λίστα:
 
-| Μονάδα                  | Πίνακες                                                        | Αρμοδιότητα                                                                                |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `providers.ts`          | `provider_connections`                                         | Καταχώριση παρόχων και διαπιστευτήρια μέσω OAuth/κλειδιού API                              |
-| `models.ts`             | `key_value` (δεδομένα μοντέλων)                                | Ορισμοί μοντέλων, δυνατότητες, τιμολόγηση                                                  |
-| `combos.ts`             | `combos`                                                       | Διαμορφώσεις και σειρά δρομολόγησης συνδυασμών                                             |
-| `apiKeys.ts`            | `api_keys`                                                     | Κύκλος ζωής κλειδιών API, πεδία πρόσβασης, παρακολούθηση ποσοστώσεων                       |
-| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Διαμόρφωση συστήματος και κοινόχρηστο KV store                                             |
-| `backup.ts`             | —                                                              | Λειτουργίες εξαγωγής/εισαγωγής αντιγράφων ασφαλείας                                        |
-| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Διαμορφώσεις proxy και κανόνες δρομολόγησης                                                |
-| `prompts.ts`            | `prompt_templates`                                             | Επαναχρησιμοποιήσιμα πρότυπα prompt και διαχείριση εκδόσεων                                |
-| `webhooks.ts`           | `webhooks`                                                     | Συνδρομές webhook βάσει συμβάντων και αρχεία καταγραφής                                    |
-| `detailedLogs.ts`       | `request_detail_logs`                                          | Καταγραφή ελέγχου ανά αίτημα (προαιρετική, υψηλού όγκου)                                   |
-| `domainState.ts`        | `domain_*` (5 πίνακες)                                         | Προϋπολογισμοί τομέων, circuit breakers, αποκλεισμοί, αλυσίδες εφεδρείας, ιστορικό κόστους |
-| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Κλειδιά API σε λίστα επιτρεπόμενων για MCP/A2A                                             |
-| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Ιστορική χρήση ποσοστώσεων                                                                 |
-| `modelComboMappings.ts` | `model_combo_mappings`                                         | Αντιστοίχιση μοντέλων σε προεπιλεγμένους συνδυασμούς                                       |
-| `cliToolState.ts`       | `cli_tool_state`                                               | Μόνιμη κατάσταση ειδική για το CLI                                                         |
-| `encryption.ts`         | —                                                              | Βοηθητικά εργαλεία για κρυπτογράφηση/αποκρυπτογράφηση πεδίων                               |
-| `readCache.ts`          | —                                                              | Cache στη μνήμη για λειτουργίες με πολλές αναγνώσεις                                       |
-| `secrets.ts`            | `key_value` (κρυπτογραφημένες εγγραφές)                        | Κρυπτογραφημένη αποθήκευση μυστικών                                                        |
-| `stateReset.ts`         | —                                                              | Διαγραφή/επαναφορά της κατάστασης της βάσης δεδομένων για δοκιμές                          |
-| `contextHandoffs.ts`    | `context_handoffs`                                             | Περιβάλλον συνεδρίας για παράδοση σε agent                                                 |
-| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Παρακολούθηση χρήσης                                                                       |
-| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Διαμόρφωση συμπίεσης                                                                       |
+| Μονάδα μέτρησης         | Πίνακες                                                        | Ευθύνη                                                                                       |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `providers.ts`          | `provider_connections`                                         | Εγγραφή και διαπιστευτήρια παρόχου κλειδιού OAuth/API                                        |
+| `models.ts`             | `key_value` (δεδομένα μοντέλου)                                | Ορισμοί μοντέλων, δυνατότητες, τιμολόγηση                                                    |
+| `combos.ts`             | `combos`                                                       | Συνδυαστικές ρυθμίσεις δρομολόγησης και παραγγελία                                           |
+| `apiKeys.ts`            | `api_keys`                                                     | Κύκλος ζωής κλειδιού API, πεδία, παρακολούθηση ποσοστώσεων                                   |
+| `settings.ts`           | `key_value`, `api_keys`, `combos`                              | Διαμόρφωση συστήματος και κοινόχρηστο κατάστημα KV                                           |
+| `backup.ts`             | —                                                              | Εφεδρικές λειτουργίες export/import                                                          |
+| `proxies.ts`            | `proxy_registry`, `proxy_assignments`, `provider_connections`  | Διαμορφώσεις διακομιστή μεσολάβησης και κανόνες δρομολόγησης                                 |
+| `prompts.ts`            | `prompt_templates`                                             | Επαναχρησιμοποιήσιμα πρότυπα προτροπών, έκδοση εκδόσεων                                      |
+| `webhooks.ts`           | `webhooks`                                                     | Συνδρομές και αρχεία καταγραφής webhook βάσει συμβάντων                                      |
+| `detailedLogs.ts`       | `request_detail_logs`                                          | Καταγραφή ελέγχου ανά αίτημα (προαιρετικό, μεγάλος όγκος)                                    |
+| `domainState.ts`        | `domain_*`                                                     | Προϋπολογισμοί τομέα, διακόπτες κυκλώματος, λουκέτα, εναλλακτικές αλυσίδες, ιστορικό κόστους |
+| `registeredKeys.ts`     | `registered_keys`, `account_key_limits`, `provider_key_limits` | Στη λίστα επιτρεπόμενων πλήκτρων API για MCP/A2A                                             |
+| `quotaSnapshots.ts`     | `quota_snapshots`                                              | Ιστορική χρήση ορίου                                                                         |
+| `modelComboMappings.ts` | `model_combo_mappings`                                         | Αντιστοίχιση μοντέλων σε συνδυασμούς προεπιλογών                                             |
+| `cliToolState.ts`       | `cli_tool_state`                                               | Μόνιμη κατάσταση ειδική για το CLI                                                           |
+| `encryption.ts`         | —                                                              | Βοηθοί για πεδία encrypting/decrypting                                                       |
+| `readCache.ts`          | —                                                              | Προσωρινή μνήμη στη μνήμη για βαριές λειτουργίες ανάγνωσης                                   |
+| `secrets.ts`            | `key_value` (κρυπτογραφημένες καταχωρήσεις)                    | Κρυπτογραφημένη μυστική αποθήκευση                                                           |
+| `stateReset.ts`         | —                                                              | κατάσταση Wipe/reset DB για δοκιμή                                                           |
+| `contextHandoffs.ts`    | `context_handoffs`                                             | Πλαίσιο συνεδρίας για μεταβίβαση πράκτορα                                                    |
+| `usage*.ts`             | `usage_history`, `call_logs`, `proxy_logs`                     | Παρακολούθηση χρήσης                                                                         |
+| `compression*.ts`       | `compression_settings`, `compression_combos`                   | Διαμόρφωση συμπίεσης                                                                         |
 
-### Όρια Μονάδων
+### Όρια ενότητας
 
-Ένας βασικός αρχιτεκτονικός κανόνας: **οι μονάδες δεν προσπελαύνουν απευθείας τους πίνακες άλλων μονάδων**. Για να εργαστείτε με τα δεδομένα άλλης μονάδας, εισαγάγετε τη συνάρτηση από εκείνη τη μονάδα.
+Ένας βασικός αρχιτεκτονικός κανόνας:** Οι μονάδες δεν έχουν απευθείας πρόσβαση η μία στους πίνακες της άλλης** . Για να εργαστείτε με τα δεδομένα μιας άλλης λειτουργικής μονάδας, εισαγάγετε τη συνάρτηση από αυτήν τη λειτουργική μονάδα.
 
 ```ts
-// ❌ ΛΑΘΟΣ: απευθείας SQL από άλλη μονάδα
+// ❌ WRONG: direct SQL from another module
 db.prepare("SELECT * FROM provider_connections").all();
 
-// ✅ ΣΩΣΤΟ: χρησιμοποιήστε τη συνάρτηση της μονάδας providers
+// ✅ RIGHT: use the providers module function
 import { listProviders } from "@/lib/db/providers";
 const providers = await listProviders();
 ```
 
-Αυτός ο κανόνας επιβάλλεται μέσω της ανασκόπησης κώδικα — δεν υπάρχει στατικός έλεγχος, αλλά οι παραβιάσεις επισημαίνονται.
+Αυτός ο κανόνας επιβάλλεται με έλεγχο κώδικα — δεν υπάρχει στατικός έλεγχος, αλλά οι παραβάσεις επισημαίνονται.
 
 ---
 
-## Βασικό σχήμα (17 πίνακες)
+## Σχήμα βάσης
 
-Το `core.ts` ορίζει τους 17 βασικούς πίνακες στο `SCHEMA_SQL`. Αυτοί δημιουργούνται από τη μετεγκατάσταση `001_initial_schema.sql` και αποτελούν τον πυρήνα του σχήματος.
+`core.ts` ορίζει τους πίνακες βάσης στο `SCHEMA_SQL` και τους δημιουργεί όταν ανοίγει τη βάση δεδομένων, πριν εκτελεστούν οι μετεγκαταστάσεις. Συνεπώς, η μετάβαση `001_initial_schema.sql` καταγράφεται ως έχει ήδη εφαρμοστεί.
 
-### Βασικοί πίνακες (δημιουργούνται στην αρχική μετεγκατάσταση)
+### Πίνακες πυρήνων
 
-| Πίνακας                    | Σκοπός                                       | Βασικές στήλες                                                          |
-| -------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
-| `provider_connections`     | Διαπιστευτήρια παρόχου (κρυπτογραφημένα)     | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
-| `provider_nodes`           | Πληροφορίες δρομολόγησης κόμβων παρόχου      | `id`, `type`, `name`, `base_url`, `created_at`                          |
-| `key_value`                | Γενικός χώρος αποθήκευσης KV                 | `namespace`, `key`, `value`                                             |
-| `combos`                   | Ορισμοί συνδυασμών δρομολόγησης              | `id`, `name`, `data`, `sort_order`                                      |
-| `api_keys`                 | Κλειδιά API για την πύλη                     | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
-| `db_meta`                  | Μεταδεδομένα βάσης δεδομένων                 | `key`, `value`                                                          |
-| `usage_history`            | Εγγραφές χρήσης αιτημάτων                    | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
-| `call_logs`                | Ωφέλιμα φορτία αιτημάτων και αποκρίσεις      | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
-| `proxy_logs`               | Αρχεία καταγραφής αιτημάτων διακομιστή proxy | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
-| `domain_fallback_chains`   | Αλυσίδες μοντέλων προς παρόχους              | `model`, `chain`                                                        |
-| `domain_budgets`           | Προϋπολογισμοί δαπανών ανά τομέα             | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
-| `domain_budget_reset_logs` | Ιστορικό επαναφορών προϋπολογισμού           | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
-| `domain_cost_history`      | Παρακολούθηση κόστους ανά τομέα              | `id`, `api_key_id`, `cost`, `timestamp`                                 |
-| `domain_lockout_state`     | Κατάσταση ορίου ρυθμού ανά τομέα             | `identifier`, `attempts`, `locked_until`                                |
-| `domain_circuit_breakers`  | Κατάσταση διακόπτη κυκλώματος ανά τομέα      | `name`, `state`, `failure_count`, `last_failure_time`                   |
-| `semantic_cache`           | Προσωρινή μνήμη αποκρίσεων LLM               | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
-| `quota_snapshots`          | Ιστορικά στιγμιότυπα ποσοστώσεων             | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| Τραπέζι                    | Σκοπός                                             | Βασικές στήλες                                                          |
+| -------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| `provider_connections`     | Διαπιστευτήρια παρόχου (κρυπτογραφημένα)           | `id`, `provider`, `auth_type`, `api_key`, `is_active`                   |
+| `provider_nodes`           | Πληροφορίες δρομολόγησης κόμβου παρόχου            | `id`, `type`, `name`, `base_url`, `created_at`                          |
+| `key_value`                | Γενικό κατάστημα KV                                | `namespace`, `key`, `value`                                             |
+| `combos`                   | Ορισμοί συνδυασμού δρομολόγησης                    | `id`, `name`, `data`, `sort_order`                                      |
+| `api_keys`                 | κλειδιά API για την πύλη                           | `id`, `name`, `key`, `machine_id`, `allowed_models`                     |
+| `db_meta`                  | Μεταδεδομένα βάσης δεδομένων                       | `key`, `value`                                                          |
+| `usage_history`            | Ζητήστε αρχεία χρήσης                              | `id`, `provider`, `model`, `tokens_input`, `tokens_output`, `timestamp` |
+| `call_logs`                | Ζητήστε ωφέλιμα φορτία και απαντήσεις              | `id`, `timestamp`, `status`, `model`, `provider`, `latency_ms`          |
+| `proxy_logs`               | Αρχεία καταγραφής αιτημάτων διακομιστή μεσολάβησης | `id`, `timestamp`, `proxy_type`, `status`, `provider`                   |
+| `domain_fallback_chains`   | Αλυσίδες από μοντέλο σε πάροχο                     | `model`, `chain`                                                        |
+| `domain_budgets`           | Προϋπολογισμοί δαπανών ανά τομέα                   | `api_key_id`, `daily_limit_usd`, `warning_threshold`, `reset_interval`  |
+| `domain_budget_reset_logs` | Ιστορικό επαναφοράς προϋπολογισμού                 | `id`, `api_key_id`, `reset_interval`, `previous_spend`, `reset_at`      |
+| `domain_cost_history`      | Παρακολούθηση κόστους ανά τομέα                    | `id`, `api_key_id`, `cost`, `timestamp`                                 |
+| `domain_lockout_state`     | Κατάσταση ορίου ποσοστού τομέα                     | `identifier`, `attempts`, `locked_until`                                |
+| `domain_circuit_breakers`  | Κατάσταση διακόπτη κυκλώματος ανά τομέα            | `name`, `state`, `failure_count`, `last_failure_time`                   |
+| `semantic_cache`           | κρυφή μνήμη απόκρισης LLM                          | `id`, `signature`, `model`, `prompt_hash`, `response`                   |
+| `quota_snapshots`          | Στιγμιότυπα ιστορικών ποσοστώσεων                  | `id`, `provider`, `connection_id`, `window_key`, `remaining_percentage` |
+| `key_templates`            | Πρότυπα κλειδιών API                               | `id`, `name`, `revision`, `schema_version`, `policy`                    |
 
 ### Πρόσθετοι πίνακες (προστέθηκαν από μεταγενέστερες μετεγκαταστάσεις)
 
 Οι επόμενες μετεγκαταστάσεις προσθέτουν πίνακες όπως:
 
-- `cli_tool_state` (μετεγκατάσταση 011) — κατάσταση εργαλείου CLI
-- Πίνακες `mcp_*` — έλεγχος διακομιστή MCP
-- Πίνακες `a2a_*` — κατάσταση εργασιών A2A
-- Πίνακες `usage_*` — παρακολούθηση χρήσης
-- Πίνακες `plugin_*` — σύστημα προσθηκών
-- `skill_executions` — ιστορικό εκτέλεσης δεξιοτήτων
-- Πίνακες `memory_*` — σύστημα μνήμης
-- Πίνακες `compression_*` — σύστημα συμπίεσης
-- Πίνακες `webhook_*` — αρχείο καταγραφής παράδοσης webhook
-- Πίνακες `acp_*` — Agent Client Protocol
-- Πίνακες `oneproxy_*` — αγορά 1proxy
-- `proxy_assignments` — συσχετίσεις εμβέλειας proxy
-- `detailed_call_artifacts` — μεταδεδομένα τεχνουργημάτων αρχείου καταγραφής κλήσεων
-- `quota_alert_history` — έλεγχος ειδοποιήσεων ποσοστώσεων
-- `command_code_auth_sessions` — συνεδρίες OAuth του Command Code
+- `cli_tool_state` (migration 011) — CLI κατάσταση εργαλείου
+- `mcp_*` πίνακες — MCP έλεγχος διακομιστή
+- `a2a_*` πίνακες — A2A κατάσταση εργασιών
+- `usage_*` πίνακες παρακολούθηση χρήσης —
+- `plugin_*` tables — σύστημα πρόσθετων
+- Ιστορικό εκτέλεσης δεξιοτήτων `skill_executions` —
+- `memory_*` τραπέζια σύστημα μνήμης —
+- `compression_*` τραπέζια σύστημα συμπίεσης —
+- `webhook_*` τραπέζια — αρχείο καταγραφής παράδοσης webhook
+- πίνακες `acp_*` — Πρωτόκολλο πελάτη Agent
+- πίνακες `oneproxy_*` — 1διαμεσολαβητής αγορά
+- Δεσμεύσεις εμβέλειας διακομιστή μεσολάβησης `proxy_assignments` —
+- Μεταδεδομένα τεχνουργημάτων καταγραφής κλήσεων `detailed_call_artifacts` —
+- Έλεγχος ειδοποίησης ορίου `quota_alert_history` —
+- `command_code_auth_sessions` — Κώδικας εντολών OAuth συνεδρίες
 
-Η πλήρης λίστα των ~30+ πινάκων βρίσκεται στο `src/lib/db/migrations/`.
+Η πλήρης λίστα των πινάκων βρίσκεται στο `src/lib/db/migrations/`.
 
 ---
 
@@ -577,18 +578,18 @@ sqlite3 ~/.omniroute/storage.sqlite "PRAGMA integrity_check;"
 
 ---
 
-## Ανάκτηση από Καταστροφή
+## Ανάκτηση καταστροφών
 
-### Σενάριο 1: Απώλεια Αρχείου WAL
+### Σενάριο 1: Χάθηκε το αρχείο WAL
 
-Το αρχείο `-wal` λείπει, αλλά το `-shm` και η κύρια βάση δεδομένων είναι άθικτα:
+Το αρχείο `-wal` λείπει, αλλά `-shm` και το κύριο DB είναι άθικτα:
 
 ```bash
-# Ανακτάται αυτόματα στο επόμενο άνοιγμα
+# Recovers automatically on next open
 omniroute
 ```
 
-Εάν το SQLite δεν μπορεί να πραγματοποιήσει αυτόματη ανάκτηση:
+Εάν SQLite δεν μπορεί να ανακτήσει αυτόματα:
 
 ```bash
 sqlite3 ~/.omniroute/storage.sqlite ".recover" > recovered.sql
@@ -596,29 +597,28 @@ sqlite3 recovered.db < recovered.sql
 mv recovered.db ~/.omniroute/storage.sqlite
 ```
 
-### Σενάριο 2: Κατεστραμμένο Αρχείο Κύριας Βάσης Δεδομένων
+### Σενάριο 2: Κατεστραμμένο κύριο αρχείο DB
 
-Επαναφέρετε από αντίγραφο ασφαλείας:
+Επαναφορά από αντίγραφο ασφαλείας:
 
 ```bash
-omniroute backup restore <backup-id>
+omniroute restore <backup-id>
 ```
 
-Η εντολή `omniroute sync pull [outPath]` πραγματοποιεί λήψη μόνο ενός πλήρους αρχείου `.tar.gz` από έναν διακομιστή που εκτελείται
-(`GET /api/db-backups/exportAll`, απαιτούνται διαπιστευτήρια χειριστή)· δεν επαναφέρει τίποτα.
+`omniroute sync pull [outPath]` κατεβάζει μόνο ένα πλήρες αρχείο `.tar.gz` από διακομιστή που λειτουργεί (`GET /api/db-backups/exportAll`, απαιτείται διαπιστευτήριο χειριστή). δεν επαναφέρει τίποτα.
 
-### Σενάριο 3: Απώλεια Κλειδιού Κρυπτογράφησης
+### Σενάριο 3: Απώλεια κλειδιού κρυπτογράφησης
 
-**Δεν είναι δυνατή η ανάκτηση** χωρίς το κλειδί. Τα κρυπτογραφημένα πεδία δεν είναι αναγνώσιμα. Προσθέστε ξανά όλους τους παρόχους χειροκίνητα με νέα διαπιστευτήρια.
+**Δεν είναι δυνατή η ανάκτηση** χωρίς το κλειδί. Τα κρυπτογραφημένα πεδία δεν είναι αναγνώσιμα. Προσθέστε ξανά όλους τους παρόχους μη αυτόματα με νέα διαπιστευτήρια.
 
-> **Μετριασμός κινδύνου**: Δημιουργείτε πάντα ξεχωριστό αντίγραφο ασφαλείας του κλειδιού κρυπτογράφησης, ιδανικά σε έναν διαχειριστή κωδικών πρόσβασης ή σε KMS.
+> **Μείωση** : Δημιουργείτε πάντα αντίγραφα ασφαλείας του κλειδιού κρυπτογράφησης ξεχωριστά, ιδανικά σε έναν διαχειριστή κωδικών πρόσβασης ή KMS.
 
-### Σενάριο 4: Πλήρης Δίσκος
+### Σενάριο 4: Ο δίσκος είναι γεμάτος
 
-Το SQLite θα επιστρέψει σφάλματα `SQLITE_FULL`. Ελευθερώστε χώρο στον δίσκο και, στη συνέχεια:
+SQLite θα επιστρέψει σφάλματα `SQLITE_FULL`. Ελεύθερος χώρος στο δίσκο, τότε:
 
 ```bash
-# Εκτέλεση checkpoint στο WAL για την απελευθέρωση χώρου
+# Checkpoint WAL to free up space
 sqlite3 ~/.omniroute/storage.sqlite "PRAGMA wal_checkpoint(TRUNCATE);"
 ```
 
@@ -720,9 +720,9 @@ PRAGMA mmap_size = 0;
 
 ---
 
-## Δείτε Επίσης
+## Δείτε επίσης
 
-- [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) — πίνακες χρήσης
-- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — παρακολούθηση εύρυθμης λειτουργίας
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — ροή έκδοσης
-- Πηγαίος κώδικας: `src/lib/db/` (80+ αρχεία, ~25K γραμμές κώδικα)
+- πίνακες χρήσης [USAGE_QUOTA_GUIDE.md](../guides/USAGE_QUOTA_GUIDE.md) —
+- [MONITORING_GUIDE.md](./MONITORING_GUIDE.md) — παρακολούθηση της υγείας
+- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — ροή απελευθέρωσης
+- Πηγή: `src/lib/db/`

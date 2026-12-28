@@ -12,22 +12,22 @@ Vollständige Anleitung zum Konfigurieren von Anbietern, Erstellen von Kombinati
 
 ## Inhaltsverzeichnis
 
-- [Preisübersicht](#-pricing-at-a-glance)
+- [Preise auf einen Blick](#-pricing-at-a-glance)
 - [Anwendungsfälle](#-use-cases)
-- [Anbieter einrichten](#-provider-setup)
-- [CLI-Integration](#-cli-integration)
-- [Bereitstellung](#-deployment)
+- [Anbieter-Setup](#-provider-setup)
+- [CLI Integration](#-cli-integration)
+- [Einsatz](#-deployment)
 - [Verfügbare Modelle](#-available-models)
 - [Erweiterte Funktionen](#-advanced-features)
-- [Automatisches Routing (ohne Konfiguration)](#-auto-routing-zero-config)
-- [MCP- & A2A-Integration](#-mcp--a2a-integration)
-- [Skills-System](#-skills-system)
+- [Auto-Routing (Zero-config)](#-auto-routing-zero-config)
+- [MCP und A2A Integration](#-mcp--a2a-integration)
+- [Kompetenzsystem](#-skills-system)
 - [Speichersystem](#-memory-system)
 - [Webhooks](#-webhooks)
-- [Cloud-Agenten](#-cloud-agents)
-- [Programmatische Verwaltung](#-programmatic-management)
+- [Cloud-Agenten](#️-cloud-agents)
+- [Programmatisches Management](#️-programmatic-management)
 - [Interne CLI](#-internal-cli)
-- [Desktop-Anwendung (Electron)](#-desktop-application-electron)
+- [Desktop-Anwendung (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -740,7 +740,7 @@ Jedes Gateway, das OpenAI API spricht (ein selbstgehosteter Proxy, vLLM, ein Agg
 3. **Präfix** : der Routing-Name. Clients nennen Modelle `<prefix>/<model>`, sodass ein Knoten mit dem Präfix `mygw` `mygw/gpt-4o-mini` bedient. Erforderlich; Es gibt keine Zeichenbeschränkung.
 4. **API Typ** : die Endpunktfamilie, die das Gateway bedient (Chat-Abschlüsse, Antworten, Einbettungen, Audio, Bilder).
 5. **Basis URL** : das API Stammverzeichnis bis einschließlich `/v1` (z. B. `https://gateway.example.com/v1`), nicht der vollständige `/chat/completions` Pfad. Gateways mit nicht standardmäßigen Pfaden legen sie fest** Erweiterte Einstellungen** (Chatpfad, Modellpfad).
-6. Der**API -Schlüssel (zur Prüfung)** Das Feld testet nur die Verbindung. Nachdem Sie den Knoten erstellt haben, öffnen Sie ihn und verwenden Sie ihn** Verbindung hinzufügen** um den Schlüssel zu speichern, den Anfragen verwenden.
+6. Der**API -Schlüssel (zur Überprüfung)** Das Feld testet nur die Verbindung. Nachdem Sie den Knoten erstellt haben, öffnen Sie ihn und verwenden Sie ihn** Verbindung hinzufügen** um den Schlüssel zu speichern, den Anfragen verwenden.
 
 Der Knoten erhält eine interne ID der Form `openai-compatible-<apiType>-<uuid>`; Sie müssen es nie eingeben, das Präfix ist der öffentliche Name.
 
@@ -760,7 +760,7 @@ Diese Schlüssel gehen in den `providerSpecificData` einer Verbindung (zum Beisp
 
 - `toolNameMaxLength` (Ganzzahl, 1–1024) — für OpenAI -Chat-Format kompatible Verbindungen, deren Gateway lange Tool-Namen ablehnt. Längere Namen werden als kurze Aliase gesendet und in der Antwort wiederhergestellt. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go und Muse Code haben bereits Aliasnamen mit mehr als 64 Zeichen ohne Einstellung. Ein Verbindungswert ersetzt den Azure OpenAI /Azure AI Foundry-Standard (eine Azure-Verbindung hinter einem strengeren Gateway) und legt den Grenzwert für einen benutzerdefinierten kompatiblen Knoten fest; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go und Muse Code behalten ihr Registrierungslimit und ignorieren es.
 - `quotaEndpoint` — Der quota/credits Endpunkt des Gateways, gelesen für den Dashboard-Kontingentstreifen und das kontingentbewusste Routing. Funktioniert sowohl mit OpenAI- als auch mit Anthropic-kompatiblen Verbindungen; Die vollständige Form ist in `open-sse/services/usage/openaiCompatible.ts` dokumentiert.
-- `cache.cacheControlPassthrough`: Setzen Sie es auf `"openai-format"`, um Client `cache_control` -Marker in Anfragen im OpenAI-Format für Upstreams beizubehalten, die sie akzeptieren, wie LiteLLM oder Anthropic-kompatible Proxys. Es ist standardmäßig deaktiviert. OpenAI-kompatible Verbindungen haben es auch im Dashboard, z** Passthrough der Cache-Steuerung** in den Dialogen „Verbindung hinzufügen“ und „Verbindung bearbeiten“. Diese Option allein reicht nicht aus. Mit** Client-Cache-Steuerung** Bei der automatischen Einstellung (Standardeinstellung) werden Markierungen nur für Claude -Code-Anfragen beibehalten und nur, wenn die Verbindung auch `cache.supportsPromptCaching` auf `true` setzt, wie im folgenden Beispiel. Um sie für jeden Kunden aufzubewahren, wählen Sie** Immer bewahren** stattdessen. `PUT` ersetzt das gesamte `cache` Objekt, also senden Sie beide Schlüssel.
+- `cache.cacheControlPassthrough`: Setzen Sie es auf `"openai-format"`, um Client `cache_control` -Marker in Anfragen im OpenAI-Format für Upstreams beizubehalten, die sie akzeptieren, wie LiteLLM oder Anthropic-kompatible Proxys. Es ist standardmäßig deaktiviert. OpenAI-kompatible Verbindungen haben es auch im Dashboard, z** Passthrough der Cache-Steuerung** in den Dialogen „Verbindung hinzufügen“ und „Verbindung bearbeiten“. Diese Option allein reicht nicht aus. Mit** Client-Cache-Steuerung** Bei der automatischen Einstellung (Standardeinstellung) werden Markierungen nur für Claude -Code-Anfragen beibehalten und nur, wenn die Verbindung auch `cache.supportsPromptCaching` auf `true` setzt, wie im folgenden Beispiel. Um sie für jeden Client aufzubewahren, lassen Sie den Passthrough eingeschaltet und eingestellt** Client-Cache-Steuerung** Zu** Immer bewahren** . `PUT` ersetzt das gesamte `cache` Objekt, also senden Sie beide Schlüssel.
 
 ```json
 {
@@ -1034,7 +1034,7 @@ OmniRoute implementiert Resilienz auf Anbieterebene mit fünf Komponenten:
    - **OPEN** Der — Provider wird nach wiederholten Ausfällen vorübergehend blockiert
    - **HALF_OPEN** — Testet, ob sich der Anbieter erholt hat
 
-   Verbindungsbezogene `429` -Ratenbegrenzungen bleiben bestehen** Abklingzeit der Verbindung** und zählen nicht zum Provider Breaker.
+   Verbindungsbezogene `429` -Ratenbegrenzungen bleiben erhalten** Abklingzeit der Verbindung** und zählen nicht zum Provider Breaker.
 
    Der Laufzeitstatus des Provider-Breakers wird angezeigt** Dashboard → Gesundheit** nur.
 
@@ -1082,7 +1082,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 ### Einstellungs-Dashboard
 
-Die Einstellungsseite ist unterteilt in:** 7 Registerkarten** zur einfachen Navigation:
+Die Einstellungsseite ist unterteilt in** 7 Registerkarten** zur einfachen Navigation:
 
 | Tab                      | Inhalt                                                                                                                                                                                                           |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1134,10 +1134,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` ist die native Deepgram-Route und benötigt einen Deepgram- API -Schlüssel. Wenn nur OpenRouter konfiguriert ist, verwenden Sie `openrouter/deepgram/nova-3`.
+Das Präfix wählt den Anbieter aus. Wenn dieser Anbieter keinen Schlüssel hat, geht die Anfrage an den ersten verbundenen Anbieter, der dasselbe Modell auflistet, sodass `deepgram/nova-3` über OpenRouter geht, wenn nur OpenRouter einen Schlüssel hat.
 
 **Speech-to-Text (Transkription)** Anbieter:
 
@@ -1239,19 +1239,19 @@ Der AUTO-Router wird in [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — ausführli
 
 ---
 
-## 🔌 MCP- und A2A-Integration
+## 🔌 MCP & A2A Integration
 
-OmniRoute ist sowohl ein **MCP-Server** (Model Context Protocol) als auch ein **A2A-Server** (Agent-to-Agent JSON-RPC 2.0). Jede MCP-kompatible IDE oder Agent-Hostanwendung kann OmniRoute-Tools direkt aufrufen — ohne dass ein zusätzlicher Wrapper erforderlich ist.
+OmniRoute ist sowohl ein**MCP -Server** (Model Context Protocol) und an**A2A Server** (Agent-zu-Agent JSON-RPC 2.0). Jeder MCP-kompatible IDE oder Agent-Host kann OmniRoute Tools direkt — aufrufen, ohne dass ein zusätzlicher Wrapper erforderlich ist.
 
-### MCP-Transporte
+### MCP Transporte
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Streamfähiges HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (für IDE-Plugins, die stdio bevorzugen)
+- **Streambares HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` (für IDE Plugins, die stdio bevorzugen)
 
-### Claude Desktop verbinden
+### Verbinden Sie Claude Desktop
 
-Bearbeiten Sie `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) oder die entsprechende Datei unter Windows/Linux:
+Bearbeiten Sie `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) oder das Äquivalent auf Windows/Linux:
 
 ```json
 {
@@ -1264,13 +1264,13 @@ Bearbeiten Sie `~/Library/Application Support/Claude/claude_desktop_config.json`
 }
 ```
 
-### Cursor / Continue / VS Code MCP verbinden
+### Verbinden Sie Cursor / Weiter / VS Code MCP
 
-Verwenden Sie die SSE-URL `http://localhost:20128/api/mcp/sse` und einen Bearer-API-Schlüssel, der unter **Dashboard → API Keys** generiert wurde.
+Verwenden Sie den SSE URL `http://localhost:20128/api/mcp/sse` und einen Bearer API -Schlüssel, der in generiert wurde** Dashboard → API Schlüssel** .
 
-### Berechtigungsbereiche
+### Bereiche
 
-MCP definiert derzeit 32 benannte Berechtigungsbereiche. Jeder Bearer-Schlüssel kann auf bestimmte Berechtigungsbereiche beschränkt werden — das maßgebliche Verzeichnis der Berechtigungsbereiche und Tools finden Sie in [MCP-SERVER.md](../frameworks/MCP-SERVER.md), das JSON-RPC-Schema in [A2A-SERVER.md](../frameworks/A2A-SERVER.md).
+MCP definiert benannte Bereiche. Jeder Bearer-Schlüssel kann auf bestimmte Bereiche beschränkt werden — siehe [MCP-SERVER.md](../frameworks/MCP-SERVER.md) für den maßgeblichen Bereich und Tool-Inventar und [A2A-SERVER.md](../frameworks/A2A-SERVER.md) für das JSON-RPC-Schema.
 
 ---
 
